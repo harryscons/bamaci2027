@@ -638,6 +638,18 @@
       height: 7px;
       border-radius: 50%;
     }
+    .preset-chip.preset-all-fields {
+      border-style: dashed;
+      border-color: var(--border-strong);
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--bg-card),
+        var(--bg-card) 5px,
+        var(--bg-hover) 5px,
+        var(--bg-hover) 10px
+      );
+      font-weight: 600;
+    }
 
     .sidebar-hint {
       font-size: 11px;
@@ -910,6 +922,52 @@
       padding: 0 4px;
       border-radius: 4px;
       pointer-events: none;
+    }
+
+    /* Full-Width Blocking Event (Opening Ceremony / Break — spans all fields) */
+    .event-block.is-all-fields {
+      left: 4px !important;
+      right: 4px !important;
+      width: auto !important;
+      z-index: 9;
+      border-style: dashed;
+      border-width: 1.5px;
+      padding: 5px 14px 5px 16px;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      backdrop-filter: blur(2px);
+    }
+    .event-block.is-all-fields::before {
+      width: 5px;
+    }
+    .event-block.is-all-fields.is-compact {
+      flex-direction: row;
+      justify-content: center;
+      gap: 10px;
+      padding: 0 14px;
+    }
+    .event-all-fields-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .event-all-fields-pill {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      padding: 1px 7px;
+      border-radius: 99px;
+      background: rgba(0, 0, 0, 0.08);
+    }
+    [data-theme="dark"] .event-all-fields-pill {
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .timetable-row-all-fields td {
+      font-weight: 600;
     }
 
     /* Resize Handles (Top & Bottom) */
@@ -2424,6 +2482,7 @@
       const STORAGE_KEY = 'indoor_track_calendar_v1';
       const SAVED_LIST_KEY = 'indoor_track_calendar_saved_v1';
       const UI_PREFS_KEY = 'bamaci2027_ui_prefs_v1';
+      const ALL_FIELDS_ID = '__all__';
       const SUPER_ADMIN_EMAIL = String(window.BAMACI_SUPER_ADMIN_EMAIL || 'cha.kons@gmail.com').trim().toLowerCase();
       const CLIENT_SESSION_ID = 'sess_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 
@@ -2594,6 +2653,8 @@
       ];
 
       const PRESET_EVENTS = [
+        { title: 'Τελετή Έναρξης', duration: 45, color: '#FF9500', allFields: true, icon: '🎉' },
+        { title: 'Διάλειμμα', duration: 30, color: '#8E8E93', allFields: true, icon: '☕' },
         { title: '60μ', duration: 20, color: '#007AFF', fieldHint: 0 },
         { title: '60μ Εμπ.', duration: 20, color: '#007AFF', fieldHint: 0 },
         { title: '200μ', duration: 25, color: '#007AFF', fieldHint: 0 },
@@ -2609,6 +2670,35 @@
         { title: '4x200μ', duration: 20, color: '#FF2D55', fieldHint: 0 },
         { title: 'Απονομές', duration: 15, color: '#8E8E93', fieldHint: 0 },
       ];
+
+      function isAllFieldsEvent(ev) {
+        return Boolean(ev && (ev.allFields || ev.fieldId === ALL_FIELDS_ID));
+      }
+
+      function getBlockingOverlaps(dayId, startMin, durationMin, excludeEventId = null) {
+        const endMin = startMin + durationMin;
+        return state.events
+          .filter(o =>
+            o.id !== excludeEventId &&
+            o.dayId === dayId &&
+            isAllFieldsEvent(o) &&
+            startMin < (o.startMin + o.durationMin) &&
+            endMin > o.startMin
+          )
+          .sort((a, b) => a.startMin - b.startMin);
+      }
+
+      function findNextUnblockedStart(dayId, proposedStart, durationMin, excludeEventId = null) {
+        let s = clampStartMin(proposedStart, durationMin);
+        for (let iter = 0; iter < 30; iter++) {
+          const hits = getBlockingOverlaps(dayId, s, durationMin, excludeEventId);
+          if (!hits.length) return s;
+          const nextS = hits[hits.length - 1].startMin + hits[hits.length - 1].durationMin;
+          if (nextS + durationMin > 24 * 60) return null;
+          s = nextS;
+        }
+        return s;
+      }
 
       const uid = () => 'id_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 
@@ -2782,6 +2872,7 @@
 
       function getEventColor(ev) {
         if (ev.color) return ev.color;
+        if (isAllFieldsEvent(ev)) return '#FF9500';
         const field = state.fields.find(f => f.id === ev.fieldId);
         return field ? field.color : '#007AFF';
       }
@@ -2915,10 +3006,14 @@
         els.presetsGrid.innerHTML = '';
         PRESET_EVENTS.forEach(p => {
           const chip = document.createElement('div');
-          chip.className = 'preset-chip';
+          chip.className = 'preset-chip' + (p.allFields ? ' preset-all-fields' : '');
           chip.draggable = true;
-          chip.innerHTML = `<span class="preset-dot" style="background:${p.color}"></span>${p.title}`;
-          chip.title = `Σύρε στο ημερολόγιο ή κάνε κλικ (${p.duration}λ)`;
+          chip.innerHTML = p.allFields
+            ? `<span class="preset-dot" style="background:${p.color}"></span>${p.icon ? p.icon + ' ' : ''}${p.title} <span style="opacity:0.6;font-size:10px">(Όλα)</span>`
+            : `<span class="preset-dot" style="background:${p.color}"></span>${p.title}`;
+          chip.title = p.allFields
+            ? `Σύρε στο ημερολόγιο ή κάνε κλικ — επεκτείνεται σε όλα τα τμήματα χωρίς αγωνίσματα (${p.duration}λ)`
+            : `Σύρε στο ημερολόγιο ή κάνε κλικ (${p.duration}λ)`;
 
           chip.addEventListener('dragstart', e => {
             if (!canEdit()) {
@@ -2931,24 +3026,50 @@
 
           chip.addEventListener('click', () => {
             if (!canEdit()) return;
+            if (p.allFields) {
+              const dayEvs = state.events
+                .filter(ev => ev.dayId === state.activeDayId)
+                .sort((a, b) => (a.startMin + a.durationMin) - (b.startMin + b.durationMin));
+              let startMin = state.startHour * 60;
+              if (dayEvs.length) {
+                const last = dayEvs[dayEvs.length - 1];
+                startMin = Math.min((state.endHour * 60) - p.duration, last.startMin + last.durationMin);
+              }
+              createEvent({
+                dayId: state.activeDayId,
+                fieldId: ALL_FIELDS_ID,
+                allFields: true,
+                title: p.title,
+                durationMin: p.duration,
+                startMin: snapMin(Math.max(state.startHour * 60, startMin)),
+                color: p.color
+              }, true);
+              return;
+            }
+
             const visibleFields = state.fields.filter(f => f.visible);
             if (!visibleFields.length) return showToast('Ενεργοποίησε τουλάχιστον ένα πεδίο');
             const targetField = visibleFields[Math.min(p.fieldHint, visibleFields.length - 1)] || visibleFields[0];
             // Find next free slot in that field starting from startHour + 1
             const dayEvs = state.events
-              .filter(ev => ev.dayId === state.activeDayId && ev.fieldId === targetField.id)
+              .filter(ev => ev.dayId === state.activeDayId && !isAllFieldsEvent(ev) && ev.fieldId === targetField.id)
               .sort((a, b) => a.startMin - b.startMin);
             let startMin = state.startHour * 60 + 60;
             if (dayEvs.length) {
               const last = dayEvs[dayEvs.length - 1];
               startMin = Math.min((state.endHour * 60) - p.duration, last.startMin + last.durationMin + 10);
             }
+            const safeStart = findNextUnblockedStart(state.activeDayId, snapMin(Math.max(state.startHour * 60, startMin)), p.duration);
+            if (safeStart === null) {
+              showToast('Δεν υπάρχει διαθέσιμο ελεύθερο διάστημα στην ημέρα');
+              return;
+            }
             createEvent({
               dayId: state.activeDayId,
               fieldId: targetField.id,
               title: p.title,
               durationMin: p.duration,
-              startMin: snapMin(Math.max(state.startHour * 60, startMin)),
+              startMin: safeStart,
               color: p.color
             }, true);
           });
@@ -3182,7 +3303,7 @@
           els.headerColumns.innerHTML = `<div class="col-header" style="justify-content:center;color:var(--text-secondary)">Επιλέξτε τουλάχιστον ένα πεδίο από αριστερά</div>`;
         } else {
           visibleFields.forEach(field => {
-            const count = dayEvents.filter(e => e.fieldId === field.id).length;
+            const count = dayEvents.filter(e => !isAllFieldsEvent(e) && e.fieldId === field.id).length;
             const ch = document.createElement('div');
             ch.className = 'col-header';
             ch.innerHTML = `
@@ -3272,7 +3393,8 @@
               const startMin = clampStartMin(snapMin(pxToMin(y)), data.duration || 30);
               createEvent({
                 dayId: state.activeDayId,
-                fieldId: field.id,
+                fieldId: data.allFields ? ALL_FIELDS_ID : field.id,
+                allFields: Boolean(data.allFields),
                 title: data.title,
                 durationMin: data.duration || 30,
                 startMin,
@@ -3303,8 +3425,8 @@
             }, true);
           });
 
-          // Render events for this field
-          const colEvents = dayEvents.filter(e => e.fieldId === field.id);
+          // Render regular events for this field
+          const colEvents = dayEvents.filter(e => !isAllFieldsEvent(e) && e.fieldId === field.id);
           const layout = computeColumnLayout(colEvents);
 
           colEvents.forEach(ev => {
@@ -3316,11 +3438,21 @@
           els.fieldColumns.appendChild(col);
         });
 
+        // Render full-width blocking events (Opening Ceremony, Break, etc.) across all columns
+        const allFieldsEvents = dayEvents
+          .filter(e => isAllFieldsEvent(e))
+          .sort((a, b) => a.startMin - b.startMin);
+        allFieldsEvents.forEach(ev => {
+          const block = buildEventElement(ev, { col: 0, totalCols: 1, hasOverlap: false });
+          els.fieldColumns.appendChild(block);
+        });
+
         // Sync horizontal scroll between header & body
         syncHeaderScroll();
       }
 
       function buildEventElement(ev, layoutInfo) {
+        const allFields = isAllFieldsEvent(ev);
         const color = getEventColor(ev);
         const top = minToPx(ev.startMin);
         const rawHeight = (ev.durationMin / 60) * state.hourHeight;
@@ -3329,27 +3461,53 @@
 
         const block = document.createElement('div');
         block.className = 'event-block';
+        if (allFields) block.classList.add('is-all-fields');
         if (ev.id === selectedEventId) block.classList.add('selected');
         if (height < 34) block.classList.add('is-compact');
         block.dataset.eventId = ev.id;
         block.style.setProperty('--ev-color', color);
         block.style.top = top + 'px';
         block.style.height = height + 'px';
-        block.style.background = hexToRgba(color, isDark ? 0.28 : 0.14);
-        block.style.borderColor = hexToRgba(color, isDark ? 0.45 : 0.25);
-        block.style.color = isDark ? '#f5f5f7' : darkenColorText(color);
 
-        const pctWidth = 100 / layoutInfo.totalCols;
-        const pctLeft = layoutInfo.col * pctWidth;
-        block.style.left = `calc(${pctLeft}% + 3px)`;
-        block.style.width = `calc(${pctWidth}% - 6px)`;
+        if (allFields) {
+          const c1 = hexToRgba(color, isDark ? 0.34 : 0.18);
+          const c2 = hexToRgba(color, isDark ? 0.22 : 0.08);
+          block.style.background = `repeating-linear-gradient(-45deg, ${c1}, ${c1} 10px, ${c2} 10px, ${c2} 20px)`;
+          block.style.borderColor = hexToRgba(color, isDark ? 0.72 : 0.55);
+          block.style.color = isDark ? '#f5f5f7' : darkenColorText(color);
+        } else {
+          block.style.background = hexToRgba(color, isDark ? 0.28 : 0.14);
+          block.style.borderColor = hexToRgba(color, isDark ? 0.45 : 0.25);
+          block.style.color = isDark ? '#f5f5f7' : darkenColorText(color);
+          const pctWidth = 100 / layoutInfo.totalCols;
+          const pctLeft = layoutInfo.col * pctWidth;
+          block.style.left = `calc(${pctLeft}% + 3px)`;
+          block.style.width = `calc(${pctWidth}% - 6px)`;
+        }
 
         const endMin = ev.startMin + ev.durationMin;
         const timeRange = `${minToTime(ev.startMin)}–${minToTime(endMin)}`;
         const metaParts = [ev.category, ev.round].filter(Boolean);
         const metaStr = metaParts.join(' · ');
 
-        if (height < 34) {
+        if (allFields) {
+          if (height < 34) {
+            block.innerHTML = `
+              <span class="event-time">${timeRange}</span>
+              <span class="event-title">${escapeHtml(ev.title || '(Χωρίς τίτλο)')}</span>
+              <span class="event-all-fields-pill">⛔ Όλα τα τμήματα</span>
+            `;
+          } else {
+            block.innerHTML = `
+              <div class="event-all-fields-header">
+                <span class="event-time">${timeRange} <span style="opacity:0.75">(${ev.durationMin}λ)</span></span>
+                <span class="event-all-fields-pill">⛔ Όλα τα τμήματα · Χωρίς αγωνίσματα</span>
+              </div>
+              <div class="event-title" style="font-size:13px">${escapeHtml(ev.title || '(Χωρίς τίτλο)')}</div>
+              ${(metaStr || ev.notes) && height >= 54 ? `<div class="event-meta">${escapeHtml([metaStr, ev.notes].filter(Boolean).join(' · '))}</div>` : ''}
+            `;
+          }
+        } else if (height < 34) {
           block.innerHTML = `
             <span class="event-time">${minToTime(ev.startMin)}</span>
             <span class="event-title">${escapeHtml(ev.title || '(Χωρίς τίτλο)')}</span>
@@ -3446,10 +3604,11 @@
           openPopover(ev.id, freshEl, false);
           return;
         }
+        const allFields = isAllFieldsEvent(ev);
         const startX = e.clientX;
         const startY = e.clientY;
         const origStartMin = ev.startMin;
-        const origFieldId = ev.fieldId;
+        const origFieldId = allFields ? ALL_FIELDS_ID : ev.fieldId;
         const blockRect = blockEl.getBoundingClientRect();
         const offsetYInBlock = e.clientY - blockRect.top;
 
@@ -3466,6 +3625,28 @@
             moved = true;
             closePopover();
             blockEl.classList.add('dragging');
+          }
+
+          if (allFields) {
+            const containerRect = els.fieldColumns.getBoundingClientRect();
+            const relY = me.clientY - containerRect.top - offsetYInBlock;
+            currentStartMin = clampStartMin(snapMin(pxToMin(relY)), ev.durationMin);
+            blockEl.style.top = minToPx(currentStartMin) + 'px';
+
+            const timeEl = blockEl.querySelector('.event-time');
+            if (timeEl) {
+              const endStr = minToTime(currentStartMin + ev.durationMin);
+              timeEl.textContent = blockEl.classList.contains('is-compact')
+                ? `${minToTime(currentStartMin)}–${endStr}`
+                : `${minToTime(currentStartMin)}–${endStr} (${ev.durationMin}λ)`;
+            }
+
+            showDragTooltip(
+              me.clientX,
+              me.clientY,
+              `${minToTime(currentStartMin)} – ${minToTime(currentStartMin + ev.durationMin)} · Όλα τα τμήματα`
+            );
+            return;
           }
 
           // Detect which field column pointer is over
@@ -3552,7 +3733,8 @@
         const origDuration = ev.durationMin;
         const origEndMin = origStartMin + origDuration;
         const minDuration = Math.max(5, state.snapMinutes);
-        const col = blockEl.closest('.field-column');
+        const col = blockEl.closest('.field-column') || els.fieldColumns;
+        const allFields = isAllFieldsEvent(ev);
         let newStart = origStartMin;
         let newDuration = origDuration;
 
@@ -3597,11 +3779,12 @@
           blockEl.classList.remove('dragging');
 
           if (newStart !== origStartMin || newDuration !== origDuration) {
+            const effFieldId = allFields ? ALL_FIELDS_ID : ev.fieldId;
             commitMoveOrResizeWithConflictCheck(ev, {
-              origFieldId: ev.fieldId,
+              origFieldId: effFieldId,
               origStartMin,
               origDurationMin: origDuration,
-              newFieldId: ev.fieldId,
+              newFieldId: effFieldId,
               newStartMin: newStart,
               newDurationMin: newDuration,
               source: edge === 'bottom' ? 'resize-bottom' : 'resize-top',
@@ -3694,19 +3877,63 @@
 
       function createEvent(props, openEditor = false) {
         if (!canEdit()) return null;
-        snapshotForUndo();
+        const allFields = Boolean(props.allFields || props.fieldId === ALL_FIELDS_ID);
+        const dayId = props.dayId || state.activeDayId;
+        const startMin = props.startMin ?? (state.startHour * 60 + 60);
+        const durationMin = props.durationMin || 30;
+
+        // Regular event cannot be created during a full-width blocking event (e.g. Opening Ceremony / Break)
+        if (!allFields) {
+          const blockingHits = getBlockingOverlaps(dayId, startMin, durationMin);
+          if (blockingHits.length) {
+            const blk = blockingHits[0];
+            showToast(`⛔ Στις ${minToTime(blk.startMin)}–${minToTime(blk.startMin + blk.durationMin)} υπάρχει «${blk.title || 'Γενικό γεγονός'}» — δεν επιτρέπονται αγωνίσματα`);
+            return null;
+          }
+        }
+
         const ev = {
           id: uid(),
-          dayId: props.dayId || state.activeDayId,
-          fieldId: props.fieldId || state.fields[0].id,
+          dayId,
+          fieldId: allFields ? ALL_FIELDS_ID : (props.fieldId || state.fields[0].id),
+          allFields,
           title: props.title || '',
           category: props.category || '',
           round: props.round || '',
-          startMin: props.startMin ?? (state.startHour * 60 + 60),
-          durationMin: props.durationMin || 30,
-          color: props.color || '',
+          startMin,
+          durationMin,
+          color: props.color || (allFields ? '#FF9500' : ''),
           notes: props.notes || '',
         };
+
+        // If creating a full-width blocking event over existing events, prompt to shift them out of the way
+        if (allFields) {
+          const overlapping = state.events
+            .filter(o =>
+              o.dayId === dayId &&
+              startMin < (o.startMin + o.durationMin) &&
+              (startMin + durationMin) > o.startMin
+            )
+            .sort((a, b) => a.startMin - b.startMin);
+
+          if (overlapping.length > 0) {
+            state.events.push(ev);
+            commitMoveOrResizeWithConflictCheck(ev, {
+              origFieldId: ALL_FIELDS_ID,
+              origStartMin: startMin,
+              origDurationMin: durationMin,
+              newFieldId: ALL_FIELDS_ID,
+              newStartMin: startMin,
+              newDurationMin: durationMin,
+              source: 'create-block',
+              isNewEvent: true,
+              openEditorAfter: openEditor,
+            });
+            return ev;
+          }
+        }
+
+        snapshotForUndo();
         state.events.push(ev);
         selectedEventId = ev.id;
         saveState(true);
@@ -3736,9 +3963,20 @@
         if (!canEdit()) return;
         const orig = state.events.find(e => e.id === id);
         if (!orig) return;
-        const nextStart = clampStartMin(orig.startMin + orig.durationMin + 5, orig.durationMin);
+        const allFields = isAllFieldsEvent(orig);
+        let nextStart = clampStartMin(orig.startMin + orig.durationMin + 5, orig.durationMin);
+        if (!allFields) {
+          const safeStart = findNextUnblockedStart(orig.dayId, nextStart, orig.durationMin);
+          if (safeStart === null) {
+            showToast('Δεν υπάρχει διαθέσιμο ελεύθερο διάστημα στην ημέρα');
+            return;
+          }
+          nextStart = safeStart;
+        }
         createEvent({
           ...orig,
+          allFields,
+          fieldId: allFields ? ALL_FIELDS_ID : orig.fieldId,
           startMin: nextStart,
         }, true);
         showToast('Δημιουργήθηκε αντίγραφο');
@@ -3777,7 +4015,7 @@
       function removeField(fieldId) {
         if (!canEdit() || state.fields.length <= 1) return;
         const field = state.fields.find(f => f.id === fieldId);
-        const affected = state.events.filter(e => e.fieldId === fieldId);
+        const affected = state.events.filter(e => !isAllFieldsEvent(e) && e.fieldId === fieldId);
         if (affected.length) {
           const ok = confirm(`Το πεδίο "${field.name}" έχει ${affected.length} αγωνίσματα. Θέλετε να μεταφερθούν στο 1ο πεδίο και να διαγραφεί το πεδίο;`);
           if (!ok) return;
@@ -3839,13 +4077,14 @@
 
         // Populate selects
         els.popDay.innerHTML = state.days.map(d => `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join('');
-        els.popField.innerHTML = state.fields.map(f => `<option value="${f.id}">${escapeHtml(f.name)}</option>`).join('');
+        els.popField.innerHTML = state.fields.map(f => `<option value="${f.id}">${escapeHtml(f.name)}</option>`).join('') +
+          `<option value="${ALL_FIELDS_ID}">⛔ Όλα τα τμήματα (Χωρίς αγωνίσματα)</option>`;
 
         els.popTitle.value = ev.title;
         els.popCategory.value = ev.category || '';
         els.popRound.value = ev.round || '';
         els.popDay.value = ev.dayId;
-        els.popField.value = ev.fieldId;
+        els.popField.value = isAllFieldsEvent(ev) ? ALL_FIELDS_ID : ev.fieldId;
         els.popStart.value = minToTime(ev.startMin);
         els.popDuration.value = ev.durationMin;
         els.popNotes.value = ev.notes || '';
@@ -3961,7 +4200,8 @@
         const ev = state.events.find(e => e.id === popoverEventId);
         if (!ev) return;
 
-        const origFieldId = ev.fieldId;
+        const origFieldId = isAllFieldsEvent(ev) ? ALL_FIELDS_ID : ev.fieldId;
+        const origDayId = ev.dayId;
         const origStartMin = ev.startMin;
         const origDurationMin = ev.durationMin;
 
@@ -3979,14 +4219,17 @@
 
         if (ev.dayId !== state.activeDayId) {
           state.activeDayId = ev.dayId;
+          saveLocalPrefs();
         }
 
-        const timeOrFieldChanged = nextFieldId !== origFieldId || nextStart !== origStartMin || nextDuration !== origDurationMin;
+        const timeOrFieldChanged = nextDayId !== origDayId || nextFieldId !== origFieldId || nextStart !== origStartMin || nextDuration !== origDurationMin;
         if (checkConflict && timeOrFieldChanged) {
           commitMoveOrResizeWithConflictCheck(ev, {
+            origDayId,
             origFieldId,
             origStartMin,
             origDurationMin,
+            newDayId: nextDayId,
             newFieldId: nextFieldId,
             newStartMin: nextStart,
             newDurationMin: nextDuration,
@@ -3997,6 +4240,7 @@
 
         if (recordUndo) snapshotForUndo();
         ev.fieldId = nextFieldId;
+        ev.allFields = nextFieldId === ALL_FIELDS_ID;
         ev.durationMin = nextDuration;
         ev.startMin = nextStart;
         saveState();
@@ -4024,14 +4268,16 @@
       function computeDominoPlan(movedEv, newFieldId, newStartMin, newDurationMin, firstConflictStart) {
         const newEnd = newStartMin + newDurationMin;
         const candidates = state.events
-          .filter(o => o.id !== movedEv.id && o.dayId === movedEv.dayId && o.fieldId === newFieldId && o.startMin >= firstConflictStart)
+          .filter(o => o.id !== movedEv.id && o.dayId === movedEv.dayId && !isAllFieldsEvent(o) && o.fieldId === newFieldId && o.startMin >= firstConflictStart)
           .sort((a, b) => a.startMin - b.startMin);
 
         const moves = [];
         let cursorEnd = newEnd;
         for (const o of candidates) {
           if (o.startMin < cursorEnd) {
-            const shiftedStart = Math.min(24 * 60 - o.durationMin, cursorEnd);
+            let shiftedStart = Math.min(24 * 60 - o.durationMin, cursorEnd);
+            const safeStart = findNextUnblockedStart(movedEv.dayId, shiftedStart, o.durationMin, o.id);
+            if (safeStart !== null) shiftedStart = safeStart;
             moves.push({ id: o.id, newStart: shiftedStart });
             cursorEnd = shiftedStart + o.durationMin;
           } else {
@@ -4041,21 +4287,136 @@
         return moves;
       }
 
+      function computeDominoAllFieldsPlan(blockEv, newStartMin, newDurationMin) {
+        const newEnd = newStartMin + newDurationMin;
+        const moves = [];
+        const fieldIds = new Set(
+          state.events
+            .filter(o => o.id !== blockEv.id && o.dayId === blockEv.dayId)
+            .map(o => isAllFieldsEvent(o) ? ALL_FIELDS_ID : o.fieldId)
+        );
+        fieldIds.forEach(fid => {
+          const candidates = state.events
+            .filter(o =>
+              o.id !== blockEv.id &&
+              o.dayId === blockEv.dayId &&
+              (isAllFieldsEvent(o) ? ALL_FIELDS_ID : o.fieldId) === fid &&
+              (o.startMin + o.durationMin) > newStartMin
+            )
+            .sort((a, b) => a.startMin - b.startMin);
+
+          let cursorEnd = newEnd;
+          for (const o of candidates) {
+            if (o.startMin < cursorEnd) {
+              const shiftedStart = Math.min(24 * 60 - o.durationMin, cursorEnd);
+              moves.push({ id: o.id, newStart: shiftedStart });
+              cursorEnd = shiftedStart + o.durationMin;
+            } else {
+              break;
+            }
+          }
+        });
+        return moves;
+      }
+
       function commitMoveOrResizeWithConflictCheck(ev, ctx) {
         if (!canEdit()) return;
         const { origFieldId, origStartMin, origDurationMin, newFieldId, newStartMin, newDurationMin, source } = ctx;
+        const origDayId = ctx.origDayId || ev.dayId;
+        const newDayId = ctx.newDayId || ev.dayId;
         const origEnd = origStartMin + origDurationMin;
         const newEnd = newStartMin + newDurationMin;
+        const targetIsAllFields = newFieldId === ALL_FIELDS_ID;
 
+        // 1. Regular event hitting an All-Fields Blocking Event (Opening Ceremony / Break) — ALWAYS forbidden
+        if (!targetIsAllFields) {
+          const blockingHits = getBlockingOverlaps(newDayId, newStartMin, newDurationMin, ev.id);
+          if (blockingHits.length > 0) {
+            const firstBlk = blockingHits[0];
+            const lastBlk = blockingHits[blockingHits.length - 1];
+            const afterStart = findNextUnblockedStart(newDayId, lastBlk.startMin + lastBlk.durationMin, newDurationMin, ev.id);
+            let beforeStart = firstBlk.startMin - newDurationMin;
+            if (beforeStart < state.startHour * 60 || getBlockingOverlaps(newDayId, beforeStart, newDurationMin, ev.id).length > 0) {
+              beforeStart = null;
+            }
+
+            pendingConflict = {
+              kind: 'hit-block',
+              ev,
+              ctx: { ...ctx, origDayId, newDayId },
+              overlapping: blockingHits,
+              afterStart,
+              beforeStart,
+            };
+
+            ev.dayId = newDayId;
+            ev.fieldId = newFieldId;
+            ev.allFields = false;
+            ev.startMin = newStartMin;
+            ev.durationMin = newDurationMin;
+            selectedEventId = ev.id;
+            renderAll();
+            openConflictModal(pendingConflict);
+            return;
+          }
+        }
+
+        // 2. All-Fields Blocking Event overlapping ANY existing event across ANY field — ALWAYS resolve (no overlap allowed)
+        if (targetIsAllFields) {
+          const overlapping = state.events
+            .filter(o =>
+              o.id !== ev.id &&
+              o.dayId === newDayId &&
+              newStartMin < (o.startMin + o.durationMin) &&
+              newEnd > o.startMin
+            )
+            .sort((a, b) => a.startMin - b.startMin);
+
+          if (overlapping.length > 0) {
+            const firstConflict = overlapping[0];
+            const minPush = newEnd - firstConflict.startMin;
+            const shiftDelta = (!ctx.isNewEvent && origFieldId === ALL_FIELDS_ID && newEnd > origEnd && firstConflict.startMin >= origEnd)
+              ? Math.max(minPush, newEnd - origEnd)
+              : minPush;
+            const allFieldsSubsequent = state.events
+              .filter(o => o.id !== ev.id && o.dayId === newDayId && (o.startMin + o.durationMin) > newStartMin && o.startMin >= firstConflict.startMin)
+              .sort((a, b) => a.startMin - b.startMin);
+            const dominoAllMoves = computeDominoAllFieldsPlan(ev, newStartMin, newDurationMin);
+
+            pendingConflict = {
+              kind: 'block-moved',
+              ev,
+              ctx: { ...ctx, origDayId, newDayId },
+              overlapping,
+              firstConflict,
+              shiftDelta,
+              allFieldsSubsequent,
+              dominoAllMoves,
+            };
+
+            ev.dayId = newDayId;
+            ev.fieldId = ALL_FIELDS_ID;
+            ev.allFields = true;
+            ev.startMin = newStartMin;
+            ev.durationMin = newDurationMin;
+            selectedEventId = ev.id;
+            renderAll();
+            openConflictModal(pendingConflict);
+            return;
+          }
+        }
+
+        // 3. Regular event overlapping regular events in the same field
         const movedDown = (newFieldId === origFieldId) && (newStartMin > origStartMin || newEnd > origEnd);
         const movedToOtherField = newFieldId !== origFieldId;
-        const shouldCheck = (state.askOnConflict !== false) && (movedDown || movedToOtherField);
+        const shouldCheck = !targetIsAllFields && (state.askOnConflict !== false) && (movedDown || movedToOtherField);
 
         if (shouldCheck) {
           const overlapping = state.events
             .filter(o =>
               o.id !== ev.id &&
-              o.dayId === ev.dayId &&
+              o.dayId === newDayId &&
+              !isAllFieldsEvent(o) &&
               o.fieldId === newFieldId &&
               newStartMin < (o.startMin + o.durationMin) &&
               newEnd > o.startMin
@@ -4064,11 +4425,11 @@
 
           if (overlapping.length > 0) {
             const firstConflict = overlapping[0];
-            // Check if firstConflict was immediately after ev (no other event fully between origEnd and firstConflict.startMin)
             const hasIntervening = newFieldId === origFieldId && state.events.some(o =>
               o.id !== ev.id &&
               o.id !== firstConflict.id &&
-              o.dayId === ev.dayId &&
+              o.dayId === newDayId &&
+              !isAllFieldsEvent(o) &&
               o.fieldId === newFieldId &&
               o.startMin >= origEnd &&
               (o.startMin + o.durationMin) <= firstConflict.startMin
@@ -4079,22 +4440,20 @@
               ? Math.max(minPush, newEnd - origEnd)
               : minPush;
 
-            // Events in same field at or after firstConflict
             const sameFieldSubsequent = state.events
-              .filter(o => o.id !== ev.id && o.dayId === ev.dayId && o.fieldId === newFieldId && o.startMin >= firstConflict.startMin)
+              .filter(o => o.id !== ev.id && o.dayId === newDayId && !isAllFieldsEvent(o) && o.fieldId === newFieldId && o.startMin >= firstConflict.startMin)
               .sort((a, b) => a.startMin - b.startMin);
 
-            // Domino-only moves
             const dominoMoves = computeDominoPlan(ev, newFieldId, newStartMin, newDurationMin, firstConflict.startMin);
 
-            // All fields on the same day at or after firstConflict
             const allFieldsSubsequent = state.events
-              .filter(o => o.id !== ev.id && o.dayId === ev.dayId && o.startMin >= firstConflict.startMin)
+              .filter(o => o.id !== ev.id && o.dayId === newDayId && o.startMin >= firstConflict.startMin)
               .sort((a, b) => a.startMin - b.startMin);
 
             pendingConflict = {
+              kind: 'regular',
               ev,
-              ctx,
+              ctx: { ...ctx, origDayId, newDayId },
               overlapping,
               firstConflict,
               shiftDelta,
@@ -4103,8 +4462,9 @@
               allFieldsSubsequent,
             };
 
-            // Temporarily display moved position visually behind the dialog
+            ev.dayId = newDayId;
             ev.fieldId = newFieldId;
+            ev.allFields = false;
             ev.startMin = newStartMin;
             ev.durationMin = newDurationMin;
             selectedEventId = ev.id;
@@ -4116,16 +4476,24 @@
 
         // No conflict (or conflict prompt disabled): commit directly
         snapshotForUndo();
+        ev.dayId = newDayId;
         ev.fieldId = newFieldId;
+        ev.allFields = targetIsAllFields;
         ev.startMin = newStartMin;
         ev.durationMin = newDurationMin;
         selectedEventId = ev.id;
-        saveState();
+        saveState(true);
         renderAll();
       }
 
       function restorePendingConflictOrigin(pc) {
+        if (pc.ctx.isNewEvent) {
+          state.events = state.events.filter(e => e.id !== pc.ev.id);
+          return;
+        }
+        pc.ev.dayId = pc.ctx.origDayId || pc.ev.dayId;
         pc.ev.fieldId = pc.ctx.origFieldId;
+        pc.ev.allFields = pc.ctx.origFieldId === ALL_FIELDS_ID;
         pc.ev.startMin = pc.ctx.origStartMin;
         pc.ev.durationMin = pc.ctx.origDurationMin;
       }
@@ -4141,39 +4509,69 @@
 
         if (mode === 'cancel') {
           if (popoverEventId === pc.ev.id) {
-            els.popField.value = pc.ev.fieldId;
-            els.popStart.value = minToTime(pc.ev.startMin);
-            els.popDuration.value = pc.ev.durationMin;
-            updatePopEndPreview();
+            if (pc.ctx.isNewEvent) {
+              closePopover();
+            } else {
+              els.popDay.value = pc.ev.dayId;
+              els.popField.value = isAllFieldsEvent(pc.ev) ? ALL_FIELDS_ID : pc.ev.fieldId;
+              els.popStart.value = minToTime(pc.ev.startMin);
+              els.popDuration.value = pc.ev.durationMin;
+              updatePopEndPreview();
+            }
           }
           renderAll();
-          showToast('Ακυρώθηκε η μετακίνηση');
+          showToast(pc.ctx.isNewEvent ? 'Ακυρώθηκε η δημιουργία' : 'Ακυρώθηκε η μετακίνηση');
           return;
         }
 
         snapshotForUndo();
+        if (pc.ctx.isNewEvent) {
+          state.events.push(pc.ev);
+        }
+
+        const newDayId = pc.ctx.newDayId || pc.ev.dayId;
+        pc.ev.dayId = newDayId;
         pc.ev.fieldId = pc.ctx.newFieldId;
+        pc.ev.allFields = pc.ctx.newFieldId === ALL_FIELDS_ID;
         pc.ev.startMin = pc.ctx.newStartMin;
         pc.ev.durationMin = pc.ctx.newDurationMin;
 
-        if (mode === 'proportional-field') {
+        if (mode === 'place-after-block' && pc.afterStart !== null) {
+          pc.ev.startMin = pc.afterStart;
+          const domino = computeDominoPlan(pc.ev, pc.ev.fieldId, pc.ev.startMin, pc.ev.durationMin, pc.ev.startMin);
+          const map = new Map(domino.map(m => [m.id, m.newStart]));
+          state.events.forEach(o => { if (map.has(o.id)) o.startMin = map.get(o.id); });
+          ensureEndHourFits(state.events.filter(e => e.dayId === newDayId));
+          showToast(`Τοποθετήθηκε μετά το κενό (${minToTime(pc.ev.startMin)})`);
+        } else if (mode === 'place-before-block' && pc.beforeStart !== null) {
+          pc.ev.startMin = pc.beforeStart;
+          showToast(`Τοποθετήθηκε πριν το κενό (${minToTime(pc.ev.startMin)})`);
+        } else if (mode === 'domino-all') {
+          const map = new Map(pc.dominoAllMoves.map(m => [m.id, m.newStart]));
+          state.events.forEach(o => { if (map.has(o.id)) o.startMin = map.get(o.id); });
+          ensureEndHourFits(state.events.filter(e => e.dayId === newDayId));
+          showToast(`Μετατοπίστηκαν ${pc.dominoAllMoves.length} συγκρουόμενα αγωνίσματα`);
+        } else if (mode === 'proportional-field') {
           pc.sameFieldSubsequent.forEach(o => {
-            o.startMin = Math.min(24 * 60 - o.durationMin, o.startMin + pc.shiftDelta);
+            let nextS = Math.min(24 * 60 - o.durationMin, o.startMin + pc.shiftDelta);
+            const safeS = findNextUnblockedStart(newDayId, nextS, o.durationMin, o.id);
+            if (safeS !== null) nextS = safeS;
+            o.startMin = nextS;
           });
-          ensureEndHourFits(state.events.filter(e => e.dayId === pc.ev.dayId));
+          ensureEndHourFits(state.events.filter(e => e.dayId === newDayId));
           showToast(`Μεταφέρθηκαν ${pc.sameFieldSubsequent.length} αγωνίσματα κατά +${pc.shiftDelta} λεπτά`);
         } else if (mode === 'domino-field') {
           const map = new Map(pc.dominoMoves.map(m => [m.id, m.newStart]));
           state.events.forEach(o => {
             if (map.has(o.id)) o.startMin = map.get(o.id);
           });
-          ensureEndHourFits(state.events.filter(e => e.dayId === pc.ev.dayId));
+          ensureEndHourFits(state.events.filter(e => e.dayId === newDayId));
           showToast(`Ωθήθηκαν ${pc.dominoMoves.length} συγκρουόμενα αγωνίσματα`);
         } else if (mode === 'proportional-all') {
           pc.allFieldsSubsequent.forEach(o => {
             o.startMin = Math.min(24 * 60 - o.durationMin, o.startMin + pc.shiftDelta);
           });
-          ensureEndHourFits(state.events.filter(e => e.dayId === pc.ev.dayId));
+          ensureEndHourFits(state.events.filter(e => e.dayId === newDayId));
           showToast(`Μεταφέρθηκαν ${pc.allFieldsSubsequent.length} αγωνίσματα σε όλα τα πεδία (+${pc.shiftDelta}λ)`);
         } else if (mode === 'keep-overlap') {
           showToast('Διατηρήθηκε με επικάλυψη');
@@ -4182,26 +4580,127 @@
         selectedEventId = pc.ev.id;
         saveState(true);
         renderAll();
+
+        if (pc.ctx.openEditorAfter) {
+          const blockEl = els.fieldColumns.querySelector(`.event-block[data-event-id="${pc.ev.id}"]`);
+          openPopover(pc.ev.id, blockEl, true);
+        }
       }
 
       function openConflictModal(pc) {
-        const field = state.fields.find(f => f.id === pc.ctx.newFieldId);
+        const titleEl = document.getElementById('conflictTitle');
+        const descEl = document.getElementById('conflictDesc');
+        const listEl = document.getElementById('conflictList');
+        const actionsEl = document.getElementById('conflictActions');
+        actionsEl.innerHTML = '';
+
         const evName = pc.ev.title || '(Χωρίς τίτλο)';
         const evRange = `${minToTime(pc.ctx.newStartMin)}–${minToTime(pc.ctx.newStartMin + pc.ctx.newDurationMin)}`;
 
-        document.getElementById('conflictDesc').innerHTML =
-          `Το αγώνισμα <strong>${escapeHtml(evName)}</strong> (${evRange}) στο πεδίο <strong>${escapeHtml(field ? field.name : '')}</strong> συμπίπτει με ${pc.overlapping.length === 1 ? 'άλλο αγώνισμα' : `${pc.overlapping.length} αγωνίσματα`}:`;
-
-        const listEl = document.getElementById('conflictList');
         listEl.innerHTML = pc.overlapping.map(o => `
           <div class="conflict-list-item">
-            <strong>${escapeHtml(o.title || '(Χωρίς τίτλο)')}${o.category ? ` · ${escapeHtml(o.category)}` : ''}</strong>
+            <strong>${isAllFieldsEvent(o) ? '⛔ ' : ''}${escapeHtml(o.title || '(Χωρίς τίτλο)')}${o.category ? ` · ${escapeHtml(o.category)}` : ''}</strong>
             <span>${minToTime(o.startMin)} – ${minToTime(o.startMin + o.durationMin)}</span>
           </div>
         `).join('');
 
-        const actionsEl = document.getElementById('conflictActions');
-        actionsEl.innerHTML = '';
+        // Mode A: Regular event tried to enter a full-width blocking event (Opening Ceremony / Break)
+        if (pc.kind === 'hit-block') {
+          titleEl.textContent = 'Απαγορευμένο διάστημα (Όλα τα τμήματα)';
+          descEl.innerHTML =
+            `Το αγώνισμα <strong>${escapeHtml(evName)}</strong> (${evRange}) συμπίπτει με γενικό γεγονός όπου <strong>δεν πραγματοποιείται κανένα αγώνισμα</strong>:`;
+
+          if (pc.afterStart !== null) {
+            const btnAfter = document.createElement('button');
+            btnAfter.className = 'btn btn-primary conflict-btn';
+            btnAfter.innerHTML = `
+              <div class="conflict-btn-main">
+                <span class="conflict-btn-title">Μεταφορά αμέσως μετά (${minToTime(pc.afterStart)} – ${minToTime(pc.afterStart + pc.ctx.newDurationMin)})</span>
+                <span class="conflict-btn-sub">Τοποθετεί το αγώνισμα αμέσως μετά τη λήξη του διαλείμματος/τελετής</span>
+              </div>
+              <span>↓</span>
+            `;
+            btnAfter.addEventListener('click', () => applyConflictResolution('place-after-block'));
+            actionsEl.appendChild(btnAfter);
+          }
+
+          if (pc.beforeStart !== null) {
+            const btnBefore = document.createElement('button');
+            btnBefore.className = 'btn conflict-btn';
+            btnBefore.innerHTML = `
+              <div class="conflict-btn-main">
+                <span class="conflict-btn-title">Μεταφορά αμέσως πριν (${minToTime(pc.beforeStart)} – ${minToTime(pc.beforeStart + pc.ctx.newDurationMin)})</span>
+                <span class="conflict-btn-sub">Τοποθετεί το αγώνισμα πριν ξεκινήσει το διάλειμμα/τελετή</span>
+              </div>
+              <span>↑</span>
+            `;
+            btnBefore.addEventListener('click', () => applyConflictResolution('place-before-block'));
+            actionsEl.appendChild(btnBefore);
+          }
+
+          const btnCancel = document.createElement('button');
+          btnCancel.className = 'btn btn-danger';
+          btnCancel.style.width = '100%';
+          btnCancel.style.height = '34px';
+          btnCancel.style.marginTop = '4px';
+          btnCancel.textContent = 'Ακύρωση μετακίνησης';
+          btnCancel.addEventListener('click', () => applyConflictResolution('cancel'));
+          actionsEl.appendChild(btnCancel);
+
+          document.getElementById('conflictModal').classList.add('open');
+          return;
+        }
+
+        // Mode B: All-fields blocking event created/moved over existing events
+        if (pc.kind === 'block-moved') {
+          titleEl.textContent = 'Γενικό γεγονός — Απομάκρυνση αγωνισμάτων';
+          descEl.innerHTML =
+            `Το <strong>${escapeHtml(evName)}</strong> (${evRange}) επεκτείνεται σε <strong>όλα τα τμήματα</strong> (χωρίς αγωνίσματα) και συμπίπτει με ${pc.overlapping.length === 1 ? '1 αγώνισμα' : `${pc.overlapping.length} αγωνίσματα`}:`;
+
+          const btnAllFields = document.createElement('button');
+          btnAllFields.className = 'btn btn-primary conflict-btn';
+          btnAllFields.innerHTML = `
+            <div class="conflict-btn-main">
+              <span class="conflict-btn-title">Μεταφορά όλου του προγράμματος (+${pc.shiftDelta} λεπτά · όλα τα πεδία)</span>
+              <span class="conflict-btn-sub">Μετακινεί ${pc.allFieldsSubsequent.length} ${pc.allFieldsSubsequent.length === 1 ? 'αγώνισμα' : 'αγωνίσματα'} διατηρώντας τις σχετικές ώρες τους</span>
+            </div>
+            <span>⇊</span>
+          `;
+          btnAllFields.addEventListener('click', () => applyConflictResolution('proportional-all'));
+          actionsEl.appendChild(btnAllFields);
+
+          if (pc.dominoAllMoves && pc.dominoAllMoves.length > 0) {
+            const btnDominoAll = document.createElement('button');
+            btnDominoAll.className = 'btn conflict-btn';
+            btnDominoAll.innerHTML = `
+              <div class="conflict-btn-main">
+                <span class="conflict-btn-title">Αλυσιδωτή ώθηση μόνο όσων συγκρούονται (σε κάθε πεδίο)</span>
+                <span class="conflict-btn-sub">Μετακινεί ${pc.dominoAllMoves.length} ${pc.dominoAllMoves.length === 1 ? 'αγώνισμα' : 'αγωνίσματα'} ακριβώς μετά τις ${minToTime(pc.ctx.newStartMin + pc.ctx.newDurationMin)}</span>
+              </div>
+              <span>⇢</span>
+            `;
+            btnDominoAll.addEventListener('click', () => applyConflictResolution('domino-all'));
+            actionsEl.appendChild(btnDominoAll);
+          }
+
+          const btnCancel = document.createElement('button');
+          btnCancel.className = 'btn btn-danger';
+          btnCancel.style.width = '100%';
+          btnCancel.style.height = '34px';
+          btnCancel.style.marginTop = '4px';
+          btnCancel.textContent = pc.ctx.isNewEvent ? 'Ακύρωση δημιουργίας' : 'Ακύρωση μετακίνησης';
+          btnCancel.addEventListener('click', () => applyConflictResolution('cancel'));
+          actionsEl.appendChild(btnCancel);
+
+          document.getElementById('conflictModal').classList.add('open');
+          return;
+        }
+
+        // Mode C: Standard regular-vs-regular conflict in same field
+        const field = state.fields.find(f => f.id === pc.ctx.newFieldId);
+        titleEl.textContent = 'Εντοπίστηκε σύγκρουση ωραρίου';
+        descEl.innerHTML =
+          `Το αγώνισμα <strong>${escapeHtml(evName)}</strong> (${evRange}) στο πεδίο <strong>${escapeHtml(field ? field.name : '')}</strong> συμπίπτει με ${pc.overlapping.length === 1 ? 'άλλο αγώνισμα' : `${pc.overlapping.length} αγωνίσματα`}:`;
 
         // 1. Primary: Shift all subsequent in same field proportionally
         const btnPropField = document.createElement('button');
@@ -4515,15 +5014,20 @@
               </thead>
               <tbody>`;
             evs.forEach(ev => {
-              const field = state.fields.find(f => f.id === ev.fieldId);
-              const fColor = field ? field.color : '#007AFF';
+              const allFields = isAllFieldsEvent(ev);
+              const field = allFields ? null : state.fields.find(f => f.id === ev.fieldId);
+              const fColor = allFields ? getEventColor(ev) : (field ? field.color : '#007AFF');
               const catRound = [ev.category, ev.round].filter(Boolean).join(' · ');
-              html += `<tr>
+              const fieldBadge = allFields
+                ? `<span class="badge-field" style="background:${hexToRgba(fColor, 0.2)};color:${fColor}">⛔ Όλα τα τμήματα</span>`
+                : `<span class="badge-field" style="background:${hexToRgba(fColor, 0.14)};color:${fColor}">● ${escapeHtml(field ? field.name : '')}</span>`;
+              const rowStyle = allFields ? ` class="timetable-row-all-fields" style="background:${hexToRgba(fColor, 0.08)}"` : '';
+              html += `<tr${rowStyle}>
                 <td style="font-weight:600;font-variant-numeric:tabular-nums">${minToTime(ev.startMin)} – ${minToTime(ev.startMin + ev.durationMin)}</td>
                 <td style="color:var(--text-secondary)">${ev.durationMin}λ</td>
                 <td style="font-weight:600">${escapeHtml(ev.title || '(Χωρίς τίτλο)')}</td>
                 <td>${escapeHtml(catRound)}</td>
-                <td><span class="badge-field" style="background:${hexToRgba(fColor, 0.14)};color:${fColor}">● ${escapeHtml(field ? field.name : '')}</span></td>
+                <td>${fieldBadge}</td>
                 <td style="color:var(--text-secondary)">${escapeHtml(ev.notes || '')}</td>
               </tr>`;
             });
@@ -4545,14 +5049,15 @@
             .filter(e => e.dayId === day.id)
             .sort((a, b) => a.startMin - b.startMin);
           evs.forEach(ev => {
-            const field = state.fields.find(f => f.id === ev.fieldId);
+            const allFields = isAllFieldsEvent(ev);
+            const field = allFields ? null : state.fields.find(f => f.id === ev.fieldId);
             rows.push([
               day.name,
               day.date || '',
               minToTime(ev.startMin),
               minToTime(ev.startMin + ev.durationMin),
               String(ev.durationMin),
-              field ? field.name : '',
+              allFields ? 'Όλα τα τμήματα (Χωρίς αγωνίσματα)' : (field ? field.name : ''),
               ev.title || '',
               ev.category || '',
               ev.round || '',
@@ -4658,11 +5163,16 @@
       document.getElementById('btnNewEvent').addEventListener('click', () => {
         const visible = state.fields.filter(f => f.visible !== false);
         const fieldId = visible.length ? visible[0].id : state.fields[0].id;
+        const safeStart = findNextUnblockedStart(state.activeDayId, state.startHour * 60 + 60, 30);
+        if (safeStart === null) {
+          showToast('Δεν υπάρχει διαθέσιμο ελεύθερο διάστημα στην ημέρα');
+          return;
+        }
         createEvent({
           dayId: state.activeDayId,
           fieldId,
           title: '',
-          startMin: state.startHour * 60 + 60,
+          startMin: safeStart,
           durationMin: 30,
         }, true);
       });
@@ -4672,7 +5182,7 @@
         inp.addEventListener('input', () => applyPopoverFieldChange(false, false));
         inp.addEventListener('focus', () => snapshotForUndo());
       });
-      els.popDay.addEventListener('change', () => applyPopoverFieldChange(true, false));
+      els.popDay.addEventListener('change', () => applyPopoverFieldChange(true, true));
       [els.popField, els.popStart, els.popDuration].forEach(inp => {
         inp.addEventListener('change', () => applyPopoverFieldChange(true, true));
       });
@@ -4920,9 +5430,41 @@
           const ev = state.events.find(x => x.id === selectedEventId);
           if (!ev) return;
           e.preventDefault();
-          snapshotForUndo();
           const delta = (e.key === 'ArrowUp' ? -1 : 1) * (state.snapMinutes || 5);
-          ev.startMin = clampStartMin(ev.startMin + delta, ev.durationMin);
+          let nextStart = clampStartMin(ev.startMin + delta, ev.durationMin);
+          if (isAllFieldsEvent(ev)) {
+            commitMoveOrResizeWithConflictCheck(ev, {
+              origFieldId: ALL_FIELDS_ID,
+              origStartMin: ev.startMin,
+              origDurationMin: ev.durationMin,
+              newFieldId: ALL_FIELDS_ID,
+              newStartMin: nextStart,
+              newDurationMin: ev.durationMin,
+              source: 'keyboard',
+            });
+            return;
+          }
+          // Skip over any full-width blocking event when nudging with arrow keys
+          const hits = getBlockingOverlaps(ev.dayId, nextStart, ev.durationMin, ev.id);
+          if (hits.length) {
+            if (delta > 0) {
+              const jump = findNextUnblockedStart(ev.dayId, hits[hits.length - 1].startMin + hits[hits.length - 1].durationMin, ev.durationMin, ev.id);
+              if (jump === null || jump + ev.durationMin > state.endHour * 60) {
+                showToast(`⛔ Κλειδωμένο διάστημα (${hits[0].title || 'Γενικό γεγονός'})`);
+                return;
+              }
+              nextStart = jump;
+            } else {
+              const jump = hits[0].startMin - ev.durationMin;
+              if (jump < state.startHour * 60 || getBlockingOverlaps(ev.dayId, jump, ev.durationMin, ev.id).length) {
+                showToast(`⛔ Κλειδωμένο διάστημα (${hits[0].title || 'Γενικό γεγονός'})`);
+                return;
+              }
+              nextStart = jump;
+            }
+          }
+          snapshotForUndo();
+          ev.startMin = nextStart;
           saveState();
           renderCalendarGrid();
         }
