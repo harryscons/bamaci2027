@@ -2031,8 +2031,11 @@
           Ζητήστε από έναν <strong>Admin</strong> να σας δώσει πρόσβαση (Viewer, Editor ή Admin).
         </div>
         <div class="auth-actions-row">
-          <button class="btn btn-primary" id="btnSwitchAccount" type="button">Αλλαγή Λογαριασμού</button>
-          <button class="btn" id="btnDeniedSignOut" type="button">Αποσύνδεση</button>
+          <button class="btn btn-primary" id="btnRecheckAccess" type="button">Επανέλεγχος</button>
+          <button class="btn" id="btnSwitchAccount" type="button">Αλλαγή Λογαριασμού</button>
+        </div>
+        <div class="auth-actions-row" style="margin-top:8px">
+          <button class="btn btn-ghost" id="btnDeniedSignOut" type="button">Αποσύνδεση</button>
         </div>
       </div>
 
@@ -2506,9 +2509,31 @@
       let myUserRoleRef = null;
       let connectedRef = null;
       let programListenersAttached = false;
+      let authFlowSeq = 0;
+      let isSigningIn = false;
+      let roleRetryTimer = null;
+      let programRetryTimer = null;
+      let loadingTimeoutTimer = null;
+
+      function normalizeEmail(email) {
+        return String(email || '').replace(/[\s\u200B-\u200D\uFEFF]/g, '').toLowerCase();
+      }
+
+      function getUserEmail(user) {
+        if (!user) return '';
+        const direct = normalizeEmail(user.email);
+        if (direct) return direct;
+        if (Array.isArray(user.providerData)) {
+          for (const p of user.providerData) {
+            const pe = normalizeEmail(p && p.email);
+            if (pe) return pe;
+          }
+        }
+        return '';
+      }
 
       function emailToKey(email) {
-        return String(email || '').trim().toLowerCase().replace(/\./g, ',');
+        return normalizeEmail(email).replace(/\./g, ',');
       }
 
       function isFirebaseConfigured() {
@@ -5578,6 +5603,8 @@
       }
 
       function detachProgramListeners() {
+        clearTimeout(programRetryTimer);
+        programRetryTimer = null;
         if (programRef) {
           programRef.off();
           programRef = null;
@@ -5595,6 +5622,10 @@
       }
 
       function detachAllCloudListeners() {
+        clearTimeout(roleRetryTimer);
+        roleRetryTimer = null;
+        clearTimeout(loadingTimeoutTimer);
+        loadingTimeoutTimer = null;
         if (myUserRoleRef) {
           myUserRoleRef.off();
           myUserRoleRef = null;
@@ -5603,7 +5634,7 @@
         detachProgramListeners();
       }
 
-      function attachProgramListeners() {
+      function attachProgramListeners(retryAttempt = 0) {
         if (!fbDb || programListenersAttached) return;
         programListenersAttached = true;
 
@@ -5656,6 +5687,20 @@
           renderAll();
         }, err => {
           console.error('Program read error:', err);
+          if (currentUser && currentRole && retryAttempt < 3) {
+            setSyncStatus('saving', 'Επανασύνδεση με Firebase...');
+            detachProgramListeners();
+            const delay = 500 * (retryAttempt + 1);
+            programRetryTimer = setTimeout(() => {
+              if (!currentUser || !currentRole) return;
+              currentUser.getIdToken(true)
+                .catch(() => {})
+                .finally(() => {
+                  if (currentUser && currentRole) attachProgramListeners(retryAttempt + 1);
+                });
+            }, delay);
+            return;
+          }
           setSyncStatus('err', 'Σφάλμα πρόσβασης Firebase');
         });
 
@@ -5668,6 +5713,8 @@
           if (document.getElementById('storageModal').classList.contains('open')) {
             renderSavedSlots();
           }
+        }, err => {
+          console.warn('Saved library read error:', err);
         });
       }
 
@@ -5789,29 +5836,134 @@
       }
 
       function signInWithGoogle() {
-        if (!fbAuth) return;
+        if (!fbAuth || isSigningIn) return;
         if (window.location.protocol === 'file:') {
           showAuthOverlay('Login', 'Το Google Login δεν υποστηρίζεται από file://. Ανοίξτε την εφαρμογή από το GitHub Pages link (https://harryscons.github.io/bamaci2027/) ή από τοπικό server (http://localhost).');
           return;
         }
         const errEl = document.getElementById('authLoginError');
         if (errEl) errEl.classList.remove('show');
+
+        isSigningIn = true;
         const provider = new firebase.auth.GoogleAuthProvider();
         provider.setCustomParameters({ prompt: 'select_account' });
-        fbAuth.signInWithPopup(provider).catch(err => {
-          console.error('Google sign-in error:', err);
-          if (err && (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request')) return;
-          showAuthOverlay('Login', `Αποτυχία σύνδεσης: ${err.message || err.code}`);
-        });
+
+        fbAuth.signInWithPopup(provider)
+          .catch(err => {
+            console.error('Google sign-in error:', err);
+            const code = err && err.code ? err.code : '';
+            if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
+            // Automatic redirect fallback when popups are blocked (mobile / Safari / in-app browsers)
+            if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+              fbAuth.signInWithRedirect(provider).catch(redirErr => {
+                console.error('Google redirect fallback error:', redirErr);
+                showAuthOverlay('Login', `Αποτυχία σύνδεσης: ${redirErr.message || redirErr.code}`);
+              });
+              return;
+            }
+            showAuthOverlay('Login', `Αποτυχία σύνδεσης: ${err.message || code}`);
+          })
+          .finally(() => {
+            isSigningIn = false;
+          });
       }
 
-      function signOutUser(reopenPicker = false) {
+      function signOutUser() {
         if (!fbAuth) return;
+        authFlowSeq += 1;
         detachAllCloudListeners();
-        fbAuth.signOut().then(() => {
-          if (reopenPicker) {
-            setTimeout(signInWithGoogle, 150);
+        currentUser = null;
+        currentRole = null;
+        fbAuth.signOut().catch(err => console.error('Sign-out error:', err));
+      }
+
+      function attachUserRoleListener(user, email, seq, retryAttempt = 0) {
+        if (!fbDb || seq !== authFlowSeq) return;
+
+        clearTimeout(roleRetryTimer);
+        roleRetryTimer = null;
+        if (myUserRoleRef) {
+          myUserRoleRef.off();
+          myUserRoleRef = null;
+        }
+
+        // Only show Loading screen if the user is not already verified inside the app
+        if (!currentRole) {
+          showAuthOverlay('Loading');
+          clearTimeout(loadingTimeoutTimer);
+          loadingTimeoutTimer = setTimeout(() => {
+            if (seq === authFlowSeq && !currentRole && document.getElementById('authStateLoading').style.display !== 'none') {
+              showAuthOverlay('Login', 'Η σύνδεση με το Firebase καθυστέρησε. Ελέγξτε τη σύνδεσή σας στο διαδίκτυο και δοκιμάστε ξανά.');
+            }
+          }, 12000);
+        }
+
+        myUserRoleRef = fbDb.ref(`users/${emailToKey(email)}`);
+        myUserRoleRef.on('value', snap => {
+          if (seq !== authFlowSeq) return;
+          clearTimeout(loadingTimeoutTimer);
+          loadingTimeoutTimer = null;
+
+          const data = snap.val();
+          const rawRole = data && data.role ? String(data.role).trim().toLowerCase() : '';
+          const role = ['admin', 'editor', 'viewer'].includes(rawRole) ? rawRole : null;
+
+          if (!role) {
+            detachProgramListeners();
+            detachUsersListener();
+            currentRole = null;
+            const fallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.displayName || email)}&background=ff3b30&color=fff&size=80`;
+            document.getElementById('deniedUserAvatar').src = user.photoURL || fallbackAvatar;
+            document.getElementById('deniedUserName').textContent = user.displayName || 'Χρήστης Google';
+            document.getElementById('deniedUserEmail').textContent = email;
+            applyRoleUI();
+            showAuthOverlay('Denied');
+            return;
           }
+
+          const prevRole = currentRole;
+          currentRole = role;
+          showAuthOverlay(null);
+          applyRoleUI();
+          attachProgramListeners();
+          if (isAdmin()) {
+            attachUsersListener();
+          } else {
+            detachUsersListener();
+          }
+          if (prevRole && prevRole !== role) {
+            showToast(`Τα δικαιώματά σας ενημερώθηκαν σε: ${getRoleLabel(role)}`);
+          }
+        }, err => {
+          if (seq !== authFlowSeq) return;
+          console.error(`Role check error (attempt ${retryAttempt + 1}):`, err);
+
+          // Retry with a forced fresh ID token before ever showing an error (fixes login & 1h token-refresh races)
+          if (retryAttempt < 3) {
+            const backoffMs = [500, 1200, 2500][retryAttempt] || 1500;
+            roleRetryTimer = setTimeout(() => {
+              if (seq !== authFlowSeq || !fbAuth || !fbAuth.currentUser) return;
+              fbAuth.currentUser.getIdToken(true)
+                .catch(() => {})
+                .finally(() => {
+                  if (seq === authFlowSeq) {
+                    attachUserRoleListener(user, email, seq, retryAttempt + 1);
+                  }
+                });
+            }, backoffMs);
+            return;
+          }
+
+          clearTimeout(loadingTimeoutTimer);
+          loadingTimeoutTimer = null;
+
+          // If user is already inside the app, do NOT kick them out on a transient background error
+          if (currentRole) {
+            setSyncStatus('err', 'Προσωρινό σφάλμα σύνδεσης Firebase');
+            return;
+          }
+
+          showAuthOverlay('Login', 'Σφάλμα ελέγχου δικαιωμάτων στο Firebase. Βεβαιωθείτε ότι έχουν δημοσιευτεί τα database-rules.json και δοκιμάστε ξανά.');
         });
       }
 
@@ -5851,7 +6003,31 @@
           return;
         }
 
+        // Keep users signed in across page refreshes
+        fbAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {
+          fbAuth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(() => {});
+        });
+
+        // Handle any signInWithRedirect fallback result cleanly
+        fbAuth.getRedirectResult().catch(err => {
+          console.error('Redirect sign-in error:', err);
+          const code = err && err.code ? err.code : '';
+          if (code && code !== 'auth/popup-closed-by-user') {
+            showAuthOverlay('Login', `Αποτυχία σύνδεσης: ${err.message || code}`);
+          }
+        });
+
         fbAuth.onAuthStateChanged(user => {
+          // If same authenticated user fires again while session is active, don't interrupt or flash loading
+          if (user && currentUser && currentUser.uid === user.uid && currentRole) {
+            currentUser = user;
+            if (!myUserRoleRef && getUserEmail(user) !== SUPER_ADMIN_EMAIL) {
+              attachUserRoleListener(user, getUserEmail(user), authFlowSeq, 0);
+            }
+            return;
+          }
+
+          const seq = ++authFlowSeq;
           detachAllCloudListeners();
 
           if (!user) {
@@ -5863,72 +6039,66 @@
           }
 
           currentUser = user;
-          const email = String(user.email || '').trim().toLowerCase();
+          const email = getUserEmail(user);
+
+          if (!email) {
+            currentRole = null;
+            applyRoleUI();
+            showAuthOverlay('Login', 'Ο λογαριασμός Google δεν επέστρεψε διεύθυνση email.');
+            return;
+          }
 
           // Permanent Super Admin
           if (email === SUPER_ADMIN_EMAIL) {
             currentRole = 'admin';
-            // Ensure Super Admin record exists in /users for consistency
-            fbDb.ref(`users/${emailToKey(email)}`).update({
-              email,
-              name: user.displayName || 'Super Admin',
-              role: 'admin',
-            }).catch(() => {});
-            showAuthOverlay(null);
-            applyRoleUI();
-            attachProgramListeners();
-            attachUsersListener();
+            // Wait briefly for ID token propagation before cloud writes/listeners
+            user.getIdToken().catch(() => {}).finally(() => {
+              if (seq !== authFlowSeq) return;
+              fbDb.ref(`users/${emailToKey(email)}`).update({
+                email,
+                name: user.displayName || 'Super Admin',
+                role: 'admin',
+              }).catch(() => {});
+              showAuthOverlay(null);
+              applyRoleUI();
+              attachProgramListeners();
+              attachUsersListener();
+            });
             return;
           }
 
-          // Check authorized role in real time from /users/<emailKey>
+          // Ensure fresh Auth ID token is ready for RTDB rules before subscribing to /users/<emailKey>
           showAuthOverlay('Loading');
-          myUserRoleRef = fbDb.ref(`users/${emailToKey(email)}`);
-          myUserRoleRef.on('value', snap => {
-            const data = snap.val();
-            const role = data && ['admin', 'editor', 'viewer'].includes(data.role) ? data.role : null;
-
-            if (!role) {
-              detachProgramListeners();
-              detachUsersListener();
-              currentRole = null;
-              const fallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.displayName || email)}&background=ff3b30&color=fff&size=80`;
-              document.getElementById('deniedUserAvatar').src = user.photoURL || fallbackAvatar;
-              document.getElementById('deniedUserName').textContent = user.displayName || 'Χρήστης Google';
-              document.getElementById('deniedUserEmail').textContent = email;
-              applyRoleUI();
-              showAuthOverlay('Denied');
-              return;
-            }
-
-            const prevRole = currentRole;
-            currentRole = role;
-            showAuthOverlay(null);
-            applyRoleUI();
-            attachProgramListeners();
-            if (isAdmin()) {
-              attachUsersListener();
-            } else {
-              detachUsersListener();
-            }
-            if (prevRole && prevRole !== role) {
-              showToast(`Τα δικαιώματά σας ενημερώθηκαν σε: ${getRoleLabel(role)}`);
-            }
-          }, err => {
-            console.error('Role check error:', err);
-            showAuthOverlay('Login', 'Σφάλμα ελέγχου δικαιωμάτων στο Firebase. Βεβαιωθείτε ότι έχουν εφαρμοστεί τα database-rules.json.');
-          });
+          user.getIdToken()
+            .catch(() => {})
+            .finally(() => {
+              if (seq !== authFlowSeq) return;
+              attachUserRoleListener(user, email, seq, 0);
+            });
         });
       }
 
       // Auth & Users Modal Event Listeners
       document.getElementById('btnGoogleSignIn').addEventListener('click', signInWithGoogle);
-      document.getElementById('btnSwitchAccount').addEventListener('click', () => signOutUser(true));
-      document.getElementById('btnDeniedSignOut').addEventListener('click', () => signOutUser(false));
+      document.getElementById('btnRecheckAccess').addEventListener('click', () => {
+        if (!fbAuth || !fbAuth.currentUser) return;
+        const user = fbAuth.currentUser;
+        const email = getUserEmail(user);
+        if (!email) return;
+        const seq = ++authFlowSeq;
+        user.getIdToken(true)
+          .catch(() => {})
+          .finally(() => {
+            if (seq === authFlowSeq) attachUserRoleListener(user, email, seq, 0);
+          });
+      });
+      // Call signInWithGoogle directly inside click handler to avoid browser popup-blocker rejection
+      document.getElementById('btnSwitchAccount').addEventListener('click', signInWithGoogle);
+      document.getElementById('btnDeniedSignOut').addEventListener('click', signOutUser);
       document.getElementById('btnSignOut').addEventListener('click', () => {
         document.getElementById('userMenu').classList.remove('open');
         if (firebaseEnabled) {
-          signOutUser(false);
+          signOutUser();
         } else {
           showToast('Είστε σε τοπική λειτουργία χωρίς Firebase');
         }
@@ -5966,7 +6136,7 @@
         const nameInput = document.getElementById('newUserName');
         const roleSelect = document.getElementById('newUserRole');
 
-        const email = emailInput.value.trim().toLowerCase();
+        const email = normalizeEmail(emailInput.value);
         const name = nameInput.value.trim();
         const role = roleSelect.value;
 
