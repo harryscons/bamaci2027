@@ -1,0 +1,5441 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Πρόγραμμα Αγώνων Κλειστού Στίβου</title>
+  <!-- Firebase Compat SDK (Auth & Realtime Database) -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <style>
+    :root {
+      --bg-app: #ffffff;
+      --bg-sidebar: #f5f5f7;
+      --bg-toolbar: rgba(251, 251, 253, 0.88);
+      --bg-card: #ffffff;
+      --bg-hover: rgba(0, 0, 0, 0.045);
+      --bg-active: rgba(0, 122, 255, 0.12);
+      --bg-input: #ffffff;
+      --border: #e5e5ea;
+      --border-strong: #d1d1d6;
+      --grid-hour: #e5e5ea;
+      --grid-half: #f2f2f7;
+      --text-primary: #1d1d1f;
+      --text-secondary: #6e6e73;
+      --text-tertiary: #8e8e93;
+      --accent: #007aff;
+      --accent-hover: #0066d6;
+      --danger: #ff3b30;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+      --shadow-md: 0 8px 28px rgba(0, 0, 0, 0.14), 0 1px 4px rgba(0, 0, 0, 0.08);
+      --shadow-drag: 0 14px 32px rgba(0, 0, 0, 0.2), 0 2px 8px rgba(0, 0, 0, 0.12);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --sidebar-width: 280px;
+      --toolbar-height: 54px;
+      --gutter-width: 64px;
+      --header-height: 48px;
+      --hour-height: 96px;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #1c1c1e;
+      --bg-sidebar: #242426;
+      --bg-toolbar: rgba(36, 36, 38, 0.9);
+      --bg-card: #2c2c2e;
+      --bg-hover: rgba(255, 255, 255, 0.07);
+      --bg-active: rgba(10, 132, 255, 0.22);
+      --bg-input: #1c1c1e;
+      --border: #38383a;
+      --border-strong: #48484a;
+      --grid-hour: #323234;
+      --grid-half: #262628;
+      --text-primary: #f5f5f7;
+      --text-secondary: #a1a1a6;
+      --text-tertiary: #6e6e73;
+      --accent: #0a84ff;
+      --accent-hover: #409cff;
+      --danger: #ff453a;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 36px rgba(0, 0, 0, 0.5), 0 1px 4px rgba(0, 0, 0, 0.3);
+      --shadow-drag: 0 16px 38px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: var(--font);
+      background: var(--bg-app);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(128, 128, 134, 0.32);
+      border-radius: 99px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(128, 128, 134, 0.52);
+    }
+
+    /* App Layout */
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* Top macOS Toolbar */
+    .toolbar {
+      height: var(--toolbar-height);
+      min-height: var(--toolbar-height);
+      background: var(--bg-toolbar);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      gap: 12px;
+      z-index: 40;
+    }
+
+    .toolbar-left, .toolbar-center, .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toolbar-left {
+      min-width: 240px;
+    }
+
+    .toolbar-center {
+      flex: 1;
+      justify-content: center;
+      overflow-x: auto;
+      padding: 2px 0;
+    }
+
+    .meet-title-input {
+      font-family: var(--font);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 4px 8px;
+      width: 230px;
+      transition: all 0.15s ease;
+    }
+    .meet-title-input:hover {
+      background: var(--bg-hover);
+    }
+    .meet-title-input:focus {
+      outline: none;
+      background: var(--bg-input);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.18);
+    }
+
+    /* Segmented Day Switcher */
+    .day-tabs {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(120, 120, 128, 0.12);
+      padding: 3px;
+      border-radius: 9px;
+      gap: 2px;
+    }
+
+    .day-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .day-tab:hover {
+      color: var(--text-primary);
+    }
+
+    .day-tab.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    .day-tab .day-count {
+      font-size: 10.5px;
+      background: rgba(120, 120, 128, 0.15);
+      color: var(--text-secondary);
+      padding: 1px 5px;
+      border-radius: 99px;
+      font-weight: 600;
+    }
+
+    .day-tab.active .day-count {
+      background: rgba(0, 122, 255, 0.14);
+      color: var(--accent);
+    }
+
+    .day-tab-add {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      transition: all 0.15s ease;
+    }
+    .day-tab-add:hover {
+      background: var(--bg-hover);
+      color: var(--accent);
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: var(--font);
+      font-size: 12.5px;
+      font-weight: 500;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: all 0.12s ease;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--bg-hover);
+    }
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .btn-ghost {
+      border-color: transparent;
+      background: transparent;
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--bg-hover);
+    }
+
+    .btn-icon {
+      width: 30px;
+      padding: 0;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: transparent;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: rgba(255, 59, 48, 0.35);
+      background: transparent;
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(255, 59, 48, 0.1);
+    }
+
+    .toolbar-select {
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 500;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+    .toolbar-select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .toolbar-divider {
+      width: 1px;
+      height: 20px;
+      background: var(--border);
+      margin: 0 2px;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Left Sidebar */
+    .sidebar {
+      width: var(--sidebar-width);
+      min-width: var(--sidebar-width);
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 14px 12px 24px;
+      gap: 18px;
+      transition: margin-left 0.2s ease, opacity 0.2s ease;
+    }
+
+    .sidebar.collapsed {
+      margin-left: calc(var(--sidebar-width) * -1);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .sidebar-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+    }
+
+    /* Stepper Card for Parallel Fields Count */
+    .parallel-stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .parallel-stepper-label {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .parallel-stepper-label strong {
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .parallel-stepper-label span {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .stepper-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stepper-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-sidebar);
+      color: var(--text-primary);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.12s ease;
+    }
+    .stepper-btn:hover:not(:disabled) {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .stepper-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .stepper-value {
+      min-width: 22px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    /* Sidebar List Items (Days & Fields) */
+    .sidebar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sidebar-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.12s ease;
+      position: relative;
+    }
+    .sidebar-item:hover {
+      background: var(--bg-hover);
+    }
+    .sidebar-item.active {
+      background: var(--bg-active);
+    }
+
+    .field-checkbox {
+      width: 15px;
+      height: 15px;
+      border-radius: 4px;
+      cursor: pointer;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .color-dot-btn {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.12s ease;
+    }
+    .color-dot-btn:hover {
+      transform: scale(1.25);
+    }
+
+    .sidebar-item-input {
+      flex: 1;
+      min-width: 0;
+      font-family: var(--font);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      padding: 2px 5px;
+    }
+    .sidebar-item-input:hover {
+      background: rgba(120, 120, 128, 0.08);
+    }
+    .sidebar-item-input:focus {
+      outline: none;
+      background: var(--bg-input);
+      border-color: var(--accent);
+    }
+
+    .sidebar-item-meta {
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .icon-action {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      border: none;
+      background: transparent;
+      color: var(--text-tertiary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: all 0.12s ease;
+      flex-shrink: 0;
+    }
+    .sidebar-item:hover .icon-action,
+    .sidebar-item.active .icon-action {
+      opacity: 1;
+    }
+    .icon-action:hover {
+      background: rgba(255, 59, 48, 0.12);
+      color: var(--danger);
+    }
+
+    .day-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.12s ease;
+    }
+    .day-row:hover {
+      background: var(--bg-hover);
+    }
+    .day-row.active {
+      background: var(--bg-card);
+      border-color: var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+    .day-row-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .day-row-date {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-left: 5px;
+    }
+    .day-date-input {
+      font-family: var(--font);
+      font-size: 11px;
+      color: var(--text-secondary);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      padding: 1px 4px;
+      cursor: pointer;
+    }
+    .day-date-input:hover, .day-date-input:focus {
+      background: var(--bg-input);
+      border-color: var(--border-strong);
+      outline: none;
+    }
+
+    /* Hours Config */
+    .hours-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+    }
+    .hours-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .hours-field label {
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+    .hours-field select {
+      font-family: var(--font);
+      font-size: 12.5px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--text-primary);
+    }
+
+    /* Quick Draggable Presets */
+    .presets-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .preset-chip {
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      cursor: grab;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.12s ease;
+    }
+    .preset-chip:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+    .preset-chip:active {
+      cursor: grabbing;
+    }
+    .preset-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    .sidebar-hint {
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+      background: rgba(0, 122, 255, 0.06);
+      border: 1px solid rgba(0, 122, 255, 0.14);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    /* Calendar Main Canvas */
+    .calendar-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--bg-app);
+      position: relative;
+    }
+
+    .calendar-header-wrap {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-app);
+      z-index: 20;
+      flex-shrink: 0;
+      overflow-x: hidden;
+    }
+
+    .header-gutter {
+      width: var(--gutter-width);
+      min-width: var(--gutter-width);
+      height: var(--header-height);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+    }
+
+    .header-columns {
+      display: flex;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .col-header {
+      flex: 1;
+      min-width: 170px;
+      height: var(--header-height);
+      border-right: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      gap: 8px;
+    }
+    .col-header:last-child {
+      border-right: none;
+    }
+
+    .col-header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .col-header-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .col-header-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .col-header-badge {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-sidebar);
+      padding: 2px 7px;
+      border-radius: 99px;
+      flex-shrink: 0;
+    }
+
+    /* Scrollable Grid Area */
+    .calendar-scroll {
+      flex: 1;
+      overflow: auto;
+      position: relative;
+    }
+
+    .calendar-grid {
+      display: flex;
+      position: relative;
+      min-height: 100%;
+    }
+
+    /* Time Gutter */
+    .time-gutter {
+      width: var(--gutter-width);
+      min-width: var(--gutter-width);
+      border-right: 1px solid var(--border);
+      position: sticky;
+      left: 0;
+      background: var(--bg-app);
+      z-index: 15;
+    }
+
+    .time-label {
+      position: absolute;
+      right: 10px;
+      transform: translateY(-50%);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-tertiary);
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+    }
+
+    /* Field Columns */
+    .field-columns {
+      display: flex;
+      flex: 1;
+      position: relative;
+    }
+
+    .field-column {
+      flex: 1;
+      min-width: 170px;
+      position: relative;
+      border-right: 1px solid var(--border);
+      background: var(--bg-app);
+    }
+    .field-column:last-child {
+      border-right: none;
+    }
+    .field-column.drag-over-col {
+      background: rgba(0, 122, 255, 0.035);
+    }
+
+    /* Hour & Half-hour gridlines */
+    .grid-line-hour {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: var(--grid-hour);
+      pointer-events: none;
+    }
+
+    .grid-line-half {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 1px;
+      border-top: 1px dashed var(--grid-half);
+      pointer-events: none;
+    }
+
+    .grid-line-quarter {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: var(--grid-half);
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    /* Event Blocks (macOS Calendar Aesthetic) */
+    .event-block {
+      position: absolute;
+      border-radius: 6px;
+      padding: 4px 7px 4px 9px;
+      cursor: grab;
+      overflow: hidden;
+      z-index: 5;
+      transition: box-shadow 0.12s ease, opacity 0.12s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      border: 1px solid transparent;
+    }
+
+    .event-block::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--ev-color, #007aff);
+      border-radius: 6px 0 0 6px;
+    }
+
+    .event-block:hover {
+      z-index: 8;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .event-block.selected {
+      z-index: 12;
+      box-shadow: 0 0 0 2px var(--ev-color, #007aff), 0 6px 18px rgba(0, 0, 0, 0.16);
+    }
+
+    .event-block.dragging {
+      z-index: 30;
+      cursor: grabbing;
+      box-shadow: var(--shadow-drag);
+      opacity: 0.95;
+      transition: none;
+    }
+
+    .event-block.is-compact {
+      flex-direction: row;
+      align-items: center;
+      gap: 6px;
+      padding: 1px 7px 1px 9px;
+    }
+
+    .event-time {
+      font-size: 10.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.85;
+      white-space: nowrap;
+      line-height: 1.2;
+    }
+
+    .event-title {
+      font-size: 12px;
+      font-weight: 650;
+      line-height: 1.25;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .event-meta {
+      font-size: 10.5px;
+      opacity: 0.82;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+    }
+
+    .event-conflict-badge {
+      position: absolute;
+      top: 3px;
+      right: 5px;
+      font-size: 9.5px;
+      font-weight: 700;
+      background: rgba(255, 149, 0, 0.92);
+      color: #fff;
+      padding: 0 4px;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    /* Resize Handles (Top & Bottom) */
+    .resize-handle {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 7px;
+      cursor: ns-resize;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .resize-handle-top {
+      top: 0;
+    }
+    .resize-handle-bottom {
+      bottom: 0;
+    }
+    .resize-handle::after {
+      content: "";
+      width: 24px;
+      height: 3px;
+      border-radius: 99px;
+      background: var(--ev-color, #007aff);
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+    .event-block:hover .resize-handle::after,
+    .event-block.selected .resize-handle::after {
+      opacity: 0.55;
+    }
+    .resize-handle:hover::after {
+      opacity: 1 !important;
+    }
+
+    /* Drag Create Ghost */
+    .create-ghost {
+      position: absolute;
+      left: 4px;
+      right: 4px;
+      border-radius: 6px;
+      background: rgba(0, 122, 255, 0.18);
+      border: 1.5px dashed var(--accent);
+      pointer-events: none;
+      z-index: 25;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    /* Floating Live Drag Tooltip */
+    .drag-tooltip {
+      position: fixed;
+      z-index: 100;
+      background: #1d1d1f;
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+      pointer-events: none;
+      font-variant-numeric: tabular-nums;
+      display: none;
+      white-space: nowrap;
+    }
+    [data-theme="dark"] .drag-tooltip {
+      background: #f5f5f7;
+      color: #1d1d1f;
+    }
+
+    /* macOS Style Inspector Popover */
+    .popover {
+      position: fixed;
+      z-index: 60;
+      width: 330px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 14px;
+      display: none;
+      flex-direction: column;
+      gap: 11px;
+      animation: popIn 0.14s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .popover.open {
+      display: flex;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.96) translateY(-4px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .popover-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .popover-title-input {
+      flex: 1;
+      font-family: var(--font);
+      font-size: 15px;
+      font-weight: 650;
+      color: var(--text-primary);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+    }
+    .popover-title-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.18);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .form-field.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-field label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .form-input, .form-select, .form-textarea {
+      font-family: var(--font);
+      font-size: 12.5px;
+      color: var(--text-primary);
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 6px 8px;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2.5px rgba(0, 122, 255, 0.16);
+    }
+    .form-textarea {
+      resize: vertical;
+      min-height: 52px;
+    }
+
+    .quick-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 2px;
+    }
+    .quick-pill {
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--bg-sidebar);
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .quick-pill:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .swatches {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding-top: 2px;
+    }
+    .swatch {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+      position: relative;
+    }
+    .swatch:hover {
+      transform: scale(1.15);
+    }
+    .swatch.active {
+      box-shadow: 0 0 0 2px var(--bg-card), 0 0 0 4px var(--text-primary);
+    }
+
+    .popover-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .popover-footer-left, .popover-footer-right {
+      display: flex;
+      gap: 6px;
+    }
+
+    /* Dropdown Menu */
+    .dropdown {
+      position: relative;
+    }
+    .dropdown-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      min-width: 210px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      box-shadow: var(--shadow-md);
+      padding: 5px;
+      display: none;
+      flex-direction: column;
+      z-index: 80;
+    }
+    .dropdown-menu.open {
+      display: flex;
+    }
+    .dropdown-item {
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: var(--font);
+      font-size: 12.5px;
+      text-align: left;
+      padding: 7px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dropdown-item:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .dropdown-item.danger {
+      color: var(--danger);
+    }
+    .dropdown-item.danger:hover {
+      background: var(--danger);
+      color: #ffffff;
+    }
+    .dropdown-sep {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 6px;
+    }
+
+    /* Modal (Print / Chronological Preview) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(4px);
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
+      width: 100%;
+      max-width: 920px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .modal-header h2 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .modal-body {
+      padding: 18px;
+      overflow-y: auto;
+      user-select: text;
+    }
+
+    .timetable-day {
+      margin-bottom: 24px;
+    }
+    .timetable-day h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--accent);
+      display: flex;
+      justify-content: space-between;
+    }
+    .timetable-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .timetable-table th, .timetable-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .timetable-table th {
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      background: var(--bg-sidebar);
+    }
+    .badge-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+
+    /* Sidebar Toggle Card */
+    .toggle-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+      cursor: pointer;
+    }
+    .toggle-card-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .toggle-card-text strong {
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .toggle-card-text span {
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      line-height: 1.3;
+    }
+    .toggle-switch {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Save / Load Library Modal */
+    .modal-sm {
+      max-width: 560px;
+    }
+    .modal-alert {
+      max-width: 470px;
+    }
+
+    .storage-box {
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .storage-box-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+    .storage-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .storage-row .form-input {
+      flex: 1;
+    }
+    .storage-file-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .storage-file-btn {
+      height: 38px;
+      font-weight: 600;
+    }
+    .saved-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+    .saved-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+    .saved-item-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .saved-item-name {
+      font-size: 13.5px;
+      font-weight: 650;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .saved-item-meta {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+    .saved-item-actions {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .saved-empty {
+      text-align: center;
+      padding: 20px 12px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+    }
+
+    /* Conflict Resolution Dialog */
+    .conflict-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .conflict-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(255, 149, 0, 0.16);
+      color: #ff9500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .conflict-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+    .conflict-desc {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+    .conflict-list {
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 130px;
+      overflow-y: auto;
+    }
+    .conflict-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      gap: 8px;
+    }
+    .conflict-list-item strong {
+      font-weight: 600;
+    }
+    .conflict-list-item span {
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .conflict-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .conflict-btn {
+      width: 100%;
+      height: auto;
+      min-height: 38px;
+      padding: 8px 12px;
+      justify-content: space-between;
+      text-align: left;
+      border-radius: 9px;
+    }
+    .conflict-btn-main {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .conflict-btn-title {
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .conflict-btn-sub {
+      font-size: 11px;
+      opacity: 0.78;
+      font-weight: 400;
+    }
+    .conflict-footer-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1d1d1f;
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: 99px;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 120;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Status Footer Bar */
+    .statusbar {
+      height: 28px;
+      background: var(--bg-sidebar);
+      border-top: 1px solid var(--border);
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    /* Print Styles */
+    @media print {
+      body, html {
+        overflow: visible !important;
+        height: auto !important;
+        background: #fff !important;
+        color: #000 !important;
+      }
+      .toolbar, .sidebar, .statusbar, .popover, .toast, .drag-tooltip, .auth-overlay, #usersModal, .config-banner {
+        display: none !important;
+      }
+      .app.printing-table .workspace {
+        display: none !important;
+      }
+      .app.printing-table .modal-backdrop {
+        position: static !important;
+        background: #fff !important;
+        padding: 0 !important;
+        display: block !important;
+      }
+      .app.printing-table .modal {
+        box-shadow: none !important;
+        border: none !important;
+        max-height: none !important;
+        max-width: none !important;
+      }
+      .app.printing-table .modal-header {
+        display: none !important;
+      }
+      .app:not(.printing-table) .calendar-scroll {
+        overflow: visible !important;
+      }
+      .app:not(.printing-table) .calendar-container {
+        overflow: visible !important;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .toolbar-left { min-width: auto; }
+      .meet-title-input { width: 150px; }
+      .sidebar { position: absolute; top: 0; bottom: 0; left: 0; z-index: 35; box-shadow: var(--shadow-md); }
+    }
+
+    /* =====================================================
+       AUTH GATE, ROLE PERMISSIONS & USER MANAGEMENT
+       ===================================================== */
+    body.auth-locked .app {
+      filter: blur(6px);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      background: rgba(245, 245, 247, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    [data-theme="dark"] .auth-overlay {
+      background: rgba(24, 24, 26, 0.94);
+    }
+    .auth-overlay.open {
+      display: flex;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      box-shadow: var(--shadow-md);
+      padding: 30px 28px 26px;
+      text-align: center;
+      animation: modalIn 0.2s ease;
+    }
+
+    .auth-logo {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 14px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #007aff, #5856d6);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      box-shadow: 0 8px 20px rgba(0, 122, 255, 0.28);
+    }
+
+    .auth-title {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .auth-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin-bottom: 22px;
+    }
+
+    .btn-google {
+      width: 100%;
+      height: 44px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.15s ease;
+    }
+    .btn-google:hover {
+      background: var(--bg-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+    .btn-google:active {
+      transform: translateY(0);
+    }
+
+    .auth-spinner {
+      width: 34px;
+      height: 34px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      margin: 12px auto 14px;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .auth-user-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 11px;
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+      text-align: left;
+    }
+    .auth-user-box img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+    .auth-user-box strong {
+      display: block;
+      font-size: 13.5px;
+      color: var(--text-primary);
+    }
+    .auth-user-box span {
+      font-size: 12px;
+      color: var(--text-secondary);
+      word-break: break-all;
+    }
+
+    .auth-error {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: rgba(255, 59, 48, 0.1);
+      border: 1px solid rgba(255, 59, 48, 0.28);
+      color: var(--danger);
+      font-size: 12px;
+      line-height: 1.45;
+      text-align: left;
+      display: none;
+    }
+    .auth-error.show {
+      display: block;
+    }
+
+    .auth-actions-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .auth-actions-row .btn {
+      flex: 1;
+      height: 38px;
+    }
+
+    /* Config Warning Banner (when firebase-config.js has placeholders) */
+    .config-banner {
+      background: rgba(255, 149, 0, 0.14);
+      border-bottom: 1px solid rgba(255, 149, 0, 0.35);
+      color: var(--text-primary);
+      padding: 6px 14px;
+      font-size: 12px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .config-banner.show {
+      display: flex;
+    }
+
+    /* User Profile Chip & Dropdown */
+    .user-chip {
+      height: 30px;
+      padding: 0 9px 0 4px;
+      border-radius: 99px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 500;
+      transition: all 0.12s ease;
+    }
+    .user-chip:hover {
+      background: var(--bg-hover);
+    }
+    .user-avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--accent);
+    }
+
+    .role-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 99px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .role-badge.role-admin {
+      background: rgba(175, 82, 222, 0.16);
+      color: #9b3bd4;
+    }
+    [data-theme="dark"] .role-badge.role-admin {
+      color: #d69eff;
+    }
+    .role-badge.role-editor {
+      background: rgba(0, 122, 255, 0.15);
+      color: var(--accent);
+    }
+    .role-badge.role-viewer {
+      background: rgba(142, 142, 147, 0.18);
+      color: var(--text-secondary);
+    }
+
+    .user-menu-header {
+      padding: 8px 10px 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 4px;
+    }
+    .user-menu-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .user-menu-email {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      word-break: break-all;
+    }
+
+    /* Role-based Visibility */
+    .admin-only {
+      display: none !important;
+    }
+    body.role-is-admin .admin-only {
+      display: inline-flex !important;
+    }
+    body.role-is-admin .dropdown-item.admin-only {
+      display: flex !important;
+    }
+
+    body.role-is-viewer .edit-only {
+      display: none !important;
+    }
+    body.role-is-viewer .event-block {
+      cursor: pointer !important;
+    }
+    body.role-is-viewer .resize-handle {
+      display: none !important;
+    }
+    body.role-is-viewer .meet-title-input {
+      pointer-events: none;
+    }
+    body.role-is-viewer .col-header-title {
+      cursor: default;
+    }
+
+    /* Users Management Modal */
+    .users-form {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 0.9fr auto;
+      gap: 8px;
+      align-items: end;
+    }
+    @media (max-width: 640px) {
+      .users-form {
+        grid-template-columns: 1fr;
+      }
+    }
+    .users-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    .user-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+    }
+    .user-row-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .user-row-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .user-row-email {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      word-break: break-all;
+    }
+    .user-row-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .user-role-select {
+      height: 28px;
+      font-size: 12px;
+      padding: 0 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-family: var(--font);
+    }
+    .role-legend {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+    .role-legend strong {
+      color: var(--text-primary);
+    }
+
+    /* Sync Pill in Statusbar */
+    .sync-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #8e8e93;
+      display: inline-block;
+    }
+    .sync-dot.ok { background: #34c759; }
+    .sync-dot.saving { background: #ff9500; }
+    .sync-dot.err { background: #ff3b30; }
+    .sync-dot.local { background: #007aff; }
+  </style>
+</head>
+<body>
+  <!-- Private Auth Gate Overlay -->
+  <div class="auth-overlay" id="authOverlay">
+    <div class="auth-card">
+      <div class="auth-logo">🏟️</div>
+      <div class="auth-title">BAMACI 2027 · Πρόγραμμα Αγώνων</div>
+
+      <!-- State 1: Loading -->
+      <div id="authStateLoading">
+        <div class="auth-spinner"></div>
+        <div class="auth-subtitle" style="margin-bottom:0">Έλεγχος σύνδεσης και δικαιωμάτων...</div>
+      </div>
+
+      <!-- State 2: Sign In -->
+      <div id="authStateLogin" style="display:none">
+        <div class="auth-subtitle">
+          Η πρόσβαση στο πρόγραμμα είναι ιδιωτική.<br/>
+          Συνδεθείτε με το Gmail σας για να συνεχίσετε.
+        </div>
+        <button class="btn-google" id="btnGoogleSignIn" type="button">
+          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </svg>
+          Σύνδεση με Google (Gmail)
+        </button>
+        <div class="auth-error" id="authLoginError"></div>
+      </div>
+
+      <!-- State 3: Unauthorized -->
+      <div id="authStateDenied" style="display:none">
+        <div class="auth-user-box">
+          <img id="deniedUserAvatar" src="" alt="" />
+          <div>
+            <strong id="deniedUserName"></strong>
+            <span id="deniedUserEmail"></span>
+          </div>
+        </div>
+        <div class="auth-subtitle" style="margin-bottom:16px">
+          Ο λογαριασμός σας δεν έχει προστεθεί ακόμη στη λίστα εξουσιοδοτημένων χρηστών.<br/>
+          Ζητήστε από έναν <strong>Admin</strong> να σας δώσει πρόσβαση (Viewer, Editor ή Admin).
+        </div>
+        <div class="auth-actions-row">
+          <button class="btn btn-primary" id="btnSwitchAccount" type="button">Αλλαγή Λογαριασμού</button>
+          <button class="btn" id="btnDeniedSignOut" type="button">Αποσύνδεση</button>
+        </div>
+      </div>
+
+      <!-- State 4: Missing Firebase Config on Web -->
+      <div id="authStateConfigMissing" style="display:none">
+        <div class="auth-subtitle" style="margin-bottom:14px">
+          Δεν έχει ρυθμιστεί ακόμη το <code>firebase-config.js</code>.<br/>
+          Προσθέστε τα στοιχεία του Firebase project σας για να ενεργοποιηθεί το Google Login και η αποθήκευση στο Cloud.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="app" id="app">
+    <!-- Local Unconfigured Firebase Banner -->
+    <div class="config-banner" id="configBanner">
+      <span>⚠️ <strong>Τοπική λειτουργία (χωρίς Firebase):</strong> Συμπληρώστε το <code>firebase-config.js</code> για Google Login, Cloud αποθήκευση και διαχείριση χρηστών.</span>
+      <button class="btn btn-ghost" id="btnDismissConfigBanner" style="height:24px;font-size:11px">Απόκρυψη</button>
+    </div>
+
+    <!-- Top Toolbar -->
+    <header class="toolbar">
+      <div class="toolbar-left">
+        <button class="btn btn-ghost btn-icon" id="btnToggleSidebar" title="Εμφάνιση/Απόκρυψη Πλευρικής Μπάρας">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+        </button>
+        <input type="text" class="meet-title-input" id="meetTitleInput" value="Πρόγραμμα Κλειστού Στίβου" title="Κλικ για αλλαγή τίτλου διοργάνωσης" />
+      </div>
+
+      <div class="toolbar-center">
+        <div class="day-tabs" id="dayTabs"></div>
+      </div>
+
+      <div class="toolbar-right">
+        <button class="btn btn-ghost btn-icon edit-only" id="btnUndo" title="Αναίρεση (⌘Z / Ctrl+Z)" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+        </button>
+        <button class="btn btn-ghost btn-icon edit-only" id="btnRedo" title="Επανάληψη (⌘⇧Z)" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>
+        </button>
+
+        <div class="toolbar-divider edit-only"></div>
+
+        <select class="toolbar-select edit-only" id="snapSelect" title="Βήμα προσαρμογής χρόνου (Snap)">
+          <option value="5">Βήμα: 5 λεπτά</option>
+          <option value="10">Βήμα: 10 λεπτά</option>
+          <option value="15">Βήμα: 15 λεπτά</option>
+        </select>
+
+        <select class="toolbar-select" id="zoomSelect" title="Κλίμακα ύψους ώρας">
+          <option value="64">Ζουμ: Συμπαγές</option>
+          <option value="96" selected>Ζουμ: Κανονικό</option>
+          <option value="144">Ζουμ: Αναλυτικό</option>
+          <option value="210">Ζουμ: Πολύ Αναλυτικό</option>
+        </select>
+
+        <button class="btn edit-only" id="btnSaveModal" title="Αποθήκευση Ημερολογίου (⌘S / Ctrl+S)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          Αποθήκευση
+        </button>
+
+        <button class="btn edit-only" id="btnLoadModal" title="Φόρτωση Αποθηκευμένου Ημερολογίου (⌘O / Ctrl+O)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          Φόρτωση
+        </button>
+
+        <button class="btn" id="btnTimetable" title="Χρονολογικός Πίνακας & Εκτύπωση">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Πίνακας / PDF
+        </button>
+
+        <button class="btn admin-only" id="btnUsersModal" title="Διαχείριση Χρηστών & Δικαιωμάτων">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Χρήστες
+        </button>
+
+        <div class="dropdown">
+          <button class="btn btn-icon" id="btnMoreMenu" title="Αρχείο / Εξαγωγή / Ρυθμίσεις">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+          </button>
+          <div class="dropdown-menu" id="moreMenu">
+            <button class="dropdown-item" id="menuExportJson">💾 Αποθήκευση Αρχείου (.json)</button>
+            <button class="dropdown-item edit-only" id="menuImportJson">📂 Άνοιγμα Αρχείου (.json)</button>
+            <button class="dropdown-item" id="menuExportCsv">📊 Εξαγωγή σε Excel (.csv)</button>
+            <button class="dropdown-item" id="menuPrintGrid">🖨️ Εκτύπωση Ημερολογίου</button>
+            <div class="dropdown-sep"></div>
+            <button class="dropdown-item" id="menuToggleTheme">🌙 Εναλλαγή Σκούρου Θέματος</button>
+            <button class="dropdown-item edit-only" id="menuLoadSample">🏟️ Φόρτωση Παραδείγματος</button>
+            <div class="dropdown-sep edit-only"></div>
+            <button class="dropdown-item danger edit-only" id="menuClearDay">🗑️ Καθαρισμός Τρέχουσας Ημέρας</button>
+            <button class="dropdown-item danger edit-only" id="menuClearAll">⚠️ Καθαρισμός Όλων των Αγωνισμάτων</button>
+          </div>
+        </div>
+
+        <button class="btn btn-primary edit-only" id="btnNewEvent">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Νέο Αγώνισμα
+        </button>
+
+        <!-- User Account Chip -->
+        <div class="dropdown" id="userProfileWrap" style="display:none">
+          <button class="user-chip" id="btnUserChip" type="button" title="Λογαριασμός χρήστη">
+            <img class="user-avatar" id="userAvatar" src="" alt="" />
+            <span class="role-badge role-viewer" id="userRoleBadge">Viewer</span>
+          </button>
+          <div class="dropdown-menu" id="userMenu" style="min-width:230px">
+            <div class="user-menu-header">
+              <div class="user-menu-name" id="userMenuName">Χρήστης</div>
+              <div class="user-menu-email" id="userMenuEmail"></div>
+              <div style="margin-top:6px"><span class="role-badge role-viewer" id="userMenuRole">Viewer</span></div>
+            </div>
+            <button class="dropdown-item admin-only" id="menuManageUsers">👥 Διαχείριση Χρηστών</button>
+            <button class="dropdown-item danger" id="btnSignOut">🚪 Αποσύνδεση</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <!-- Left Sidebar -->
+      <aside class="sidebar" id="sidebar">
+        <!-- Parallel Fields Count & List -->
+        <section class="sidebar-section">
+          <div class="section-header">
+            <span class="section-title">Παράλληλα Πεδία</span>
+          </div>
+
+          <div class="parallel-stepper edit-only">
+            <div class="parallel-stepper-label">
+              <strong>Ταυτόχρονοι Χώροι</strong>
+              <span>Αγωνίσματα την ίδια ώρα</span>
+            </div>
+            <div class="stepper-controls">
+              <button class="stepper-btn" id="btnFieldsMinus" title="Μείωση πεδίων">−</button>
+              <span class="stepper-value" id="fieldsCountValue">3</span>
+              <button class="stepper-btn" id="btnFieldsPlus" title="Προσθήκη παράλληλου πεδίου">+</button>
+            </div>
+          </div>
+
+          <div class="sidebar-list" id="fieldsList"></div>
+        </section>
+
+        <!-- Competition Days -->
+        <section class="sidebar-section">
+          <div class="section-header">
+            <span class="section-title">Ημέρες Αγώνων</span>
+            <button class="btn btn-ghost edit-only" style="height:22px;padding:0 6px;font-size:11px;color:var(--accent)" id="btnAddDaySidebar">+ Ημέρα</button>
+          </div>
+          <div class="sidebar-list" id="daysList"></div>
+        </section>
+
+        <!-- Time Range -->
+        <section class="sidebar-section">
+          <div class="section-header">
+            <span class="section-title">Ωράριο Ημερολογίου</span>
+          </div>
+          <div class="hours-row">
+            <div class="hours-field">
+              <label for="startHourSelect">Έναρξη</label>
+              <select id="startHourSelect"></select>
+            </div>
+            <div class="hours-field">
+              <label for="endHourSelect">Λήξη</label>
+              <select id="endHourSelect"></select>
+            </div>
+          </div>
+
+          <label class="toggle-card edit-only" for="chkAskOnConflict">
+            <div class="toggle-card-text">
+              <strong>Αυτόματη ερώτηση σύγκρουσης</strong>
+              <span>Όταν μετακινείς αγώνισμα προς τα κάτω πάνω σε άλλο</span>
+            </div>
+            <input type="checkbox" class="toggle-switch" id="chkAskOnConflict" checked />
+          </label>
+        </section>
+
+        <!-- Quick Drag Presets -->
+        <section class="sidebar-section edit-only">
+          <div class="section-header">
+            <span class="section-title">Γρήγορα Αγωνίσματα (Σύρε στο πλέγμα)</span>
+          </div>
+          <div class="presets-grid" id="presetsGrid"></div>
+        </section>
+
+        <div class="sidebar-hint edit-only">
+          <strong>Συμβουλές macOS Calendar:</strong><br/>
+          • <strong>Σύρε</strong> ή κάνε <strong>διπλό κλικ</strong> σε κενό χώρο για να δημιουργήσεις αγώνισμα.<br/>
+          • <strong>Μετακίνησε</strong> οποιοδήποτε αγώνισμα σε άλλη ώρα ή παράλληλο πεδίο.<br/>
+          • <strong>Τράβηξε</strong> το κάτω ή πάνω άκρο για αλλαγή διάρκειας.<br/>
+          • <strong>Κλικ</strong> για επεξεργασία, <strong>Delete</strong> για διαγραφή, <strong>↑/↓</strong> για μετακίνηση.
+        </div>
+      </aside>
+
+      <!-- Calendar Main View -->
+      <main class="calendar-container">
+        <div class="calendar-header-wrap" id="calendarHeaderWrap">
+          <div class="header-gutter">ΩΡΑ</div>
+          <div class="header-columns" id="headerColumns"></div>
+        </div>
+
+        <div class="calendar-scroll" id="calendarScroll">
+          <div class="calendar-grid" id="calendarGrid">
+            <div class="time-gutter" id="timeGutter"></div>
+            <div class="field-columns" id="fieldColumns"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Status Footer -->
+    <footer class="statusbar">
+      <div id="statusLeft">Έτοιμο • Αυτόματη τοπική αποθήκευση</div>
+      <div id="statusRight"></div>
+    </footer>
+  </div>
+
+  <!-- Live Dragging Tooltip -->
+  <div class="drag-tooltip" id="dragTooltip"></div>
+
+  <!-- Floating Event Inspector Popover -->
+  <div class="popover" id="eventPopover" role="dialog" aria-label="Επεξεργασία Αγωνίσματος">
+    <div class="popover-header">
+      <input type="text" class="popover-title-input" id="popTitle" list="indoorEventsList" placeholder="Όνομα αγωνίσματος (π.χ. 60μ, Μήκος)..." />
+      <button class="btn btn-ghost btn-icon" id="popClose" title="Κλείσιμο (Esc)">✕</button>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-field">
+        <label for="popCategory">Κατηγορία</label>
+        <input type="text" class="form-input" id="popCategory" placeholder="π.χ. Άνδρες, Γυναίκες..." />
+        <div class="quick-pills" data-target="popCategory">
+          <button type="button" class="quick-pill">Άνδρες</button>
+          <button type="button" class="quick-pill">Γυναίκες</button>
+          <button type="button" class="quick-pill">Μικτό</button>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label for="popRound">Φάση / Γύρος</label>
+        <input type="text" class="form-input" id="popRound" placeholder="π.χ. Τελικός, Σειρές..." />
+        <div class="quick-pills" data-target="popRound">
+          <button type="button" class="quick-pill">Προκρ.</button>
+          <button type="button" class="quick-pill">Τελικός</button>
+          <button type="button" class="quick-pill">Σειρές</button>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label for="popDay">Ημέρα</label>
+        <select class="form-select" id="popDay"></select>
+      </div>
+
+      <div class="form-field">
+        <label for="popField">Παράλληλο Πεδίο</label>
+        <select class="form-select" id="popField"></select>
+      </div>
+
+      <div class="form-field">
+        <label for="popStart">Ώρα Έναρξης</label>
+        <input type="time" class="form-input" id="popStart" step="300" />
+      </div>
+
+      <div class="form-field">
+        <label for="popDuration">Διάρκεια (λεπτά) <span id="popEndPreview" style="font-weight:400;color:var(--text-tertiary)"></span></label>
+        <input type="number" class="form-input" id="popDuration" min="5" max="600" step="5" />
+      </div>
+
+      <div class="form-field full">
+        <label>Χρώμα</label>
+        <div class="swatches" id="popSwatches"></div>
+      </div>
+
+      <div class="form-field full">
+        <label for="popNotes">Σημειώσεις (Call Room, Σειρές, Ύψη κλπ.)</label>
+        <textarea class="form-textarea" id="popNotes" placeholder="Προαιρετικές λεπτομέρειες..."></textarea>
+      </div>
+    </div>
+
+    <div class="popover-footer">
+      <div class="popover-footer-left">
+        <button class="btn btn-danger" id="popDelete">Διαγραφή</button>
+      </div>
+      <div class="popover-footer-right">
+        <button class="btn" id="popDuplicate" title="Αντιγραφή (⌘D)">Αντιγραφή</button>
+        <button class="btn btn-primary" id="popDone">ΟΚ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chronological Timetable Modal -->
+  <div class="modal-backdrop" id="timetableModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2 id="modalMeetTitle">Ωρολόγιο Πρόγραμμα</h2>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <select class="toolbar-select" id="timetableFilterDay">
+            <option value="all">Όλες οι ημέρες</option>
+          </select>
+          <button class="btn btn-primary" id="btnPrintTable">🖨️ Εκτύπωση / Αποθήκευση PDF</button>
+          <button class="btn btn-ghost btn-icon" id="btnCloseModal">✕</button>
+        </div>
+      </div>
+      <div class="modal-body" id="timetableContent"></div>
+    </div>
+  </div>
+
+  <!-- Save / Load Schedules Modal -->
+  <div class="modal-backdrop" id="storageModal">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 id="storageModalTitle">Αποθήκευση &amp; Φόρτωση Προγράμματος</h2>
+        <button class="btn btn-ghost btn-icon" id="btnCloseStorageModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="storage-box">
+          <div class="storage-box-title">Αρχείο στον Υπολογιστή (.json)</div>
+          <div class="storage-file-actions">
+            <button class="btn btn-primary storage-file-btn" id="btnStorageExportFile">💾 Αποθήκευση σε Αρχείο (.json)</button>
+            <button class="btn storage-file-btn" id="btnStorageImportFile">📂 Φόρτωση από Αρχείο (.json)</button>
+          </div>
+        </div>
+
+        <div class="storage-box">
+          <div class="storage-box-title" id="storageLibraryBoxTitle">Αποθήκευση στη Βιβλιοθήκη (Cloud / Browser)</div>
+          <div class="storage-row">
+            <input type="text" class="form-input" id="saveSlotNameInput" placeholder="Όνομα έκδοσης (π.χ. Bamaci 2027 - Πρόχειρο v1)" />
+            <button class="btn btn-primary" id="btnSaveSlot">Αποθήκευση</button>
+          </div>
+        </div>
+
+        <div class="storage-box" style="margin-bottom:0">
+          <div class="storage-box-title" style="display:flex;justify-content:space-between;align-items:center;">
+            <span>Αποθηκευμένα Προγράμματα</span>
+            <span id="savedSlotsCount" style="font-weight:500">0</span>
+          </div>
+          <div class="saved-list" id="savedSlotsList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Conflict Resolution Modal -->
+  <div class="modal-backdrop" id="conflictModal">
+    <div class="modal modal-alert">
+      <div class="modal-body" style="padding:18px">
+        <div class="conflict-header">
+          <div class="conflict-icon">⚠️</div>
+          <div>
+            <div class="conflict-title" id="conflictTitle">Εντοπίστηκε σύγκρουση ωραρίου</div>
+            <div class="conflict-desc" id="conflictDesc"></div>
+          </div>
+        </div>
+        <div class="conflict-list" id="conflictList"></div>
+        <div class="conflict-actions" id="conflictActions"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Users & Permissions Management Modal (Admin Only) -->
+  <div class="modal-backdrop" id="usersModal">
+    <div class="modal modal-sm" style="max-width:640px">
+      <div class="modal-header">
+        <h2>👥 Διαχείριση Χρηστών &amp; Δικαιωμάτων</h2>
+        <button class="btn btn-ghost btn-icon" id="btnCloseUsersModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="storage-box">
+          <div class="storage-box-title">Προσθήκη / Ενημέρωση Χρήστη (Gmail)</div>
+          <form class="users-form" id="addUserForm">
+            <div class="form-field">
+              <label for="newUserEmail">Email (Gmail)</label>
+              <input type="email" class="form-input" id="newUserEmail" placeholder="example@gmail.com" required />
+            </div>
+            <div class="form-field">
+              <label for="newUserName">Όνομα (προαιρετικό)</label>
+              <input type="text" class="form-input" id="newUserName" placeholder="π.χ. Νίκος" />
+            </div>
+            <div class="form-field">
+              <label for="newUserRole">Δικαιώματα</label>
+              <select class="form-select" id="newUserRole">
+                <option value="viewer">Viewer (Προβολή)</option>
+                <option value="editor">Editor (Επεξεργασία)</option>
+                <option value="admin">Admin (Πλήρης)</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary" style="height:34px">Προσθήκη</button>
+          </form>
+        </div>
+
+        <div class="storage-box" style="margin-bottom:0">
+          <div class="storage-box-title" style="display:flex;justify-content:space-between;align-items:center;">
+            <span>Εξουσιοδοτημένοι Χρήστες</span>
+            <span id="usersCount" style="font-weight:500">1 χρήστης</span>
+          </div>
+          <div class="users-list" id="usersList"></div>
+
+          <div class="role-legend">
+            <div><strong>🛡️ Admin:</strong> Πλήρης επεξεργασία προγράμματος + προσθήκη/διαχείριση χρηστών.</div>
+            <div><strong>✏️ Editor:</strong> Προβολή &amp; επεξεργασία προγράμματος (χωρίς διαχείριση χρηστών).</div>
+            <div><strong>👁️ Viewer:</strong> Μόνο προβολή προγράμματος, πίνακα/PDF &amp; εξαγωγή (χωρίς αλλαγές).</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden File Input for JSON Import -->
+  <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none" />
+
+  <!-- Autocomplete Datalist for Indoor Track & Field Events -->
+  <datalist id="indoorEventsList">
+    <option value="60μ"></option>
+    <option value="60μ Εμπόδια"></option>
+    <option value="200μ"></option>
+    <option value="400μ"></option>
+    <option value="800μ"></option>
+    <option value="1500μ"></option>
+    <option value="3000μ"></option>
+    <option value="3000μ Βάδην"></option>
+    <option value="4x200μ Σκυταλοδρομία"></option>
+    <option value="4x400μ Σκυταλοδρομία"></option>
+    <option value="Άλμα σε Ύψος"></option>
+    <option value="Άλμα Επί Κοντώ"></option>
+    <option value="Άλμα σε Μήκος"></option>
+    <option value="Άλμα Τριπλούν"></option>
+    <option value="Σφαιροβολία"></option>
+    <option value="Πένταθλο - 60μ Εμπ."></option>
+    <option value="Πένταθλο - Ύψος"></option>
+    <option value="Πένταθλο - Σφαίρα"></option>
+    <option value="Πένταθλο - Μήκος"></option>
+    <option value="Πένταθλο - 800μ/1000μ"></option>
+    <option value="Έπταθλο - 60μ"></option>
+    <option value="Τελετή Έναρξης"></option>
+    <option value="Απονομές Μεταλλίων"></option>
+    <option value="Διάλειμμα"></option>
+  </datalist>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'indoor_track_calendar_v1';
+      const SAVED_LIST_KEY = 'indoor_track_calendar_saved_v1';
+      const UI_PREFS_KEY = 'bamaci2027_ui_prefs_v1';
+      const SUPER_ADMIN_EMAIL = String(window.BAMACI_SUPER_ADMIN_EMAIL || 'cha.kons@gmail.com').trim().toLowerCase();
+      const CLIENT_SESSION_ID = 'sess_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+
+      // Firebase / Auth / RBAC Runtime State
+      let firebaseEnabled = false;
+      let fbAuth = null;
+      let fbDb = null;
+      let currentUser = null;
+      let currentRole = null; // 'admin' | 'editor' | 'viewer' | null
+      let isCloudSynced = false;
+      let isOnline = true;
+      let syncStateText = 'Τοπική αποθήκευση';
+      let syncStateKind = 'local'; // 'ok' | 'saving' | 'err' | 'local'
+      let cloudSaveTimer = null;
+      let lastSentSeq = 0;
+      let cloudSavedLibrary = [];
+      let cloudUsers = []; // [{ email, name, role, addedAt, addedBy }]
+      let programRef = null;
+      let savedLibRef = null;
+      let usersListRef = null;
+      let myUserRoleRef = null;
+      let connectedRef = null;
+      let programListenersAttached = false;
+
+      function emailToKey(email) {
+        return String(email || '').trim().toLowerCase().replace(/\./g, ',');
+      }
+
+      function isFirebaseConfigured() {
+        const cfg = window.BAMACI_FIREBASE_CONFIG;
+        if (!cfg || typeof cfg !== 'object') return false;
+        if (!cfg.apiKey || String(cfg.apiKey).startsWith('PASTE_') || String(cfg.apiKey).startsWith('YOUR_')) return false;
+        if (!cfg.projectId || String(cfg.projectId).startsWith('YOUR_')) return false;
+        if (!cfg.databaseURL || String(cfg.databaseURL).includes('YOUR_PROJECT_ID')) return false;
+        return typeof firebase !== 'undefined' && !!firebase.auth && !!firebase.database;
+      }
+
+      function isLocalHostOrFile() {
+        const p = window.location.protocol;
+        const h = window.location.hostname;
+        return p === 'file:' || h === 'localhost' || h === '127.0.0.1' || h === '';
+      }
+
+      function isAdmin() {
+        return currentRole === 'admin';
+      }
+
+      function canEdit() {
+        return currentRole === 'admin' || currentRole === 'editor';
+      }
+
+      function isViewer() {
+        return currentRole === 'viewer';
+      }
+
+      function getRoleLabel(role) {
+        if (role === 'admin') return 'Admin';
+        if (role === 'editor') return 'Editor';
+        return 'Viewer';
+      }
+
+      function loadLocalPrefs() {
+        try {
+          const raw = localStorage.getItem(UI_PREFS_KEY);
+          if (raw) return JSON.parse(raw) || {};
+        } catch (_) {}
+        return {};
+      }
+
+      function saveLocalPrefs() {
+        try {
+          const hiddenFieldIds = (state.fields || [])
+            .filter(f => f.visible === false)
+            .map(f => f.id);
+          localStorage.setItem(UI_PREFS_KEY, JSON.stringify({
+            theme: state.theme || 'light',
+            hourHeight: state.hourHeight || 96,
+            activeDayId: state.activeDayId || '',
+            hiddenFieldIds,
+          }));
+        } catch (_) {}
+      }
+
+      function normalizeArray(val) {
+        if (!val) return [];
+        if (Array.isArray(val)) return val.filter(Boolean);
+        if (typeof val === 'object') return Object.values(val).filter(Boolean);
+        return [];
+      }
+
+      function normalizeProgramData(raw) {
+        const fallback = createSampleState();
+        if (!raw || typeof raw !== 'object') return fallback;
+        const prefs = loadLocalPrefs();
+        const hiddenSet = new Set(Array.isArray(prefs.hiddenFieldIds) ? prefs.hiddenFieldIds : []);
+        const days = normalizeArray(raw.days);
+        const fields = normalizeArray(raw.fields).map(f => ({
+          ...f,
+          visible: hiddenSet.has(f.id) ? false : (f.visible !== false),
+        }));
+        const events = normalizeArray(raw.events);
+        const safeDays = days.length ? days : fallback.days;
+        const safeFields = fields.length ? fields : fallback.fields;
+        const preferredDay = prefs.activeDayId && safeDays.some(d => d.id === prefs.activeDayId)
+          ? prefs.activeDayId
+          : (raw.activeDayId && safeDays.some(d => d.id === raw.activeDayId) ? raw.activeDayId : safeDays[0].id);
+
+        return {
+          meetTitle: raw.meetTitle || fallback.meetTitle,
+          startHour: Number.isFinite(Number(raw.startHour)) ? Number(raw.startHour) : fallback.startHour,
+          endHour: Number.isFinite(Number(raw.endHour)) ? Number(raw.endHour) : fallback.endHour,
+          snapMinutes: Number.isFinite(Number(raw.snapMinutes)) ? Number(raw.snapMinutes) : fallback.snapMinutes,
+          hourHeight: prefs.hourHeight || raw.hourHeight || fallback.hourHeight,
+          theme: prefs.theme || raw.theme || 'light',
+          askOnConflict: raw.askOnConflict !== false,
+          activeDayId: preferredDay,
+          days: safeDays,
+          fields: safeFields,
+          events,
+        };
+      }
+
+      function buildCloudPayload() {
+        return {
+          meetTitle: state.meetTitle,
+          startHour: state.startHour,
+          endHour: state.endHour,
+          snapMinutes: state.snapMinutes,
+          askOnConflict: state.askOnConflict !== false,
+          days: state.days,
+          fields: state.fields.map(f => ({ id: f.id, name: f.name, color: f.color, visible: true })),
+          events: state.events,
+          updatedAt: Date.now(),
+          updatedBy: currentUser ? currentUser.email : 'local',
+          _sessionId: CLIENT_SESSION_ID,
+          _seq: lastSentSeq,
+        };
+      }
+
+      function setSyncStatus(kind, text) {
+        syncStateKind = kind;
+        syncStateText = text;
+        if (typeof renderStatus === 'function' && els && els.statusRight) {
+          renderStatus();
+        }
+      }
+
+      const COLOR_PALETTE = [
+        { id: 'blue',   hex: '#007AFF', name: 'Μπλε (Δρόμοι)' },
+        { id: 'green',  hex: '#34C759', name: 'Πράσινο (Οριζ. Άλματα)' },
+        { id: 'purple', hex: '#AF52DE', name: 'Μωβ (Κάθ. Άλματα)' },
+        { id: 'orange', hex: '#FF9500', name: 'Πορτοκαλί (Ρίψεις)' },
+        { id: 'red',    hex: '#FF3B30', name: 'Κόκκινο (Τελικοί)' },
+        { id: 'teal',   hex: '#30B0C7', name: 'Τιρκουάζ (Σύνθετα)' },
+        { id: 'pink',   hex: '#FF2D55', name: 'Ροζ (Σκυτάλες)' },
+        { id: 'gray',   hex: '#8E8E93', name: 'Γκρι (Διάφορα)' },
+      ];
+
+      const DEFAULT_FIELD_TEMPLATES = [
+        { name: 'Δρόμοι (Στίβος)', color: '#007AFF' },
+        { name: 'Άλματα (Μήκος / Τριπλούν)', color: '#34C759' },
+        { name: 'Ύψος / Επί Κοντώ', color: '#AF52DE' },
+        { name: 'Σφαιροβολία', color: '#FF9500' },
+        { name: 'Πεδίο 5', color: '#30B0C7' },
+        { name: 'Πεδίο 6', color: '#FF2D55' },
+        { name: 'Πεδίο 7', color: '#FF3B30' },
+        { name: 'Πεδίο 8', color: '#8E8E93' },
+      ];
+
+      const PRESET_EVENTS = [
+        { title: '60μ', duration: 20, color: '#007AFF', fieldHint: 0 },
+        { title: '60μ Εμπ.', duration: 20, color: '#007AFF', fieldHint: 0 },
+        { title: '200μ', duration: 25, color: '#007AFF', fieldHint: 0 },
+        { title: '400μ', duration: 25, color: '#007AFF', fieldHint: 0 },
+        { title: '800μ', duration: 20, color: '#007AFF', fieldHint: 0 },
+        { title: '1500μ', duration: 20, color: '#007AFF', fieldHint: 0 },
+        { title: '3000μ', duration: 25, color: '#007AFF', fieldHint: 0 },
+        { title: 'Μήκος', duration: 60, color: '#34C759', fieldHint: 1 },
+        { title: 'Τριπλούν', duration: 60, color: '#34C759', fieldHint: 1 },
+        { title: 'Ύψος', duration: 75, color: '#AF52DE', fieldHint: 2 },
+        { title: 'Επί Κοντώ', duration: 90, color: '#AF52DE', fieldHint: 2 },
+        { title: 'Σφαιροβολία', duration: 60, color: '#FF9500', fieldHint: 3 },
+        { title: '4x200μ', duration: 20, color: '#FF2D55', fieldHint: 0 },
+        { title: 'Απονομές', duration: 15, color: '#8E8E93', fieldHint: 0 },
+      ];
+
+      const uid = () => 'id_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+
+      function createSampleState() {
+        const d1 = 'day_1', d2 = 'day_2';
+        const f1 = 'field_1', f2 = 'field_2', f3 = 'field_3';
+        return {
+          meetTitle: 'Πρόγραμμα Κλειστού Στίβου',
+          startHour: 9,
+          endHour: 20,
+          snapMinutes: 5,
+          hourHeight: 96,
+          theme: 'light',
+          askOnConflict: true,
+          activeDayId: d1,
+          days: [
+            { id: d1, name: '1η Ημέρα', date: '2027-03-06' },
+            { id: d2, name: '2η Ημέρα', date: '2027-03-07' },
+          ],
+          fields: [
+            { id: f1, name: 'Δρόμοι (Στίβος)', color: '#007AFF', visible: true },
+            { id: f2, name: 'Άλματα (Μήκος / Τριπλούν)', color: '#34C759', visible: true },
+            { id: f3, name: 'Ύψος / Σφαίρα', color: '#AF52DE', visible: true },
+          ],
+          events: [
+            { id: uid(), dayId: d1, fieldId: f1, title: '60μ Εμπόδια', category: 'Γυναίκες', round: 'Προκρ.', startMin: 10 * 60, durationMin: 25, color: '', notes: '3 σειρές' },
+            { id: uid(), dayId: d1, fieldId: f2, title: 'Άλμα σε Μήκος', category: 'Άνδρες', round: 'Τελικός', startMin: 10 * 60, durationMin: 75, color: '', notes: 'Σκάμμα Α' },
+            { id: uid(), dayId: d1, fieldId: f3, title: 'Άλμα σε Ύψος', category: 'Γυναίκες', round: 'Τελικός', startMin: 10 * 60 + 15, durationMin: 80, color: '', notes: 'Αρχικό ύψος 1.55μ' },
+            { id: uid(), dayId: d1, fieldId: f1, title: '60μ', category: 'Άνδρες', round: 'Σειρές', startMin: 10 * 60 + 35, durationMin: 30, color: '', notes: '5 σειρές' },
+            { id: uid(), dayId: d1, fieldId: f1, title: '400μ', category: 'Γυναίκες', round: 'Τελικές Σειρές', startMin: 11 * 60 + 15, durationMin: 30, color: '#FF3B30', notes: '' },
+            { id: uid(), dayId: d1, fieldId: f3, title: 'Σφαιροβολία', category: 'Άνδρες', round: 'Τελικός', startMin: 12 * 60, durationMin: 60, color: '#FF9500', notes: 'Βαλβίδα 1' },
+            { id: uid(), dayId: d1, fieldId: f2, title: 'Άλμα Τριπλούν', category: 'Γυναίκες', round: 'Τελικός', startMin: 12 * 60 + 15, durationMin: 65, color: '', notes: '' },
+            { id: uid(), dayId: d1, fieldId: f1, title: '1500μ', category: 'Άνδρες', round: 'Τελικός', startMin: 12 * 60 + 30, durationMin: 25, color: '#FF3B30', notes: '' },
+
+            { id: uid(), dayId: d2, fieldId: f1, title: '200μ', category: 'Άνδρες', round: 'Τελικές Σειρές', startMin: 10 * 60, durationMin: 35, color: '#FF3B30', notes: '' },
+            { id: uid(), dayId: d2, fieldId: f3, title: 'Άλμα Επί Κοντώ', category: 'Άνδρες', round: 'Τελικός', startMin: 10 * 60, durationMin: 105, color: '#AF52DE', notes: 'Προθέρμανση 09:15' },
+            { id: uid(), dayId: d2, fieldId: f2, title: 'Άλμα σε Μήκος', category: 'Γυναίκες', round: 'Τελικός', startMin: 10 * 60 + 30, durationMin: 70, color: '', notes: '' },
+            { id: uid(), dayId: d2, fieldId: f1, title: '800μ', category: 'Γυναίκες', round: 'Τελικός', startMin: 11 * 60, durationMin: 25, color: '#FF3B30', notes: '' },
+            { id: uid(), dayId: d2, fieldId: f1, title: '4x200μ Σκυταλοδρομία', category: 'Μικτό', round: 'Τελικός', startMin: 12 * 60, durationMin: 30, color: '#FF2D55', notes: '' },
+          ]
+        };
+      }
+
+      // State + Undo/Redo History
+      let state = loadState();
+      let undoStack = [];
+      let redoStack = [];
+      let selectedEventId = null;
+      let popoverEventId = null;
+      let dragState = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.days) && Array.isArray(parsed.fields) && Array.isArray(parsed.events)) {
+              return normalizeProgramData(parsed);
+            }
+          }
+        } catch (e) {
+          console.warn('Could not load saved state:', e);
+        }
+        return normalizeProgramData(createSampleState());
+      }
+
+      function flushCloudSave() {
+        if (!firebaseEnabled || !fbDb || !isCloudSynced || !canEdit()) return;
+        const payload = buildCloudPayload();
+        setSyncStatus('saving', 'Αποθήκευση στο Firebase...');
+        fbDb.ref('program/current').set(payload)
+          .then(() => {
+            setSyncStatus('ok', 'Συγχρονισμένο με Firebase ✓');
+          })
+          .catch((err) => {
+            console.error('Firebase save failed:', err);
+            setSyncStatus('err', 'Σφάλμα αποθήκευσης Firebase');
+            if (err && err.code === 'PERMISSION_DENIED') {
+              showToast('Δεν έχετε δικαίωμα αποθήκευσης αλλαγών');
+            }
+          });
+      }
+
+      function saveState(immediate = false) {
+        saveLocalPrefs();
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          console.warn('Could not save state:', e);
+        }
+
+        if (!firebaseEnabled || !isCloudSynced || !canEdit()) return;
+        lastSentSeq += 1;
+        clearTimeout(cloudSaveTimer);
+        if (immediate) {
+          flushCloudSave();
+        } else {
+          setSyncStatus('saving', 'Αποθήκευση...');
+          cloudSaveTimer = setTimeout(flushCloudSave, 280);
+        }
+      }
+
+      function snapshotForUndo() {
+        if (!canEdit()) return;
+        undoStack.push(JSON.stringify(state));
+        if (undoStack.length > 60) undoStack.shift();
+        redoStack = [];
+        updateUndoButtons();
+      }
+
+      function undo() {
+        if (!canEdit() || !undoStack.length) return;
+        redoStack.push(JSON.stringify(state));
+        state = JSON.parse(undoStack.pop());
+        closePopover();
+        saveState(true);
+        renderAll();
+        showToast('Αναίρεση ενέργειας');
+      }
+
+      function redo() {
+        if (!canEdit() || !redoStack.length) return;
+        undoStack.push(JSON.stringify(state));
+        state = JSON.parse(redoStack.pop());
+        closePopover();
+        saveState(true);
+        renderAll();
+        showToast('Επανάληψη ενέργειας');
+      }
+
+      function updateUndoButtons() {
+        document.getElementById('btnUndo').disabled = undoStack.length === 0;
+        document.getElementById('btnRedo').disabled = redoStack.length === 0;
+      }
+
+      // Time & Color Helpers
+      function minToTime(totalMin) {
+        const clamped = Math.max(0, Math.min(24 * 60, Math.round(totalMin)));
+        const h = Math.floor(clamped / 60);
+        const m = clamped % 60;
+        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+      }
+
+      function timeToMin(str) {
+        if (!str || !str.includes(':')) return 600;
+        const [h, m] = str.split(':').map(Number);
+        return (h || 0) * 60 + (m || 0);
+      }
+
+      function snapMin(min) {
+        const step = state.snapMinutes || 5;
+        return Math.round(min / step) * step;
+      }
+
+      function minToPx(min) {
+        return ((min - state.startHour * 60) / 60) * state.hourHeight;
+      }
+
+      function pxToMin(px) {
+        return state.startHour * 60 + (px / state.hourHeight) * 60;
+      }
+
+      function hexToRgba(hex, alpha) {
+        const clean = (hex || '#007AFF').replace('#', '');
+        const bigint = parseInt(clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean, 16);
+        const r = (bigint >> 16) & 255;
+        const g = (bigint >> 8) & 255;
+        const b = bigint & 255;
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
+
+      function getEventColor(ev) {
+        if (ev.color) return ev.color;
+        const field = state.fields.find(f => f.id === ev.fieldId);
+        return field ? field.color : '#007AFF';
+      }
+
+      function formatDateGreek(isoDate) {
+        if (!isoDate) return '';
+        const [y, m, d] = isoDate.split('-').map(Number);
+        if (!y || !m || !d) return isoDate;
+        const dt = new Date(y, m - 1, d);
+        const days = ['Κυρ', 'Δευ', 'Τρί', 'Τετ', 'Πέμ', 'Παρ', 'Σάβ'];
+        return `${days[dt.getDay()]} ${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}`;
+      }
+
+      // Toast
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2100);
+      }
+
+      // Compute Overlap Layout within a single Field Column (macOS Calendar style)
+      function computeColumnLayout(events) {
+        const sorted = [...events].sort((a, b) => a.startMin - b.startMin || b.durationMin - a.durationMin);
+        const layout = new Map();
+
+        // Cluster overlapping events into connected groups
+        let group = [];
+        let groupEnd = -1;
+
+        function flushGroup() {
+          if (!group.length) return;
+          const cols = [];
+          for (const ev of group) {
+            let placed = false;
+            for (let c = 0; c < cols.length; c++) {
+              const last = cols[c][cols[c].length - 1];
+              if (last.startMin + last.durationMin <= ev.startMin) {
+                cols[c].push(ev);
+                layout.set(ev.id, { col: c, totalCols: 0, hasOverlap: false });
+                placed = true;
+                break;
+              }
+            }
+            if (!placed) {
+              cols.push([ev]);
+              layout.set(ev.id, { col: cols.length - 1, totalCols: 0, hasOverlap: false });
+            }
+          }
+          const total = cols.length;
+          for (const ev of group) {
+            const info = layout.get(ev.id);
+            info.totalCols = total;
+            info.hasOverlap = total > 1;
+          }
+          group = [];
+          groupEnd = -1;
+        }
+
+        for (const ev of sorted) {
+          const end = ev.startMin + ev.durationMin;
+          if (!group.length || ev.startMin < groupEnd) {
+            group.push(ev);
+            groupEnd = Math.max(groupEnd, end);
+          } else {
+            flushGroup();
+            group.push(ev);
+            groupEnd = end;
+          }
+        }
+        flushGroup();
+        return layout;
+      }
+
+      // DOM References
+      const els = {
+        app: document.getElementById('app'),
+        meetTitleInput: document.getElementById('meetTitleInput'),
+        dayTabs: document.getElementById('dayTabs'),
+        fieldsCountValue: document.getElementById('fieldsCountValue'),
+        fieldsList: document.getElementById('fieldsList'),
+        daysList: document.getElementById('daysList'),
+        startHourSelect: document.getElementById('startHourSelect'),
+        endHourSelect: document.getElementById('endHourSelect'),
+        snapSelect: document.getElementById('snapSelect'),
+        zoomSelect: document.getElementById('zoomSelect'),
+        presetsGrid: document.getElementById('presetsGrid'),
+        headerColumns: document.getElementById('headerColumns'),
+        calendarHeaderWrap: document.getElementById('calendarHeaderWrap'),
+        calendarScroll: document.getElementById('calendarScroll'),
+        timeGutter: document.getElementById('timeGutter'),
+        fieldColumns: document.getElementById('fieldColumns'),
+        dragTooltip: document.getElementById('dragTooltip'),
+        statusLeft: document.getElementById('statusLeft'),
+        statusRight: document.getElementById('statusRight'),
+        popover: document.getElementById('eventPopover'),
+        popTitle: document.getElementById('popTitle'),
+        popCategory: document.getElementById('popCategory'),
+        popRound: document.getElementById('popRound'),
+        popDay: document.getElementById('popDay'),
+        popField: document.getElementById('popField'),
+        popStart: document.getElementById('popStart'),
+        popDuration: document.getElementById('popDuration'),
+        popEndPreview: document.getElementById('popEndPreview'),
+        popSwatches: document.getElementById('popSwatches'),
+        popNotes: document.getElementById('popNotes'),
+      };
+
+      // Populate Hour Selects once
+      function initHourSelects() {
+        els.startHourSelect.innerHTML = '';
+        els.endHourSelect.innerHTML = '';
+        for (let h = 5; h <= 23; h++) {
+          const opt1 = document.createElement('option');
+          opt1.value = h;
+          opt1.textContent = `${String(h).padStart(2, '0')}:00`;
+          els.startHourSelect.appendChild(opt1);
+        }
+        for (let h = 7; h <= 24; h++) {
+          const opt2 = document.createElement('option');
+          opt2.value = h;
+          opt2.textContent = `${String(h).padStart(2, '0')}:00`;
+          els.endHourSelect.appendChild(opt2);
+        }
+      }
+
+      // Render Presets in Sidebar
+      function renderPresets() {
+        els.presetsGrid.innerHTML = '';
+        PRESET_EVENTS.forEach(p => {
+          const chip = document.createElement('div');
+          chip.className = 'preset-chip';
+          chip.draggable = true;
+          chip.innerHTML = `<span class="preset-dot" style="background:${p.color}"></span>${p.title}`;
+          chip.title = `Σύρε στο ημερολόγιο ή κάνε κλικ (${p.duration}λ)`;
+
+          chip.addEventListener('dragstart', e => {
+            if (!canEdit()) {
+              e.preventDefault();
+              return;
+            }
+            e.dataTransfer.setData('application/json', JSON.stringify(p));
+            e.dataTransfer.effectAllowed = 'copy';
+          });
+
+          chip.addEventListener('click', () => {
+            if (!canEdit()) return;
+            const visibleFields = state.fields.filter(f => f.visible);
+            if (!visibleFields.length) return showToast('Ενεργοποίησε τουλάχιστον ένα πεδίο');
+            const targetField = visibleFields[Math.min(p.fieldHint, visibleFields.length - 1)] || visibleFields[0];
+            // Find next free slot in that field starting from startHour + 1
+            const dayEvs = state.events
+              .filter(ev => ev.dayId === state.activeDayId && ev.fieldId === targetField.id)
+              .sort((a, b) => a.startMin - b.startMin);
+            let startMin = state.startHour * 60 + 60;
+            if (dayEvs.length) {
+              const last = dayEvs[dayEvs.length - 1];
+              startMin = Math.min((state.endHour * 60) - p.duration, last.startMin + last.durationMin + 10);
+            }
+            createEvent({
+              dayId: state.activeDayId,
+              fieldId: targetField.id,
+              title: p.title,
+              durationMin: p.duration,
+              startMin: snapMin(Math.max(state.startHour * 60, startMin)),
+              color: p.color
+            }, true);
+          });
+
+          els.presetsGrid.appendChild(chip);
+        });
+      }
+
+      // Main Render
+      function renderAll() {
+        document.documentElement.setAttribute('data-theme', state.theme || 'light');
+        document.documentElement.style.setProperty('--hour-height', state.hourHeight + 'px');
+
+        els.meetTitleInput.value = state.meetTitle;
+        els.snapSelect.value = String(state.snapMinutes);
+        els.zoomSelect.value = String(state.hourHeight);
+        els.startHourSelect.value = String(state.startHour);
+        els.endHourSelect.value = String(state.endHour);
+        document.getElementById('chkAskOnConflict').checked = state.askOnConflict !== false;
+
+        if (!state.days.some(d => d.id === state.activeDayId) && state.days.length) {
+          state.activeDayId = state.days[0].id;
+        }
+
+        renderDayTabs();
+        renderSidebarFields();
+        renderSidebarDays();
+        renderCalendarGrid();
+        renderStatus();
+        updateUndoButtons();
+      }
+
+      function renderDayTabs() {
+        els.dayTabs.innerHTML = '';
+        state.days.forEach(day => {
+          const count = state.events.filter(e => e.dayId === day.id).length;
+          const btn = document.createElement('button');
+          btn.className = 'day-tab' + (day.id === state.activeDayId ? ' active' : '');
+          const dateStr = day.date ? ` · ${formatDateGreek(day.date)}` : '';
+          btn.innerHTML = `<span>${escapeHtml(day.name)}${escapeHtml(dateStr)}</span><span class="day-count">${count}</span>`;
+          btn.addEventListener('click', () => {
+            state.activeDayId = day.id;
+            closePopover();
+            saveLocalPrefs();
+            renderAll();
+          });
+          els.dayTabs.appendChild(btn);
+        });
+
+        if (canEdit()) {
+          const addBtn = document.createElement('button');
+          addBtn.className = 'day-tab-add';
+          addBtn.title = 'Προσθήκη νέας ημέρας αγώνων';
+          addBtn.textContent = '+';
+          addBtn.addEventListener('click', addDay);
+          els.dayTabs.appendChild(addBtn);
+        }
+      }
+
+      function renderSidebarFields() {
+        els.fieldsCountValue.textContent = state.fields.length;
+        document.getElementById('btnFieldsMinus').disabled = state.fields.length <= 1;
+        document.getElementById('btnFieldsPlus').disabled = state.fields.length >= 12;
+
+        els.fieldsList.innerHTML = '';
+        state.fields.forEach((field, idx) => {
+          const item = document.createElement('div');
+          item.className = 'sidebar-item';
+
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.className = 'field-checkbox';
+          cb.checked = field.visible !== false;
+          cb.style.accentColor = field.color;
+          cb.title = 'Εμφάνιση/Απόκρυψη στήλης στο ημερολόγιο';
+          cb.addEventListener('change', () => {
+            field.visible = cb.checked;
+            saveLocalPrefs();
+            renderCalendarGrid();
+            renderStatus();
+          });
+
+          const dot = document.createElement('button');
+          dot.className = 'color-dot-btn';
+          dot.style.background = field.color;
+          dot.title = canEdit() ? 'Κλικ για αλλαγή χρώματος πεδίου' : field.name;
+          if (!canEdit()) {
+            dot.style.cursor = 'default';
+            dot.disabled = true;
+          } else {
+            dot.addEventListener('click', e => {
+              e.stopPropagation();
+              if (!canEdit()) return;
+              snapshotForUndo();
+              const curIdx = COLOR_PALETTE.findIndex(c => c.hex.toLowerCase() === field.color.toLowerCase());
+              field.color = COLOR_PALETTE[(curIdx + 1) % COLOR_PALETTE.length].hex;
+              saveState(true);
+              renderAll();
+            });
+          }
+
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.className = 'sidebar-item-input';
+          input.value = field.name;
+          if (!canEdit()) {
+            input.readOnly = true;
+            input.style.pointerEvents = 'none';
+          } else {
+            input.addEventListener('change', () => {
+              if (!canEdit()) return;
+              snapshotForUndo();
+              field.name = input.value.trim() || `Πεδίο ${idx + 1}`;
+              saveState(true);
+              renderCalendarGrid();
+            });
+          }
+
+          const delBtn = document.createElement('button');
+          delBtn.className = 'icon-action';
+          delBtn.innerHTML = '✕';
+          delBtn.title = 'Διαγραφή πεδίου';
+          if (state.fields.length <= 1 || !canEdit()) delBtn.style.visibility = 'hidden';
+          delBtn.addEventListener('click', e => {
+            e.stopPropagation();
+            if (!canEdit()) return;
+            removeField(field.id);
+          });
+
+          item.append(cb, dot, input, delBtn);
+          els.fieldsList.appendChild(item);
+        });
+      }
+
+      function renderSidebarDays() {
+        els.daysList.innerHTML = '';
+        state.days.forEach((day, idx) => {
+          const row = document.createElement('div');
+          row.className = 'day-row' + (day.id === state.activeDayId ? ' active' : '');
+          row.addEventListener('click', e => {
+            if (canEdit() && (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON')) return;
+            state.activeDayId = day.id;
+            closePopover();
+            saveLocalPrefs();
+            renderAll();
+          });
+
+          const top = document.createElement('div');
+          top.className = 'day-row-top';
+
+          const nameInput = document.createElement('input');
+          nameInput.type = 'text';
+          nameInput.className = 'sidebar-item-input';
+          nameInput.value = day.name;
+          if (!canEdit()) {
+            nameInput.readOnly = true;
+            nameInput.style.pointerEvents = 'none';
+          } else {
+            nameInput.addEventListener('focus', () => {
+              if (state.activeDayId !== day.id) {
+                state.activeDayId = day.id;
+                saveLocalPrefs();
+                renderDayTabs();
+                renderCalendarGrid();
+              }
+            });
+            nameInput.addEventListener('change', () => {
+              if (!canEdit()) return;
+              snapshotForUndo();
+              day.name = nameInput.value.trim() || `${idx + 1}η Ημέρα`;
+              saveState(true);
+              renderDayTabs();
+              renderStatus();
+            });
+          }
+
+          const delBtn = document.createElement('button');
+          delBtn.className = 'icon-action';
+          delBtn.innerHTML = '✕';
+          delBtn.title = 'Διαγραφή ημέρας';
+          if (state.days.length <= 1 || !canEdit()) delBtn.style.visibility = 'hidden';
+          delBtn.addEventListener('click', e => {
+            e.stopPropagation();
+            if (!canEdit()) return;
+            removeDay(day.id);
+          });
+
+          top.append(nameInput, delBtn);
+
+          const bottom = document.createElement('div');
+          bottom.className = 'day-row-date';
+
+          const dateInput = document.createElement('input');
+          dateInput.type = 'date';
+          dateInput.className = 'day-date-input';
+          dateInput.value = day.date || '';
+          if (!canEdit()) {
+            dateInput.disabled = true;
+            dateInput.style.pointerEvents = 'none';
+          } else {
+            dateInput.addEventListener('change', () => {
+              if (!canEdit()) return;
+              snapshotForUndo();
+              day.date = dateInput.value;
+              saveState(true);
+              renderDayTabs();
+            });
+          }
+
+          const count = state.events.filter(e => e.dayId === day.id).length;
+          const badge = document.createElement('span');
+          badge.className = 'sidebar-item-meta';
+          badge.style.marginLeft = 'auto';
+          badge.textContent = `${count} αγων.`;
+
+          bottom.append(dateInput, badge);
+          row.append(top, bottom);
+          els.daysList.appendChild(row);
+        });
+      }
+
+      function renderCalendarGrid() {
+        const visibleFields = state.fields.filter(f => f.visible !== false);
+        const totalHours = Math.max(1, state.endHour - state.startHour);
+        const totalHeight = totalHours * state.hourHeight;
+        const dayEvents = state.events.filter(e => e.dayId === state.activeDayId);
+
+        // Column Headers
+        els.headerColumns.innerHTML = '';
+        if (!visibleFields.length) {
+          els.headerColumns.innerHTML = `<div class="col-header" style="justify-content:center;color:var(--text-secondary)">Επιλέξτε τουλάχιστον ένα πεδίο από αριστερά</div>`;
+        } else {
+          visibleFields.forEach(field => {
+            const count = dayEvents.filter(e => e.fieldId === field.id).length;
+            const ch = document.createElement('div');
+            ch.className = 'col-header';
+            ch.innerHTML = `
+              <div class="col-header-left">
+                <span class="col-header-dot" style="background:${field.color}"></span>
+                <span class="col-header-title" title="Διπλό κλικ για μετονομασία">${escapeHtml(field.name)}</span>
+              </div>
+              <span class="col-header-badge">${count}</span>
+            `;
+            ch.addEventListener('dblclick', () => {
+              if (!canEdit()) return;
+              const newName = prompt('Όνομα παράλληλου πεδίου:', field.name);
+              if (newName && newName.trim()) {
+                snapshotForUndo();
+                field.name = newName.trim();
+                saveState(true);
+                renderAll();
+              }
+            });
+            els.headerColumns.appendChild(ch);
+          });
+        }
+
+        // Time Gutter
+        els.timeGutter.innerHTML = '';
+        els.timeGutter.style.height = totalHeight + 'px';
+        for (let h = state.startHour; h <= state.endHour; h++) {
+          const top = (h - state.startHour) * state.hourHeight;
+          const lbl = document.createElement('div');
+          lbl.className = 'time-label';
+          lbl.style.top = (h === state.startHour ? 8 : h === state.endHour ? top - 8 : top) + 'px';
+          lbl.textContent = `${String(h).padStart(2, '0')}:00`;
+          els.timeGutter.appendChild(lbl);
+        }
+
+        // Field Columns
+        els.fieldColumns.innerHTML = '';
+        els.fieldColumns.style.height = totalHeight + 'px';
+
+        visibleFields.forEach(field => {
+          const col = document.createElement('div');
+          col.className = 'field-column';
+          col.dataset.fieldId = field.id;
+          col.style.height = totalHeight + 'px';
+
+          // Grid lines
+          for (let h = state.startHour; h < state.endHour; h++) {
+            const yHour = (h - state.startHour) * state.hourHeight;
+            const lineH = document.createElement('div');
+            lineH.className = 'grid-line-hour';
+            lineH.style.top = yHour + 'px';
+            col.appendChild(lineH);
+
+            const lineHalf = document.createElement('div');
+            lineHalf.className = 'grid-line-half';
+            lineHalf.style.top = (yHour + state.hourHeight / 2) + 'px';
+            col.appendChild(lineHalf);
+
+            if (state.hourHeight >= 130) {
+              const q1 = document.createElement('div');
+              q1.className = 'grid-line-quarter';
+              q1.style.top = (yHour + state.hourHeight / 4) + 'px';
+              const q3 = document.createElement('div');
+              q3.className = 'grid-line-quarter';
+              q3.style.top = (yHour + (state.hourHeight * 3) / 4) + 'px';
+              col.append(q1, q3);
+            }
+          }
+
+          // Native HTML5 Drag-Drop from Sidebar Presets
+          col.addEventListener('dragover', e => {
+            if (!canEdit()) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'copy';
+            col.classList.add('drag-over-col');
+          });
+          col.addEventListener('dragleave', () => col.classList.remove('drag-over-col'));
+          col.addEventListener('drop', e => {
+            if (!canEdit()) return;
+            e.preventDefault();
+            col.classList.remove('drag-over-col');
+            try {
+              const data = JSON.parse(e.dataTransfer.getData('application/json'));
+              if (!data || !data.title) return;
+              const rect = col.getBoundingClientRect();
+              const y = e.clientY - rect.top;
+              const startMin = clampStartMin(snapMin(pxToMin(y)), data.duration || 30);
+              createEvent({
+                dayId: state.activeDayId,
+                fieldId: field.id,
+                title: data.title,
+                durationMin: data.duration || 30,
+                startMin,
+                color: data.color || ''
+              }, true);
+            } catch (_) {}
+          });
+
+          // Pointer down on empty space -> drag-to-create (macOS Calendar style)
+          col.addEventListener('pointerdown', e => {
+            if (e.button !== 0) return;
+            if (e.target.closest('.event-block')) return;
+            startDragCreate(e, col, field);
+          });
+
+          // Double click on empty space -> quick 30-min event (macOS Calendar style)
+          col.addEventListener('dblclick', e => {
+            if (!canEdit()) return;
+            if (e.target.closest('.event-block')) return;
+            const rect = col.getBoundingClientRect();
+            const startMin = clampStartMin(snapMin(pxToMin(e.clientY - rect.top)), 30);
+            createEvent({
+              dayId: state.activeDayId,
+              fieldId: field.id,
+              title: '',
+              startMin,
+              durationMin: 30,
+            }, true);
+          });
+
+          // Render events for this field
+          const colEvents = dayEvents.filter(e => e.fieldId === field.id);
+          const layout = computeColumnLayout(colEvents);
+
+          colEvents.forEach(ev => {
+            const info = layout.get(ev.id) || { col: 0, totalCols: 1, hasOverlap: false };
+            const block = buildEventElement(ev, info);
+            col.appendChild(block);
+          });
+
+          els.fieldColumns.appendChild(col);
+        });
+
+        // Sync horizontal scroll between header & body
+        syncHeaderScroll();
+      }
+
+      function buildEventElement(ev, layoutInfo) {
+        const color = getEventColor(ev);
+        const top = minToPx(ev.startMin);
+        const rawHeight = (ev.durationMin / 60) * state.hourHeight;
+        const height = Math.max(20, rawHeight - 2);
+        const isDark = state.theme === 'dark';
+
+        const block = document.createElement('div');
+        block.className = 'event-block';
+        if (ev.id === selectedEventId) block.classList.add('selected');
+        if (height < 34) block.classList.add('is-compact');
+        block.dataset.eventId = ev.id;
+        block.style.setProperty('--ev-color', color);
+        block.style.top = top + 'px';
+        block.style.height = height + 'px';
+        block.style.background = hexToRgba(color, isDark ? 0.28 : 0.14);
+        block.style.borderColor = hexToRgba(color, isDark ? 0.45 : 0.25);
+        block.style.color = isDark ? '#f5f5f7' : darkenColorText(color);
+
+        const pctWidth = 100 / layoutInfo.totalCols;
+        const pctLeft = layoutInfo.col * pctWidth;
+        block.style.left = `calc(${pctLeft}% + 3px)`;
+        block.style.width = `calc(${pctWidth}% - 6px)`;
+
+        const endMin = ev.startMin + ev.durationMin;
+        const timeRange = `${minToTime(ev.startMin)}–${minToTime(endMin)}`;
+        const metaParts = [ev.category, ev.round].filter(Boolean);
+        const metaStr = metaParts.join(' · ');
+
+        if (height < 34) {
+          block.innerHTML = `
+            <span class="event-time">${minToTime(ev.startMin)}</span>
+            <span class="event-title">${escapeHtml(ev.title || '(Χωρίς τίτλο)')}</span>
+            ${metaStr ? `<span class="event-meta">${escapeHtml(metaStr)}</span>` : ''}
+          `;
+        } else {
+          block.innerHTML = `
+            <div class="event-time">${timeRange} <span style="opacity:0.7">(${ev.durationMin}λ)</span></div>
+            <div class="event-title">${escapeHtml(ev.title || '(Χωρίς τίτλο)')}</div>
+            ${metaStr && height >= 46 ? `<div class="event-meta">${escapeHtml(metaStr)}</div>` : ''}
+            ${ev.notes && height >= 66 ? `<div class="event-meta" style="opacity:0.68">${escapeHtml(ev.notes)}</div>` : ''}
+          `;
+        }
+
+        if (layoutInfo.hasOverlap) {
+          const warn = document.createElement('span');
+          warn.className = 'event-conflict-badge';
+          warn.title = 'Επικάλυψη στο ίδιο πεδίο';
+          warn.textContent = '!';
+          block.appendChild(warn);
+        }
+
+        // Top & Bottom Resize Handles
+        const topHandle = document.createElement('div');
+        topHandle.className = 'resize-handle resize-handle-top';
+        topHandle.addEventListener('pointerdown', e => {
+          e.stopPropagation();
+          if (e.button !== 0) return;
+          startEventResize(e, ev, block, 'top');
+        });
+
+        const bottomHandle = document.createElement('div');
+        bottomHandle.className = 'resize-handle resize-handle-bottom';
+        bottomHandle.addEventListener('pointerdown', e => {
+          e.stopPropagation();
+          if (e.button !== 0) return;
+          startEventResize(e, ev, block, 'bottom');
+        });
+
+        block.append(topHandle, bottomHandle);
+
+        // Drag / Click handler
+        block.addEventListener('pointerdown', e => {
+          if (e.button !== 0) return;
+          if (e.target.classList.contains('resize-handle')) return;
+          e.stopPropagation();
+          startEventMove(e, ev, block);
+        });
+
+        return block;
+      }
+
+      function darkenColorText(hex) {
+        const map = {
+          '#007AFF': '#004085',
+          '#34C759': '#155724',
+          '#AF52DE': '#5A1E7A',
+          '#FF9500': '#804A00',
+          '#FF3B30': '#8B150E',
+          '#30B0C7': '#0E5A68',
+          '#FF2D55': '#8B0D27',
+          '#8E8E93': '#3A3A3C',
+        };
+        return map[hex.toUpperCase()] || '#1d1d1f';
+      }
+
+      // =====================================================
+      // INTERACTIONS: DRAG MOVE, DRAG RESIZE, DRAG TO CREATE
+      // =====================================================
+
+      function clampStartMin(startMin, durationMin) {
+        const minAllowed = state.startHour * 60;
+        const maxAllowed = state.endHour * 60 - durationMin;
+        return Math.max(minAllowed, Math.min(maxAllowed, startMin));
+      }
+
+      function showDragTooltip(x, y, text) {
+        els.dragTooltip.textContent = text;
+        els.dragTooltip.style.display = 'block';
+        els.dragTooltip.style.left = Math.min(window.innerWidth - 180, x + 14) + 'px';
+        els.dragTooltip.style.top = Math.max(8, y - 34) + 'px';
+      }
+
+      function hideDragTooltip() {
+        els.dragTooltip.style.display = 'none';
+      }
+
+      function startEventMove(e, ev, blockEl) {
+        if (!canEdit()) {
+          // Viewer mode: simple click opens read-only inspector
+          selectedEventId = ev.id;
+          renderCalendarGrid();
+          const freshEl = els.fieldColumns.querySelector(`.event-block[data-event-id="${ev.id}"]`);
+          openPopover(ev.id, freshEl, false);
+          return;
+        }
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const origStartMin = ev.startMin;
+        const origFieldId = ev.fieldId;
+        const blockRect = blockEl.getBoundingClientRect();
+        const offsetYInBlock = e.clientY - blockRect.top;
+
+        let moved = false;
+        let currentStartMin = origStartMin;
+        let currentFieldId = origFieldId;
+
+        function onMove(me) {
+          const dx = me.clientX - startX;
+          const dy = me.clientY - startY;
+          if (!moved && Math.hypot(dx, dy) < 4) return;
+
+          if (!moved) {
+            moved = true;
+            closePopover();
+            blockEl.classList.add('dragging');
+          }
+
+          // Detect which field column pointer is over
+          const cols = Array.from(els.fieldColumns.querySelectorAll('.field-column'));
+          let targetCol = cols.find(c => {
+            const r = c.getBoundingClientRect();
+            return me.clientX >= r.left && me.clientX <= r.right;
+          });
+          if (!targetCol && cols.length) {
+            const firstRect = cols[0].getBoundingClientRect();
+            targetCol = me.clientX < firstRect.left ? cols[0] : cols[cols.length - 1];
+          }
+
+          cols.forEach(c => c.classList.toggle('drag-over-col', c === targetCol));
+
+          if (targetCol) {
+            currentFieldId = targetCol.dataset.fieldId;
+            if (blockEl.parentElement !== targetCol) {
+              targetCol.appendChild(blockEl);
+              blockEl.style.left = '3px';
+              blockEl.style.width = 'calc(100% - 6px)';
+            }
+            const colRect = targetCol.getBoundingClientRect();
+            const relY = me.clientY - colRect.top - offsetYInBlock;
+            currentStartMin = clampStartMin(snapMin(pxToMin(relY)), ev.durationMin);
+            blockEl.style.top = minToPx(currentStartMin) + 'px';
+
+            // Live update time text inside block
+            const timeEl = blockEl.querySelector('.event-time');
+            if (timeEl) {
+              const endStr = minToTime(currentStartMin + ev.durationMin);
+              timeEl.textContent = blockEl.classList.contains('is-compact')
+                ? minToTime(currentStartMin)
+                : `${minToTime(currentStartMin)}–${endStr} (${ev.durationMin}λ)`;
+            }
+
+            const fObj = state.fields.find(f => f.id === currentFieldId);
+            showDragTooltip(
+              me.clientX,
+              me.clientY,
+              `${minToTime(currentStartMin)} – ${minToTime(currentStartMin + ev.durationMin)} · ${fObj ? fObj.name : ''}`
+            );
+          }
+        }
+
+        function onUp() {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          hideDragTooltip();
+          els.fieldColumns.querySelectorAll('.field-column').forEach(c => c.classList.remove('drag-over-col'));
+
+          if (!moved) {
+            // Simple Click -> Select & Open Popover
+            selectedEventId = ev.id;
+            renderCalendarGrid();
+            const freshEl = els.fieldColumns.querySelector(`.event-block[data-event-id="${ev.id}"]`);
+            openPopover(ev.id, freshEl);
+          } else {
+            blockEl.classList.remove('dragging');
+            if (currentStartMin !== origStartMin || currentFieldId !== origFieldId) {
+              commitMoveOrResizeWithConflictCheck(ev, {
+                origFieldId,
+                origStartMin,
+                origDurationMin: ev.durationMin,
+                newFieldId: currentFieldId,
+                newStartMin: currentStartMin,
+                newDurationMin: ev.durationMin,
+                source: 'move',
+              });
+            } else {
+              renderAll();
+            }
+          }
+        }
+
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+      }
+
+      function startEventResize(e, ev, blockEl, edge) {
+        if (!canEdit()) return;
+        closePopover();
+        const origStartMin = ev.startMin;
+        const origDuration = ev.durationMin;
+        const origEndMin = origStartMin + origDuration;
+        const minDuration = Math.max(5, state.snapMinutes);
+        const col = blockEl.closest('.field-column');
+        let newStart = origStartMin;
+        let newDuration = origDuration;
+
+        blockEl.classList.add('dragging');
+
+        function onMove(me) {
+          const colRect = col.getBoundingClientRect();
+          const pointerMin = snapMin(pxToMin(me.clientY - colRect.top));
+
+          if (edge === 'bottom') {
+            const clampedEnd = Math.max(origStartMin + minDuration, Math.min(state.endHour * 60, pointerMin));
+            newDuration = clampedEnd - origStartMin;
+          } else {
+            const clampedStart = Math.max(state.startHour * 60, Math.min(origEndMin - minDuration, pointerMin));
+            newStart = clampedStart;
+            newDuration = origEndMin - clampedStart;
+          }
+
+          const hPx = Math.max(20, (newDuration / 60) * state.hourHeight - 2);
+          blockEl.style.top = minToPx(newStart) + 'px';
+          blockEl.style.height = hPx + 'px';
+          blockEl.classList.toggle('is-compact', hPx < 34);
+
+          const timeEl = blockEl.querySelector('.event-time');
+          if (timeEl) {
+            timeEl.textContent = hPx < 34
+              ? minToTime(newStart)
+              : `${minToTime(newStart)}–${minToTime(newStart + newDuration)} (${newDuration}λ)`;
+          }
+
+          showDragTooltip(
+            me.clientX,
+            me.clientY,
+            `${minToTime(newStart)} – ${minToTime(newStart + newDuration)} (${newDuration} λεπτά)`
+          );
+        }
+
+        function onUp() {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          hideDragTooltip();
+          blockEl.classList.remove('dragging');
+
+          if (newStart !== origStartMin || newDuration !== origDuration) {
+            commitMoveOrResizeWithConflictCheck(ev, {
+              origFieldId: ev.fieldId,
+              origStartMin,
+              origDurationMin: origDuration,
+              newFieldId: ev.fieldId,
+              newStartMin: newStart,
+              newDurationMin: newDuration,
+              source: edge === 'bottom' ? 'resize-bottom' : 'resize-top',
+            });
+          } else {
+            renderAll();
+          }
+        }
+
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+      }
+
+      function startDragCreate(e, col, field) {
+        const hadOpenPopover = els.popover.classList.contains('open');
+        const hadSelection = selectedEventId !== null;
+        closePopover();
+        if (hadSelection) {
+          selectedEventId = null;
+          els.fieldColumns.querySelectorAll('.event-block.selected').forEach(b => b.classList.remove('selected'));
+        }
+        if (hadOpenPopover || !canEdit()) return;
+
+        const colRect = col.getBoundingClientRect();
+        const anchorMin = clampStartMin(snapMin(pxToMin(e.clientY - colRect.top)), state.snapMinutes);
+        const startClientY = e.clientY;
+        let ghost = null;
+        let curStart = anchorMin;
+        let curDuration = Math.max(20, state.snapMinutes * 2);
+        let dragged = false;
+
+        function ensureGhost() {
+          if (!ghost) {
+            ghost = document.createElement('div');
+            ghost.className = 'create-ghost';
+            ghost.style.borderColor = field.color;
+            ghost.style.background = hexToRgba(field.color, 0.16);
+            ghost.style.color = field.color;
+            col.appendChild(ghost);
+          }
+        }
+
+        function onMove(me) {
+          if (!dragged && Math.abs(me.clientY - startClientY) < 6) return;
+          dragged = true;
+          ensureGhost();
+
+          const rect = col.getBoundingClientRect();
+          const curMin = Math.max(state.startHour * 60, Math.min(state.endHour * 60, snapMin(pxToMin(me.clientY - rect.top))));
+
+          if (curMin >= anchorMin) {
+            curStart = anchorMin;
+            curDuration = Math.max(state.snapMinutes, curMin - anchorMin);
+          } else {
+            curStart = curMin;
+            curDuration = Math.max(state.snapMinutes, anchorMin - curMin);
+          }
+
+          ghost.style.top = minToPx(curStart) + 'px';
+          ghost.style.height = Math.max(20, (curDuration / 60) * state.hourHeight - 2) + 'px';
+          ghost.textContent = `Νέο Αγώνισμα · ${minToTime(curStart)}–${minToTime(curStart + curDuration)} (${curDuration}λ)`;
+
+          showDragTooltip(me.clientX, me.clientY, `${minToTime(curStart)} – ${minToTime(curStart + curDuration)} (${curDuration}λ)`);
+        }
+
+        function onUp() {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          hideDragTooltip();
+          if (ghost) ghost.remove();
+
+          if (dragged) {
+            createEvent({
+              dayId: state.activeDayId,
+              fieldId: field.id,
+              title: '',
+              startMin: curStart,
+              durationMin: curDuration,
+            }, true);
+          }
+        }
+
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+      }
+
+      // =====================================================
+      // CRUD: EVENTS, FIELDS, DAYS
+      // =====================================================
+
+      function createEvent(props, openEditor = false) {
+        if (!canEdit()) return null;
+        snapshotForUndo();
+        const ev = {
+          id: uid(),
+          dayId: props.dayId || state.activeDayId,
+          fieldId: props.fieldId || state.fields[0].id,
+          title: props.title || '',
+          category: props.category || '',
+          round: props.round || '',
+          startMin: props.startMin ?? (state.startHour * 60 + 60),
+          durationMin: props.durationMin || 30,
+          color: props.color || '',
+          notes: props.notes || '',
+        };
+        state.events.push(ev);
+        selectedEventId = ev.id;
+        saveState(true);
+        renderAll();
+
+        if (openEditor) {
+          const blockEl = els.fieldColumns.querySelector(`.event-block[data-event-id="${ev.id}"]`);
+          openPopover(ev.id, blockEl, true);
+        }
+        return ev;
+      }
+
+      function deleteEvent(id) {
+        if (!canEdit()) return;
+        const idx = state.events.findIndex(e => e.id === id);
+        if (idx === -1) return;
+        snapshotForUndo();
+        state.events.splice(idx, 1);
+        if (selectedEventId === id) selectedEventId = null;
+        closePopover();
+        saveState(true);
+        renderAll();
+        showToast('Το αγώνισμα διαγράφηκε');
+      }
+
+      function duplicateEvent(id) {
+        if (!canEdit()) return;
+        const orig = state.events.find(e => e.id === id);
+        if (!orig) return;
+        const nextStart = clampStartMin(orig.startMin + orig.durationMin + 5, orig.durationMin);
+        createEvent({
+          ...orig,
+          startMin: nextStart,
+        }, true);
+        showToast('Δημιουργήθηκε αντίγραφο');
+      }
+
+      function setParallelFieldsCount(targetCount) {
+        if (!canEdit()) return;
+        const clamped = Math.max(1, Math.min(12, targetCount));
+        if (clamped === state.fields.length) return;
+
+        if (clamped > state.fields.length) {
+          snapshotForUndo();
+          while (state.fields.length < clamped) {
+            const i = state.fields.length;
+            const tpl = DEFAULT_FIELD_TEMPLATES[i] || {
+              name: `Πεδίο ${i + 1}`,
+              color: COLOR_PALETTE[i % COLOR_PALETTE.length].hex,
+            };
+            state.fields.push({
+              id: uid(),
+              name: tpl.name,
+              color: tpl.color,
+              visible: true,
+            });
+          }
+          saveState(true);
+          renderAll();
+          showToast(`Ορίστηκαν ${state.fields.length} παράλληλα πεδία`);
+        } else {
+          // Removing from the end
+          const lastField = state.fields[state.fields.length - 1];
+          removeField(lastField.id);
+        }
+      }
+
+      function removeField(fieldId) {
+        if (!canEdit() || state.fields.length <= 1) return;
+        const field = state.fields.find(f => f.id === fieldId);
+        const affected = state.events.filter(e => e.fieldId === fieldId);
+        if (affected.length) {
+          const ok = confirm(`Το πεδίο "${field.name}" έχει ${affected.length} αγωνίσματα. Θέλετε να μεταφερθούν στο 1ο πεδίο και να διαγραφεί το πεδίο;`);
+          if (!ok) return;
+        }
+        snapshotForUndo();
+        state.fields = state.fields.filter(f => f.id !== fieldId);
+        const fallbackId = state.fields[0].id;
+        affected.forEach(ev => { ev.fieldId = fallbackId; });
+        closePopover();
+        saveState(true);
+        renderAll();
+      }
+
+      function addDay() {
+        if (!canEdit()) return;
+        snapshotForUndo();
+        const num = state.days.length + 1;
+        let nextDate = '';
+        const lastDay = state.days[state.days.length - 1];
+        if (lastDay && lastDay.date) {
+          const [y, m, d] = lastDay.date.split('-').map(Number);
+          const dt = new Date(y, m - 1, d + 1);
+          nextDate = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+        }
+        const newDay = { id: uid(), name: `${num}η Ημέρα`, date: nextDate };
+        state.days.push(newDay);
+        state.activeDayId = newDay.id;
+        closePopover();
+        saveState(true);
+        renderAll();
+        showToast(`Προστέθηκε η ${newDay.name}`);
+      }
+
+      function removeDay(dayId) {
+        if (!canEdit() || state.days.length <= 1) return;
+        const day = state.days.find(d => d.id === dayId);
+        const count = state.events.filter(e => e.dayId === dayId).length;
+        if (count > 0 && !confirm(`Η "${day.name}" περιέχει ${count} αγωνίσματα. Να διαγραφεί μαζί με αυτά;`)) {
+          return;
+        }
+        snapshotForUndo();
+        state.days = state.days.filter(d => d.id !== dayId);
+        state.events = state.events.filter(e => e.dayId !== dayId);
+        if (state.activeDayId === dayId) state.activeDayId = state.days[0].id;
+        closePopover();
+        saveState(true);
+        renderAll();
+      }
+
+      // =====================================================
+      // FLOATING MACOS POPOVER EDITOR
+      // =====================================================
+
+      function openPopover(eventId, anchorEl, focusTitle = false) {
+        const ev = state.events.find(e => e.id === eventId);
+        if (!ev) return;
+
+        popoverEventId = eventId;
+
+        // Populate selects
+        els.popDay.innerHTML = state.days.map(d => `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join('');
+        els.popField.innerHTML = state.fields.map(f => `<option value="${f.id}">${escapeHtml(f.name)}</option>`).join('');
+
+        els.popTitle.value = ev.title;
+        els.popCategory.value = ev.category || '';
+        els.popRound.value = ev.round || '';
+        els.popDay.value = ev.dayId;
+        els.popField.value = ev.fieldId;
+        els.popStart.value = minToTime(ev.startMin);
+        els.popDuration.value = ev.durationMin;
+        els.popNotes.value = ev.notes || '';
+        updatePopEndPreview();
+
+        const editable = canEdit();
+        [els.popTitle, els.popCategory, els.popRound, els.popStart, els.popDuration, els.popNotes].forEach(el => {
+          el.readOnly = !editable;
+        });
+        els.popDay.disabled = !editable;
+        els.popField.disabled = !editable;
+        els.popover.querySelectorAll('.quick-pills').forEach(gp => {
+          gp.style.display = editable ? '' : 'none';
+        });
+        document.getElementById('popDelete').style.display = editable ? '' : 'none';
+        document.getElementById('popDuplicate').style.display = editable ? '' : 'none';
+        document.getElementById('popDone').textContent = editable ? 'ΟΚ' : 'Κλείσιμο';
+
+        // Render color swatches (First swatch = inherit field color)
+        const field = state.fields.find(f => f.id === ev.fieldId);
+        els.popSwatches.innerHTML = '';
+
+        const inheritBtn = document.createElement('button');
+        inheritBtn.type = 'button';
+        inheritBtn.className = 'swatch' + (!ev.color ? ' active' : '');
+        inheritBtn.style.background = `conic-gradient(${field ? field.color : '#007AFF'} 0 180deg, #ccc 180deg 360deg)`;
+        inheritBtn.title = 'Αυτόματο (Χρώμα Πεδίου)';
+        inheritBtn.disabled = !editable;
+        if (editable) {
+          inheritBtn.addEventListener('click', () => {
+            if (!canEdit()) return;
+            snapshotForUndo();
+            ev.color = '';
+            saveState(true);
+            renderCalendarGrid();
+            openPopover(ev.id, els.fieldColumns.querySelector(`.event-block[data-event-id="${ev.id}"]`));
+          });
+        }
+        els.popSwatches.appendChild(inheritBtn);
+
+        COLOR_PALETTE.forEach(c => {
+          const sw = document.createElement('button');
+          sw.type = 'button';
+          sw.className = 'swatch' + (ev.color && ev.color.toLowerCase() === c.hex.toLowerCase() ? ' active' : '');
+          sw.style.background = c.hex;
+          sw.title = c.name;
+          sw.disabled = !editable;
+          if (editable) {
+            sw.addEventListener('click', () => {
+              if (!canEdit()) return;
+              snapshotForUndo();
+              ev.color = c.hex;
+              saveState(true);
+              renderCalendarGrid();
+              openPopover(ev.id, els.fieldColumns.querySelector(`.event-block[data-event-id="${ev.id}"]`));
+            });
+          }
+          els.popSwatches.appendChild(sw);
+        });
+
+        els.popover.classList.add('open');
+        positionPopover(anchorEl);
+
+        if (focusTitle && editable) {
+          setTimeout(() => {
+            els.popTitle.focus();
+            els.popTitle.select();
+          }, 20);
+        }
+      }
+
+      function positionPopover(anchorEl) {
+        const popW = 330;
+        const popH = els.popover.offsetHeight || 420;
+        let left = (window.innerWidth - popW) / 2;
+        let top = Math.max(70, (window.innerHeight - popH) / 2);
+
+        if (anchorEl) {
+          const rect = anchorEl.getBoundingClientRect();
+          // Prefer right of block, else left of block
+          if (rect.right + 12 + popW < window.innerWidth - 10) {
+            left = rect.right + 12;
+          } else if (rect.left - 12 - popW > 10) {
+            left = rect.left - 12 - popW;
+          } else {
+            left = Math.max(12, Math.min(window.innerWidth - popW - 12, rect.left));
+          }
+          top = Math.max(64, Math.min(window.innerHeight - popH - 16, rect.top));
+        }
+
+        els.popover.style.left = left + 'px';
+        els.popover.style.top = top + 'px';
+      }
+
+      function closePopover() {
+        els.popover.classList.remove('open');
+        popoverEventId = null;
+        if (cloudSaveTimer) {
+          clearTimeout(cloudSaveTimer);
+          cloudSaveTimer = null;
+          flushCloudSave();
+        }
+      }
+
+      function updatePopEndPreview() {
+        const s = timeToMin(els.popStart.value);
+        const d = parseInt(els.popDuration.value, 10) || 0;
+        els.popEndPreview.textContent = d > 0 ? `(έως ${minToTime(s + d)})` : '';
+      }
+
+      function applyPopoverFieldChange(recordUndo = true, checkConflict = false) {
+        if (!canEdit() || !popoverEventId) return;
+        const ev = state.events.find(e => e.id === popoverEventId);
+        if (!ev) return;
+
+        const origFieldId = ev.fieldId;
+        const origStartMin = ev.startMin;
+        const origDurationMin = ev.durationMin;
+
+        const nextDuration = Math.max(5, Math.min(600, parseInt(els.popDuration.value, 10) || 15));
+        const nextStart = clampStartMin(timeToMin(els.popStart.value), nextDuration);
+        const nextFieldId = els.popField.value;
+        const nextDayId = els.popDay.value;
+
+        ev.title = els.popTitle.value;
+        ev.category = els.popCategory.value;
+        ev.round = els.popRound.value;
+        ev.dayId = nextDayId;
+        ev.notes = els.popNotes.value;
+        updatePopEndPreview();
+
+        if (ev.dayId !== state.activeDayId) {
+          state.activeDayId = ev.dayId;
+        }
+
+        const timeOrFieldChanged = nextFieldId !== origFieldId || nextStart !== origStartMin || nextDuration !== origDurationMin;
+        if (checkConflict && timeOrFieldChanged) {
+          commitMoveOrResizeWithConflictCheck(ev, {
+            origFieldId,
+            origStartMin,
+            origDurationMin,
+            newFieldId: nextFieldId,
+            newStartMin: nextStart,
+            newDurationMin: nextDuration,
+            source: 'popover',
+          });
+          return;
+        }
+
+        if (recordUndo) snapshotForUndo();
+        ev.fieldId = nextFieldId;
+        ev.durationMin = nextDuration;
+        ev.startMin = nextStart;
+        saveState();
+        renderAll();
+      }
+
+      // =====================================================
+      // CONFLICT DETECTION & CASCADE SHIFT ENGINE
+      // =====================================================
+
+      let pendingConflict = null;
+
+      function ensureEndHourFits(eventsList) {
+        let maxEnd = state.endHour * 60;
+        for (const ev of eventsList) {
+          const end = ev.startMin + ev.durationMin;
+          if (end > maxEnd) maxEnd = end;
+        }
+        const neededHour = Math.min(24, Math.ceil(maxEnd / 60));
+        if (neededHour > state.endHour) {
+          state.endHour = neededHour;
+        }
+      }
+
+      function computeDominoPlan(movedEv, newFieldId, newStartMin, newDurationMin, firstConflictStart) {
+        const newEnd = newStartMin + newDurationMin;
+        const candidates = state.events
+          .filter(o => o.id !== movedEv.id && o.dayId === movedEv.dayId && o.fieldId === newFieldId && o.startMin >= firstConflictStart)
+          .sort((a, b) => a.startMin - b.startMin);
+
+        const moves = [];
+        let cursorEnd = newEnd;
+        for (const o of candidates) {
+          if (o.startMin < cursorEnd) {
+            const shiftedStart = Math.min(24 * 60 - o.durationMin, cursorEnd);
+            moves.push({ id: o.id, newStart: shiftedStart });
+            cursorEnd = shiftedStart + o.durationMin;
+          } else {
+            break;
+          }
+        }
+        return moves;
+      }
+
+      function commitMoveOrResizeWithConflictCheck(ev, ctx) {
+        if (!canEdit()) return;
+        const { origFieldId, origStartMin, origDurationMin, newFieldId, newStartMin, newDurationMin, source } = ctx;
+        const origEnd = origStartMin + origDurationMin;
+        const newEnd = newStartMin + newDurationMin;
+
+        const movedDown = (newFieldId === origFieldId) && (newStartMin > origStartMin || newEnd > origEnd);
+        const movedToOtherField = newFieldId !== origFieldId;
+        const shouldCheck = (state.askOnConflict !== false) && (movedDown || movedToOtherField);
+
+        if (shouldCheck) {
+          const overlapping = state.events
+            .filter(o =>
+              o.id !== ev.id &&
+              o.dayId === ev.dayId &&
+              o.fieldId === newFieldId &&
+              newStartMin < (o.startMin + o.durationMin) &&
+              newEnd > o.startMin
+            )
+            .sort((a, b) => a.startMin - b.startMin);
+
+          if (overlapping.length > 0) {
+            const firstConflict = overlapping[0];
+            // Check if firstConflict was immediately after ev (no other event fully between origEnd and firstConflict.startMin)
+            const hasIntervening = newFieldId === origFieldId && state.events.some(o =>
+              o.id !== ev.id &&
+              o.id !== firstConflict.id &&
+              o.dayId === ev.dayId &&
+              o.fieldId === newFieldId &&
+              o.startMin >= origEnd &&
+              (o.startMin + o.durationMin) <= firstConflict.startMin
+            );
+            const gapBefore = firstConflict.startMin - origEnd;
+            const minPush = newEnd - firstConflict.startMin;
+            const shiftDelta = (newFieldId === origFieldId && !hasIntervening && gapBefore >= 0)
+              ? Math.max(minPush, newEnd - origEnd)
+              : minPush;
+
+            // Events in same field at or after firstConflict
+            const sameFieldSubsequent = state.events
+              .filter(o => o.id !== ev.id && o.dayId === ev.dayId && o.fieldId === newFieldId && o.startMin >= firstConflict.startMin)
+              .sort((a, b) => a.startMin - b.startMin);
+
+            // Domino-only moves
+            const dominoMoves = computeDominoPlan(ev, newFieldId, newStartMin, newDurationMin, firstConflict.startMin);
+
+            // All fields on the same day at or after firstConflict
+            const allFieldsSubsequent = state.events
+              .filter(o => o.id !== ev.id && o.dayId === ev.dayId && o.startMin >= firstConflict.startMin)
+              .sort((a, b) => a.startMin - b.startMin);
+
+            pendingConflict = {
+              ev,
+              ctx,
+              overlapping,
+              firstConflict,
+              shiftDelta,
+              sameFieldSubsequent,
+              dominoMoves,
+              allFieldsSubsequent,
+            };
+
+            // Temporarily display moved position visually behind the dialog
+            ev.fieldId = newFieldId;
+            ev.startMin = newStartMin;
+            ev.durationMin = newDurationMin;
+            selectedEventId = ev.id;
+            renderAll();
+            openConflictModal(pendingConflict);
+            return;
+          }
+        }
+
+        // No conflict (or conflict prompt disabled): commit directly
+        snapshotForUndo();
+        ev.fieldId = newFieldId;
+        ev.startMin = newStartMin;
+        ev.durationMin = newDurationMin;
+        selectedEventId = ev.id;
+        saveState();
+        renderAll();
+      }
+
+      function restorePendingConflictOrigin(pc) {
+        pc.ev.fieldId = pc.ctx.origFieldId;
+        pc.ev.startMin = pc.ctx.origStartMin;
+        pc.ev.durationMin = pc.ctx.origDurationMin;
+      }
+
+      function applyConflictResolution(mode) {
+        const pc = pendingConflict;
+        if (!pc) return;
+        pendingConflict = null;
+        document.getElementById('conflictModal').classList.remove('open');
+
+        // Restore original before taking clean undo snapshot so Cmd+Z undoes the whole move+shift atomically
+        restorePendingConflictOrigin(pc);
+
+        if (mode === 'cancel') {
+          if (popoverEventId === pc.ev.id) {
+            els.popField.value = pc.ev.fieldId;
+            els.popStart.value = minToTime(pc.ev.startMin);
+            els.popDuration.value = pc.ev.durationMin;
+            updatePopEndPreview();
+          }
+          renderAll();
+          showToast('Ακυρώθηκε η μετακίνηση');
+          return;
+        }
+
+        snapshotForUndo();
+        pc.ev.fieldId = pc.ctx.newFieldId;
+        pc.ev.startMin = pc.ctx.newStartMin;
+        pc.ev.durationMin = pc.ctx.newDurationMin;
+
+        if (mode === 'proportional-field') {
+          pc.sameFieldSubsequent.forEach(o => {
+            o.startMin = Math.min(24 * 60 - o.durationMin, o.startMin + pc.shiftDelta);
+          });
+          ensureEndHourFits(state.events.filter(e => e.dayId === pc.ev.dayId));
+          showToast(`Μεταφέρθηκαν ${pc.sameFieldSubsequent.length} αγωνίσματα κατά +${pc.shiftDelta} λεπτά`);
+        } else if (mode === 'domino-field') {
+          const map = new Map(pc.dominoMoves.map(m => [m.id, m.newStart]));
+          state.events.forEach(o => {
+            if (map.has(o.id)) o.startMin = map.get(o.id);
+          });
+          ensureEndHourFits(state.events.filter(e => e.dayId === pc.ev.dayId));
+          showToast(`Ωθήθηκαν ${pc.dominoMoves.length} συγκρουόμενα αγωνίσματα`);
+        } else if (mode === 'proportional-all') {
+          pc.allFieldsSubsequent.forEach(o => {
+            o.startMin = Math.min(24 * 60 - o.durationMin, o.startMin + pc.shiftDelta);
+          });
+          ensureEndHourFits(state.events.filter(e => e.dayId === pc.ev.dayId));
+          showToast(`Μεταφέρθηκαν ${pc.allFieldsSubsequent.length} αγωνίσματα σε όλα τα πεδία (+${pc.shiftDelta}λ)`);
+        } else if (mode === 'keep-overlap') {
+          showToast('Διατηρήθηκε με επικάλυψη');
+        }
+
+        selectedEventId = pc.ev.id;
+        saveState(true);
+        renderAll();
+      }
+
+      function openConflictModal(pc) {
+        const field = state.fields.find(f => f.id === pc.ctx.newFieldId);
+        const evName = pc.ev.title || '(Χωρίς τίτλο)';
+        const evRange = `${minToTime(pc.ctx.newStartMin)}–${minToTime(pc.ctx.newStartMin + pc.ctx.newDurationMin)}`;
+
+        document.getElementById('conflictDesc').innerHTML =
+          `Το αγώνισμα <strong>${escapeHtml(evName)}</strong> (${evRange}) στο πεδίο <strong>${escapeHtml(field ? field.name : '')}</strong> συμπίπτει με ${pc.overlapping.length === 1 ? 'άλλο αγώνισμα' : `${pc.overlapping.length} αγωνίσματα`}:`;
+
+        const listEl = document.getElementById('conflictList');
+        listEl.innerHTML = pc.overlapping.map(o => `
+          <div class="conflict-list-item">
+            <strong>${escapeHtml(o.title || '(Χωρίς τίτλο)')}${o.category ? ` · ${escapeHtml(o.category)}` : ''}</strong>
+            <span>${minToTime(o.startMin)} – ${minToTime(o.startMin + o.durationMin)}</span>
+          </div>
+        `).join('');
+
+        const actionsEl = document.getElementById('conflictActions');
+        actionsEl.innerHTML = '';
+
+        // 1. Primary: Shift all subsequent in same field proportionally
+        const btnPropField = document.createElement('button');
+        btnPropField.className = 'btn btn-primary conflict-btn';
+        btnPropField.innerHTML = `
+          <div class="conflict-btn-main">
+            <span class="conflict-btn-title">Μεταφορά όλων ανάλογα (+${pc.shiftDelta} λεπτά) στο ίδιο πεδίο</span>
+            <span class="conflict-btn-sub">Μετακινεί ${pc.sameFieldSubsequent.length} ${pc.sameFieldSubsequent.length === 1 ? 'αγώνισμα' : 'αγωνίσματα'} διατηρώντας τα ενδιάμεσα κενά</span>
+          </div>
+          <span>↓</span>
+        `;
+        btnPropField.addEventListener('click', () => applyConflictResolution('proportional-field'));
+        actionsEl.appendChild(btnPropField);
+
+        // 2. Domino-only (show when it differs from proportional shift)
+        const dominoDiffers = pc.dominoMoves.length !== pc.sameFieldSubsequent.length ||
+          pc.dominoMoves.some((m, i) => {
+            const orig = pc.sameFieldSubsequent[i];
+            return orig && m.newStart !== Math.min(24 * 60 - orig.durationMin, orig.startMin + pc.shiftDelta);
+          });
+
+        if (dominoDiffers && pc.dominoMoves.length > 0) {
+          const btnDomino = document.createElement('button');
+          btnDomino.className = 'btn conflict-btn';
+          btnDomino.innerHTML = `
+            <div class="conflict-btn-main">
+              <span class="conflict-btn-title">Αλυσιδωτή ώθηση μόνο όσων συγκρούονται</span>
+              <span class="conflict-btn-sub">Μετακινεί μόνο ${pc.dominoMoves.length} ${pc.dominoMoves.length === 1 ? 'αγώνισμα' : 'αγωνίσματα'} όσο χρειάζεται χωρίς επικάλυψη</span>
+            </div>
+            <span>⇢</span>
+          `;
+          btnDomino.addEventListener('click', () => applyConflictResolution('domino-field'));
+          actionsEl.appendChild(btnDomino);
+        }
+
+        // 3. Shift ALL fields on the same day proportionally (if other fields have events too)
+        if (pc.allFieldsSubsequent.length > pc.sameFieldSubsequent.length) {
+          const btnAllFields = document.createElement('button');
+          btnAllFields.className = 'btn conflict-btn';
+          btnAllFields.innerHTML = `
+            <div class="conflict-btn-main">
+              <span class="conflict-btn-title">Μεταφορά όλου του προγράμματος (+${pc.shiftDelta} λεπτά · όλα τα πεδία)</span>
+              <span class="conflict-btn-sub">Μετακινεί ${pc.allFieldsSubsequent.length} αγωνίσματα σε όλα τα παράλληλα πεδία της ημέρας</span>
+            </div>
+            <span>⇊</span>
+          `;
+          btnAllFields.addEventListener('click', () => applyConflictResolution('proportional-all'));
+          actionsEl.appendChild(btnAllFields);
+        }
+
+        // 4. Footer row: Keep Overlap | Cancel Move
+        const footerRow = document.createElement('div');
+        footerRow.className = 'conflict-footer-row';
+
+        const btnKeep = document.createElement('button');
+        btnKeep.className = 'btn';
+        btnKeep.style.height = '34px';
+        btnKeep.textContent = 'Να μείνει με επικάλυψη';
+        btnKeep.addEventListener('click', () => applyConflictResolution('keep-overlap'));
+
+        const btnCancel = document.createElement('button');
+        btnCancel.className = 'btn btn-danger';
+        btnCancel.style.height = '34px';
+        btnCancel.textContent = 'Ακύρωση μετακίνησης';
+        btnCancel.addEventListener('click', () => applyConflictResolution('cancel'));
+
+        footerRow.append(btnKeep, btnCancel);
+        actionsEl.appendChild(footerRow);
+
+        document.getElementById('conflictModal').classList.add('open');
+      }
+
+      // =====================================================
+      // SAVE / LOAD LIBRARY (CLOUD FIREBASE + LOCAL + JSON)
+      // =====================================================
+
+      function loadSavedLibrary() {
+        if (firebaseEnabled && isCloudSynced) {
+          return cloudSavedLibrary;
+        }
+        try {
+          const raw = localStorage.getItem(SAVED_LIST_KEY);
+          const list = raw ? JSON.parse(raw) : [];
+          return Array.isArray(list) ? list : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function persistSavedLibrary(list) {
+        try {
+          localStorage.setItem(SAVED_LIST_KEY, JSON.stringify(list));
+        } catch (e) {
+          alert('Δεν ήταν δυνατή η αποθήκευση στη μνήμη του browser (ενδεχομένως γέμισε το όριο). Δοκιμάστε Αποθήκευση σε Αρχείο (.json).');
+        }
+      }
+
+      function formatSavedTimestamp(iso) {
+        try {
+          const d = new Date(iso);
+          return d.toLocaleString('el-GR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        } catch (_) {
+          return '';
+        }
+      }
+
+      function openStorageModal(mode = 'save') {
+        if (!canEdit()) return;
+        const titleEl = document.getElementById('storageModalTitle');
+        const nameInput = document.getElementById('saveSlotNameInput');
+        const libTitle = document.getElementById('storageLibraryBoxTitle');
+        if (libTitle) {
+          libTitle.textContent = firebaseEnabled
+            ? 'Αποθήκευση στη Βιβλιοθήκη Cloud (Firebase)'
+            : 'Αποθήκευση στη Βιβλιοθήκη του Browser';
+        }
+        titleEl.textContent = mode === 'load' ? 'Φόρτωση Προγράμματος' : 'Αποθήκευση & Φόρτωση Προγράμματος';
+        nameInput.value = state.meetTitle || 'Πρόγραμμα Κλειστού Στίβου';
+        renderSavedSlots();
+        document.getElementById('storageModal').classList.add('open');
+        if (mode === 'save') {
+          setTimeout(() => {
+            nameInput.focus();
+            nameInput.select();
+          }, 30);
+        }
+      }
+
+      function renderSavedSlots() {
+        const list = loadSavedLibrary();
+        const container = document.getElementById('savedSlotsList');
+        document.getElementById('savedSlotsCount').textContent = `${list.length} αποθηκευμένα`;
+
+        if (!list.length) {
+          container.innerHTML = `<div class="saved-empty">Δεν υπάρχουν ακόμη αποθηκευμένα προγράμματα στη βιβλιοθήκη.<br/>Γράψε ένα όνομα παραπάνω και πάτησε <strong>Αποθήκευση</strong>.</div>`;
+          return;
+        }
+
+        container.innerHTML = '';
+        list.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'saved-item';
+
+          const info = document.createElement('div');
+          info.className = 'saved-item-info';
+          const byStr = item.savedBy ? ` · ${escapeHtml(item.savedBy)}` : '';
+          info.innerHTML = `
+            <div class="saved-item-name" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</div>
+            <div class="saved-item-meta">${formatSavedTimestamp(item.savedAt)} · ${item.daysCount} ημ. · ${item.fieldsCount} πεδία · ${item.eventsCount} αγων.${byStr}</div>
+          `;
+
+          const actions = document.createElement('div');
+          actions.className = 'saved-item-actions';
+
+          const btnLoad = document.createElement('button');
+          btnLoad.className = 'btn btn-primary';
+          btnLoad.textContent = 'Φόρτωση';
+          btnLoad.addEventListener('click', () => loadFromLibrary(item.id));
+
+          const btnDl = document.createElement('button');
+          btnDl.className = 'btn btn-icon';
+          btnDl.title = 'Λήψη ως .json';
+          btnDl.textContent = '💾';
+          btnDl.addEventListener('click', () => downloadStateAsJson(normalizeProgramData(item.data), item.name));
+
+          const btnDel = document.createElement('button');
+          btnDel.className = 'btn btn-danger btn-icon';
+          btnDel.title = 'Διαγραφή';
+          btnDel.textContent = '✕';
+          btnDel.addEventListener('click', () => deleteFromLibrary(item.id));
+
+          actions.append(btnLoad, btnDl, btnDel);
+          row.append(info, actions);
+          container.appendChild(row);
+        });
+      }
+
+      function saveToLibrary() {
+        if (!canEdit()) return;
+        const nameInput = document.getElementById('saveSlotNameInput');
+        const name = (nameInput.value || '').trim() || state.meetTitle || 'Πρόγραμμα Κλειστού Στίβου';
+        const list = loadSavedLibrary();
+        const existing = list.find(x => (x.name || '').toLowerCase() === name.toLowerCase());
+
+        if (existing) {
+          if (!confirm(`Υπάρχει ήδη αποθηκευμένο πρόγραμμα με όνομα "${name}". Θέλετε να αντικατασταθεί;`)) {
+            return;
+          }
+        }
+
+        const entry = {
+          id: existing ? existing.id : uid(),
+          name,
+          savedAt: new Date().toISOString(),
+          savedBy: currentUser ? currentUser.email : '',
+          daysCount: state.days.length,
+          fieldsCount: state.fields.length,
+          eventsCount: state.events.length,
+          data: JSON.parse(JSON.stringify(state)),
+        };
+
+        if (firebaseEnabled && fbDb && isCloudSynced) {
+          fbDb.ref(`program/savedLibrary/${entry.id}`).set(entry)
+            .then(() => {
+              showToast(`Αποθηκεύτηκε στο Cloud: "${name}"`);
+            })
+            .catch(err => {
+              console.error('Cloud library save failed:', err);
+              showToast('Σφάλμα αποθήκευσης στο Cloud');
+            });
+          return;
+        }
+
+        const nextList = list.filter(x => x.id !== entry.id);
+        nextList.unshift(entry);
+        persistSavedLibrary(nextList);
+        renderSavedSlots();
+        showToast(`Αποθηκεύτηκε: "${name}"`);
+      }
+
+      function loadFromLibrary(id) {
+        if (!canEdit()) return;
+        const list = loadSavedLibrary();
+        const found = list.find(x => x.id === id);
+        if (!found || !found.data) return;
+        snapshotForUndo();
+        state = normalizeProgramData(JSON.parse(JSON.stringify(found.data)));
+        closePopover();
+        document.getElementById('storageModal').classList.remove('open');
+        saveState(true);
+        renderAll();
+        showToast(`Φορτώθηκε: "${found.name}"`);
+      }
+
+      function deleteFromLibrary(id) {
+        if (!canEdit()) return;
+        const list = loadSavedLibrary();
+        const found = list.find(x => x.id === id);
+        if (!found) return;
+        if (!confirm(`Να διαγραφεί το αποθηκευμένο πρόγραμμα "${found.name}";`)) return;
+
+        if (firebaseEnabled && fbDb && isCloudSynced) {
+          fbDb.ref(`program/savedLibrary/${id}`).remove()
+            .then(() => showToast('Διαγράφηκε από τη βιβλιοθήκη Cloud'))
+            .catch(err => {
+              console.error('Cloud library delete failed:', err);
+              showToast('Σφάλμα διαγραφής');
+            });
+          return;
+        }
+
+        persistSavedLibrary(list.filter(x => x.id !== id));
+        renderSavedSlots();
+        showToast('Διαγράφηκε από τη βιβλιοθήκη');
+      }
+
+      function downloadStateAsJson(dataObj, fileLabel) {
+        const blob = new Blob([JSON.stringify(dataObj, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        const safeName = (fileLabel || 'programma').replace(/[^\p{L}\p{N}_-]+/gu, '_');
+        a.download = `${safeName}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Αποθηκεύτηκε το αρχείο .json');
+      }
+
+      // =====================================================
+      // TIMETABLE / PRINT / EXPORT / IMPORT
+      // =====================================================
+
+      function openTimetableModal() {
+        const filterSelect = document.getElementById('timetableFilterDay');
+        filterSelect.innerHTML = `<option value="all">Όλες οι ημέρες (${state.days.length})</option>` +
+          state.days.map(d => `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join('');
+        filterSelect.value = 'all';
+
+        document.getElementById('modalMeetTitle').textContent = state.meetTitle || 'Ωρολόγιο Πρόγραμμα';
+        renderTimetableContent('all');
+        document.getElementById('timetableModal').classList.add('open');
+      }
+
+      function renderTimetableContent(filterDayId) {
+        const container = document.getElementById('timetableContent');
+        const daysToShow = filterDayId === 'all' ? state.days : state.days.filter(d => d.id === filterDayId);
+
+        let html = '';
+        daysToShow.forEach(day => {
+          const evs = state.events
+            .filter(e => e.dayId === day.id)
+            .sort((a, b) => a.startMin - b.startMin || state.fields.findIndex(f => f.id === a.fieldId) - state.fields.findIndex(f => f.id === b.fieldId));
+
+          const dateText = day.date ? formatDateGreek(day.date) : '';
+          html += `<div class="timetable-day">
+            <h3><span>${escapeHtml(day.name)}</span><span style="font-weight:500;color:var(--text-secondary)">${escapeHtml(dateText)}</span></h3>`;
+
+          if (!evs.length) {
+            html += `<p style="color:var(--text-secondary);font-size:12.5px">Δεν έχουν προγραμματιστεί αγωνίσματα.</p>`;
+          } else {
+            html += `<table class="timetable-table">
+              <thead>
+                <tr>
+                  <th style="width:110px">Ώρα</th>
+                  <th style="width:65px">Διάρκ.</th>
+                  <th>Αγώνισμα</th>
+                  <th>Κατηγορία / Φάση</th>
+                  <th>Πεδίο / Χώρος</th>
+                  <th>Σημειώσεις</th>
+                </tr>
+              </thead>
+              <tbody>`;
+            evs.forEach(ev => {
+              const field = state.fields.find(f => f.id === ev.fieldId);
+              const fColor = field ? field.color : '#007AFF';
+              const catRound = [ev.category, ev.round].filter(Boolean).join(' · ');
+              html += `<tr>
+                <td style="font-weight:600;font-variant-numeric:tabular-nums">${minToTime(ev.startMin)} – ${minToTime(ev.startMin + ev.durationMin)}</td>
+                <td style="color:var(--text-secondary)">${ev.durationMin}λ</td>
+                <td style="font-weight:600">${escapeHtml(ev.title || '(Χωρίς τίτλο)')}</td>
+                <td>${escapeHtml(catRound)}</td>
+                <td><span class="badge-field" style="background:${hexToRgba(fColor, 0.14)};color:${fColor}">● ${escapeHtml(field ? field.name : '')}</span></td>
+                <td style="color:var(--text-secondary)">${escapeHtml(ev.notes || '')}</td>
+              </tr>`;
+            });
+            html += `</tbody></table>`;
+          }
+          html += `</div>`;
+        });
+        container.innerHTML = html;
+      }
+
+      function exportJSON() {
+        downloadStateAsJson(state, state.meetTitle || 'programma');
+      }
+
+      function exportCSV() {
+        const rows = [['Ημέρα', 'Ημερομηνία', 'Ώρα Έναρξης', 'Ώρα Λήξης', 'Διάρκεια (λεπτά)', 'Πεδίο', 'Αγώνισμα', 'Κατηγορία', 'Φάση', 'Σημειώσεις']];
+        state.days.forEach(day => {
+          const evs = state.events
+            .filter(e => e.dayId === day.id)
+            .sort((a, b) => a.startMin - b.startMin);
+          evs.forEach(ev => {
+            const field = state.fields.find(f => f.id === ev.fieldId);
+            rows.push([
+              day.name,
+              day.date || '',
+              minToTime(ev.startMin),
+              minToTime(ev.startMin + ev.durationMin),
+              String(ev.durationMin),
+              field ? field.name : '',
+              ev.title || '',
+              ev.category || '',
+              ev.round || '',
+              ev.notes || '',
+            ]);
+          });
+        });
+        const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        const safeName = (state.meetTitle || 'programma').replace(/[^\p{L}\p{N}_-]+/gu, '_');
+        a.download = `${safeName}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Εξήχθη το αρχείο CSV για Excel');
+      }
+
+      function renderStatus() {
+        const activeDay = state.days.find(d => d.id === state.activeDayId);
+        const dayEvs = state.events.filter(e => e.dayId === state.activeDayId);
+        const visibleCount = state.fields.filter(f => f.visible !== false).length;
+        els.statusLeft.textContent = `${activeDay ? activeDay.name : ''} • ${dayEvs.length} αγωνίσματα (${state.events.length} συνολικά) • ${visibleCount}/${state.fields.length} παράλληλα πεδία`;
+
+        const roleStr = currentRole ? `Ρόλος: ${getRoleLabel(currentRole)} • ` : '';
+        const snapStr = canEdit() ? `Βήμα: ${state.snapMinutes}λ • ` : '';
+        els.statusRight.innerHTML = `<span class="sync-status">${escapeHtml(roleStr)}${escapeHtml(snapStr)}<span class="sync-dot ${syncStateKind}"></span>${escapeHtml(syncStateText)}</span>`;
+      }
+
+      function syncHeaderScroll() {
+        els.headerColumns.style.transform = `translateX(${-els.calendarScroll.scrollLeft}px)`;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // =====================================================
+      // EVENT LISTENERS
+      // =====================================================
+
+      els.calendarScroll.addEventListener('scroll', syncHeaderScroll);
+
+      document.getElementById('btnToggleSidebar').addEventListener('click', () => {
+        document.getElementById('sidebar').classList.toggle('collapsed');
+      });
+
+      els.meetTitleInput.addEventListener('change', () => {
+        if (!canEdit()) return;
+        snapshotForUndo();
+        state.meetTitle = els.meetTitleInput.value.trim() || 'Πρόγραμμα Κλειστού Στίβου';
+        document.title = state.meetTitle;
+        saveState(true);
+      });
+
+      document.getElementById('btnUndo').addEventListener('click', undo);
+      document.getElementById('btnRedo').addEventListener('click', redo);
+
+      els.snapSelect.addEventListener('change', () => {
+        if (!canEdit()) return;
+        state.snapMinutes = parseInt(els.snapSelect.value, 10) || 5;
+        saveState(true);
+        renderStatus();
+      });
+
+      els.zoomSelect.addEventListener('change', () => {
+        state.hourHeight = parseInt(els.zoomSelect.value, 10) || 96;
+        saveLocalPrefs();
+        renderAll();
+      });
+
+      els.startHourSelect.addEventListener('change', () => {
+        if (!canEdit()) return;
+        const val = parseInt(els.startHourSelect.value, 10);
+        if (val >= state.endHour) {
+          state.endHour = Math.min(24, val + 2);
+        }
+        state.startHour = val;
+        saveState(true);
+        renderAll();
+      });
+
+      els.endHourSelect.addEventListener('change', () => {
+        if (!canEdit()) return;
+        const val = parseInt(els.endHourSelect.value, 10);
+        if (val <= state.startHour) {
+          state.startHour = Math.max(5, val - 2);
+        }
+        state.endHour = val;
+        saveState(true);
+        renderAll();
+      });
+
+      document.getElementById('btnFieldsPlus').addEventListener('click', () => setParallelFieldsCount(state.fields.length + 1));
+      document.getElementById('btnFieldsMinus').addEventListener('click', () => setParallelFieldsCount(state.fields.length - 1));
+      document.getElementById('btnAddDaySidebar').addEventListener('click', addDay);
+
+      document.getElementById('btnNewEvent').addEventListener('click', () => {
+        const visible = state.fields.filter(f => f.visible !== false);
+        const fieldId = visible.length ? visible[0].id : state.fields[0].id;
+        createEvent({
+          dayId: state.activeDayId,
+          fieldId,
+          title: '',
+          startMin: state.startHour * 60 + 60,
+          durationMin: 30,
+        }, true);
+      });
+
+      // Popover Inputs
+      [els.popTitle, els.popCategory, els.popRound, els.popNotes].forEach(inp => {
+        inp.addEventListener('input', () => applyPopoverFieldChange(false, false));
+        inp.addEventListener('focus', () => snapshotForUndo());
+      });
+      els.popDay.addEventListener('change', () => applyPopoverFieldChange(true, false));
+      [els.popField, els.popStart, els.popDuration].forEach(inp => {
+        inp.addEventListener('change', () => applyPopoverFieldChange(true, true));
+      });
+      els.popTitle.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          closePopover();
+        }
+      });
+
+      // Quick Category & Round Pills inside Popover
+      document.querySelectorAll('.quick-pills').forEach(group => {
+        const targetId = group.dataset.target;
+        group.querySelectorAll('.quick-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const input = document.getElementById(targetId);
+            input.value = btn.textContent;
+            applyPopoverFieldChange(true);
+          });
+        });
+      });
+
+      document.getElementById('popClose').addEventListener('click', closePopover);
+      document.getElementById('popDone').addEventListener('click', closePopover);
+      document.getElementById('popDelete').addEventListener('click', () => {
+        if (popoverEventId) deleteEvent(popoverEventId);
+      });
+      document.getElementById('popDuplicate').addEventListener('click', () => {
+        if (popoverEventId) duplicateEvent(popoverEventId);
+      });
+
+      // Close popover on click outside
+      document.addEventListener('pointerdown', e => {
+        if (els.popover.classList.contains('open')) {
+          if (!els.popover.contains(e.target) && !e.target.closest('.event-block')) {
+            closePopover();
+          }
+        }
+        const menu = document.getElementById('moreMenu');
+        if (menu.classList.contains('open') && !e.target.closest('.dropdown')) {
+          menu.classList.remove('open');
+        }
+        const userMenu = document.getElementById('userMenu');
+        if (userMenu && userMenu.classList.contains('open') && !e.target.closest('#userProfileWrap')) {
+          userMenu.classList.remove('open');
+        }
+      });
+
+      // Dropdown More Menu
+      document.getElementById('btnMoreMenu').addEventListener('click', () => {
+        document.getElementById('userMenu')?.classList.remove('open');
+        document.getElementById('moreMenu').classList.toggle('open');
+      });
+
+      document.getElementById('menuExportJson').addEventListener('click', () => {
+        document.getElementById('moreMenu').classList.remove('open');
+        exportJSON();
+      });
+
+      document.getElementById('menuImportJson').addEventListener('click', () => {
+        if (!canEdit()) return;
+        document.getElementById('moreMenu').classList.remove('open');
+        document.getElementById('jsonFileInput').click();
+      });
+
+      document.getElementById('jsonFileInput').addEventListener('change', e => {
+        if (!canEdit()) return;
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!parsed.days || !parsed.fields || !parsed.events) throw new Error('Μη έγκυρο αρχείο');
+            snapshotForUndo();
+            state = normalizeProgramData(parsed);
+            closePopover();
+            document.getElementById('storageModal').classList.remove('open');
+            saveState(true);
+            renderAll();
+            showToast('Φορτώθηκε το πρόγραμμα από το αρχείο');
+          } catch (err) {
+            alert('Σφάλμα κατά την ανάγνωση του αρχείου JSON.');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('menuExportCsv').addEventListener('click', () => {
+        document.getElementById('moreMenu').classList.remove('open');
+        exportCSV();
+      });
+
+      document.getElementById('menuPrintGrid').addEventListener('click', () => {
+        document.getElementById('moreMenu').classList.remove('open');
+        els.app.classList.remove('printing-table');
+        window.print();
+      });
+
+      document.getElementById('menuToggleTheme').addEventListener('click', () => {
+        document.getElementById('moreMenu').classList.remove('open');
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        saveLocalPrefs();
+        renderAll();
+      });
+
+      document.getElementById('menuLoadSample').addEventListener('click', () => {
+        if (!canEdit()) return;
+        document.getElementById('moreMenu').classList.remove('open');
+        if (!confirm('Να φορτωθεί το παράδειγμα κλειστού στίβου; Θα αντικαταστήσει το τρέχον πρόγραμμα.')) return;
+        snapshotForUndo();
+        state = normalizeProgramData(createSampleState());
+        closePopover();
+        saveState(true);
+        renderAll();
+        showToast('Φορτώθηκε το παράδειγμα');
+      });
+
+      document.getElementById('menuClearDay').addEventListener('click', () => {
+        if (!canEdit()) return;
+        document.getElementById('moreMenu').classList.remove('open');
+        if (!confirm('Να διαγραφούν όλα τα αγωνίσματα της τρέχουσας ημέρας;')) return;
+        snapshotForUndo();
+        state.events = state.events.filter(e => e.dayId !== state.activeDayId);
+        closePopover();
+        saveState(true);
+        renderAll();
+        showToast('Καθαρίστηκε η τρέχουσα ημέρα');
+      });
+
+      document.getElementById('menuClearAll').addEventListener('click', () => {
+        if (!canEdit()) return;
+        document.getElementById('moreMenu').classList.remove('open');
+        if (!confirm('Να διαγραφούν ΟΛΑ τα αγωνίσματα από όλες τις ημέρες;')) return;
+        snapshotForUndo();
+        state.events = [];
+        closePopover();
+        saveState(true);
+        renderAll();
+        showToast('Καθαρίστηκαν όλα τα αγωνίσματα');
+      });
+
+      // Save / Load Library Modal & Conflict Toggle
+      document.getElementById('chkAskOnConflict').addEventListener('change', e => {
+        if (!canEdit()) return;
+        state.askOnConflict = e.target.checked;
+        saveState(true);
+      });
+
+      document.getElementById('btnSaveModal').addEventListener('click', () => openStorageModal('save'));
+      document.getElementById('btnLoadModal').addEventListener('click', () => openStorageModal('load'));
+      document.getElementById('btnCloseStorageModal').addEventListener('click', () => {
+        document.getElementById('storageModal').classList.remove('open');
+      });
+      document.getElementById('storageModal').addEventListener('click', e => {
+        if (e.target.id === 'storageModal') e.target.classList.remove('open');
+      });
+      document.getElementById('btnStorageExportFile').addEventListener('click', exportJSON);
+      document.getElementById('btnStorageImportFile').addEventListener('click', () => {
+        document.getElementById('jsonFileInput').click();
+      });
+      document.getElementById('btnSaveSlot').addEventListener('click', saveToLibrary);
+      document.getElementById('saveSlotNameInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          saveToLibrary();
+        }
+      });
+
+      document.getElementById('conflictModal').addEventListener('click', e => {
+        if (e.target.id === 'conflictModal') applyConflictResolution('cancel');
+      });
+
+      // Timetable Modal
+      document.getElementById('btnTimetable').addEventListener('click', openTimetableModal);
+      document.getElementById('btnCloseModal').addEventListener('click', () => {
+        document.getElementById('timetableModal').classList.remove('open');
+      });
+      document.getElementById('timetableModal').addEventListener('click', e => {
+        if (e.target.id === 'timetableModal') e.target.classList.remove('open');
+      });
+      document.getElementById('timetableFilterDay').addEventListener('change', e => {
+        renderTimetableContent(e.target.value);
+      });
+      document.getElementById('btnPrintTable').addEventListener('click', () => {
+        els.app.classList.add('printing-table');
+        window.print();
+        setTimeout(() => els.app.classList.remove('printing-table'), 500);
+      });
+
+      // Keyboard Shortcuts
+      document.addEventListener('keydown', e => {
+        const activeTag = document.activeElement ? document.activeElement.tagName : '';
+        const isTyping = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
+
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+          e.preventDefault();
+          if (canEdit()) openStorageModal('save');
+          return;
+        }
+
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'o') {
+          e.preventDefault();
+          if (canEdit()) openStorageModal('load');
+          return;
+        }
+
+        if (e.key === 'Escape') {
+          if (pendingConflict) {
+            applyConflictResolution('cancel');
+            return;
+          }
+          closePopover();
+          document.getElementById('timetableModal').classList.remove('open');
+          document.getElementById('storageModal').classList.remove('open');
+          document.getElementById('usersModal').classList.remove('open');
+          document.getElementById('moreMenu').classList.remove('open');
+          document.getElementById('userMenu')?.classList.remove('open');
+          return;
+        }
+
+        if (!canEdit()) return;
+
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !isTyping) {
+          e.preventDefault();
+          if (e.shiftKey) redo();
+          else undo();
+          return;
+        }
+
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'd' && selectedEventId && !isTyping) {
+          e.preventDefault();
+          duplicateEvent(selectedEventId);
+          return;
+        }
+
+        if ((e.key === 'Delete' || e.key === 'Backspace') && selectedEventId && !isTyping) {
+          e.preventDefault();
+          deleteEvent(selectedEventId);
+          return;
+        }
+
+        if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && selectedEventId && !isTyping) {
+          const ev = state.events.find(x => x.id === selectedEventId);
+          if (!ev) return;
+          e.preventDefault();
+          snapshotForUndo();
+          const delta = (e.key === 'ArrowUp' ? -1 : 1) * (state.snapMinutes || 5);
+          ev.startMin = clampStartMin(ev.startMin + delta, ev.durationMin);
+          saveState();
+          renderCalendarGrid();
+        }
+      });
+
+      // =====================================================
+      // FIREBASE AUTH, RBAC & USER MANAGEMENT
+      // =====================================================
+
+      function showAuthOverlay(viewName, errorMsg = '') {
+        const overlay = document.getElementById('authOverlay');
+        const states = ['Loading', 'Login', 'Denied', 'ConfigMissing'];
+        states.forEach(s => {
+          const el = document.getElementById('authState' + s);
+          if (el) el.style.display = s === viewName ? 'block' : 'none';
+        });
+
+        const errEl = document.getElementById('authLoginError');
+        if (errEl) {
+          if (errorMsg) {
+            errEl.textContent = errorMsg;
+            errEl.classList.add('show');
+          } else {
+            errEl.textContent = '';
+            errEl.classList.remove('show');
+          }
+        }
+
+        if (viewName) {
+          document.body.classList.add('auth-locked');
+          overlay.classList.add('open');
+        } else {
+          document.body.classList.remove('auth-locked');
+          overlay.classList.remove('open');
+        }
+      }
+
+      function applyRoleUI() {
+        document.body.classList.toggle('role-is-admin', isAdmin());
+        document.body.classList.toggle('role-is-editor', currentRole === 'editor');
+        document.body.classList.toggle('role-is-viewer', isViewer());
+
+        els.meetTitleInput.readOnly = !canEdit();
+        els.snapSelect.disabled = !canEdit();
+        els.startHourSelect.disabled = !canEdit();
+        els.endHourSelect.disabled = !canEdit();
+        document.getElementById('chkAskOnConflict').disabled = !canEdit();
+
+        const wrap = document.getElementById('userProfileWrap');
+        if (currentUser && currentRole) {
+          wrap.style.display = 'inline-block';
+          const fallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(currentUser.displayName || currentUser.email || 'U')}&background=007aff&color=fff&size=64`;
+          document.getElementById('userAvatar').src = currentUser.photoURL || fallbackAvatar;
+          const badge = document.getElementById('userRoleBadge');
+          const menuRole = document.getElementById('userMenuRole');
+          const roleClass = `role-badge role-${currentRole}`;
+          const roleText = getRoleLabel(currentRole);
+          badge.className = roleClass;
+          badge.textContent = roleText;
+          menuRole.className = roleClass;
+          menuRole.textContent = roleText;
+          document.getElementById('userMenuName').textContent = currentUser.displayName || currentUser.email;
+          document.getElementById('userMenuEmail').textContent = currentUser.email || '';
+        } else {
+          wrap.style.display = 'none';
+        }
+
+        if (!isAdmin()) {
+          document.getElementById('usersModal').classList.remove('open');
+        }
+        if (!canEdit()) {
+          document.getElementById('storageModal').classList.remove('open');
+          closePopover();
+        }
+
+        renderAll();
+      }
+
+      function detachUsersListener() {
+        if (usersListRef) {
+          usersListRef.off();
+          usersListRef = null;
+        }
+        cloudUsers = [];
+      }
+
+      function detachProgramListeners() {
+        if (programRef) {
+          programRef.off();
+          programRef = null;
+        }
+        if (savedLibRef) {
+          savedLibRef.off();
+          savedLibRef = null;
+        }
+        if (connectedRef) {
+          connectedRef.off();
+          connectedRef = null;
+        }
+        programListenersAttached = false;
+        isCloudSynced = false;
+      }
+
+      function detachAllCloudListeners() {
+        if (myUserRoleRef) {
+          myUserRoleRef.off();
+          myUserRoleRef = null;
+        }
+        detachUsersListener();
+        detachProgramListeners();
+      }
+
+      function attachProgramListeners() {
+        if (!fbDb || programListenersAttached) return;
+        programListenersAttached = true;
+
+        setSyncStatus('saving', 'Φόρτωση από Firebase...');
+
+        connectedRef = fbDb.ref('.info/connected');
+        connectedRef.on('value', snap => {
+          isOnline = !!snap.val();
+          if (!isOnline) {
+            setSyncStatus('err', 'Εκτός σύνδεσης (Offline)');
+          } else if (isCloudSynced) {
+            setSyncStatus('ok', 'Συγχρονισμένο με Firebase ✓');
+          }
+        });
+
+        programRef = fbDb.ref('program/current');
+        programRef.on('value', snap => {
+          const val = snap.val();
+          const wasSynced = isCloudSynced;
+          isCloudSynced = true;
+
+          if (!val) {
+            // Empty database on very first run: seed from local state if user can edit
+            if (canEdit()) {
+              setSyncStatus('saving', 'Αρχικοποίηση βάσης Firebase...');
+              lastSentSeq += 1;
+              fbDb.ref('program/current').set(buildCloudPayload())
+                .then(() => setSyncStatus('ok', 'Συγχρονισμένο με Firebase ✓'))
+                .catch(err => console.error('Initial seed failed:', err));
+            } else {
+              setSyncStatus('ok', 'Συγχρονισμένο με Firebase ✓');
+            }
+            return;
+          }
+
+          // Skip echoing our own sent writes (including older in-flight echoes)
+          if (val._sessionId === CLIENT_SESSION_ID && Number(val._seq || 0) <= lastSentSeq && wasSynced) {
+            if (Number(val._seq || 0) === lastSentSeq) {
+              setSyncStatus('ok', 'Συγχρονισμένο με Firebase ✓');
+            }
+            return;
+          }
+
+          state = normalizeProgramData(val);
+          document.title = state.meetTitle || 'Πρόγραμμα Αγώνων Κλειστού Στίβου';
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          } catch (_) {}
+          setSyncStatus('ok', 'Συγχρονισμένο με Firebase ✓');
+          renderAll();
+        }, err => {
+          console.error('Program read error:', err);
+          setSyncStatus('err', 'Σφάλμα πρόσβασης Firebase');
+        });
+
+        savedLibRef = fbDb.ref('program/savedLibrary');
+        savedLibRef.on('value', snap => {
+          const val = snap.val();
+          cloudSavedLibrary = normalizeArray(val).sort((a, b) =>
+            String(b.savedAt || '').localeCompare(String(a.savedAt || ''))
+          );
+          if (document.getElementById('storageModal').classList.contains('open')) {
+            renderSavedSlots();
+          }
+        });
+      }
+
+      function attachUsersListener() {
+        if (!fbDb || !isAdmin() || usersListRef) return;
+        usersListRef = fbDb.ref('users');
+        usersListRef.on('value', snap => {
+          const val = snap.val();
+          cloudUsers = normalizeArray(val).filter(u => u && u.email);
+          cloudUsers.sort((a, b) => String(a.email).localeCompare(String(b.email)));
+          if (document.getElementById('usersModal').classList.contains('open')) {
+            renderUsersList();
+          }
+        }, err => {
+          console.error('Users listener error:', err);
+        });
+      }
+
+      function renderUsersList() {
+        const container = document.getElementById('usersList');
+        const countEl = document.getElementById('usersCount');
+        container.innerHTML = '';
+
+        // Always show permanent Super Admin first
+        const others = cloudUsers.filter(u => String(u.email || '').toLowerCase() !== SUPER_ADMIN_EMAIL);
+        const total = 1 + others.length;
+        countEl.textContent = `${total} ${total === 1 ? 'χρήστης' : 'χρήστες'}`;
+
+        const superRow = document.createElement('div');
+        superRow.className = 'user-row';
+        superRow.innerHTML = `
+          <div class="user-row-info">
+            <div class="user-row-name">Super Admin <span class="role-badge role-admin">Admin</span></div>
+            <div class="user-row-email">${escapeHtml(SUPER_ADMIN_EMAIL)}</div>
+          </div>
+          <div class="user-row-controls">
+            <span style="font-size:11px;color:var(--text-tertiary)">Μόνιμος διαχειριστής</span>
+          </div>
+        `;
+        container.appendChild(superRow);
+
+        if (!firebaseEnabled) {
+          const note = document.createElement('div');
+          note.className = 'saved-empty';
+          note.style.marginTop = '6px';
+          note.textContent = 'Ρυθμίστε το firebase-config.js για να αποθηκεύονται οι χρήστες στο Firebase.';
+          container.appendChild(note);
+          return;
+        }
+
+        others.forEach(u => {
+          const email = String(u.email || '').trim().toLowerCase();
+          const role = ['admin', 'editor', 'viewer'].includes(u.role) ? u.role : 'viewer';
+          const isMe = currentUser && (currentUser.email || '').toLowerCase() === email;
+
+          const row = document.createElement('div');
+          row.className = 'user-row';
+
+          const info = document.createElement('div');
+          info.className = 'user-row-info';
+          info.innerHTML = `
+            <div class="user-row-name">${escapeHtml(u.name || email.split('@')[0])}${isMe ? ' <span style="font-size:11px;color:var(--text-tertiary)">(Εσείς)</span>' : ''}</div>
+            <div class="user-row-email">${escapeHtml(email)}</div>
+          `;
+
+          const controls = document.createElement('div');
+          controls.className = 'user-row-controls';
+
+          const sel = document.createElement('select');
+          sel.className = 'user-role-select';
+          sel.innerHTML = `
+            <option value="viewer">Viewer</option>
+            <option value="editor">Editor</option>
+            <option value="admin">Admin</option>
+          `;
+          sel.value = role;
+          if (isMe) sel.disabled = true;
+          sel.addEventListener('change', () => {
+            const newRole = sel.value;
+            fbDb.ref(`users/${emailToKey(email)}/role`).set(newRole)
+              .then(() => showToast(`Ο ρόλος του ${email} άλλαξε σε ${getRoleLabel(newRole)}`))
+              .catch(err => {
+                console.error(err);
+                showToast('Σφάλμα ενημέρωσης ρόλου');
+                sel.value = role;
+              });
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.className = 'btn btn-danger btn-icon';
+          delBtn.title = 'Αφαίρεση πρόσβασης';
+          delBtn.textContent = '✕';
+          if (isMe) {
+            delBtn.disabled = true;
+            delBtn.title = 'Δεν μπορείτε να διαγράψετε τον εαυτό σας';
+          } else {
+            delBtn.addEventListener('click', () => {
+              if (!confirm(`Να αφαιρεθεί η πρόσβαση για το ${email};`)) return;
+              fbDb.ref(`users/${emailToKey(email)}`).remove()
+                .then(() => showToast(`Αφαιρέθηκε ο χρήστης ${email}`))
+                .catch(err => {
+                  console.error(err);
+                  showToast('Σφάλμα διαγραφής χρήστη');
+                });
+            });
+          }
+
+          controls.append(sel, delBtn);
+          row.append(info, controls);
+          container.appendChild(row);
+        });
+      }
+
+      function openUsersModal() {
+        if (!isAdmin()) return;
+        renderUsersList();
+        document.getElementById('usersModal').classList.add('open');
+        setTimeout(() => document.getElementById('newUserEmail').focus(), 30);
+      }
+
+      function signInWithGoogle() {
+        if (!fbAuth) return;
+        if (window.location.protocol === 'file:') {
+          showAuthOverlay('Login', 'Το Google Login δεν υποστηρίζεται από file://. Ανοίξτε την εφαρμογή από το GitHub Pages link (https://harryscons.github.io/bamaci2027/) ή από τοπικό server (http://localhost).');
+          return;
+        }
+        const errEl = document.getElementById('authLoginError');
+        if (errEl) errEl.classList.remove('show');
+        const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        fbAuth.signInWithPopup(provider).catch(err => {
+          console.error('Google sign-in error:', err);
+          if (err && (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request')) return;
+          showAuthOverlay('Login', `Αποτυχία σύνδεσης: ${err.message || err.code}`);
+        });
+      }
+
+      function signOutUser(reopenPicker = false) {
+        if (!fbAuth) return;
+        detachAllCloudListeners();
+        fbAuth.signOut().then(() => {
+          if (reopenPicker) {
+            setTimeout(signInWithGoogle, 150);
+          }
+        });
+      }
+
+      function initFirebaseAndAuth() {
+        if (!isFirebaseConfigured()) {
+          firebaseEnabled = false;
+          if (isLocalHostOrFile()) {
+            // Local offline preview until firebase-config.js is filled in
+            currentRole = 'admin';
+            currentUser = {
+              displayName: 'Τοπικός Διαχειριστής',
+              email: SUPER_ADMIN_EMAIL,
+              photoURL: '',
+            };
+            document.getElementById('configBanner').classList.add('show');
+            setSyncStatus('local', 'Τοπική αποθήκευση (εκκρεμεί Firebase)');
+            showAuthOverlay(null);
+            applyRoleUI();
+          } else {
+            showAuthOverlay('ConfigMissing');
+          }
+          return;
+        }
+
+        firebaseEnabled = true;
+        showAuthOverlay('Loading');
+
+        try {
+          if (!firebase.apps.length) {
+            firebase.initializeApp(window.BAMACI_FIREBASE_CONFIG);
+          }
+          fbAuth = firebase.auth();
+          fbDb = firebase.database();
+        } catch (err) {
+          console.error('Firebase init failed:', err);
+          showAuthOverlay('Login', `Σφάλμα αρχικοποίησης Firebase: ${err.message}`);
+          return;
+        }
+
+        fbAuth.onAuthStateChanged(user => {
+          detachAllCloudListeners();
+
+          if (!user) {
+            currentUser = null;
+            currentRole = null;
+            applyRoleUI();
+            showAuthOverlay('Login');
+            return;
+          }
+
+          currentUser = user;
+          const email = String(user.email || '').trim().toLowerCase();
+
+          // Permanent Super Admin
+          if (email === SUPER_ADMIN_EMAIL) {
+            currentRole = 'admin';
+            // Ensure Super Admin record exists in /users for consistency
+            fbDb.ref(`users/${emailToKey(email)}`).update({
+              email,
+              name: user.displayName || 'Super Admin',
+              role: 'admin',
+            }).catch(() => {});
+            showAuthOverlay(null);
+            applyRoleUI();
+            attachProgramListeners();
+            attachUsersListener();
+            return;
+          }
+
+          // Check authorized role in real time from /users/<emailKey>
+          showAuthOverlay('Loading');
+          myUserRoleRef = fbDb.ref(`users/${emailToKey(email)}`);
+          myUserRoleRef.on('value', snap => {
+            const data = snap.val();
+            const role = data && ['admin', 'editor', 'viewer'].includes(data.role) ? data.role : null;
+
+            if (!role) {
+              detachProgramListeners();
+              detachUsersListener();
+              currentRole = null;
+              const fallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.displayName || email)}&background=ff3b30&color=fff&size=80`;
+              document.getElementById('deniedUserAvatar').src = user.photoURL || fallbackAvatar;
+              document.getElementById('deniedUserName').textContent = user.displayName || 'Χρήστης Google';
+              document.getElementById('deniedUserEmail').textContent = email;
+              applyRoleUI();
+              showAuthOverlay('Denied');
+              return;
+            }
+
+            const prevRole = currentRole;
+            currentRole = role;
+            showAuthOverlay(null);
+            applyRoleUI();
+            attachProgramListeners();
+            if (isAdmin()) {
+              attachUsersListener();
+            } else {
+              detachUsersListener();
+            }
+            if (prevRole && prevRole !== role) {
+              showToast(`Τα δικαιώματά σας ενημερώθηκαν σε: ${getRoleLabel(role)}`);
+            }
+          }, err => {
+            console.error('Role check error:', err);
+            showAuthOverlay('Login', 'Σφάλμα ελέγχου δικαιωμάτων στο Firebase. Βεβαιωθείτε ότι έχουν εφαρμοστεί τα database-rules.json.');
+          });
+        });
+      }
+
+      // Auth & Users Modal Event Listeners
+      document.getElementById('btnGoogleSignIn').addEventListener('click', signInWithGoogle);
+      document.getElementById('btnSwitchAccount').addEventListener('click', () => signOutUser(true));
+      document.getElementById('btnDeniedSignOut').addEventListener('click', () => signOutUser(false));
+      document.getElementById('btnSignOut').addEventListener('click', () => {
+        document.getElementById('userMenu').classList.remove('open');
+        if (firebaseEnabled) {
+          signOutUser(false);
+        } else {
+          showToast('Είστε σε τοπική λειτουργία χωρίς Firebase');
+        }
+      });
+
+      document.getElementById('btnUserChip').addEventListener('click', () => {
+        document.getElementById('moreMenu').classList.remove('open');
+        document.getElementById('userMenu').classList.toggle('open');
+      });
+
+      document.getElementById('btnUsersModal').addEventListener('click', openUsersModal);
+      document.getElementById('menuManageUsers').addEventListener('click', () => {
+        document.getElementById('userMenu').classList.remove('open');
+        openUsersModal();
+      });
+      document.getElementById('btnCloseUsersModal').addEventListener('click', () => {
+        document.getElementById('usersModal').classList.remove('open');
+      });
+      document.getElementById('usersModal').addEventListener('click', e => {
+        if (e.target.id === 'usersModal') e.target.classList.remove('open');
+      });
+
+      document.getElementById('btnDismissConfigBanner').addEventListener('click', () => {
+        document.getElementById('configBanner').classList.remove('show');
+      });
+
+      document.getElementById('addUserForm').addEventListener('submit', e => {
+        e.preventDefault();
+        if (!isAdmin()) return;
+        if (!firebaseEnabled || !fbDb) {
+          alert('Ρυθμίστε πρώτα το firebase-config.js για να προσθέσετε χρήστες στο Firebase.');
+          return;
+        }
+        const emailInput = document.getElementById('newUserEmail');
+        const nameInput = document.getElementById('newUserName');
+        const roleSelect = document.getElementById('newUserRole');
+
+        const email = emailInput.value.trim().toLowerCase();
+        const name = nameInput.value.trim();
+        const role = roleSelect.value;
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          showToast('Εισάγετε έγκυρο email');
+          return;
+        }
+        if (email === SUPER_ADMIN_EMAIL) {
+          showToast('Ο Super Admin έχει ήδη πλήρη δικαιώματα Admin');
+          return;
+        }
+
+        fbDb.ref(`users/${emailToKey(email)}`).set({
+          email,
+          name: name || email.split('@')[0],
+          role,
+          addedAt: new Date().toISOString(),
+          addedBy: currentUser ? currentUser.email : SUPER_ADMIN_EMAIL,
+        })
+          .then(() => {
+            emailInput.value = '';
+            nameInput.value = '';
+            roleSelect.value = 'viewer';
+            showToast(`Προστέθηκε: ${email} (${getRoleLabel(role)})`);
+          })
+          .catch(err => {
+            console.error('Add user error:', err);
+            alert('Σφάλμα κατά την προσθήκη χρήστη: ' + (err.message || err.code));
+          });
+      });
+
+      // Init
+      initHourSelects();
+      renderPresets();
+      renderAll();
+      initFirebaseAndAuth();
+    })();
+  </script>
+</body>
+</html>

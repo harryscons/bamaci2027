@@ -1,0 +1,8 @@
+.DS_Store
+*.log
+node_modules/
+.firebase/
+# Keep exported schedule backups out of the public GitHub Pages repo
+*.json
+!database-rules.json
+

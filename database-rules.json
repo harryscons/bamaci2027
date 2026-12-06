@@ -1,0 +1,16 @@
+{
+  "rules": {
+    "users": {
+      ".read": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'cha.kons@gmail.com' || root.child('users').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin')",
+      ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'cha.kons@gmail.com' || root.child('users').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin')",
+      "$emailKey": {
+        ".read": "auth != null && auth.token.email != null && auth.token.email.toLowerCase().replace('.', ',') == $emailKey",
+        ".validate": "newData.hasChildren(['email', 'role']) && (newData.child('role').val() == 'admin' || newData.child('role').val() == 'editor' || newData.child('role').val() == 'viewer')"
+      }
+    },
+    "program": {
+      ".read": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'cha.kons@gmail.com' || root.child('users').child(auth.token.email.toLowerCase().replace('.', ',')).exists())",
+      ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'cha.kons@gmail.com' || root.child('users').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('users').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'editor')"
+    }
+  }
+}
