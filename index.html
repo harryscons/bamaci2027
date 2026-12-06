@@ -2154,7 +2154,7 @@
     <!-- Main Workspace -->
     <div class="workspace">
       <!-- Left Sidebar -->
-      <aside class="sidebar" id="sidebar">
+      <aside class="sidebar collapsed" id="sidebar">
         <!-- Parallel Fields Count & List -->
         <section class="sidebar-section">
           <div class="section-header">
@@ -2542,6 +2542,29 @@
         if (role === 'admin') return 'Admin';
         if (role === 'editor') return 'Editor';
         return 'Viewer';
+      }
+
+      function getSidebarPrefKey() {
+        const email = currentUser && currentUser.email ? String(currentUser.email).trim().toLowerCase() : 'default';
+        return `bamaci2027_sidebar_collapsed_${email}`;
+      }
+
+      function applyUserSidebarPref() {
+        const sidebar = document.getElementById('sidebar');
+        if (!sidebar) return;
+        try {
+          const saved = localStorage.getItem(getSidebarPrefKey());
+          const collapsed = saved === null ? true : saved === 'true';
+          sidebar.classList.toggle('collapsed', collapsed);
+        } catch (_) {
+          sidebar.classList.add('collapsed');
+        }
+      }
+
+      function saveUserSidebarPref(collapsed) {
+        try {
+          localStorage.setItem(getSidebarPrefKey(), collapsed ? 'true' : 'false');
+        } catch (_) {}
       }
 
       function loadLocalPrefs() {
@@ -5107,7 +5130,9 @@
       els.calendarScroll.addEventListener('scroll', syncHeaderScroll);
 
       document.getElementById('btnToggleSidebar').addEventListener('click', () => {
-        document.getElementById('sidebar').classList.toggle('collapsed');
+        const sidebar = document.getElementById('sidebar');
+        const collapsed = sidebar.classList.toggle('collapsed');
+        saveUserSidebarPref(collapsed);
       });
 
       els.meetTitleInput.addEventListener('change', () => {
@@ -5540,6 +5565,7 @@
           closePopover();
         }
 
+        applyUserSidebarPref();
         renderAll();
       }
 
