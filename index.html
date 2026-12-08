@@ -3464,6 +3464,7 @@
         background: #fff !important;
       }
       body.view-budget .budget-toolbar,
+      body.view-budget #budgetDriversCard,
       body.view-budget .budget-driver-actions,
       body.view-budget .budget-driver-stepper button,
       body.view-budget .budget-row-actions,
@@ -6000,7 +6001,6 @@
             <option value="indoor">🏟️ Μόνο Κλειστός Στίβος</option>
             <option value="outdoor">🥏 Μόνο Ανοικτός (Ρίψεις)</option>
           </select>
-          <label class="brp-check"><input type="checkbox" id="brpIncDrivers" checked /><span>Παράμετροι Αγώνα</span></label>
           <label class="brp-check"><input type="checkbox" id="brpIncFunding" checked /><span>Ανάλυση Χορηγιών</span></label>
           <label class="brp-check"><input type="checkbox" id="brpIncNotes" checked /><span>Σημειώσεις</span></label>
         </div>
@@ -15813,7 +15813,6 @@
         const bg = getBudget();
         const summary = computeBudgetSummary();
         const scope = document.getElementById('brpScopeSelect')?.value || 'all';
-        const incDrivers = document.getElementById('brpIncDrivers')?.checked !== false;
         const incFunding = document.getElementById('brpIncFunding')?.checked !== false;
         const incNotes = document.getElementById('brpIncNotes')?.checked !== false;
 
@@ -15897,18 +15896,6 @@
                 <div class="brp-kpi-lbl">Νεκρό Σημείο / Κόστος</div>
                 <div class="brp-kpi-val">${beText}</div>
                 <div class="brp-kpi-sub">Κόστος/αθλ.: ${formatEuro(cpa)} · Χορηγίες: ${formatEuro(funded)}</div>
-              </div>
-            </div>
-          `;
-        }
-
-        // Parameters Block
-        if (incDrivers && (bg.drivers || []).length) {
-          html += `
-            <div class="brp-block">
-              <div class="brp-section-h"><span>⚙️ Παράμετροι Υπολογισμού Αγώνα</span><span>${bg.drivers.length} παράμετροι</span></div>
-              <div class="brp-drivers-grid">
-                ${bg.drivers.map(d => `<div class="brp-driver-box"><span>${escapeHtml(d.label)}</span><strong>${formatNumGr(d.value)} ${escapeHtml(d.unit || '')}</strong></div>`).join('')}
               </div>
             </div>
           `;
@@ -16111,7 +16098,7 @@
       });
       document.getElementById('btnBrpPrintPdf')?.addEventListener('click', printBudgetReportPDF);
       document.getElementById('btnBrpExportXlsx')?.addEventListener('click', exportBudgetXLSX);
-      ['brpScopeSelect', 'brpIncDrivers', 'brpIncFunding', 'brpIncNotes'].forEach(id => {
+      ['brpScopeSelect', 'brpIncFunding', 'brpIncNotes'].forEach(id => {
         document.getElementById(id)?.addEventListener('change', renderBudgetReportSheet);
       });
 
