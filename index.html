@@ -2989,6 +2989,7 @@
               <div class="tasks-mode-toggle" role="tablist" aria-label="Τρόπος εμφάνισης εργασιών">
                 <button type="button" class="tasks-mode-btn active" id="btnTasksModeList">📋 Λίστα</button>
                 <button type="button" class="tasks-mode-btn" id="btnTasksModeGrouped">📁 Ανά Ομάδα</button>
+                <button type="button" class="tasks-mode-btn" id="btnTasksModeByUser">👤 Ανά Χρήστη</button>
               </div>
             </div>
             <div class="tasks-filters-bar">
@@ -7705,19 +7706,22 @@
 
       function loadTasksDisplayMode() {
         try {
-          return localStorage.getItem(TASKS_DISPLAY_MODE_KEY) === 'grouped' ? 'grouped' : 'list';
+          const val = localStorage.getItem(TASKS_DISPLAY_MODE_KEY);
+          if (val === 'grouped' || val === 'by_user') return val;
+          return 'list';
         } catch (_) {
           return 'list';
         }
       }
 
       function setTasksDisplayMode(mode) {
-        tasksDisplayMode = mode === 'grouped' ? 'grouped' : 'list';
+        tasksDisplayMode = (mode === 'grouped' || mode === 'by_user') ? mode : 'list';
         try {
           localStorage.setItem(TASKS_DISPLAY_MODE_KEY, tasksDisplayMode);
         } catch (_) {}
         document.getElementById('btnTasksModeList')?.classList.toggle('active', tasksDisplayMode === 'list');
         document.getElementById('btnTasksModeGrouped')?.classList.toggle('active', tasksDisplayMode === 'grouped');
+        document.getElementById('btnTasksModeByUser')?.classList.toggle('active', tasksDisplayMode === 'by_user');
         if (activeView === 'tasks') renderTasksView();
       }
 
@@ -8671,6 +8675,146 @@
             });
             allContainer.appendChild(stack);
           }
+        } else if (tasksDisplayMode === 'by_user') {
+          const stack = document.createElement('div');
+          stack.className = 'grouped-tasks-stack';
+          const hasActiveFilter = Boolean(query || groupSel !== 'all' || prioFilter !== 'all' || statusFilter !== 'all');
+
+          const buckets = [];
+
+          // 1. App Users
+          users.forEach(u => {
+            if (assigneeSel === '__all_external__' || assigneeSel === '__unassigned__') return;
+            if (assigneeSel.startsWith('ext:')) return;
+            if (assigneeSel.startsWith('user:') && assigneeSel.slice(5) !== u.email) return;
+
+            const uTasks = allSorted.filter(t => !isExternalTask(t) && normalizeEmail(t.assigneeEmail) === u.email);
+            if (uTasks.length > 0 || (!hasActiveFilter && assigneeSel === 'all') || (assigneeSel === `user:${u.email}`)) {
+              buckets.push({
+                kind: 'user',
+                key: `user:${u.email}`,
+                email: u.email,
+                name: u.name + (u.email === myEmail ? ' (Εσείς)' : ''),
+                sub: u.email,
+                color: u.email === myEmail ? '#007AFF' : '#5856D6',
+                badgeText: getInitials(u.name),
+                items: uTasks,
+              });
+            }
+          });
+
+          // 2. External Collaborators
+          partners.forEach(p => {
+            if (assigneeSel === '__unassigned__') return;
+            if (assigneeSel.startsWith('user:')) {
+              // When filtering by a user, include external tasks that user supervises under their own bucket?
+              // Better: show the partner bucket containing only the tasks supervised by that user
+              const supTasks = allSorted.filter(t => isExternalTask(t) && t.assigneeExternalId === p.id);
+              if (supTasks.length > 0) {
+                buckets.push({
+                  kind: 'external',
+                  key: `ext:${p.id}`,
+                  partnerId: p.id,
+                  name: p.name,
+                  sub: [p.role, p.contact].filter(Boolean).join(' · ') || 'Εξωτερικός Συνεργάτης',
+                  color: '#FF9500',
+                  badgeText: '🤝',
+                  items: supTasks,
+                });
+              }
+              return;
+            }
+            if (assigneeSel.startsWith('ext:') && assigneeSel.slice(4) !== p.id) return;
+
+            const pTasks = allSorted.filter(t => isExternalTask(t) && t.assigneeExternalId === p.id);
+            if (pTasks.length > 0 || (!hasActiveFilter && (assigneeSel === 'all' || assigneeSel === '__all_external__')) || (assigneeSel === `ext:${p.id}`)) {
+              buckets.push({
+                kind: 'external',
+                key: `ext:${p.id}`,
+                partnerId: p.id,
+                name: p.name,
+                sub: [p.role, p.contact].filter(Boolean).join(' · ') || 'Εξωτερικός Συνεργάτης',
+                color: '#FF9500',
+                badgeText: '🤝',
+                items: pTasks,
+              });
+            }
+          });
+
+          // 3. Unassigned
+          if (assigneeSel === 'all' || assigneeSel === '__unassigned__') {
+            const unassigned = allSorted.filter(t => !isExternalTask(t) && !normalizeEmail(t.assigneeEmail));
+            if (unassigned.length > 0) {
+              buckets.push({
+                kind: 'unassigned',
+                key: '',
+                name: 'Χωρίς Ανάθεση',
+                sub: '',
+                color: '#8E8E93',
+                badgeText: '—',
+                items: unassigned,
+              });
+            }
+          }
+
+          if (!buckets.length) {
+            allContainer.innerHTML = `<div class="tasks-empty">Δεν βρέθηκαν εργασίες με αυτά τα κριτήρια.</div>`;
+          } else {
+            buckets.forEach(bucket => {
+              const card = document.createElement('div');
+              card.className = 'task-subgroup-card';
+
+              const totalCount = bucket.items.length;
+              const doneCountB = bucket.items.filter(t => (Number(t.progress) || 0) >= 100).length;
+              const avgB = totalCount
+                ? Math.round(bucket.items.reduce((s, t) => s + (Number(t.progress) || 0), 0) / totalCount)
+                : 0;
+              const avgColor = getProgressColor(avgB);
+
+              const header = document.createElement('div');
+              header.className = 'task-subgroup-header';
+              header.innerHTML = `
+                <div class="task-subgroup-left">
+                  <span class="assignee-initials" style="background:${bucket.color}">${escapeHtml(bucket.badgeText)}</span>
+                  <div style="min-width:0">
+                    <div class="task-subgroup-name">${escapeHtml(bucket.name)}${bucket.kind === 'external' ? ' <span style="font-size:10.5px;font-weight:600;color:#b86200;margin-left:4px">(Εξωτ. Συνεργάτης)</span>' : ''}</div>
+                    ${bucket.sub ? `<div style="font-size:11px;color:var(--text-secondary)">${escapeHtml(bucket.sub)}</div>` : ''}
+                  </div>
+                  <span class="task-group-count">${totalCount} ${totalCount === 1 ? 'εργασία' : 'εργασίες'}</span>
+                </div>
+                <div class="task-subgroup-right">
+                  <div class="task-subgroup-progress">
+                    <span>${doneCountB}/${totalCount} ολοκλ.</span>
+                    <div class="progress-track"><div class="progress-fill" style="width:${avgB}%;background:${avgColor}"></div></div>
+                    <strong style="color:${avgColor}">${avgB}%</strong>
+                  </div>
+                </div>
+              `;
+
+              const canQuickAddForBucket = isAdmin() || (canEdit() && ((bucket.kind === 'user' && bucket.email === myEmail) || bucket.kind === 'external'));
+              if (canQuickAddForBucket) {
+                const addBtn = document.createElement('button');
+                addBtn.type = 'button';
+                addBtn.className = 'btn';
+                addBtn.style.height = '26px';
+                addBtn.style.fontSize = '11.5px';
+                addBtn.textContent = '+ Εργασία';
+                addBtn.title = `Προσθήκη εργασίας για «${bucket.name}»`;
+                addBtn.addEventListener('click', () => openTaskModal(null, bucket.key, groupSel !== 'all' && groupSel !== '__nogroup__' ? groupSel : ''));
+                header.querySelector('.task-subgroup-right').appendChild(addBtn);
+              }
+
+              const bodyWrap = document.createElement('div');
+              bodyWrap.className = 'tasks-table-wrap';
+              bodyWrap.appendChild(
+                buildTasksTableElement(bucket.items, 'Δεν υπάρχουν ακόμη εργασίες για αυτόν τον χρήστη.', false)
+              );
+
+              card.append(header, bodyWrap);
+              stack.appendChild(card);
+            });
+            allContainer.appendChild(stack);
+          }
         } else {
           allContainer.appendChild(
             buildTasksTableElement(
@@ -8705,7 +8849,11 @@
             initialAssigneeVal = `user:${normalizeEmail(existing.assigneeEmail)}`;
           }
         } else if (defaultAssigneeEmail) {
-          initialAssigneeVal = `user:${normalizeEmail(defaultAssigneeEmail)}`;
+          if (String(defaultAssigneeEmail).startsWith('ext:') || String(defaultAssigneeEmail).startsWith('user:')) {
+            initialAssigneeVal = defaultAssigneeEmail;
+          } else {
+            initialAssigneeVal = `user:${normalizeEmail(defaultAssigneeEmail)}`;
+          }
         }
         populateTaskAssigneeSelect(initialAssigneeVal);
         populateTaskSupervisorSelect(existing ? (existing.supervisorEmail || '') : '');
@@ -8819,6 +8967,7 @@
       document.getElementById('btnViewTasks').addEventListener('click', () => setActiveView('tasks'));
       document.getElementById('btnTasksModeList').addEventListener('click', () => setTasksDisplayMode('list'));
       document.getElementById('btnTasksModeGrouped').addEventListener('click', () => setTasksDisplayMode('grouped'));
+      document.getElementById('btnTasksModeByUser').addEventListener('click', () => setTasksDisplayMode('by_user'));
       document.getElementById('btnNewTask').addEventListener('click', () => openTaskModal(null, isAdmin() ? '' : getUserEmail(currentUser), ''));
       document.getElementById('btnAddMyTaskQuick').addEventListener('click', () => openTaskModal(null, getUserEmail(currentUser), ''));
       document.getElementById('btnExportTasksCsv').addEventListener('click', exportTasksCSV);
