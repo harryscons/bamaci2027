@@ -1984,6 +1984,409 @@
     .sync-dot.saving { background: #ff9500; }
     .sync-dot.err { background: #ff3b30; }
     .sync-dot.local { background: #007aff; }
+
+    /* =====================================================
+       VIEW SWITCHER & TASKLIST WORKSPACE (macOS Style)
+       ===================================================== */
+    .view-switcher {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(120, 120, 128, 0.12);
+      padding: 3px;
+      border-radius: 9px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .view-switch-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .view-switch-btn:hover {
+      color: var(--text-primary);
+    }
+    .view-switch-btn.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+    .view-badge {
+      font-size: 10px;
+      font-weight: 700;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 5px;
+      border-radius: 99px;
+      background: var(--accent);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .view-badge.is-zero {
+      display: none;
+    }
+
+    .tasks-only {
+      display: none !important;
+    }
+    body.view-tasks .calendar-only {
+      display: none !important;
+    }
+    body.view-tasks .tasks-only {
+      display: inline-flex !important;
+    }
+    body.view-tasks .tasks-only.edit-only {
+      display: inline-flex !important;
+    }
+    body.view-tasks.role-is-viewer .edit-only {
+      display: none !important;
+    }
+    body.view-tasks #calendarWorkspace {
+      display: none !important;
+    }
+    body.view-tasks #tasksWorkspace {
+      display: block !important;
+    }
+
+    .tasks-workspace {
+      display: none;
+      flex: 1;
+      overflow-y: auto;
+      background: var(--bg-sidebar);
+      padding: 20px 26px 40px;
+    }
+    .tasks-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .tasks-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 900px) {
+      .tasks-kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .kpi-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      margin-top: 2px;
+    }
+
+    .task-group-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .task-group-card.my-tasks-card {
+      border-color: rgba(0, 122, 255, 0.3);
+    }
+    .task-group-header {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--bg-card);
+    }
+    .task-group-card.my-tasks-card .task-group-header {
+      background: rgba(0, 122, 255, 0.05);
+    }
+    .task-group-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .task-group-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .task-group-count {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: rgba(120, 120, 128, 0.14);
+      color: var(--text-secondary);
+    }
+    .task-group-card.my-tasks-card .task-group-count {
+      background: rgba(0, 122, 255, 0.14);
+      color: var(--accent);
+    }
+
+    .tasks-filters-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tasks-search-input {
+      height: 30px;
+      min-width: 190px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-family: var(--font);
+      font-size: 12px;
+    }
+    .tasks-search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.15);
+    }
+
+    .tasks-table-wrap {
+      overflow-x: auto;
+    }
+    .tasks-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .tasks-table th {
+      text-align: left;
+      padding: 9px 14px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-secondary);
+      background: var(--bg-sidebar);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .tasks-table td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      color: var(--text-primary);
+    }
+    .tasks-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    .tasks-table tbody tr {
+      transition: background 0.12s ease;
+    }
+    .tasks-table tbody tr:hover {
+      background: var(--bg-hover);
+    }
+    .tasks-table tbody tr.task-done .task-title-text {
+      text-decoration: line-through;
+      opacity: 0.65;
+    }
+
+    .task-title-cell {
+      min-width: 220px;
+      max-width: 340px;
+      cursor: pointer;
+    }
+    .task-title-text {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .task-notes-preview {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.35;
+      white-space: pre-wrap;
+    }
+
+    .assignee-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px 3px 4px;
+      border-radius: 99px;
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .assignee-pill.is-me {
+      background: rgba(0, 122, 255, 0.11);
+      border-color: rgba(0, 122, 255, 0.28);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .assignee-initials {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .date-cell {
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+    }
+    .due-badge {
+      display: inline-block;
+      margin-top: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 99px;
+    }
+    .due-badge.overdue {
+      background: rgba(255, 59, 48, 0.14);
+      color: var(--danger);
+    }
+    .due-badge.soon {
+      background: rgba(255, 149, 0, 0.16);
+      color: #c77100;
+    }
+    [data-theme="dark"] .due-badge.soon {
+      color: #ffb340;
+    }
+    .due-badge.completed {
+      background: rgba(52, 199, 89, 0.15);
+      color: #1f8a3d;
+    }
+    [data-theme="dark"] .due-badge.completed {
+      color: #5ee07e;
+    }
+
+    .progress-cell {
+      min-width: 155px;
+    }
+    .progress-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 99px;
+      background: rgba(120, 120, 128, 0.18);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+    .progress-inline-range {
+      width: 100%;
+      margin-top: 4px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 14px;
+    }
+
+    .task-actions-cell {
+      white-space: nowrap;
+      text-align: right;
+    }
+    .task-actions-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tasks-empty {
+      padding: 26px 18px;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+
+    .progress-modal-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .progress-modal-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+    }
+    .progress-modal-row input[type="number"] {
+      width: 72px;
+      text-align: center;
+    }
+
+    @media print {
+      body.view-tasks .tasks-workspace {
+        overflow: visible !important;
+        padding: 0 !important;
+        background: #fff !important;
+      }
+      body.view-tasks .tasks-filters-bar,
+      body.view-tasks .task-actions-cell,
+      body.view-tasks .tasks-table th:last-child,
+      body.view-tasks .progress-inline-range,
+      body.view-tasks #btnAddMyTaskQuick {
+        display: none !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -2059,52 +2462,68 @@
     <!-- Top Toolbar -->
     <header class="toolbar">
       <div class="toolbar-left">
-        <button class="btn btn-ghost btn-icon" id="btnToggleSidebar" title="Εμφάνιση/Απόκρυψη Πλευρικής Μπάρας">
+        <button class="btn btn-ghost btn-icon calendar-only" id="btnToggleSidebar" title="Εμφάνιση/Απόκρυψη Πλευρικής Μπάρας">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
         </button>
         <input type="text" class="meet-title-input" id="meetTitleInput" value="Πρόγραμμα Κλειστού Στίβου" title="Κλικ για αλλαγή τίτλου διοργάνωσης" />
+
+        <div class="view-switcher" role="tablist" aria-label="Επιλογή Προβολής">
+          <button type="button" class="view-switch-btn active" id="btnViewCalendar" role="tab" aria-selected="true">📅 Πρόγραμμα</button>
+          <button type="button" class="view-switch-btn" id="btnViewTasks" role="tab" aria-selected="false">
+            ✅ Έργα
+            <span class="view-badge is-zero" id="tasksMyBadge">0</span>
+          </button>
+        </div>
       </div>
 
-      <div class="toolbar-center">
+      <div class="toolbar-center calendar-only">
         <div class="day-tabs" id="dayTabs"></div>
       </div>
 
       <div class="toolbar-right">
-        <button class="btn btn-ghost btn-icon edit-only" id="btnUndo" title="Αναίρεση (⌘Z / Ctrl+Z)" disabled>
+        <button class="btn btn-ghost btn-icon edit-only calendar-only" id="btnUndo" title="Αναίρεση (⌘Z / Ctrl+Z)" disabled>
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
         </button>
-        <button class="btn btn-ghost btn-icon edit-only" id="btnRedo" title="Επανάληψη (⌘⇧Z)" disabled>
+        <button class="btn btn-ghost btn-icon edit-only calendar-only" id="btnRedo" title="Επανάληψη (⌘⇧Z)" disabled>
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>
         </button>
 
-        <div class="toolbar-divider edit-only"></div>
+        <div class="toolbar-divider edit-only calendar-only"></div>
 
-        <select class="toolbar-select edit-only" id="snapSelect" title="Βήμα προσαρμογής χρόνου (Snap)">
+        <select class="toolbar-select edit-only calendar-only" id="snapSelect" title="Βήμα προσαρμογής χρόνου (Snap)">
           <option value="5">Βήμα: 5 λεπτά</option>
           <option value="10">Βήμα: 10 λεπτά</option>
           <option value="15">Βήμα: 15 λεπτά</option>
         </select>
 
-        <select class="toolbar-select" id="zoomSelect" title="Κλίμακα ύψους ώρας">
+        <select class="toolbar-select calendar-only" id="zoomSelect" title="Κλίμακα ύψους ώρας">
           <option value="64">Ζουμ: Συμπαγές</option>
           <option value="96" selected>Ζουμ: Κανονικό</option>
           <option value="144">Ζουμ: Αναλυτικό</option>
           <option value="210">Ζουμ: Πολύ Αναλυτικό</option>
         </select>
 
-        <button class="btn edit-only" id="btnSaveModal" title="Αποθήκευση Ημερολογίου (⌘S / Ctrl+S)">
+        <button class="btn edit-only calendar-only" id="btnSaveModal" title="Αποθήκευση Ημερολογίου (⌘S / Ctrl+S)">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
           Αποθήκευση
         </button>
 
-        <button class="btn edit-only" id="btnLoadModal" title="Φόρτωση Αποθηκευμένου Ημερολογίου (⌘O / Ctrl+O)">
+        <button class="btn edit-only calendar-only" id="btnLoadModal" title="Φόρτωση Αποθηκευμένου Ημερολογίου (⌘O / Ctrl+O)">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
           Φόρτωση
         </button>
 
-        <button class="btn" id="btnTimetable" title="Χρονολογικός Πίνακας & Εκτύπωση">
+        <button class="btn calendar-only" id="btnTimetable" title="Χρονολογικός Πίνακας & Εκτύπωση">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
           Πίνακας / PDF
+        </button>
+
+        <!-- Tasklist Toolbar Controls -->
+        <button class="btn tasks-only" id="btnExportTasksCsv" title="Εξαγωγή λίστας έργων σε Excel (.csv)">📊 Excel</button>
+        <button class="btn tasks-only" id="btnPrintTasks" title="Εκτύπωση λίστας έργων">🖨️ Εκτύπωση</button>
+        <button class="btn btn-primary tasks-only edit-only" id="btnNewTask">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Νέο Έργο
         </button>
 
         <button class="btn admin-only" id="btnUsersModal" title="Διαχείριση Χρηστών & Δικαιωμάτων">
@@ -2112,7 +2531,7 @@
           Χρήστες
         </button>
 
-        <div class="dropdown">
+        <div class="dropdown calendar-only">
           <button class="btn btn-icon" id="btnMoreMenu" title="Αρχείο / Εξαγωγή / Ρυθμίσεις">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
           </button>
@@ -2130,7 +2549,7 @@
           </div>
         </div>
 
-        <button class="btn btn-primary edit-only" id="btnNewEvent">
+        <button class="btn btn-primary edit-only calendar-only" id="btnNewEvent">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           Νέο Αγώνισμα
         </button>
@@ -2147,6 +2566,7 @@
               <div class="user-menu-email" id="userMenuEmail"></div>
               <div style="margin-top:6px"><span class="role-badge role-viewer" id="userMenuRole">Viewer</span></div>
             </div>
+            <button class="dropdown-item" id="menuUserToggleTheme">🌙 Εναλλαγή Σκούρου Θέματος</button>
             <button class="dropdown-item admin-only" id="menuManageUsers">👥 Διαχείριση Χρηστών</button>
             <button class="dropdown-item danger" id="btnSignOut">🚪 Αποσύνδεση</button>
           </div>
@@ -2154,8 +2574,8 @@
       </div>
     </header>
 
-    <!-- Main Workspace -->
-    <div class="workspace">
+    <!-- Main Workspace (Calendar) -->
+    <div class="workspace" id="calendarWorkspace">
       <!-- Left Sidebar -->
       <aside class="sidebar collapsed" id="sidebar">
         <!-- Parallel Fields Count & List -->
@@ -2245,6 +2665,55 @@
         </div>
       </main>
     </div>
+
+    <!-- Tasklist Workspace -->
+    <section class="tasks-workspace" id="tasksWorkspace" aria-label="Λίστα Έργων">
+      <div class="tasks-inner">
+        <!-- Summary KPIs -->
+        <div class="tasks-kpi-row" id="tasksKpiRow"></div>
+
+        <!-- Group 1: My Assigned Tasks -->
+        <div class="task-group-card my-tasks-card" id="myTasksSection">
+          <div class="task-group-header">
+            <div class="task-group-title-wrap">
+              <span class="task-group-title">📌 Τα Έργα μου</span>
+              <span class="task-group-count" id="myTasksCount">0</span>
+            </div>
+            <button type="button" class="btn btn-primary edit-only" id="btnAddMyTaskQuick">+ Νέο Έργο σε εμένα</button>
+          </div>
+          <div class="tasks-table-wrap" id="myTasksContainer"></div>
+        </div>
+
+        <!-- Group 2: All Tasks -->
+        <div class="task-group-card" id="allTasksSection">
+          <div class="task-group-header">
+            <div class="task-group-title-wrap">
+              <span class="task-group-title">📋 Όλα τα Έργα</span>
+              <span class="task-group-count" id="allTasksCount">0</span>
+            </div>
+            <div class="tasks-filters-bar">
+              <input type="search" class="tasks-search-input" id="tasksSearchInput" placeholder="🔍 Αναζήτηση έργου ή σημειώσεων..." />
+              <select class="toolbar-select" id="tasksFilterStatus" title="Φίλτρο κατάστασης">
+                <option value="all">Όλες οι καταστάσεις</option>
+                <option value="active">Σε εξέλιξη (&lt;100%)</option>
+                <option value="done">Ολοκληρωμένα (100%)</option>
+                <option value="overdue">Εκπρόθεσμα</option>
+              </select>
+              <select class="toolbar-select" id="tasksFilterAssignee" title="Φίλτρο χρήστη">
+                <option value="all">Όλοι οι χρήστες</option>
+              </select>
+              <select class="toolbar-select" id="tasksSortBy" title="Ταξινόμηση">
+                <option value="due_asc">Λήξη (Πιο κοντινή)</option>
+                <option value="progress_asc">Πρόοδος (Χαμηλότερη)</option>
+                <option value="progress_desc">Πρόοδος (Υψηλότερη)</option>
+                <option value="assigned_desc">Ανάθεση (Νεότερα)</option>
+              </select>
+            </div>
+          </div>
+          <div class="tasks-table-wrap" id="allTasksContainer"></div>
+        </div>
+      </div>
+    </section>
 
     <!-- Status Footer -->
     <footer class="statusbar">
@@ -2445,6 +2914,71 @@
     </div>
   </div>
 
+  <!-- Task Create / Edit / Inspect Modal -->
+  <div class="modal-backdrop" id="taskModal">
+    <div class="modal modal-sm" style="max-width:540px">
+      <div class="modal-header">
+        <h2 id="taskModalTitle">Νέο Έργο</h2>
+        <button class="btn btn-ghost btn-icon" id="btnCloseTaskModal" type="button">✕</button>
+      </div>
+      <form id="taskForm">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-field full">
+              <label for="taskTitleInput">Έργο *</label>
+              <input type="text" class="form-input" id="taskTitleInput" placeholder="π.χ. Έκδοση διαπιστεύσεων, Προμήθεια μεταλλίων..." required />
+            </div>
+
+            <div class="form-field full">
+              <label for="taskAssigneeSelect">Ανάθεση σε Χρήστη</label>
+              <select class="form-select" id="taskAssigneeSelect"></select>
+            </div>
+
+            <div class="form-field">
+              <label for="taskAssignedDateInput">Ημερομηνία Ανάθεσης</label>
+              <input type="date" class="form-input" id="taskAssignedDateInput" />
+            </div>
+
+            <div class="form-field">
+              <label for="taskDueDateInput">Ημερομηνία Λήξης</label>
+              <input type="date" class="form-input" id="taskDueDateInput" />
+            </div>
+
+            <div class="form-field full">
+              <label for="taskProgressRange">Ποσοστό Προόδου (%)</label>
+              <div class="progress-modal-row">
+                <input type="range" id="taskProgressRange" min="0" max="100" step="5" value="0" />
+                <input type="number" class="form-input" id="taskProgressNumber" min="0" max="100" step="1" value="0" />
+              </div>
+              <div class="quick-pills" id="taskProgressPills" style="margin-top:6px">
+                <button type="button" class="quick-pill" data-progress="0">0%</button>
+                <button type="button" class="quick-pill" data-progress="25">25%</button>
+                <button type="button" class="quick-pill" data-progress="50">50%</button>
+                <button type="button" class="quick-pill" data-progress="75">75%</button>
+                <button type="button" class="quick-pill" data-progress="100">100%</button>
+              </div>
+            </div>
+
+            <div class="form-field full">
+              <label for="taskNotesInput">Γενικές Σημειώσεις</label>
+              <textarea class="form-textarea" id="taskNotesInput" style="min-height:92px" placeholder="Λεπτομέρειες, υπεύθυνοι επικοινωνίας, βήματα, εκκρεμότητες..."></textarea>
+            </div>
+          </div>
+
+          <div class="popover-footer" style="margin-top:16px;padding-top:12px">
+            <div class="popover-footer-left">
+              <button type="button" class="btn btn-danger" id="btnDeleteTaskModal" style="display:none">Διαγραφή</button>
+            </div>
+            <div class="popover-footer-right">
+              <button type="button" class="btn" id="btnCancelTaskModal">Ακύρωση</button>
+              <button type="submit" class="btn btn-primary" id="btnSaveTaskModal">Αποθήκευση</button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Hidden File Input for JSON Import -->
   <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none" />
 
@@ -2485,6 +3019,7 @@
       const STORAGE_KEY = 'indoor_track_calendar_v1';
       const SAVED_LIST_KEY = 'indoor_track_calendar_saved_v1';
       const UI_PREFS_KEY = 'bamaci2027_ui_prefs_v1';
+      const TASKS_STORAGE_KEY = 'bamaci2027_tasks_v1';
       const ALL_FIELDS_ID = '__all__';
       const SUPER_ADMIN_EMAIL = String(window.BAMACI_SUPER_ADMIN_EMAIL || 'cha.kons@gmail.com').trim().toLowerCase();
       const CLIENT_SESSION_ID = 'sess_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
@@ -2503,8 +3038,14 @@
       let lastSentSeq = 0;
       let cloudSavedLibrary = [];
       let cloudUsers = []; // [{ email, name, role, addedAt, addedBy }]
+      let userDirectory = []; // Mirror of users under program/userDirectory for Editors/Viewers
+      let tasks = []; // [{ id, title, assigneeEmail, assigneeName, assignedDate, dueDate, progress, notes, ... }]
+      let activeView = 'calendar'; // 'calendar' | 'tasks'
+      let editingTaskId = null;
       let programRef = null;
       let savedLibRef = null;
+      let tasksRef = null;
+      let userDirRef = null;
       let usersListRef = null;
       let myUserRoleRef = null;
       let connectedRef = null;
@@ -5126,13 +5667,23 @@
       }
 
       function renderStatus() {
-        const activeDay = state.days.find(d => d.id === state.activeDayId);
-        const dayEvs = state.events.filter(e => e.dayId === state.activeDayId);
-        const visibleCount = state.fields.filter(f => f.visible !== false).length;
-        els.statusLeft.textContent = `${activeDay ? activeDay.name : ''} • ${dayEvs.length} αγωνίσματα (${state.events.length} συνολικά) • ${visibleCount}/${state.fields.length} παράλληλα πεδία`;
+        if (activeView === 'tasks') {
+          const myEmail = getUserEmail(currentUser);
+          const myTasks = tasks.filter(t => normalizeEmail(t.assigneeEmail) === myEmail);
+          const myPending = myTasks.filter(t => (Number(t.progress) || 0) < 100).length;
+          const avg = tasks.length
+            ? Math.round(tasks.reduce((sum, t) => sum + (Number(t.progress) || 0), 0) / tasks.length)
+            : 0;
+          els.statusLeft.textContent = `Λίστα Έργων • ${myPending} εκκρεμή δικά σας (${myTasks.length} σύνολο) • ${tasks.length} συνολικά έργα • Μέση πρόοδος: ${avg}%`;
+        } else {
+          const activeDay = state.days.find(d => d.id === state.activeDayId);
+          const dayEvs = state.events.filter(e => e.dayId === state.activeDayId);
+          const visibleCount = state.fields.filter(f => f.visible !== false).length;
+          els.statusLeft.textContent = `${activeDay ? activeDay.name : ''} • ${dayEvs.length} αγωνίσματα (${state.events.length} συνολικά) • ${visibleCount}/${state.fields.length} παράλληλα πεδία`;
+        }
 
         const roleStr = currentRole ? `Ρόλος: ${getRoleLabel(currentRole)} • ` : '';
-        const snapStr = canEdit() ? `Βήμα: ${state.snapMinutes}λ • ` : '';
+        const snapStr = (activeView === 'calendar' && canEdit()) ? `Βήμα: ${state.snapMinutes}λ • ` : '';
         els.statusRight.innerHTML = `<span class="sync-status">${escapeHtml(roleStr)}${escapeHtml(snapStr)}<span class="sync-dot ${syncStateKind}"></span>${escapeHtml(syncStateText)}</span>`;
       }
 
@@ -5429,18 +5980,6 @@
         const activeTag = document.activeElement ? document.activeElement.tagName : '';
         const isTyping = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
 
-        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
-          e.preventDefault();
-          if (canEdit()) openStorageModal('save');
-          return;
-        }
-
-        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'o') {
-          e.preventDefault();
-          if (canEdit()) openStorageModal('load');
-          return;
-        }
-
         if (e.key === 'Escape') {
           if (pendingConflict) {
             applyConflictResolution('cancel');
@@ -5450,8 +5989,23 @@
           document.getElementById('timetableModal').classList.remove('open');
           document.getElementById('storageModal').classList.remove('open');
           document.getElementById('usersModal').classList.remove('open');
+          document.getElementById('taskModal').classList.remove('open');
           document.getElementById('moreMenu').classList.remove('open');
           document.getElementById('userMenu')?.classList.remove('open');
+          return;
+        }
+
+        if (activeView === 'tasks') return;
+
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+          e.preventDefault();
+          if (canEdit()) openStorageModal('save');
+          return;
+        }
+
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'o') {
+          e.preventDefault();
+          if (canEdit()) openStorageModal('load');
           return;
         }
 
@@ -5592,6 +6146,8 @@
 
         applyUserSidebarPref();
         renderAll();
+        updateTasksBadge();
+        if (activeView === 'tasks') renderTasksView();
       }
 
       function detachUsersListener() {
@@ -5612,6 +6168,14 @@
         if (savedLibRef) {
           savedLibRef.off();
           savedLibRef = null;
+        }
+        if (tasksRef) {
+          tasksRef.off();
+          tasksRef = null;
+        }
+        if (userDirRef) {
+          userDirRef.off();
+          userDirRef = null;
         }
         if (connectedRef) {
           connectedRef.off();
@@ -5716,6 +6280,69 @@
         }, err => {
           console.warn('Saved library read error:', err);
         });
+
+        // Listen for Tasks (shared across all authorized users under program/tasks)
+        tasksRef = fbDb.ref('program/tasks');
+        tasksRef.on('value', snap => {
+          const val = snap.val();
+          tasks = normalizeArray(val).filter(t => t && t.id && t.title !== undefined);
+          saveLocalTasks();
+          updateTasksBadge();
+          if (activeView === 'tasks') {
+            renderTasksView();
+            renderStatus();
+          }
+        }, err => {
+          console.warn('Tasks read error:', err);
+        });
+
+        // Listen for User Directory (names + emails for task assignment dropdown)
+        userDirRef = fbDb.ref('program/userDirectory');
+        userDirRef.on('value', snap => {
+          const val = snap.val();
+          userDirectory = normalizeArray(val).filter(u => u && u.email);
+          if (activeView === 'tasks') {
+            renderTasksView();
+          }
+        }, err => {
+          console.warn('User directory read error:', err);
+        });
+
+        // Ensure current user is reflected in userDirectory if they have write permission
+        if (canEdit() && currentUser) {
+          const myEmail = getUserEmail(currentUser);
+          if (myEmail) {
+            fbDb.ref(`program/userDirectory/${emailToKey(myEmail)}`).update({
+              email: myEmail,
+              name: currentUser.displayName || myEmail.split('@')[0],
+              role: currentRole || 'editor',
+            }).catch(() => {});
+          }
+        }
+      }
+
+      function syncUserDirectoryToCloud() {
+        if (!fbDb || !isAdmin()) return;
+        const dirMap = {};
+        dirMap[emailToKey(SUPER_ADMIN_EMAIL)] = {
+          email: SUPER_ADMIN_EMAIL,
+          name: (currentUser && getUserEmail(currentUser) === SUPER_ADMIN_EMAIL && currentUser.displayName)
+            ? currentUser.displayName
+            : 'Super Admin',
+          role: 'admin',
+        };
+        cloudUsers.forEach(u => {
+          const em = normalizeEmail(u.email);
+          if (!em) return;
+          dirMap[emailToKey(em)] = {
+            email: em,
+            name: u.name || em.split('@')[0],
+            role: u.role || 'viewer',
+          };
+        });
+        fbDb.ref('program/userDirectory').set(dirMap).catch(err => {
+          console.warn('User directory sync failed:', err);
+        });
       }
 
       function attachUsersListener() {
@@ -5725,8 +6352,12 @@
           const val = snap.val();
           cloudUsers = normalizeArray(val).filter(u => u && u.email);
           cloudUsers.sort((a, b) => String(a.email).localeCompare(String(b.email)));
+          syncUserDirectoryToCloud();
           if (document.getElementById('usersModal').classList.contains('open')) {
             renderUsersList();
+          }
+          if (activeView === 'tasks') {
+            renderTasksView();
           }
         }, err => {
           console.error('Users listener error:', err);
@@ -6168,10 +6799,660 @@
           });
       });
 
+      // =====================================================
+      // TASKLIST MODULE (MY TASKS + ALL TASKS, FIREBASE SYNC)
+      // =====================================================
+
+      function loadLocalTasks() {
+        try {
+          const raw = localStorage.getItem(TASKS_STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveLocalTasks() {
+        try {
+          localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify(tasks));
+        } catch (_) {}
+      }
+
+      function getTodayIso() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function formatDateFullGreek(isoDate) {
+        if (!isoDate) return '—';
+        const parts = String(isoDate).split('-');
+        if (parts.length !== 3) return isoDate;
+        return `${parts[2]}/${parts[1]}/${parts[0]}`;
+      }
+
+      function getDueStatus(task) {
+        const prog = Math.max(0, Math.min(100, Number(task.progress) || 0));
+        if (prog >= 100) return { kind: 'completed', label: '✓ Ολοκληρώθηκε' };
+        if (!task.dueDate) return null;
+        const today = getTodayIso();
+        if (task.dueDate < today) return { kind: 'overdue', label: '⚠️ Εκπρόθεσμο' };
+        const diffMs = new Date(task.dueDate + 'T00:00:00') - new Date(today + 'T00:00:00');
+        const diffDays = Math.round(diffMs / 86400000);
+        if (diffDays === 0) return { kind: 'soon', label: '⏳ Λήγει σήμερα' };
+        if (diffDays <= 3) return { kind: 'soon', label: `⏳ Σε ${diffDays} ${diffDays === 1 ? 'ημέρα' : 'ημέρες'}` };
+        return null;
+      }
+
+      function getAssignableUsers() {
+        const map = new Map();
+        const addEntry = (email, name, role) => {
+          const em = normalizeEmail(email);
+          if (!em) return;
+          const prev = map.get(em);
+          const cleanName = (name || '').trim();
+          const hasGoodName = cleanName && cleanName.toLowerCase() !== em && cleanName !== em.split('@')[0];
+          if (!prev) {
+            map.set(em, { email: em, name: cleanName || em.split('@')[0], role: role || '' });
+          } else {
+            if (hasGoodName && (!prev.name || prev.name === em.split('@')[0] || prev.name === 'Super Admin')) {
+              prev.name = cleanName;
+            }
+            if (role && !prev.role) prev.role = role;
+          }
+        };
+
+        addEntry(SUPER_ADMIN_EMAIL, 'Super Admin', 'admin');
+        userDirectory.forEach(u => addEntry(u.email, u.name, u.role));
+        cloudUsers.forEach(u => addEntry(u.email, u.name, u.role));
+        if (currentUser) {
+          addEntry(getUserEmail(currentUser), currentUser.displayName, currentRole);
+        }
+        tasks.forEach(t => {
+          if (t.assigneeEmail) addEntry(t.assigneeEmail, t.assigneeName, '');
+        });
+
+        return Array.from(map.values()).sort((a, b) =>
+          String(a.name || a.email).localeCompare(String(b.name || b.email), 'el')
+        );
+      }
+
+      function getDisplayNameForEmail(email, fallbackName = '') {
+        const em = normalizeEmail(email);
+        if (!em) return 'Χωρίς ανάθεση';
+        const users = getAssignableUsers();
+        const found = users.find(u => u.email === em);
+        return (found && found.name) || fallbackName || em.split('@')[0];
+      }
+
+      function getInitials(nameOrEmail) {
+        const clean = String(nameOrEmail || '?').trim();
+        const parts = clean.split(/[\s._-]+/).filter(Boolean);
+        if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+        return clean.slice(0, 2).toUpperCase();
+      }
+
+      function getProgressColor(progress) {
+        const p = Number(progress) || 0;
+        if (p >= 100) return '#34C759';
+        if (p >= 50) return '#007AFF';
+        if (p > 0) return '#FF9500';
+        return '#8E8E93';
+      }
+
+      function updateTasksBadge() {
+        const badge = document.getElementById('tasksMyBadge');
+        if (!badge) return;
+        const myEmail = getUserEmail(currentUser);
+        const myPending = myEmail
+          ? tasks.filter(t => normalizeEmail(t.assigneeEmail) === myEmail && (Number(t.progress) || 0) < 100).length
+          : 0;
+        badge.textContent = String(myPending);
+        badge.classList.toggle('is-zero', myPending === 0);
+      }
+
+      function setActiveView(view) {
+        activeView = view === 'tasks' ? 'tasks' : 'calendar';
+        const isTasks = activeView === 'tasks';
+        document.body.classList.toggle('view-tasks', isTasks);
+        const btnCal = document.getElementById('btnViewCalendar');
+        const btnTasks = document.getElementById('btnViewTasks');
+        if (btnCal) {
+          btnCal.classList.toggle('active', !isTasks);
+          btnCal.setAttribute('aria-selected', String(!isTasks));
+        }
+        if (btnTasks) {
+          btnTasks.classList.toggle('active', isTasks);
+          btnTasks.setAttribute('aria-selected', String(isTasks));
+        }
+        if (isTasks) {
+          closePopover();
+          document.getElementById('moreMenu')?.classList.remove('open');
+          renderTasksView();
+        } else {
+          renderAll();
+        }
+        renderStatus();
+      }
+
+      function persistTaskToCloudOrLocal(task) {
+        if (firebaseEnabled && fbDb) {
+          return fbDb.ref(`program/tasks/${task.id}`).set(task)
+            .catch(err => {
+              console.error('Task save failed:', err);
+              showToast('Σφάλμα αποθήκευσης έργου στο Firebase');
+              throw err;
+            });
+        }
+        const idx = tasks.findIndex(t => t.id === task.id);
+        if (idx >= 0) tasks[idx] = task;
+        else tasks.push(task);
+        saveLocalTasks();
+        updateTasksBadge();
+        renderTasksView();
+        renderStatus();
+        return Promise.resolve();
+      }
+
+      function deleteTaskById(taskId) {
+        if (!canEdit()) return;
+        const t = tasks.find(x => x.id === taskId);
+        if (!t) return;
+        if (!confirm(`Να διαγραφεί το έργο «${t.title}»;`)) return;
+        if (firebaseEnabled && fbDb) {
+          fbDb.ref(`program/tasks/${taskId}`).remove()
+            .then(() => showToast('Το έργο διαγράφηκε'))
+            .catch(err => {
+              console.error('Task delete failed:', err);
+              showToast('Σφάλμα διαγραφής έργου');
+            });
+        } else {
+          tasks = tasks.filter(x => x.id !== taskId);
+          saveLocalTasks();
+          updateTasksBadge();
+          renderTasksView();
+          renderStatus();
+          showToast('Το έργο διαγράφηκε');
+        }
+      }
+
+      function updateTaskProgressInline(taskId, newProgress) {
+        if (!canEdit()) return;
+        const orig = tasks.find(x => x.id === taskId);
+        if (!orig) return;
+        const clamped = Math.max(0, Math.min(100, Math.round(Number(newProgress) || 0)));
+        const updated = {
+          ...orig,
+          progress: clamped,
+          updatedAt: new Date().toISOString(),
+          updatedBy: getUserEmail(currentUser) || 'local',
+        };
+        persistTaskToCloudOrLocal(updated).then(() => {
+          if (clamped === 100) showToast(`✓ Ολοκληρώθηκε: «${orig.title}»`);
+        }).catch(() => {});
+      }
+
+      function sortTasksList(list, sortBy) {
+        const arr = [...list];
+        arr.sort((a, b) => {
+          const pa = Number(a.progress) || 0;
+          const pb = Number(b.progress) || 0;
+          if (sortBy === 'progress_asc') {
+            return pa - pb || String(a.dueDate || '9999-99-99').localeCompare(String(b.dueDate || '9999-99-99'));
+          }
+          if (sortBy === 'progress_desc') {
+            return pb - pa || String(a.dueDate || '9999-99-99').localeCompare(String(b.dueDate || '9999-99-99'));
+          }
+          if (sortBy === 'assigned_desc') {
+            return String(b.assignedDate || '').localeCompare(String(a.assignedDate || '')) ||
+              String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+          }
+          // Default 'due_asc': incomplete before completed, then earliest due date
+          const doneA = pa >= 100 ? 1 : 0;
+          const doneB = pb >= 100 ? 1 : 0;
+          if (doneA !== doneB) return doneA - doneB;
+          const da = a.dueDate || '9999-99-99';
+          const db = b.dueDate || '9999-99-99';
+          if (da !== db) return da.localeCompare(db);
+          return String(b.assignedDate || '').localeCompare(String(a.assignedDate || ''));
+        });
+        return arr;
+      }
+
+      function buildTasksTableElement(list, emptyMsg) {
+        if (!list.length) {
+          const empty = document.createElement('div');
+          empty.className = 'tasks-empty';
+          empty.textContent = emptyMsg;
+          return empty;
+        }
+
+        const myEmail = getUserEmail(currentUser);
+        const editable = canEdit();
+        const table = document.createElement('table');
+        table.className = 'tasks-table';
+        table.innerHTML = `
+          <thead>
+            <tr>
+              <th>Έργο &amp; Σημειώσεις</th>
+              <th>Ανάθεση σε</th>
+              <th>Ημ/νία Ανάθεσης</th>
+              <th>Ημ/νία Λήξης</th>
+              <th>Πρόοδος</th>
+              <th style="text-align:right">Ενέργειες</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        `;
+        const tbody = table.querySelector('tbody');
+
+        list.forEach(task => {
+          const prog = Math.max(0, Math.min(100, Number(task.progress) || 0));
+          const isDone = prog >= 100;
+          const tr = document.createElement('tr');
+          if (isDone) tr.classList.add('task-done');
+
+          const assigneeEmail = normalizeEmail(task.assigneeEmail);
+          const assigneeName = getDisplayNameForEmail(assigneeEmail, task.assigneeName);
+          const isMine = Boolean(assigneeEmail && myEmail && assigneeEmail === myEmail);
+          const dueStatus = getDueStatus(task);
+          const pColor = getProgressColor(prog);
+
+          // 1. Title & Notes
+          const tdTitle = document.createElement('td');
+          tdTitle.className = 'task-title-cell';
+          tdTitle.title = editable ? 'Κλικ για επεξεργασία έργου' : 'Κλικ για λεπτομέρειες';
+          tdTitle.innerHTML = `
+            <div class="task-title-text">
+              <span>${isDone ? '✅' : '📌'}</span>
+              <span>${escapeHtml(task.title || '(Χωρίς τίτλο)')}</span>
+            </div>
+            ${task.notes ? `<div class="task-notes-preview">${escapeHtml(task.notes)}</div>` : ''}
+          `;
+          tdTitle.addEventListener('click', () => openTaskModal(task.id));
+
+          // 2. Assignee
+          const tdAssignee = document.createElement('td');
+          if (assigneeEmail) {
+            tdAssignee.innerHTML = `
+              <span class="assignee-pill${isMine ? ' is-me' : ''}" title="${escapeHtml(assigneeEmail)}">
+                <span class="assignee-initials">${escapeHtml(getInitials(assigneeName))}</span>
+                <span>${escapeHtml(assigneeName)}${isMine ? ' (Εσείς)' : ''}</span>
+              </span>
+            `;
+          } else {
+            tdAssignee.innerHTML = `<span style="color:var(--text-tertiary);font-size:12px">— Χωρίς ανάθεση —</span>`;
+          }
+
+          // 3. Assigned Date
+          const tdAssigned = document.createElement('td');
+          tdAssigned.className = 'date-cell';
+          tdAssigned.textContent = formatDateFullGreek(task.assignedDate);
+
+          // 4. Due Date
+          const tdDue = document.createElement('td');
+          tdDue.className = 'date-cell';
+          tdDue.innerHTML = `
+            <div>${escapeHtml(formatDateFullGreek(task.dueDate))}</div>
+            ${dueStatus ? `<span class="due-badge ${dueStatus.kind}">${escapeHtml(dueStatus.label)}</span>` : ''}
+          `;
+
+          // 5. Progress %
+          const tdProg = document.createElement('td');
+          tdProg.className = 'progress-cell';
+          tdProg.innerHTML = `
+            <div class="progress-top">
+              <span style="color:${pColor}">${prog}%</span>
+              <span style="font-weight:500;color:var(--text-tertiary);font-size:10.5px">${isDone ? 'Ολοκληρωμένο' : (prog > 0 ? 'Σε εξέλιξη' : 'Εκκρεμεί')}</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${prog}%;background:${pColor}"></div>
+            </div>
+          `;
+          if (editable) {
+            const slider = document.createElement('input');
+            slider.type = 'range';
+            slider.className = 'progress-inline-range';
+            slider.min = '0';
+            slider.max = '100';
+            slider.step = '5';
+            slider.value = String(prog);
+            slider.title = 'Σύρε για άμεση αλλαγή ποσοστού προόδου';
+            slider.addEventListener('input', () => {
+              const v = Number(slider.value);
+              const c = getProgressColor(v);
+              tdProg.querySelector('.progress-top span').textContent = `${v}%`;
+              tdProg.querySelector('.progress-top span').style.color = c;
+              const fill = tdProg.querySelector('.progress-fill');
+              fill.style.width = `${v}%`;
+              fill.style.background = c;
+            });
+            slider.addEventListener('change', () => {
+              updateTaskProgressInline(task.id, Number(slider.value));
+            });
+            tdProg.appendChild(slider);
+          }
+
+          // 6. Actions
+          const tdActions = document.createElement('td');
+          tdActions.className = 'task-actions-cell';
+          const wrap = document.createElement('div');
+          wrap.className = 'task-actions-wrap';
+
+          if (editable) {
+            const btnDone = document.createElement('button');
+            btnDone.type = 'button';
+            btnDone.className = 'btn btn-ghost btn-icon';
+            btnDone.title = isDone ? 'Επαναφορά σε εξέλιξη (50%)' : 'Σήμανση ως 100% ολοκληρωμένο';
+            btnDone.textContent = isDone ? '↩️' : '✓';
+            btnDone.addEventListener('click', () => updateTaskProgressInline(task.id, isDone ? 50 : 100));
+            wrap.appendChild(btnDone);
+          }
+
+          const btnEdit = document.createElement('button');
+          btnEdit.type = 'button';
+          btnEdit.className = 'btn btn-ghost btn-icon';
+          btnEdit.title = editable ? 'Επεξεργασία' : 'Προβολή λεπτομερειών';
+          btnEdit.textContent = editable ? '✏️' : '👁️';
+          btnEdit.addEventListener('click', () => openTaskModal(task.id));
+          wrap.appendChild(btnEdit);
+
+          if (editable) {
+            const btnDel = document.createElement('button');
+            btnDel.type = 'button';
+            btnDel.className = 'btn btn-danger btn-icon';
+            btnDel.title = 'Διαγραφή έργου';
+            btnDel.textContent = '✕';
+            btnDel.addEventListener('click', () => deleteTaskById(task.id));
+            wrap.appendChild(btnDel);
+          }
+
+          tdActions.appendChild(wrap);
+          tr.append(tdTitle, tdAssignee, tdAssigned, tdDue, tdProg, tdActions);
+          tbody.appendChild(tr);
+        });
+
+        return table;
+      }
+
+      function renderTasksView() {
+        const myEmail = getUserEmail(currentUser);
+        const today = getTodayIso();
+
+        const myTasksAll = tasks.filter(t => myEmail && normalizeEmail(t.assigneeEmail) === myEmail);
+        const myPendingCount = myTasksAll.filter(t => (Number(t.progress) || 0) < 100).length;
+        const doneCount = tasks.filter(t => (Number(t.progress) || 0) >= 100).length;
+        const overdueCount = tasks.filter(t => (Number(t.progress) || 0) < 100 && t.dueDate && t.dueDate < today).length;
+        const avgProgress = tasks.length
+          ? Math.round(tasks.reduce((s, t) => s + (Number(t.progress) || 0), 0) / tasks.length)
+          : 0;
+
+        // KPI Summary Cards
+        const kpiRow = document.getElementById('tasksKpiRow');
+        kpiRow.innerHTML = `
+          <div class="kpi-card">
+            <div class="kpi-label">📌 Τα Έργα μου</div>
+            <div class="kpi-value" style="color:var(--accent)">${myTasksAll.length}</div>
+            <div class="kpi-sub">${myPendingCount} σε εξέλιξη</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">📋 Σύνολο Έργων</div>
+            <div class="kpi-value">${tasks.length}</div>
+            <div class="kpi-sub">${tasks.length - doneCount} ανοιχτά</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">✅ Ολοκληρωμένα</div>
+            <div class="kpi-value" style="color:#34C759">${doneCount}</div>
+            <div class="kpi-sub">${tasks.length ? Math.round((doneCount / tasks.length) * 100) : 0}% του συνόλου</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">⚠️ Εκπρόθεσμα</div>
+            <div class="kpi-value" style="color:${overdueCount > 0 ? 'var(--danger)' : 'var(--text-primary)'}">${overdueCount}</div>
+            <div class="kpi-sub">${overdueCount > 0 ? 'Χρειάζονται προσοχή' : 'Όλα εντός χρόνου'}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">📊 Μέση Πρόοδος</div>
+            <div class="kpi-value">${avgProgress}%</div>
+            <div class="kpi-sub">Συνολική πορεία</div>
+          </div>
+        `;
+
+        // Update Assignee Filter dropdown preserving current value
+        const assigneeFilter = document.getElementById('tasksFilterAssignee');
+        const prevFilterVal = assigneeFilter.value || 'all';
+        const users = getAssignableUsers();
+        assigneeFilter.innerHTML = `<option value="all">Όλοι οι χρήστες</option><option value="__unassigned__">Χωρίς ανάθεση</option>` +
+          users.map(u => `<option value="${escapeHtml(u.email)}">${escapeHtml(u.name)}${u.email === myEmail ? ' (Εσείς)' : ''}</option>`).join('');
+        if (Array.from(assigneeFilter.options).some(o => o.value === prevFilterVal)) {
+          assigneeFilter.value = prevFilterVal;
+        }
+
+        // Group 1: My Assigned Tasks
+        const mySorted = sortTasksList(myTasksAll, 'due_asc');
+        document.getElementById('myTasksCount').textContent = `${mySorted.length}`;
+        const myContainer = document.getElementById('myTasksContainer');
+        myContainer.innerHTML = '';
+        myContainer.appendChild(
+          buildTasksTableElement(mySorted, 'Δεν σας έχει ανατεθεί κάποιο έργο ακόμη.')
+        );
+
+        // Group 2: All Tasks (with filters & sort)
+        const query = (document.getElementById('tasksSearchInput').value || '').trim().toLowerCase();
+        const statusFilter = document.getElementById('tasksFilterStatus').value || 'all';
+        const assigneeSel = assigneeFilter.value || 'all';
+        const sortBy = document.getElementById('tasksSortBy').value || 'due_asc';
+
+        const filteredAll = tasks.filter(t => {
+          const prog = Number(t.progress) || 0;
+          const em = normalizeEmail(t.assigneeEmail);
+          if (statusFilter === 'active' && prog >= 100) return false;
+          if (statusFilter === 'done' && prog < 100) return false;
+          if (statusFilter === 'overdue' && !(prog < 100 && t.dueDate && t.dueDate < today)) return false;
+          if (assigneeSel === '__unassigned__' && em) return false;
+          if (assigneeSel !== 'all' && assigneeSel !== '__unassigned__' && em !== assigneeSel) return false;
+          if (query) {
+            const hay = `${t.title || ''} ${t.notes || ''} ${t.assigneeName || ''} ${em}`.toLowerCase();
+            if (!hay.includes(query)) return false;
+          }
+          return true;
+        });
+
+        const allSorted = sortTasksList(filteredAll, sortBy);
+        document.getElementById('allTasksCount').textContent =
+          filteredAll.length === tasks.length ? `${tasks.length}` : `${filteredAll.length} / ${tasks.length}`;
+        const allContainer = document.getElementById('allTasksContainer');
+        allContainer.innerHTML = '';
+        allContainer.appendChild(
+          buildTasksTableElement(
+            allSorted,
+            tasks.length
+              ? 'Δεν βρέθηκαν έργα με αυτά τα κριτήρια αναζήτησης.'
+              : 'Δεν έχουν καταχωρηθεί ακόμη έργα. Πατήστε «+ Νέο Έργο» για να ξεκινήσετε.'
+          )
+        );
+      }
+
+      function openTaskModal(taskId = null, defaultAssigneeEmail = '') {
+        const editable = canEdit();
+        const existing = taskId ? tasks.find(t => t.id === taskId) : null;
+        if (!existing && !editable) return;
+
+        editingTaskId = existing ? existing.id : null;
+        document.getElementById('taskModalTitle').textContent = existing
+          ? (editable ? 'Επεξεργασία Έργου' : 'Λεπτομέρειες Έργου')
+          : 'Νέο Έργο';
+
+        // Populate assignee select from all registered users
+        const assigneeSelect = document.getElementById('taskAssigneeSelect');
+        const users = getAssignableUsers();
+        const myEmail = getUserEmail(currentUser);
+        assigneeSelect.innerHTML = `<option value="">— Χωρίς ανάθεση —</option>` +
+          users.map(u => `<option value="${escapeHtml(u.email)}">${escapeHtml(u.name)} (${escapeHtml(u.email)})${u.email === myEmail ? ' · Εσείς' : ''}</option>`).join('');
+
+        const titleInput = document.getElementById('taskTitleInput');
+        const assignedInput = document.getElementById('taskAssignedDateInput');
+        const dueInput = document.getElementById('taskDueDateInput');
+        const progRange = document.getElementById('taskProgressRange');
+        const progNum = document.getElementById('taskProgressNumber');
+        const notesInput = document.getElementById('taskNotesInput');
+
+        if (existing) {
+          titleInput.value = existing.title || '';
+          assigneeSelect.value = normalizeEmail(existing.assigneeEmail);
+          assignedInput.value = existing.assignedDate || '';
+          dueInput.value = existing.dueDate || '';
+          const prog = Math.max(0, Math.min(100, Number(existing.progress) || 0));
+          progRange.value = String(prog);
+          progNum.value = String(prog);
+          notesInput.value = existing.notes || '';
+        } else {
+          titleInput.value = '';
+          assigneeSelect.value = normalizeEmail(defaultAssigneeEmail);
+          assignedInput.value = getTodayIso();
+          dueInput.value = '';
+          progRange.value = '0';
+          progNum.value = '0';
+          notesInput.value = '';
+        }
+
+        [titleInput, assignedInput, dueInput, progNum, notesInput].forEach(el => {
+          el.readOnly = !editable;
+        });
+        assigneeSelect.disabled = !editable;
+        progRange.disabled = !editable;
+        document.getElementById('taskProgressPills').style.display = editable ? '' : 'none';
+        document.getElementById('btnSaveTaskModal').style.display = editable ? '' : 'none';
+        document.getElementById('btnDeleteTaskModal').style.display = (existing && editable) ? '' : 'none';
+        document.getElementById('btnCancelTaskModal').textContent = editable ? 'Ακύρωση' : 'Κλείσιμο';
+
+        document.getElementById('taskModal').classList.add('open');
+        if (editable) {
+          setTimeout(() => titleInput.focus(), 30);
+        }
+      }
+
+      function exportTasksCSV() {
+        const rows = [['Έργο', 'Ανάθεση σε', 'Email', 'Ημερομηνία Ανάθεσης', 'Ημερομηνία Λήξης', 'Πρόοδος (%)', 'Γενικές Σημειώσεις']];
+        sortTasksList(tasks, 'due_asc').forEach(t => {
+          const em = normalizeEmail(t.assigneeEmail);
+          rows.push([
+            t.title || '',
+            em ? getDisplayNameForEmail(em, t.assigneeName) : 'Χωρίς ανάθεση',
+            em,
+            t.assignedDate || '',
+            t.dueDate || '',
+            String(Number(t.progress) || 0),
+            t.notes || '',
+          ]);
+        });
+        const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        const safeName = (state.meetTitle || 'bamaci2027').replace(/[^\p{L}\p{N}_-]+/gu, '_');
+        a.download = `${safeName}_erga.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Εξήχθη η λίστα έργων σε CSV για Excel');
+      }
+
+      // Tasklist Event Listeners
+      document.getElementById('btnViewCalendar').addEventListener('click', () => setActiveView('calendar'));
+      document.getElementById('btnViewTasks').addEventListener('click', () => setActiveView('tasks'));
+      document.getElementById('btnNewTask').addEventListener('click', () => openTaskModal(null, ''));
+      document.getElementById('btnAddMyTaskQuick').addEventListener('click', () => openTaskModal(null, getUserEmail(currentUser)));
+      document.getElementById('btnExportTasksCsv').addEventListener('click', exportTasksCSV);
+      document.getElementById('btnPrintTasks').addEventListener('click', () => window.print());
+      document.getElementById('menuUserToggleTheme').addEventListener('click', () => {
+        document.getElementById('userMenu').classList.remove('open');
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        saveLocalPrefs();
+        renderAll();
+      });
+
+      ['tasksSearchInput', 'tasksFilterStatus', 'tasksFilterAssignee', 'tasksSortBy'].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener(id === 'tasksSearchInput' ? 'input' : 'change', renderTasksView);
+      });
+
+      document.getElementById('btnCloseTaskModal').addEventListener('click', () => {
+        document.getElementById('taskModal').classList.remove('open');
+      });
+      document.getElementById('btnCancelTaskModal').addEventListener('click', () => {
+        document.getElementById('taskModal').classList.remove('open');
+      });
+      document.getElementById('taskModal').addEventListener('click', e => {
+        if (e.target.id === 'taskModal') e.target.classList.remove('open');
+      });
+      document.getElementById('btnDeleteTaskModal').addEventListener('click', () => {
+        if (!editingTaskId) return;
+        const idToDelete = editingTaskId;
+        document.getElementById('taskModal').classList.remove('open');
+        deleteTaskById(idToDelete);
+      });
+
+      const taskProgRange = document.getElementById('taskProgressRange');
+      const taskProgNum = document.getElementById('taskProgressNumber');
+      taskProgRange.addEventListener('input', () => { taskProgNum.value = taskProgRange.value; });
+      taskProgNum.addEventListener('input', () => {
+        const v = Math.max(0, Math.min(100, Number(taskProgNum.value) || 0));
+        taskProgRange.value = String(v);
+      });
+      document.querySelectorAll('#taskProgressPills .quick-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const v = btn.dataset.progress || '0';
+          taskProgRange.value = v;
+          taskProgNum.value = v;
+        });
+      });
+
+      document.getElementById('taskForm').addEventListener('submit', e => {
+        e.preventDefault();
+        if (!canEdit()) return;
+        const title = document.getElementById('taskTitleInput').value.trim();
+        if (!title) {
+          showToast('Συμπληρώστε τον τίτλο του έργου');
+          return;
+        }
+        const assigneeEmail = normalizeEmail(document.getElementById('taskAssigneeSelect').value);
+        const assigneeName = assigneeEmail ? getDisplayNameForEmail(assigneeEmail) : '';
+        const assignedDate = document.getElementById('taskAssignedDateInput').value || '';
+        const dueDate = document.getElementById('taskDueDateInput').value || '';
+        const progress = Math.max(0, Math.min(100, Math.round(Number(taskProgNum.value) || 0)));
+        const notes = document.getElementById('taskNotesInput').value.trim();
+
+        const existing = editingTaskId ? tasks.find(t => t.id === editingTaskId) : null;
+        const nowIso = new Date().toISOString();
+        const myEmail = getUserEmail(currentUser) || 'local';
+
+        const taskObj = {
+          id: existing ? existing.id : ('task_' + uid()),
+          title,
+          assigneeEmail,
+          assigneeName,
+          assignedDate,
+          dueDate,
+          progress,
+          notes,
+          createdAt: existing ? (existing.createdAt || nowIso) : nowIso,
+          createdBy: existing ? (existing.createdBy || myEmail) : myEmail,
+          updatedAt: nowIso,
+          updatedBy: myEmail,
+        };
+
+        document.getElementById('taskModal').classList.remove('open');
+        persistTaskToCloudOrLocal(taskObj)
+          .then(() => showToast(existing ? 'Το έργο ενημερώθηκε' : 'Προστέθηκε νέο έργο'))
+          .catch(() => {});
+      });
+
       // Init
+      tasks = loadLocalTasks();
       initHourSelects();
       renderPresets();
       renderAll();
+      updateTasksBadge();
       initFirebaseAndAuth();
     })();
   </script>
