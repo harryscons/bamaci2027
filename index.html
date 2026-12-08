@@ -4832,16 +4832,16 @@
       </div>
 
       <div class="program-subbar-right">
-        <button class="btn btn-ghost btn-icon edit-only" id="btnUndo" title="Αναίρεση (⌘Z / Ctrl+Z)" disabled>
+        <button class="btn btn-ghost btn-icon admin-only" id="btnUndo" title="Αναίρεση (⌘Z / Ctrl+Z)" disabled>
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
         </button>
-        <button class="btn btn-ghost btn-icon edit-only" id="btnRedo" title="Επανάληψη (⌘⇧Z)" disabled>
+        <button class="btn btn-ghost btn-icon admin-only" id="btnRedo" title="Επανάληψη (⌘⇧Z)" disabled>
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>
         </button>
 
-        <div class="toolbar-divider edit-only"></div>
+        <div class="toolbar-divider admin-only"></div>
 
-        <select class="toolbar-select edit-only" id="snapSelect" title="Βήμα προσαρμογής χρόνου (Snap)">
+        <select class="toolbar-select admin-only" id="snapSelect" title="Βήμα προσαρμογής χρόνου (Snap)">
           <option value="5">Βήμα: 5 λεπτά</option>
           <option value="10">Βήμα: 10 λεπτά</option>
           <option value="15">Βήμα: 15 λεπτά</option>
@@ -4859,7 +4859,7 @@
           Αποθήκευση
         </button>
 
-        <button class="btn edit-only" id="btnLoadModal" title="Φόρτωση Αποθηκευμένου Ημερολογίου (⌘O / Ctrl+O)">
+        <button class="btn admin-only" id="btnLoadModal" title="Φόρτωση Αποθηκευμένου Ημερολογίου (⌘O / Ctrl+O)">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
           Φόρτωση
         </button>
@@ -4875,15 +4875,15 @@
           </button>
           <div class="dropdown-menu" id="moreMenu">
             <button class="dropdown-item" id="menuExportJson">💾 Αποθήκευση Αρχείου (.json)</button>
-            <button class="dropdown-item edit-only" id="menuImportJson">📂 Άνοιγμα Αρχείου (.json)</button>
+            <button class="dropdown-item admin-only" id="menuImportJson">📂 Άνοιγμα Αρχείου (.json)</button>
             <button class="dropdown-item" id="menuExportCsv">📊 Εξαγωγή σε Excel (.csv)</button>
             <button class="dropdown-item" id="menuPrintGrid">🖨️ Εκτύπωση Ημερολογίου</button>
             <div class="dropdown-sep"></div>
             <button class="dropdown-item" id="menuToggleTheme">🌙 Εναλλαγή Σκούρου Θέματος</button>
-            <button class="dropdown-item edit-only" id="menuLoadSample">🏟️ Φόρτωση Παραδείγματος</button>
+            <button class="dropdown-item admin-only" id="menuLoadSample">🏟️ Φόρτωση Παραδείγματος</button>
             <div class="dropdown-sep edit-only"></div>
             <button class="dropdown-item danger edit-only" id="menuClearDay">🗑️ Καθαρισμός Τρέχουσας Ημέρας</button>
-            <button class="dropdown-item danger edit-only" id="menuClearAll">⚠️ Καθαρισμός Όλων των Αγωνισμάτων</button>
+            <button class="dropdown-item danger admin-only" id="menuClearAll">⚠️ Καθαρισμός Όλων των Αγωνισμάτων</button>
           </div>
         </div>
 
@@ -5424,7 +5424,7 @@
           <div class="storage-box-title">Αρχείο στον Υπολογιστή (.json)</div>
           <div class="storage-file-actions">
             <button class="btn btn-primary storage-file-btn" id="btnStorageExportFile">💾 Αποθήκευση σε Αρχείο (.json)</button>
-            <button class="btn storage-file-btn" id="btnStorageImportFile">📂 Φόρτωση από Αρχείο (.json)</button>
+            <button class="btn storage-file-btn admin-only" id="btnStorageImportFile">📂 Φόρτωση από Αρχείο (.json)</button>
           </div>
         </div>
 
@@ -6319,6 +6319,57 @@
         return canEditModule(getActiveModule());
       }
 
+      function isFullAdminMode() {
+        return !firebaseEnabled || isAdmin();
+      }
+
+      function isCreatedByCurrentUser(obj) {
+        if (!obj) return false;
+        if (!firebaseEnabled) return true;
+        const me = getUserEmail(currentUser);
+        const creator = normalizeEmail(obj.createdBy || obj.savedBy || '');
+        return Boolean(me && creator && creator === me);
+      }
+
+      function canEditItemInModule(mod, item) {
+        if (!canEditModule(mod)) return false;
+        if (!firebaseEnabled || isAdmin()) return true;
+        if (!item) return true;
+        return isCreatedByCurrentUser(item);
+      }
+
+      function canModifyProgramEvent(ev) {
+        return Boolean(ev) && canEditItemInModule('program', ev);
+      }
+
+      function canModifyProgramField(field) {
+        return Boolean(field) && canEditItemInModule('program', field);
+      }
+
+      function canModifyProgramDay(day) {
+        return Boolean(day) && canEditItemInModule('program', day);
+      }
+
+      function canModifyBudgetItem(item) {
+        return Boolean(item) && canEditItemInModule('budget', item);
+      }
+
+      function canModifyBudgetDriver(drv) {
+        if (!drv || !canEditBudget()) return false;
+        if (!firebaseEnabled || isAdmin()) return true;
+        if (drv.builtin) return false;
+        return isCreatedByCurrentUser(drv);
+      }
+
+      function canModifyBudgetCategory(cat) {
+        return Boolean(cat) && canEditItemInModule('budget', cat);
+      }
+
+      function getCreatorTag(obj) {
+        const c = normalizeEmail(obj && (obj.createdBy || obj.savedBy));
+        return c ? getDisplayNameForEmail(c) : 'Admin';
+      }
+
       function isViewer() {
         return Boolean(currentRole) && !isAdmin() && !canEditModule(getActiveModule());
       }
@@ -6599,6 +6650,7 @@
               unit: String(d.unit || ''),
               step: Number.isFinite(Number(d.step)) && Number(d.step) > 0 ? Number(d.step) : 1,
               builtin: Boolean(d.builtin),
+              createdBy: d.createdBy ? String(d.createdBy) : '',
             }))
           : def.drivers;
         // Ensure core builtin drivers always exist
@@ -6654,6 +6706,7 @@
               vatRate: Number.isFinite(Number(it.vatRate)) ? Math.max(0, Number(it.vatRate)) : 0,
               status: ['planned', 'uncertain', 'confirmed', 'paid'].includes(it.status) ? it.status : 'planned',
               notes: String(it.notes || ''),
+              createdBy: it.createdBy ? String(it.createdBy) : '',
             }))
           : def.items;
 
@@ -6731,12 +6784,12 @@
           snapMinutes: state.snapMinutes,
           askOnConflict: state.askOnConflict !== false,
           days: state.days,
-          fields: state.fields.map(f => ({ id: f.id, name: f.name, color: f.color, visible: true })),
+          fields: state.fields.map(f => ({ id: f.id, name: f.name, color: f.color, visible: true, ...(f.createdBy ? { createdBy: f.createdBy } : {}) })),
           events: state.events,
           outdoorThrows: {
             venueName: ot.venueName || 'Ανοικτός Στίβος (Ρίψεις)',
             activeDayIds: ot.activeDayIds && ot.activeDayIds.length ? ot.activeDayIds : [state.days[0].id],
-            fields: ot.fields.map(f => ({ id: f.id, name: f.name, color: f.color, visible: true })),
+            fields: ot.fields.map(f => ({ id: f.id, name: f.name, color: f.color, visible: true, ...(f.createdBy ? { createdBy: f.createdBy } : {}) })),
             events: ot.events || [],
           },
           updatedAt: Date.now(),
@@ -7021,7 +7074,7 @@
       }
 
       function undo() {
-        if (!canEditProgram() || !undoStack.length) return;
+        if (!isFullAdminMode() || !undoStack.length) return;
         redoStack.push(JSON.stringify(state));
         state = JSON.parse(undoStack.pop());
         closePopover();
@@ -7031,7 +7084,7 @@
       }
 
       function redo() {
-        if (!canEditProgram() || !redoStack.length) return;
+        if (!isFullAdminMode() || !redoStack.length) return;
         undoStack.push(JSON.stringify(state));
         state = JSON.parse(redoStack.pop());
         closePopover();
@@ -7318,7 +7371,7 @@
       }
 
       function toggleOutdoorDay(dayId, enabled) {
-        if (!canEdit()) return;
+        if (!isFullAdminMode()) return;
         if (!state.outdoorThrows) state.outdoorThrows = createDefaultOutdoorThrows(state.days);
         const cur = new Set(state.outdoorThrows.activeDayIds || []);
         if (enabled) {
@@ -7353,7 +7406,7 @@
         if (!state.outdoorThrows) state.outdoorThrows = createDefaultOutdoorThrows(state.days);
         const ot = state.outdoorThrows;
         const activeIds = new Set(ot.activeDayIds || []);
-        const editable = canEdit();
+        const editable = isFullAdminMode();
 
         // Update venue event count pills
         const inCountEl = document.getElementById('venueIndoorCount');
@@ -7479,12 +7532,14 @@
 
       function renderSidebarFields() {
         const venueFields = getVenueFields();
+        const lastField = venueFields[venueFields.length - 1];
         els.fieldsCountValue.textContent = venueFields.length;
-        document.getElementById('btnFieldsMinus').disabled = venueFields.length <= 1;
-        document.getElementById('btnFieldsPlus').disabled = venueFields.length >= 12;
+        document.getElementById('btnFieldsMinus').disabled = venueFields.length <= 1 || !canModifyProgramField(lastField);
+        document.getElementById('btnFieldsPlus').disabled = venueFields.length >= 12 || !canEditProgram();
 
         els.fieldsList.innerHTML = '';
         venueFields.forEach((field, idx) => {
+          const fieldEditable = canModifyProgramField(field);
           const item = document.createElement('div');
           item.className = 'sidebar-item';
 
@@ -7504,14 +7559,14 @@
           const dot = document.createElement('button');
           dot.className = 'color-dot-btn';
           dot.style.background = field.color;
-          dot.title = canEdit() ? 'Κλικ για αλλαγή χρώματος πεδίου' : field.name;
-          if (!canEdit()) {
+          dot.title = fieldEditable ? 'Κλικ για αλλαγή χρώματος πεδίου' : field.name;
+          if (!fieldEditable) {
             dot.style.cursor = 'default';
             dot.disabled = true;
           } else {
             dot.addEventListener('click', e => {
               e.stopPropagation();
-              if (!canEdit()) return;
+              if (!canModifyProgramField(field)) return;
               snapshotForUndo();
               const curIdx = COLOR_PALETTE.findIndex(c => c.hex.toLowerCase() === field.color.toLowerCase());
               field.color = COLOR_PALETTE[(curIdx + 1) % COLOR_PALETTE.length].hex;
@@ -7524,12 +7579,12 @@
           input.type = 'text';
           input.className = 'sidebar-item-input';
           input.value = field.name;
-          if (!canEdit()) {
+          if (!fieldEditable) {
             input.readOnly = true;
             input.style.pointerEvents = 'none';
           } else {
             input.addEventListener('change', () => {
-              if (!canEdit()) return;
+              if (!canModifyProgramField(field)) return;
               snapshotForUndo();
               field.name = input.value.trim() || `Πεδίο ${idx + 1}`;
               saveState(true);
@@ -7541,10 +7596,10 @@
           delBtn.className = 'icon-action';
           delBtn.innerHTML = '✕';
           delBtn.title = 'Διαγραφή πεδίου';
-          if (venueFields.length <= 1 || !canEdit()) delBtn.style.visibility = 'hidden';
+          if (venueFields.length <= 1 || !fieldEditable) delBtn.style.visibility = 'hidden';
           delBtn.addEventListener('click', e => {
             e.stopPropagation();
-            if (!canEdit()) return;
+            if (!canModifyProgramField(field)) return;
             removeField(field.id);
           });
 
@@ -7558,12 +7613,13 @@
         const venueEvents = getVenueEvents();
         const outdoorActiveSet = new Set(state.outdoorThrows?.activeDayIds || []);
         state.days.forEach((day, idx) => {
+          const dayEditable = canModifyProgramDay(day);
           const isOutdoorInactive = activeVenue === 'outdoor' && !outdoorActiveSet.has(day.id);
           const row = document.createElement('div');
           row.className = 'day-row' + (day.id === state.activeDayId ? ' active' : '');
           if (isOutdoorInactive) row.style.opacity = '0.58';
           row.addEventListener('click', e => {
-            if (canEdit() && (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON')) return;
+            if (dayEditable && (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON')) return;
             if (isOutdoorInactive) {
               showToast(`Η «${day.name}» δεν είναι ενεργή για τις Ρίψεις — ενεργοποιήστε την από τις ρυθμίσεις ρίψεων`);
               return;
@@ -7581,7 +7637,7 @@
           nameInput.type = 'text';
           nameInput.className = 'sidebar-item-input';
           nameInput.value = day.name;
-          if (!canEdit()) {
+          if (!dayEditable) {
             nameInput.readOnly = true;
             nameInput.style.pointerEvents = 'none';
           } else {
@@ -7594,7 +7650,7 @@
               }
             });
             nameInput.addEventListener('change', () => {
-              if (!canEdit()) return;
+              if (!canModifyProgramDay(day)) return;
               snapshotForUndo();
               day.name = nameInput.value.trim() || `${idx + 1}η Ημέρα`;
               saveState(true);
@@ -7608,10 +7664,10 @@
           delBtn.className = 'icon-action';
           delBtn.innerHTML = '✕';
           delBtn.title = 'Διαγραφή ημέρας';
-          if (state.days.length <= 1 || !canEdit()) delBtn.style.visibility = 'hidden';
+          if (state.days.length <= 1 || !dayEditable) delBtn.style.visibility = 'hidden';
           delBtn.addEventListener('click', e => {
             e.stopPropagation();
-            if (!canEdit()) return;
+            if (!canModifyProgramDay(day)) return;
             removeDay(day.id);
           });
 
@@ -7624,12 +7680,12 @@
           dateInput.type = 'date';
           dateInput.className = 'day-date-input';
           dateInput.value = day.date || '';
-          if (!canEdit()) {
+          if (!dayEditable) {
             dateInput.disabled = true;
             dateInput.style.pointerEvents = 'none';
           } else {
             dateInput.addEventListener('change', () => {
-              if (!canEdit()) return;
+              if (!canModifyProgramDay(day)) return;
               snapshotForUndo();
               day.date = dateInput.value;
               saveState(true);
@@ -7673,7 +7729,7 @@
               <span class="col-header-badge">${count}</span>
             `;
             ch.addEventListener('dblclick', () => {
-              if (!canEdit()) return;
+              if (!canModifyProgramField(field)) return;
               const newName = prompt('Όνομα παράλληλου πεδίου:', field.name);
               if (newName && newName.trim()) {
                 snapshotForUndo();
@@ -7889,24 +7945,29 @@
           block.appendChild(warn);
         }
 
-        // Top & Bottom Resize Handles
-        const topHandle = document.createElement('div');
-        topHandle.className = 'resize-handle resize-handle-top';
-        topHandle.addEventListener('pointerdown', e => {
-          e.stopPropagation();
-          if (e.button !== 0) return;
-          startEventResize(e, ev, block, 'top');
-        });
+        const evEditable = canModifyProgramEvent(ev);
+        if (evEditable) {
+          // Top & Bottom Resize Handles
+          const topHandle = document.createElement('div');
+          topHandle.className = 'resize-handle resize-handle-top';
+          topHandle.addEventListener('pointerdown', e => {
+            e.stopPropagation();
+            if (e.button !== 0) return;
+            startEventResize(e, ev, block, 'top');
+          });
 
-        const bottomHandle = document.createElement('div');
-        bottomHandle.className = 'resize-handle resize-handle-bottom';
-        bottomHandle.addEventListener('pointerdown', e => {
-          e.stopPropagation();
-          if (e.button !== 0) return;
-          startEventResize(e, ev, block, 'bottom');
-        });
+          const bottomHandle = document.createElement('div');
+          bottomHandle.className = 'resize-handle resize-handle-bottom';
+          bottomHandle.addEventListener('pointerdown', e => {
+            e.stopPropagation();
+            if (e.button !== 0) return;
+            startEventResize(e, ev, block, 'bottom');
+          });
 
-        block.append(topHandle, bottomHandle);
+          block.append(topHandle, bottomHandle);
+        } else {
+          block.style.cursor = 'pointer';
+        }
 
         // Drag / Click handler
         block.addEventListener('pointerdown', e => {
@@ -7955,8 +8016,8 @@
       }
 
       function startEventMove(e, ev, blockEl) {
-        if (!canEdit()) {
-          // Viewer mode: simple click opens read-only inspector
+        if (!canModifyProgramEvent(ev)) {
+          // Read-only: simple click opens read-only inspector
           selectedEventId = ev.id;
           renderCalendarGrid();
           const freshEl = els.fieldColumns.querySelector(`.event-block[data-event-id="${ev.id}"]`);
@@ -8086,7 +8147,7 @@
       }
 
       function startEventResize(e, ev, blockEl, edge) {
-        if (!canEdit()) return;
+        if (!canModifyProgramEvent(ev)) return;
         closePopover();
         const origStartMin = ev.startMin;
         const origDuration = ev.durationMin;
@@ -8265,6 +8326,7 @@
           durationMin,
           color: props.color || (allFields ? '#FF9500' : ''),
           notes: props.notes || '',
+          createdBy: getUserEmail(currentUser) || 'local',
         };
 
         // If creating a full-width blocking event over existing events, prompt to shift them out of the way
@@ -8308,10 +8370,14 @@
       }
 
       function deleteEvent(id) {
-        if (!canEdit()) return;
+        if (!canEditProgram()) return;
         const venueEvents = getVenueEvents();
         const idx = venueEvents.findIndex(e => e.id === id);
         if (idx === -1) return;
+        if (!canModifyProgramEvent(venueEvents[idx])) {
+          showToast('Μπορείτε να διαγράψετε μόνο αγωνίσματα που έχετε δημιουργήσει εσείς');
+          return;
+        }
         snapshotForUndo();
         venueEvents.splice(idx, 1);
         if (selectedEventId === id) selectedEventId = null;
@@ -8322,9 +8388,13 @@
       }
 
       function duplicateEvent(id) {
-        if (!canEdit()) return;
+        if (!canEditProgram()) return;
         const orig = getVenueEvents().find(e => e.id === id);
         if (!orig) return;
+        if (!canModifyProgramEvent(orig)) {
+          showToast('Μπορείτε να επεξεργαστείτε μόνο αγωνίσματα που έχετε δημιουργήσει εσείς');
+          return;
+        }
         const allFields = isAllFieldsEvent(orig);
         let nextStart = clampStartMin(orig.startMin + orig.durationMin + 5, orig.durationMin);
         if (!allFields) {
@@ -8364,6 +8434,7 @@
               name: tpl.name,
               color: tpl.color,
               visible: true,
+              createdBy: getUserEmail(currentUser) || 'local',
             });
           }
           saveState(true);
@@ -8379,9 +8450,17 @@
       function removeField(fieldId) {
         const venueFields = getVenueFields();
         const venueEvents = getVenueEvents();
-        if (!canEdit() || venueFields.length <= 1) return;
+        if (!canEditProgram() || venueFields.length <= 1) return;
         const field = venueFields.find(f => f.id === fieldId);
+        if (!field || !canModifyProgramField(field)) {
+          showToast('Μπορείτε να διαγράψετε μόνο πεδία που έχετε δημιουργήσει εσείς');
+          return;
+        }
         const affected = venueEvents.filter(e => !isAllFieldsEvent(e) && e.fieldId === fieldId);
+        if (!isFullAdminMode() && affected.some(ev => !canModifyProgramEvent(ev))) {
+          showToast('Το πεδίο περιέχει αγωνίσματα άλλων χρηστών και δεν μπορεί να διαγραφεί');
+          return;
+        }
         if (affected.length) {
           const ok = confirm(`Το πεδίο "${field.name}" έχει ${affected.length} αγωνίσματα. Θέλετε να μεταφερθούν στο 1ο πεδίο και να διαγραφεί το πεδίο;`);
           if (!ok) return;
@@ -8407,7 +8486,7 @@
           const dt = new Date(y, m - 1, d + 1);
           nextDate = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
         }
-        const newDay = { id: uid(), name: `${num}η Ημέρα`, date: nextDate };
+        const newDay = { id: uid(), name: `${num}η Ημέρα`, date: nextDate, createdBy: getUserEmail(currentUser) || 'local' };
         state.days.push(newDay);
         if (activeVenue === 'indoor') {
           state.activeDayId = newDay.id;
@@ -8419,10 +8498,20 @@
       }
 
       function removeDay(dayId) {
-        if (!canEdit() || state.days.length <= 1) return;
+        if (!canEditProgram() || state.days.length <= 1) return;
         const day = state.days.find(d => d.id === dayId);
-        const inCount = state.events.filter(e => e.dayId === dayId).length;
-        const outCount = (state.outdoorThrows?.events || []).filter(e => e.dayId === dayId).length;
+        if (!day || !canModifyProgramDay(day)) {
+          showToast('Μπορείτε να διαγράψετε μόνο ημέρες που έχετε δημιουργήσει εσείς');
+          return;
+        }
+        const inEvs = state.events.filter(e => e.dayId === dayId);
+        const outEvs = (state.outdoorThrows?.events || []).filter(e => e.dayId === dayId);
+        if (!isFullAdminMode() && (inEvs.some(e => !canModifyProgramEvent(e)) || outEvs.some(e => !canModifyProgramEvent(e)))) {
+          showToast('Η ημέρα περιέχει αγωνίσματα άλλων χρηστών και δεν μπορεί να διαγραφεί');
+          return;
+        }
+        const inCount = inEvs.length;
+        const outCount = outEvs.length;
         const count = inCount + outCount;
         if (count > 0 && !confirm(`Η "${day.name}" περιέχει ${count} αγωνίσματα${outCount > 0 ? ` (${inCount} κλειστού + ${outCount} ρίψεων)` : ''}. Να διαγραφεί μαζί με αυτά;`)) {
           return;
@@ -8471,7 +8560,7 @@
         els.popNotes.value = ev.notes || '';
         updatePopEndPreview();
 
-        const editable = canEdit();
+        const editable = canModifyProgramEvent(ev);
         [els.popTitle, els.popCategory, els.popRound, els.popStart, els.popDuration, els.popNotes].forEach(el => {
           el.readOnly = !editable;
         });
@@ -8483,6 +8572,19 @@
         document.getElementById('popDelete').style.display = editable ? '' : 'none';
         document.getElementById('popDuplicate').style.display = editable ? '' : 'none';
         document.getElementById('popDone').textContent = editable ? 'ΟΚ' : 'Κλείσιμο';
+        let ownerHint = document.getElementById('popOwnerHint');
+        if (!ownerHint) {
+          ownerHint = document.createElement('div');
+          ownerHint.id = 'popOwnerHint';
+          ownerHint.style.cssText = 'font-size:11px;color:var(--text-secondary);margin-top:-4px;margin-bottom:6px;padding:4px 8px;border-radius:6px;background:var(--bg-sidebar);';
+          els.popover.querySelector('.popover-body')?.prepend(ownerHint);
+        }
+        if (!editable && canEditProgram()) {
+          ownerHint.textContent = `🔒 Μόνο προβολή · Δημιουργός: ${getCreatorTag(ev)}`;
+          ownerHint.style.display = '';
+        } else {
+          ownerHint.style.display = 'none';
+        }
 
         // Render color swatches (First swatch = inherit field color)
         const field = venueFields.find(f => f.id === ev.fieldId);
@@ -8496,7 +8598,7 @@
         inheritBtn.disabled = !editable;
         if (editable) {
           inheritBtn.addEventListener('click', () => {
-            if (!canEdit()) return;
+            if (!canModifyProgramEvent(ev)) return;
             snapshotForUndo();
             ev.color = '';
             saveState(true);
@@ -8515,7 +8617,7 @@
           sw.disabled = !editable;
           if (editable) {
             sw.addEventListener('click', () => {
-              if (!canEdit()) return;
+              if (!canModifyProgramEvent(ev)) return;
               snapshotForUndo();
               ev.color = c.hex;
               saveState(true);
@@ -8577,9 +8679,9 @@
       }
 
       function applyPopoverFieldChange(recordUndo = true, checkConflict = false) {
-        if (!canEdit() || !popoverEventId) return;
+        if (!canEditProgram() || !popoverEventId) return;
         const ev = getVenueEvents().find(e => e.id === popoverEventId);
-        if (!ev) return;
+        if (!ev || !canModifyProgramEvent(ev)) return;
 
         const origFieldId = isAllFieldsEvent(ev) ? ALL_FIELDS_ID : ev.fieldId;
         const origDayId = ev.dayId;
@@ -8702,7 +8804,8 @@
       }
 
       function commitMoveOrResizeWithConflictCheck(ev, ctx) {
-        if (!canEdit()) return;
+        if (!canEditProgram()) return;
+        if (!ctx.isNewEvent && !canModifyProgramEvent(ev)) return;
         const venueEvents = getVenueEvents();
         const { origFieldId, origStartMin, origDurationMin, newFieldId, newStartMin, newDurationMin, source } = ctx;
         const origDayId = ctx.origDayId || ev.dayId;
@@ -8924,7 +9027,7 @@
           pc.ev.startMin = pc.afterStart;
           const domino = computeDominoPlan(pc.ev, pc.ev.fieldId, pc.ev.startMin, pc.ev.durationMin, pc.ev.startMin);
           const map = new Map(domino.map(m => [m.id, m.newStart]));
-          venueEvents.forEach(o => { if (map.has(o.id)) o.startMin = map.get(o.id); });
+          venueEvents.forEach(o => { if (map.has(o.id) && canModifyProgramEvent(o)) o.startMin = map.get(o.id); });
           ensureEndHourFits(venueEvents.filter(e => e.dayId === newDayId));
           showToast(`Τοποθετήθηκε μετά το κενό (${minToTime(pc.ev.startMin)})`);
         } else if (mode === 'place-before-block' && pc.beforeStart !== null) {
@@ -8932,11 +9035,12 @@
           showToast(`Τοποθετήθηκε πριν το κενό (${minToTime(pc.ev.startMin)})`);
         } else if (mode === 'domino-all') {
           const map = new Map(pc.dominoAllMoves.map(m => [m.id, m.newStart]));
-          venueEvents.forEach(o => { if (map.has(o.id)) o.startMin = map.get(o.id); });
+          venueEvents.forEach(o => { if (map.has(o.id) && canModifyProgramEvent(o)) o.startMin = map.get(o.id); });
           ensureEndHourFits(venueEvents.filter(e => e.dayId === newDayId));
           showToast(`Μετατοπίστηκαν ${pc.dominoAllMoves.length} συγκρουόμενα αγωνίσματα`);
         } else if (mode === 'proportional-field') {
           pc.sameFieldSubsequent.forEach(o => {
+            if (!canModifyProgramEvent(o)) return;
             let nextS = Math.min(24 * 60 - o.durationMin, o.startMin + pc.shiftDelta);
             const safeS = findNextUnblockedStart(newDayId, nextS, o.durationMin, o.id);
             if (safeS !== null) nextS = safeS;
@@ -8947,12 +9051,13 @@
         } else if (mode === 'domino-field') {
           const map = new Map(pc.dominoMoves.map(m => [m.id, m.newStart]));
           venueEvents.forEach(o => {
-            if (map.has(o.id)) o.startMin = map.get(o.id);
+            if (map.has(o.id) && canModifyProgramEvent(o)) o.startMin = map.get(o.id);
           });
           ensureEndHourFits(venueEvents.filter(e => e.dayId === newDayId));
           showToast(`Ωθήθηκαν ${pc.dominoMoves.length} συγκρουόμενα αγωνίσματα`);
         } else if (mode === 'proportional-all') {
           pc.allFieldsSubsequent.forEach(o => {
+            if (!canModifyProgramEvent(o)) return;
             o.startMin = Math.min(24 * 60 - o.durationMin, o.startMin + pc.shiftDelta);
           });
           ensureEndHourFits(venueEvents.filter(e => e.dayId === newDayId));
@@ -9037,23 +9142,31 @@
 
         // Mode B: All-fields blocking event created/moved over existing events
         if (pc.kind === 'block-moved') {
+          const venueEventsAll = getVenueEvents();
+          const canShiftAll = pc.allFieldsSubsequent.every(o => canModifyProgramEvent(o));
+          const canShiftDominoAll = (pc.dominoAllMoves || []).every(m => {
+            const o = venueEventsAll.find(x => x.id === m.id);
+            return o && canModifyProgramEvent(o);
+          });
           titleEl.textContent = 'Γενικό γεγονός — Απομάκρυνση αγωνισμάτων';
           descEl.innerHTML =
-            `Το <strong>${escapeHtml(evName)}</strong> (${evRange}) επεκτείνεται σε <strong>όλα τα τμήματα</strong> (χωρίς αγωνίσματα) και συμπίπτει με ${pc.overlapping.length === 1 ? '1 αγώνισμα' : `${pc.overlapping.length} αγωνίσματα`}:`;
+            `Το <strong>${escapeHtml(evName)}</strong> (${evRange}) επεκτείνεται σε <strong>όλα τα τμήματα</strong> (χωρίς αγωνίσματα) και συμπίπτει με ${pc.overlapping.length === 1 ? '1 αγώνισμα' : `${pc.overlapping.length} αγωνίσματα`}${(!canShiftAll && !canShiftDominoAll) ? ' άλλων χρηστών (δεν επιτρέπεται η μετακίνησή τους)' : ''}:`;
 
-          const btnAllFields = document.createElement('button');
-          btnAllFields.className = 'btn btn-primary conflict-btn';
-          btnAllFields.innerHTML = `
-            <div class="conflict-btn-main">
-              <span class="conflict-btn-title">Μεταφορά όλου του προγράμματος (+${pc.shiftDelta} λεπτά · όλα τα πεδία)</span>
-              <span class="conflict-btn-sub">Μετακινεί ${pc.allFieldsSubsequent.length} ${pc.allFieldsSubsequent.length === 1 ? 'αγώνισμα' : 'αγωνίσματα'} διατηρώντας τις σχετικές ώρες τους</span>
-            </div>
-            <span>⇊</span>
-          `;
-          btnAllFields.addEventListener('click', () => applyConflictResolution('proportional-all'));
-          actionsEl.appendChild(btnAllFields);
+          if (canShiftAll) {
+            const btnAllFields = document.createElement('button');
+            btnAllFields.className = 'btn btn-primary conflict-btn';
+            btnAllFields.innerHTML = `
+              <div class="conflict-btn-main">
+                <span class="conflict-btn-title">Μεταφορά όλου του προγράμματος (+${pc.shiftDelta} λεπτά · όλα τα πεδία)</span>
+                <span class="conflict-btn-sub">Μετακινεί ${pc.allFieldsSubsequent.length} ${pc.allFieldsSubsequent.length === 1 ? 'αγώνισμα' : 'αγωνίσματα'} διατηρώντας τις σχετικές ώρες τους</span>
+              </div>
+              <span>⇊</span>
+            `;
+            btnAllFields.addEventListener('click', () => applyConflictResolution('proportional-all'));
+            actionsEl.appendChild(btnAllFields);
+          }
 
-          if (pc.dominoAllMoves && pc.dominoAllMoves.length > 0) {
+          if (canShiftDominoAll && pc.dominoAllMoves && pc.dominoAllMoves.length > 0) {
             const btnDominoAll = document.createElement('button');
             btnDominoAll.className = 'btn conflict-btn';
             btnDominoAll.innerHTML = `
@@ -9082,22 +9195,31 @@
 
         // Mode C: Standard regular-vs-regular conflict in same field
         const field = getVenueFields().find(f => f.id === pc.ctx.newFieldId);
+        const venueEventsReg = getVenueEvents();
+        const canShiftSameField = pc.sameFieldSubsequent.every(o => canModifyProgramEvent(o));
+        const canShiftDominoField = (pc.dominoMoves || []).every(m => {
+          const o = venueEventsReg.find(x => x.id === m.id);
+          return o && canModifyProgramEvent(o);
+        });
+        const canShiftAllFieldsReg = pc.allFieldsSubsequent.every(o => canModifyProgramEvent(o));
         titleEl.textContent = 'Εντοπίστηκε σύγκρουση ωραρίου';
         descEl.innerHTML =
           `Το αγώνισμα <strong>${escapeHtml(evName)}</strong> (${evRange}) στο πεδίο <strong>${escapeHtml(field ? field.name : '')}</strong> συμπίπτει με ${pc.overlapping.length === 1 ? 'άλλο αγώνισμα' : `${pc.overlapping.length} αγωνίσματα`}:`;
 
         // 1. Primary: Shift all subsequent in same field proportionally
-        const btnPropField = document.createElement('button');
-        btnPropField.className = 'btn btn-primary conflict-btn';
-        btnPropField.innerHTML = `
-          <div class="conflict-btn-main">
-            <span class="conflict-btn-title">Μεταφορά όλων ανάλογα (+${pc.shiftDelta} λεπτά) στο ίδιο πεδίο</span>
-            <span class="conflict-btn-sub">Μετακινεί ${pc.sameFieldSubsequent.length} ${pc.sameFieldSubsequent.length === 1 ? 'αγώνισμα' : 'αγωνίσματα'} διατηρώντας τα ενδιάμεσα κενά</span>
-          </div>
-          <span>↓</span>
-        `;
-        btnPropField.addEventListener('click', () => applyConflictResolution('proportional-field'));
-        actionsEl.appendChild(btnPropField);
+        if (canShiftSameField) {
+          const btnPropField = document.createElement('button');
+          btnPropField.className = 'btn btn-primary conflict-btn';
+          btnPropField.innerHTML = `
+            <div class="conflict-btn-main">
+              <span class="conflict-btn-title">Μεταφορά όλων ανάλογα (+${pc.shiftDelta} λεπτά) στο ίδιο πεδίο</span>
+              <span class="conflict-btn-sub">Μετακινεί ${pc.sameFieldSubsequent.length} ${pc.sameFieldSubsequent.length === 1 ? 'αγώνισμα' : 'αγωνίσματα'} διατηρώντας τα ενδιάμεσα κενά</span>
+            </div>
+            <span>↓</span>
+          `;
+          btnPropField.addEventListener('click', () => applyConflictResolution('proportional-field'));
+          actionsEl.appendChild(btnPropField);
+        }
 
         // 2. Domino-only (show when it differs from proportional shift)
         const dominoDiffers = pc.dominoMoves.length !== pc.sameFieldSubsequent.length ||
@@ -9106,7 +9228,7 @@
             return orig && m.newStart !== Math.min(24 * 60 - orig.durationMin, orig.startMin + pc.shiftDelta);
           });
 
-        if (dominoDiffers && pc.dominoMoves.length > 0) {
+        if (canShiftDominoField && dominoDiffers && pc.dominoMoves.length > 0) {
           const btnDomino = document.createElement('button');
           btnDomino.className = 'btn conflict-btn';
           btnDomino.innerHTML = `
@@ -9121,7 +9243,7 @@
         }
 
         // 3. Shift ALL fields on the same day proportionally (if other fields have events too)
-        if (pc.allFieldsSubsequent.length > pc.sameFieldSubsequent.length) {
+        if (canShiftAllFieldsReg && pc.allFieldsSubsequent.length > pc.sameFieldSubsequent.length) {
           const btnAllFields = document.createElement('button');
           btnAllFields.className = 'btn conflict-btn';
           btnAllFields.innerHTML = `
@@ -9239,37 +9361,47 @@
           const actions = document.createElement('div');
           actions.className = 'saved-item-actions';
 
-          const btnLoad = document.createElement('button');
-          btnLoad.className = 'btn btn-primary';
-          btnLoad.textContent = 'Φόρτωση';
-          btnLoad.addEventListener('click', () => loadFromLibrary(item.id));
+          if (isFullAdminMode()) {
+            const btnLoad = document.createElement('button');
+            btnLoad.className = 'btn btn-primary';
+            btnLoad.textContent = 'Φόρτωση';
+            btnLoad.addEventListener('click', () => loadFromLibrary(item.id));
+            actions.appendChild(btnLoad);
+          }
 
           const btnDl = document.createElement('button');
           btnDl.className = 'btn btn-icon';
           btnDl.title = 'Λήψη ως .json';
           btnDl.textContent = '💾';
           btnDl.addEventListener('click', () => downloadStateAsJson(normalizeProgramData(item.data), item.name));
+          actions.appendChild(btnDl);
 
-          const btnDel = document.createElement('button');
-          btnDel.className = 'btn btn-danger btn-icon';
-          btnDel.title = 'Διαγραφή';
-          btnDel.textContent = '✕';
-          btnDel.addEventListener('click', () => deleteFromLibrary(item.id));
+          if (canEditItemInModule('program', item)) {
+            const btnDel = document.createElement('button');
+            btnDel.className = 'btn btn-danger btn-icon';
+            btnDel.title = 'Διαγραφή';
+            btnDel.textContent = '✕';
+            btnDel.addEventListener('click', () => deleteFromLibrary(item.id));
+            actions.appendChild(btnDel);
+          }
 
-          actions.append(btnLoad, btnDl, btnDel);
           row.append(info, actions);
           container.appendChild(row);
         });
       }
 
       function saveToLibrary() {
-        if (!canEdit()) return;
+        if (!canEditProgram()) return;
         const nameInput = document.getElementById('saveSlotNameInput');
         const name = (nameInput.value || '').trim() || state.meetTitle || 'Πρόγραμμα Κλειστού Στίβου';
         const list = loadSavedLibrary();
         const existing = list.find(x => (x.name || '').toLowerCase() === name.toLowerCase());
 
         if (existing) {
+          if (!canEditItemInModule('program', existing)) {
+            showToast('Υπάρχει ήδη αποθηκευμένο πρόγραμμα από άλλον χρήστη — επιλέξτε διαφορετικό όνομα');
+            return;
+          }
           if (!confirm(`Υπάρχει ήδη αποθηκευμένο πρόγραμμα με όνομα "${name}". Θέλετε να αντικατασταθεί;`)) {
             return;
           }
@@ -9279,7 +9411,8 @@
           id: existing ? existing.id : uid(),
           name,
           savedAt: new Date().toISOString(),
-          savedBy: currentUser ? currentUser.email : '',
+          savedBy: getUserEmail(currentUser) || '',
+          createdBy: getUserEmail(currentUser) || '',
           daysCount: state.days.length,
           fieldsCount: state.fields.length,
           eventsCount: state.events.length + (state.outdoorThrows?.events?.length || 0),
@@ -9306,7 +9439,10 @@
       }
 
       function loadFromLibrary(id) {
-        if (!canEdit()) return;
+        if (!isFullAdminMode()) {
+          showToast('Μόνο ο Admin μπορεί να φορτώσει αποθηκευμένο πρόγραμμα');
+          return;
+        }
         const list = loadSavedLibrary();
         const found = list.find(x => x.id === id);
         if (!found || !found.data) return;
@@ -9320,10 +9456,14 @@
       }
 
       function deleteFromLibrary(id) {
-        if (!canEdit()) return;
+        if (!canEditProgram()) return;
         const list = loadSavedLibrary();
         const found = list.find(x => x.id === id);
         if (!found) return;
+        if (!canEditItemInModule('program', found)) {
+          showToast('Μπορείτε να διαγράψετε μόνο προγράμματα που αποθηκεύσατε εσείς');
+          return;
+        }
         if (!confirm(`Να διαγραφεί το αποθηκευμένο πρόγραμμα "${found.name}";`)) return;
 
         if (firebaseEnabled && fbDb && isCloudSynced) {
@@ -9606,7 +9746,7 @@
       });
 
       els.meetTitleInput.addEventListener('change', () => {
-        if (!canEdit()) return;
+        if (!isFullAdminMode()) return;
         snapshotForUndo();
         state.meetTitle = els.meetTitleInput.value.trim() || 'Πρόγραμμα Κλειστού Στίβου';
         document.title = state.meetTitle;
@@ -9617,7 +9757,7 @@
       document.getElementById('btnRedo').addEventListener('click', redo);
 
       els.snapSelect.addEventListener('change', () => {
-        if (!canEdit()) return;
+        if (!isFullAdminMode()) return;
         state.snapMinutes = parseInt(els.snapSelect.value, 10) || 5;
         saveState(true);
         renderStatus();
@@ -9630,7 +9770,7 @@
       });
 
       els.startHourSelect.addEventListener('change', () => {
-        if (!canEdit()) return;
+        if (!isFullAdminMode()) return;
         const val = parseInt(els.startHourSelect.value, 10);
         if (val >= state.endHour) {
           state.endHour = Math.min(24, val + 2);
@@ -9641,7 +9781,7 @@
       });
 
       els.endHourSelect.addEventListener('change', () => {
-        if (!canEdit()) return;
+        if (!isFullAdminMode()) return;
         const val = parseInt(els.endHourSelect.value, 10);
         if (val <= state.startHour) {
           state.startHour = Math.max(5, val - 2);
@@ -9666,7 +9806,7 @@
       });
       ['outdoorVenueNameQuick', 'outdoorVenueNameSidebar'].forEach(id => {
         document.getElementById(id)?.addEventListener('change', e => {
-          if (!canEdit()) return;
+          if (!isFullAdminMode()) return;
           if (!state.outdoorThrows) state.outdoorThrows = createDefaultOutdoorThrows(state.days);
           snapshotForUndo();
           state.outdoorThrows.venueName = e.target.value.trim() || 'Ανοικτός Στίβος — Ρίψεις';
@@ -9764,13 +9904,13 @@
       });
 
       document.getElementById('menuImportJson').addEventListener('click', () => {
-        if (!canEdit()) return;
+        if (!isFullAdminMode()) return;
         document.getElementById('moreMenu').classList.remove('open');
         document.getElementById('jsonFileInput').click();
       });
 
       document.getElementById('jsonFileInput').addEventListener('change', e => {
-        if (!canEdit()) return;
+        if (!isFullAdminMode()) return;
         const file = e.target.files[0];
         if (!file) return;
         const reader = new FileReader();
@@ -9812,7 +9952,7 @@
       });
 
       document.getElementById('menuLoadSample').addEventListener('click', () => {
-        if (!canEdit()) return;
+        if (!isFullAdminMode()) return;
         document.getElementById('moreMenu').classList.remove('open');
         if (!confirm('Να φορτωθεί το παράδειγμα κλειστού στίβου; Θα αντικαταστήσει το τρέχον πρόγραμμα.')) return;
         snapshotForUndo();
@@ -9824,20 +9964,35 @@
       });
 
       document.getElementById('menuClearDay').addEventListener('click', () => {
-        if (!canEdit()) return;
+        if (!canEditProgram()) return;
         document.getElementById('moreMenu').classList.remove('open');
         const vLabel = activeVenue === 'outdoor' ? (state.outdoorThrows?.venueName || 'Ρίψεις Ανοικτού Στίβου') : 'Κλειστός Στίβος';
-        if (!confirm(`Να διαγραφούν όλα τα αγωνίσματα της τρέχουσας ημέρας (${vLabel});`)) return;
-        snapshotForUndo();
-        setVenueEvents(getVenueEvents().filter(e => e.dayId !== state.activeDayId));
-        closePopover();
-        saveState(true);
-        renderAll();
-        showToast('Καθαρίστηκε η τρέχουσα ημέρα');
+        const curEvs = getVenueEvents();
+        if (isFullAdminMode()) {
+          if (!confirm(`Να διαγραφούν όλα τα αγωνίσματα της τρέχουσας ημέρας (${vLabel});`)) return;
+          snapshotForUndo();
+          setVenueEvents(curEvs.filter(e => e.dayId !== state.activeDayId));
+          closePopover();
+          saveState(true);
+          renderAll();
+          showToast('Καθαρίστηκε η τρέχουσα ημέρα');
+        } else {
+          const myDayEvs = curEvs.filter(e => e.dayId === state.activeDayId && canModifyProgramEvent(e));
+          if (!myDayEvs.length) {
+            showToast('Δεν έχετε δικά σας αγωνίσματα στην τρέχουσα ημέρα');
+            return;
+          }
+          if (!confirm(`Να διαγραφούν τα ${myDayEvs.length} δικά σας αγωνίσματα της τρέχουσας ημέρας (${vLabel});`)) return;
+          setVenueEvents(curEvs.filter(e => !(e.dayId === state.activeDayId && canModifyProgramEvent(e))));
+          closePopover();
+          saveState(true);
+          renderAll();
+          showToast(`Διαγράφηκαν ${myDayEvs.length} δικά σας αγωνίσματα`);
+        }
       });
 
       document.getElementById('menuClearAll').addEventListener('click', () => {
-        if (!canEdit()) return;
+        if (!isFullAdminMode()) return;
         document.getElementById('moreMenu').classList.remove('open');
         const vLabel = activeVenue === 'outdoor' ? (state.outdoorThrows?.venueName || 'Ρίψεις Ανοικτού Στίβου') : 'Κλειστός Στίβος';
         if (!confirm(`Να διαγραφούν ΟΛΑ τα αγωνίσματα από όλες τις ημέρες στο σκέλος «${vLabel}»;`)) return;
@@ -9851,7 +10006,7 @@
 
       // Save / Load Library Modal & Conflict Toggle
       document.getElementById('chkAskOnConflict').addEventListener('change', e => {
-        if (!canEdit()) return;
+        if (!isFullAdminMode()) return;
         state.askOnConflict = e.target.checked;
         saveState(true);
       });
@@ -9866,6 +10021,7 @@
       });
       document.getElementById('btnStorageExportFile').addEventListener('click', exportJSON);
       document.getElementById('btnStorageImportFile').addEventListener('click', () => {
+        if (!isFullAdminMode()) return;
         document.getElementById('jsonFileInput').click();
       });
       document.getElementById('btnSaveSlot').addEventListener('click', saveToLibrary);
@@ -9957,7 +10113,7 @@
 
         if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'o') {
           e.preventDefault();
-          if (canEdit()) openStorageModal('load');
+          if (isFullAdminMode()) openStorageModal('load');
           return;
         }
 
@@ -9965,6 +10121,7 @@
 
         if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !isTyping) {
           e.preventDefault();
+          if (!isFullAdminMode()) return;
           if (e.shiftKey) redo();
           else undo();
           return;
@@ -9984,7 +10141,7 @@
 
         if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && selectedEventId && !isTyping) {
           const ev = getVenueEvents().find(x => x.id === selectedEventId);
-          if (!ev) return;
+          if (!ev || !canModifyProgramEvent(ev)) return;
           e.preventDefault();
           const delta = (e.key === 'ArrowUp' ? -1 : 1) * (state.snapMinutes || 5);
           let nextStart = clampStartMin(ev.startMin + delta, ev.durationMin);
@@ -10063,8 +10220,8 @@
         const activePerm = getModulePermission(activeMod);
         const viewerNow = Boolean(currentRole) && !isAdmin() && activePerm !== 'editor';
 
-        document.body.classList.toggle('role-is-admin', isAdmin());
-        document.body.classList.toggle('role-is-editor', !isAdmin() && activePerm === 'editor');
+        document.body.classList.toggle('role-is-admin', isFullAdminMode());
+        document.body.classList.toggle('role-is-editor', !isFullAdminMode() && activePerm === 'editor');
         document.body.classList.toggle('role-is-viewer', viewerNow);
 
         document.body.classList.toggle('can-view-tasks', canViewModule('tasks'));
@@ -10129,11 +10286,11 @@
 
         updateActiveModuleBadgeAndClasses();
 
-        els.meetTitleInput.readOnly = !canEditProgram();
-        els.snapSelect.disabled = !canEditProgram();
-        els.startHourSelect.disabled = !canEditProgram();
-        els.endHourSelect.disabled = !canEditProgram();
-        document.getElementById('chkAskOnConflict').disabled = !canEditProgram();
+        els.meetTitleInput.readOnly = !isFullAdminMode();
+        els.snapSelect.disabled = !isFullAdminMode();
+        els.startHourSelect.disabled = !isFullAdminMode();
+        els.endHourSelect.disabled = !isFullAdminMode();
+        document.getElementById('chkAskOnConflict').disabled = !isFullAdminMode();
 
         const wrap = document.getElementById('userProfileWrap');
         if (currentUser && currentRole && hasAnyModuleAccess()) {
@@ -11196,9 +11353,7 @@
       }
 
       function canModifyTask(task) {
-        if (!task || !canEditTasks()) return false;
-        if (isAdmin()) return true;
-        return isMyTaskOrSupervised(task, getUserEmail(currentUser));
+        return Boolean(task) && canEditItemInModule('tasks', task);
       }
 
       function getAllExternalPartners() {
@@ -12114,7 +12269,7 @@
         const t = tasks.find(x => x.id === taskId);
         if (!t) return;
         if (!canModifyTask(t)) {
-          showToast('Μπορείτε να διαγράψετε μόνο τις δικές σας εργασίες');
+          showToast('Μπορείτε να διαγράψετε μόνο εργασίες που έχετε δημιουργήσει εσείς');
           return;
         }
         const dependents = getDependentChildren(taskId);
@@ -12123,8 +12278,9 @@
           : `Να διαγραφεί η εργασία «${t.title}»;`;
         if (!confirm(msg)) return;
 
-        // Cleanly clear dependsOn on any child tasks
+        // Cleanly clear dependsOn on any child tasks the user is allowed to modify
         dependents.forEach(child => {
+          if (!canModifyTask(child)) return;
           persistTaskToCloudOrLocal({
             ...child,
             dependsOn: '',
@@ -12152,7 +12308,7 @@
         const orig = tasks.find(x => x.id === taskId);
         if (!orig) return;
         if (!canModifyTask(orig)) {
-          showToast('Μπορείτε να αλλάξετε μόνο τις δικές σας εργασίες');
+          showToast('Μπορείτε να αλλάξετε μόνο εργασίες που έχετε δημιουργήσει εσείς');
           return;
         }
         let clamped = Math.max(0, Math.min(100, Math.round(Number(newProgress) || 0)));
@@ -12192,7 +12348,7 @@
         const orig = tasks.find(x => x.id === taskId);
         if (!orig) return;
         if (!canModifyTask(orig)) {
-          showToast('Μπορείτε να αλλάξετε μόνο τις δικές σας εργασίες');
+          showToast('Μπορείτε να αλλάξετε μόνο εργασίες που έχετε δημιουργήσει εσείς');
           return;
         }
         const prio = normalizePriority(newPriority);
@@ -13527,13 +13683,13 @@
 
       function openTaskModal(taskId = null, defaultAssigneeEmail = '', defaultGroupId = '', defaultDueDate = '', defaultDependsOnId = '') {
         const existing = taskId ? tasks.find(t => t.id === taskId) : null;
-        const editable = existing ? canModifyTask(existing) : canEdit();
+        const editable = existing ? canModifyTask(existing) : canEditTasks();
         if (!existing && !editable) return;
-        const adminEditable = editable && isAdmin();
+        const adminEditable = editable && isFullAdminMode();
 
         editingTaskId = existing ? existing.id : null;
         document.getElementById('taskModalTitle').textContent = existing
-          ? (editable ? 'Επεξεργασία Εργασίας' : 'Λεπτομέρειες Εργασίας')
+          ? (editable ? 'Επεξεργασία Εργασίας' : `Λεπτομέρειες Εργασίας (Μόνο προβολή · ${getCreatorTag(existing)})`)
           : 'Νέα Εργασία';
 
         // Populate group, dependency, assignee & supervisor selects
@@ -13919,10 +14075,10 @@
 
       document.getElementById('taskForm').addEventListener('submit', e => {
         e.preventDefault();
-        if (!canEdit()) return;
+        if (!canEditTasks()) return;
         const existing = editingTaskId ? tasks.find(t => t.id === editingTaskId) : null;
         if (existing && !canModifyTask(existing)) {
-          showToast('Μπορείτε να επεξεργαστείτε μόνο τις δικές σας εργασίες');
+          showToast('Μπορείτε να επεξεργαστείτε μόνο εργασίες που έχετε δημιουργήσει εσείς');
           return;
         }
         const title = document.getElementById('taskTitleInput').value.trim();
@@ -14575,6 +14731,7 @@
         if (driversGrid) {
           driversGrid.innerHTML = '';
           (bg.drivers || []).forEach(drv => {
+            const drvEditable = canModifyBudgetDriver(drv);
             const tile = document.createElement('div');
             tile.className = 'budget-driver-tile';
 
@@ -14586,13 +14743,14 @@
             nameEl.textContent = drv.label;
             top.appendChild(nameEl);
 
-            if (!drv.builtin && editable) {
+            if (!drv.builtin && drvEditable) {
               const delBtn = document.createElement('button');
               delBtn.type = 'button';
               delBtn.className = 'budget-driver-del';
               delBtn.title = 'Διαγραφή παραμέτρου';
               delBtn.textContent = '✕';
               delBtn.addEventListener('click', () => {
+                if (!canModifyBudgetDriver(drv)) return;
                 if (!confirm(`Να διαγραφεί η παράμετρος «${drv.label}»;`)) return;
                 bg.drivers = bg.drivers.filter(x => x.key !== drv.key);
                 saveBudgetState(true);
@@ -14608,9 +14766,9 @@
             const btnMinus = document.createElement('button');
             btnMinus.type = 'button';
             btnMinus.textContent = '−';
-            btnMinus.disabled = !editable;
+            btnMinus.disabled = !drvEditable;
             btnMinus.addEventListener('click', () => {
-              if (!editable) return;
+              if (!drvEditable) return;
               drv.value = Math.max(0, (Number(drv.value) || 0) - (Number(drv.step) || 1));
               saveBudgetState(true);
               renderBudgetView();
@@ -14623,9 +14781,9 @@
             inp.min = '0';
             inp.step = 'any';
             inp.value = drv.value;
-            inp.readOnly = !editable;
+            inp.readOnly = !drvEditable;
             inp.addEventListener('change', () => {
-              if (!editable) return;
+              if (!drvEditable) return;
               drv.value = Math.max(0, Number(inp.value) || 0);
               saveBudgetState(true);
               renderBudgetView();
@@ -14635,9 +14793,9 @@
             const btnPlus = document.createElement('button');
             btnPlus.type = 'button';
             btnPlus.textContent = '+';
-            btnPlus.disabled = !editable;
+            btnPlus.disabled = !drvEditable;
             btnPlus.addEventListener('click', () => {
-              if (!editable) return;
+              if (!drvEditable) return;
               drv.value = (Number(drv.value) || 0) + (Number(drv.step) || 1);
               saveBudgetState(true);
               renderBudgetView();
@@ -14844,6 +15002,7 @@
               }
             }
 
+            const itemEditable = canModifyBudgetItem(item);
             tr.innerHTML = `
               <td>
                 <div class="budget-item-title">${escapeHtml(item.name || '(Χωρίς περιγραφή)')}</div>
@@ -14853,7 +15012,7 @@
               <td><span class="budget-nature-pill ${item.costNature}">${natureLabel}</span></td>
               <td><span class="budget-formula-pill ${c.isLinked ? 'is-linked' : ''}" title="${c.isLinked ? 'Συνδεδεμένο με Παράμετρο Αγώνα' : 'Ανεξάρτητος υπολογισμός'}">${c.isLinked ? '⚡ ' : ''}${escapeHtml(c.formulaText)}</span></td>
               <td>
-                <button type="button" class="budget-status-btn ${item.status}" data-action="cycle-status" title="${editable ? 'Κλικ για αλλαγή κατάστασης' : statusLabel}">${statusLabel}</button>
+                <button type="button" class="budget-status-btn ${item.status}" data-action="cycle-status" ${itemEditable ? '' : 'disabled style="cursor:default;opacity:0.9"'} title="${itemEditable ? 'Κλικ για αλλαγή κατάστασης' : `${statusLabel} (Μόνο προβολή · ${getCreatorTag(item)})`}">${statusLabel}</button>
               </td>
               <td class="num">
                 <span class="budget-amount-main">${formatEuro(c.total)}</span>
@@ -14862,15 +15021,15 @@
               </td>
               <td class="num">
                 <div class="budget-row-actions">
-                  <button type="button" class="btn btn-ghost btn-icon" data-action="edit" title="${editable ? 'Επεξεργασία' : 'Προβολή'}">✎</button>
-                  ${editable ? `<button type="button" class="btn btn-ghost btn-icon" data-action="duplicate" title="Αντιγραφή">⧉</button>` : ''}
-                  ${editable ? `<button type="button" class="btn btn-ghost btn-icon" data-action="delete" title="Διαγραφή" style="color:#ff3b30">✕</button>` : ''}
+                  <button type="button" class="btn btn-ghost btn-icon" data-action="edit" title="${itemEditable ? 'Επεξεργασία' : `Προβολή (${getCreatorTag(item)})`}">${itemEditable ? '✎' : '👁'}</button>
+                  ${itemEditable ? `<button type="button" class="btn btn-ghost btn-icon" data-action="duplicate" title="Αντιγραφή">⧉</button>` : ''}
+                  ${itemEditable ? `<button type="button" class="btn btn-ghost btn-icon" data-action="delete" title="Διαγραφή" style="color:#ff3b30">✕</button>` : ''}
                 </div>
               </td>
             `;
 
             tr.querySelector('[data-action="cycle-status"]')?.addEventListener('click', () => {
-              if (!editable) return;
+              if (!canModifyBudgetItem(item)) return;
               const order = ['planned', 'uncertain', 'confirmed', 'paid'];
               item.status = order[(order.indexOf(item.status) + 1) % order.length];
               saveBudgetState(true);
@@ -14881,8 +15040,13 @@
               openBudgetItemModal(item.type, item.id);
             });
             tr.querySelector('[data-action="duplicate"]')?.addEventListener('click', () => {
-              if (!editable) return;
-              const copy = { ...JSON.parse(JSON.stringify(item)), id: 'bitem_' + uid(), name: `${item.name} (αντίγραφο)` };
+              if (!canModifyBudgetItem(item)) return;
+              const copy = {
+                ...JSON.parse(JSON.stringify(item)),
+                id: 'bitem_' + uid(),
+                name: `${item.name} (αντίγραφο)`,
+                createdBy: getUserEmail(currentUser) || 'local',
+              };
               let clearedFunding = false;
               if (copy.type === 'expense' && copy.fundedByIncomeId) {
                 const check = getExpenseFundingInfo(copy);
@@ -14901,7 +15065,17 @@
                 : 'Δημιουργήθηκε αντίγραφο κονδυλίου');
             });
             tr.querySelector('[data-action="delete"]')?.addEventListener('click', () => {
-              if (!editable) return;
+              if (!canModifyBudgetItem(item)) {
+                showToast('Μπορείτε να διαγράψετε μόνο κονδύλια που έχετε δημιουργήσει εσείς');
+                return;
+              }
+              if (item.type === 'income' && !isFullAdminMode()) {
+                const linkedOthers = (bg.items || []).filter(exp => exp.type === 'expense' && exp.fundedByIncomeId === item.id && !canModifyBudgetItem(exp));
+                if (linkedOthers.length) {
+                  showToast('Το έσοδο καλύπτει έξοδα άλλων χρηστών και δεν μπορεί να διαγραφεί');
+                  return;
+                }
+              }
               if (!confirm(`Να διαγραφεί το κονδύλι «${item.name}»;`)) return;
               bg.items = bg.items.filter(x => x.id !== item.id);
               if (item.type === 'income') {
@@ -15100,6 +15274,15 @@
         if (dHint) dHint.textContent = daysStr;
       }
 
+      function isCurrentBudgetModalEditable() {
+        if (!canEditBudget()) return false;
+        const existingId = document.getElementById('budgetItemId')?.value || '';
+        if (!existingId) return true;
+        const bg = getBudget();
+        const existing = (bg.items || []).find(i => i.id === existingId);
+        return existing ? canModifyBudgetItem(existing) : canEditBudget();
+      }
+
       function updateBudgetFundingPreview(draft) {
         const pctWrap = document.getElementById('biFundedPctWrap');
         const pillsEl = document.getElementById('biFundedPills');
@@ -15107,12 +15290,13 @@
         const errEl = document.getElementById('biFundingError');
         const maxBtn = document.getElementById('btnBiFundedMax');
         const saveBtn = document.getElementById('btnSaveBudgetItem');
+        const modalEditable = isCurrentBudgetModalEditable();
 
         const hasSource = draft.type === 'expense' && Boolean(draft.fundedByIncomeId);
         if (pctWrap) pctWrap.style.opacity = hasSource ? '1' : '0.45';
         const pctInp = document.getElementById('biFundedPct');
-        if (pctInp && canEditBudget()) pctInp.disabled = !hasSource;
-        if (pillsEl) pillsEl.style.display = hasSource ? 'flex' : 'none';
+        if (pctInp) pctInp.disabled = !modalEditable || !hasSource;
+        if (pillsEl) pillsEl.style.display = (modalEditable && hasSource) ? 'flex' : 'none';
 
         if (!hasSource) {
           if (summaryEl) summaryEl.style.display = 'none';
@@ -15235,14 +15419,15 @@
         if (firebaseEnabled && !canViewModule('budget')) return;
         const bg = getBudget();
         const existing = itemId ? (bg.items || []).find(i => i.id === itemId) : null;
-        const editable = canEditBudget();
+        const editable = existing ? canModifyBudgetItem(existing) : canEditBudget();
+        if (!existing && !editable) return;
         const type = existing ? existing.type : defaultType;
         const venue = existing
           ? (existing.venue === 'outdoor' ? 'outdoor' : 'indoor')
           : (defaultVenue || (budgetVenueScope === 'outdoor' ? 'outdoor' : 'indoor'));
 
         document.getElementById('budgetItemModalTitle').textContent = existing
-          ? (editable ? 'Επεξεργασία Κονδυλίου' : 'Προβολή Κονδυλίου')
+          ? (editable ? 'Επεξεργασία Κονδυλίου' : `Προβολή Κονδυλίου (Μόνο προβολή · ${getCreatorTag(existing)})`)
           : (type === 'income'
               ? '📈 Νέο Έσοδο Αγώνα'
               : (venue === 'outdoor' ? '🥏 Νέο Έξοδο Ανοικτού (Ρίψεις)' : '🏟️ Νέο Έξοδο Κλειστού Στίβου'));
@@ -15312,6 +15497,7 @@
         });
         document.getElementById('btnSaveBudgetItem').style.display = editable ? '' : 'none';
         document.getElementById('btnDeleteBudgetItem').style.display = (existing && editable) ? '' : 'none';
+        document.getElementById('btnCancelBudgetItem').textContent = editable ? 'Ακύρωση' : 'Κλείσιμο';
 
         syncBudgetCalcModeUI();
         document.getElementById('budgetItemModal').classList.add('open');
@@ -15329,15 +15515,19 @@
           const list = type === 'income' ? bg.categories.income : bg.categories.expense;
           container.innerHTML = '';
           list.forEach(cat => {
-            const count = (bg.items || []).filter(i => i.type === type && i.categoryId === cat.id).length;
+            const catEditable = canModifyBudgetCategory(cat);
+            const catItems = (bg.items || []).filter(i => i.type === type && i.categoryId === cat.id);
+            const count = catItems.length;
             const row = document.createElement('div');
             row.style.cssText = 'display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--bg-surface-2);border:1px solid var(--border);border-radius:8px;';
 
             const colInp = document.createElement('input');
             colInp.type = 'color';
             colInp.value = cat.color || '#007AFF';
-            colInp.style.cssText = 'width:26px;height:26px;border:none;background:transparent;cursor:pointer;padding:0;';
+            colInp.disabled = !catEditable;
+            colInp.style.cssText = `width:26px;height:26px;border:none;background:transparent;cursor:${catEditable ? 'pointer' : 'default'};padding:0;`;
             colInp.addEventListener('change', () => {
+              if (!canModifyBudgetCategory(cat)) return;
               cat.color = colInp.value;
               saveBudgetState(true);
               renderBudgetView();
@@ -15347,8 +15537,10 @@
             nameInp.type = 'text';
             nameInp.className = 'form-input';
             nameInp.value = cat.name;
+            nameInp.readOnly = !catEditable;
             nameInp.style.cssText = 'flex:1;height:28px;';
             nameInp.addEventListener('change', () => {
+              if (!canModifyBudgetCategory(cat)) { nameInp.value = cat.name; return; }
               const v = nameInp.value.trim();
               if (!v) { nameInp.value = cat.name; return; }
               cat.name = v;
@@ -15365,10 +15557,15 @@
             delBtn.className = 'btn btn-ghost btn-icon';
             delBtn.textContent = '✕';
             delBtn.style.color = '#ff3b30';
-            delBtn.disabled = list.length <= 1;
+            delBtn.disabled = list.length <= 1 || !catEditable;
+            if (!catEditable) delBtn.style.visibility = 'hidden';
             delBtn.title = list.length <= 1 ? 'Πρέπει να υπάρχει τουλάχιστον 1 κατηγορία' : 'Διαγραφή κατηγορίας';
             delBtn.addEventListener('click', () => {
-              if (list.length <= 1) return;
+              if (list.length <= 1 || !canModifyBudgetCategory(cat)) return;
+              if (!isFullAdminMode() && catItems.some(i => !canModifyBudgetItem(i))) {
+                showToast('Η κατηγορία περιέχει κονδύλια άλλων χρηστών και δεν μπορεί να διαγραφεί');
+                return;
+              }
               if (count > 0 && !confirm(`Η κατηγορία «${cat.name}» έχει ${count} κονδύλια. Θα μεταφερθούν στην 1η κατηγορία. Συνέχεια;`)) return;
               const next = list.filter(c => c.id !== cat.id);
               if (type === 'income') bg.categories.income = next;
@@ -16287,7 +16484,7 @@
 
       document.querySelectorAll('#biFundedPills .budget-funding-pill-btn[data-pct]').forEach(btn => {
         btn.addEventListener('click', () => {
-          if (!canEditBudget()) return;
+          if (!isCurrentBudgetModalEditable()) return;
           const pctEl = document.getElementById('biFundedPct');
           if (pctEl) {
             pctEl.value = btn.dataset.pct;
@@ -16296,7 +16493,7 @@
         });
       });
       document.getElementById('btnBiFundedMax')?.addEventListener('click', e => {
-        if (!canEditBudget()) return;
+        if (!isCurrentBudgetModalEditable()) return;
         const maxVal = e.currentTarget.dataset.maxPct;
         const pctEl = document.getElementById('biFundedPct');
         if (pctEl && maxVal) {
@@ -16307,6 +16504,13 @@
 
       document.getElementById('btnSaveBudgetItem')?.addEventListener('click', () => {
         if (!canEditBudget()) return;
+        const bg = getBudget();
+        const existingId = document.getElementById('budgetItemId').value;
+        const idx = existingId ? bg.items.findIndex(i => i.id === existingId) : -1;
+        if (idx >= 0 && !canModifyBudgetItem(bg.items[idx])) {
+          showToast('Μπορείτε να επεξεργαστείτε μόνο κονδύλια που έχετε δημιουργήσει εσείς');
+          return;
+        }
         const draft = readBudgetItemDraftFromModal();
         if (!draft.name) {
           showToast('Συμπληρώστε όνομα / περιγραφή κονδυλίου');
@@ -16328,9 +16532,8 @@
             }
           }
         }
-        const bg = getBudget();
-        const existingId = document.getElementById('budgetItemId').value;
-        const idx = existingId ? bg.items.findIndex(i => i.id === existingId) : -1;
+        const myEmail = getUserEmail(currentUser) || 'local';
+        draft.createdBy = idx >= 0 ? (bg.items[idx].createdBy || myEmail) : myEmail;
         if (idx >= 0) {
           bg.items[idx] = draft;
         } else {
@@ -16349,7 +16552,19 @@
         if (!existingId) return;
         const bg = getBudget();
         const it = bg.items.find(i => i.id === existingId);
-        if (!it || !confirm(`Να διαγραφεί το κονδύλι «${it.name}»;`)) return;
+        if (!it) return;
+        if (!canModifyBudgetItem(it)) {
+          showToast('Μπορείτε να διαγράψετε μόνο κονδύλια που έχετε δημιουργήσει εσείς');
+          return;
+        }
+        if (it.type === 'income' && !isFullAdminMode()) {
+          const linkedOthers = (bg.items || []).filter(exp => exp.type === 'expense' && exp.fundedByIncomeId === existingId && !canModifyBudgetItem(exp));
+          if (linkedOthers.length) {
+            showToast('Το έσοδο καλύπτει έξοδα άλλων χρηστών και δεν μπορεί να διαγραφεί');
+            return;
+          }
+        }
+        if (!confirm(`Να διαγραφεί το κονδύλι «${it.name}»;`)) return;
         bg.items = bg.items.filter(i => i.id !== existingId);
         if (it.type === 'income') {
           bg.items.forEach(exp => {
@@ -16389,7 +16604,7 @@
         }
         const bg = getBudget();
         const list = type === 'income' ? bg.categories.income : bg.categories.expense;
-        list.push({ id: `bcat_${type}_${uid()}`, name, color });
+        list.push({ id: `bcat_${type}_${uid()}`, name, color, createdBy: getUserEmail(currentUser) || 'local' });
         nameInp.value = '';
         saveBudgetState(true);
         renderBudgetCategoriesModal();
@@ -16424,7 +16639,7 @@
         const unit = document.getElementById('newDriverUnit').value.trim() || 'μον.';
         const step = Math.max(1, Number(document.getElementById('newDriverStep').value) || 1);
         const bg = getBudget();
-        bg.drivers.push({ key: 'drv_' + uid(), label, value, unit, step, builtin: false });
+        bg.drivers.push({ key: 'drv_' + uid(), label, value, unit, step, builtin: false, createdBy: getUserEmail(currentUser) || 'local' });
         document.getElementById('budgetDriverModal').classList.remove('open');
         saveBudgetState(true);
         renderBudgetView();
