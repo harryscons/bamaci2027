@@ -1774,26 +1774,24 @@
     /* =====================================================
        AUTH GATE, ROLE PERMISSIONS & USER MANAGEMENT
        ===================================================== */
-    body.auth-locked .app {
-      filter: blur(6px);
-      pointer-events: none;
-      user-select: none;
+    body.auth-locked .app,
+    body.auth-locked .modal-backdrop,
+    body.auth-locked .popover {
+      display: none !important;
     }
 
     .auth-overlay {
       position: fixed;
       inset: 0;
       z-index: 500;
-      background: rgba(245, 245, 247, 0.92);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      background: var(--bg-sidebar);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 20px;
     }
     [data-theme="dark"] .auth-overlay {
-      background: rgba(24, 24, 26, 0.94);
+      background: #18181a;
     }
     .auth-overlay.open {
       display: flex;
@@ -2048,32 +2046,56 @@
 
     /* Users Management Modal */
     .users-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .users-form-top {
       display: grid;
-      grid-template-columns: 1.3fr 1fr 0.9fr auto;
+      grid-template-columns: 1.35fr 1fr 0.95fr auto;
       gap: 8px;
       align-items: end;
     }
-    @media (max-width: 640px) {
-      .users-form {
+    .users-form-perms {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 9px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+    .users-form-perms.is-admin-selected {
+      opacity: 0.55;
+      pointer-events: none;
+    }
+    @media (max-width: 680px) {
+      .users-form-top,
+      .users-form-perms {
         grid-template-columns: 1fr;
       }
     }
     .users-list {
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      max-height: 300px;
+      gap: 8px;
+      max-height: 340px;
       overflow-y: auto;
     }
     .user-row {
       display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+    }
+    .user-row-head {
+      display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 9px 11px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--bg-card);
     }
     .user-row-info {
       min-width: 0;
@@ -2086,6 +2108,7 @@
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-wrap: wrap;
     }
     .user-row-email {
       font-size: 11.5px;
@@ -2099,6 +2122,28 @@
       gap: 6px;
       flex-shrink: 0;
     }
+    .user-perms-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    @media (max-width: 640px) {
+      .user-perms-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .user-perm-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .user-perm-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
     .user-role-select {
       height: 28px;
       font-size: 12px;
@@ -2109,6 +2154,61 @@
       color: var(--text-primary);
       font-family: var(--font);
     }
+    .user-perm-select {
+      height: 28px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 0 7px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-family: var(--font);
+      width: 100%;
+    }
+    .user-perm-select.perm-editor {
+      border-color: rgba(52, 199, 89, 0.55);
+      background: rgba(52, 199, 89, 0.1);
+      color: #167934;
+    }
+    [data-theme="dark"] .user-perm-select.perm-editor {
+      color: #30d158;
+    }
+    .user-perm-select.perm-viewer {
+      border-color: rgba(0, 122, 255, 0.4);
+      background: rgba(0, 122, 255, 0.08);
+      color: #0055b8;
+    }
+    [data-theme="dark"] .user-perm-select.perm-viewer {
+      color: #64a8ff;
+    }
+    .user-perm-select.perm-none {
+      border-color: rgba(255, 59, 48, 0.45);
+      background: rgba(255, 59, 48, 0.1);
+      color: #c82319;
+    }
+    [data-theme="dark"] .user-perm-select.perm-none {
+      color: #ff6961;
+    }
+    .user-menu-perms {
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+    .user-menu-perm-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .user-menu-perm-line strong.is-none { color: var(--danger); }
+    .user-menu-perm-line strong.is-editor { color: #1b8a3a; }
+    [data-theme="dark"] .user-menu-perm-line strong.is-editor { color: #30d158; }
+    .user-menu-perm-line strong.is-viewer { color: var(--accent); }
     .role-legend {
       margin-top: 12px;
       padding: 10px 12px;
@@ -2225,6 +2325,21 @@
       display: none !important;
     }
     body:not(.role-is-admin) .admin-only {
+      display: none !important;
+    }
+    body:not(.can-view-tasks) #btnViewTasks,
+    body:not(.can-view-tasks) #btnViewTasksCalendar,
+    body:not(.can-view-tasks) #tasksWorkspace,
+    body:not(.can-view-tasks) #tasksCalendarWorkspace {
+      display: none !important;
+    }
+    body:not(.can-view-program) #btnViewCalendar,
+    body:not(.can-view-program) #calendarWorkspace,
+    body:not(.can-view-program) .program-subbar {
+      display: none !important;
+    }
+    body:not(.can-view-budget) #btnViewBudget,
+    body:not(.can-view-budget) #budgetWorkspace {
       display: none !important;
     }
     body.view-tasks.role-is-viewer .edit-only,
@@ -3879,9 +3994,9 @@
     }
   </style>
 </head>
-<body>
+<body class="auth-locked">
   <!-- Private Auth Gate Overlay -->
-  <div class="auth-overlay" id="authOverlay">
+  <div class="auth-overlay open" id="authOverlay">
     <div class="auth-card">
       <div class="auth-logo">🏟️</div>
       <div class="auth-title">BAMACI 2027 · Πρόγραμμα Αγώνων</div>
@@ -3999,6 +4114,7 @@
               <div class="user-menu-name" id="userMenuName">Χρήστης</div>
               <div class="user-menu-email" id="userMenuEmail"></div>
               <div style="margin-top:6px"><span class="role-badge role-viewer" id="userMenuRole">Viewer</span></div>
+              <div class="user-menu-perms" id="userMenuPerms"></div>
             </div>
             <button class="dropdown-item" id="menuUserToggleTheme">🌙 Εναλλαγή Σκούρου Θέματος</button>
             <button class="dropdown-item admin-only" id="menuManageUsers">👥 Διαχείριση Χρηστών</button>
@@ -4607,32 +4723,59 @@
 
   <!-- Users & Permissions Management Modal (Admin Only) -->
   <div class="modal-backdrop" id="usersModal">
-    <div class="modal modal-sm" style="max-width:640px">
+    <div class="modal modal-sm" style="max-width:720px">
       <div class="modal-header">
-        <h2>👥 Διαχείριση Χρηστών &amp; Δικαιωμάτων</h2>
+        <h2>👥 Διαχείριση Χρηστών &amp; Δικαιωμάτων ανά Τμήμα</h2>
         <button class="btn btn-ghost btn-icon" id="btnCloseUsersModal">✕</button>
       </div>
       <div class="modal-body">
         <div class="storage-box">
           <div class="storage-box-title">Προσθήκη / Ενημέρωση Χρήστη (Gmail)</div>
           <form class="users-form" id="addUserForm">
-            <div class="form-field">
-              <label for="newUserEmail">Email (Gmail)</label>
-              <input type="email" class="form-input" id="newUserEmail" placeholder="example@gmail.com" required />
+            <div class="users-form-top">
+              <div class="form-field">
+                <label for="newUserEmail">Email (Gmail)</label>
+                <input type="email" class="form-input" id="newUserEmail" placeholder="example@gmail.com" required />
+              </div>
+              <div class="form-field">
+                <label for="newUserName">Όνομα (προαιρετικό)</label>
+                <input type="text" class="form-input" id="newUserName" placeholder="π.χ. Νίκος" />
+              </div>
+              <div class="form-field">
+                <label for="newUserRole">Επίπεδο</label>
+                <select class="form-select" id="newUserRole">
+                  <option value="custom">Ανά Τμήμα</option>
+                  <option value="admin">🛡️ Admin (Πλήρης)</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary" style="height:34px">Προσθήκη</button>
             </div>
-            <div class="form-field">
-              <label for="newUserName">Όνομα (προαιρετικό)</label>
-              <input type="text" class="form-input" id="newUserName" placeholder="π.χ. Νίκος" />
+            <div class="users-form-perms" id="newUserPermsWrap">
+              <div class="form-field">
+                <label for="newPermTasks">✅ Εργασίες</label>
+                <select class="form-select" id="newPermTasks">
+                  <option value="editor">✏️ Επεξεργασία</option>
+                  <option value="viewer" selected>👁️ Προβολή</option>
+                  <option value="none">🚫 Αποκλεισμένος</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="newPermProgram">🏟️ Πρόγραμμα Αγώνα</label>
+                <select class="form-select" id="newPermProgram">
+                  <option value="editor">✏️ Επεξεργασία</option>
+                  <option value="viewer" selected>👁️ Προβολή</option>
+                  <option value="none">🚫 Αποκλεισμένος</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="newPermBudget">💰 Προϋπολογισμός</label>
+                <select class="form-select" id="newPermBudget">
+                  <option value="editor">✏️ Επεξεργασία</option>
+                  <option value="viewer">👁️ Προβολή</option>
+                  <option value="none" selected>🚫 Αποκλεισμένος</option>
+                </select>
+              </div>
             </div>
-            <div class="form-field">
-              <label for="newUserRole">Δικαιώματα</label>
-              <select class="form-select" id="newUserRole">
-                <option value="viewer">Viewer (Προβολή)</option>
-                <option value="editor">Editor (Επεξεργασία)</option>
-                <option value="admin">Admin (Πλήρης)</option>
-              </select>
-            </div>
-            <button type="submit" class="btn btn-primary" style="height:34px">Προσθήκη</button>
           </form>
         </div>
 
@@ -4644,9 +4787,10 @@
           <div class="users-list" id="usersList"></div>
 
           <div class="role-legend">
-            <div><strong>🛡️ Admin:</strong> Πλήρης επεξεργασία προγράμματος + προσθήκη/διαχείριση χρηστών.</div>
-            <div><strong>✏️ Editor:</strong> Προβολή &amp; επεξεργασία προγράμματος (χωρίς διαχείριση χρηστών).</div>
-            <div><strong>👁️ Viewer:</strong> Μόνο προβολή προγράμματος, πίνακα/PDF &amp; εξαγωγή (χωρίς αλλαγές).</div>
+            <div><strong>🛡️ Admin:</strong> Πλήρης πρόσβαση σε όλα τα τμήματα (Εργασίες, Πρόγραμμα, Προϋπολογισμός) + διαχείριση χρηστών, ομάδων &amp; συνεργατών.</div>
+            <div><strong>✏️ Επεξεργασία:</strong> Προβολή &amp; επεξεργασία του τμήματος (στις Εργασίες, επεξεργασία των δικών του/εποπτευόμενων εργασιών).</div>
+            <div><strong>👁️ Προβολή:</strong> Μόνο ανάγνωση, εκτύπωση &amp; εξαγωγή του τμήματος (χωρίς δυνατότητα αλλαγών).</div>
+            <div><strong>🚫 Αποκλεισμένος:</strong> Το τμήμα αποκρύπτεται εντελώς και μπλοκάρεται η πρόσβαση στα δεδομένα του.</div>
           </div>
         </div>
       </div>
@@ -5180,21 +5324,25 @@
       let fbDb = null;
       let currentUser = null;
       let currentRole = null; // 'admin' | 'editor' | 'viewer' | null
+      let currentPermissions = { tasks: 'none', program: 'none', budget: 'none' }; // per-module: 'none' | 'viewer' | 'editor'
       let isCloudSynced = false;
+      let isBudgetSynced = false;
       let isOnline = true;
       let syncStateText = 'Τοπική αποθήκευση';
       let syncStateKind = 'local'; // 'ok' | 'saving' | 'err' | 'local'
       let cloudSaveTimer = null;
+      let budgetSaveTimer = null;
       let lastSentSeq = 0;
+      let lastBudgetSentSeq = 0;
       let cloudSavedLibrary = [];
-      let cloudUsers = []; // [{ email, name, role, addedAt, addedBy }]
+      let cloudUsers = []; // [{ email, name, role, permissions, addedAt, addedBy }]
       let userDirectory = []; // Mirror of users under program/userDirectory for Editors/Viewers
       let tasks = []; // [{ id, title, groupId, groupName, assigneeEmail, assigneeName, assignedDate, dueDate, progress, notes, ... }]
       let taskGroups = []; // [{ id, name, color }]
       let externalPartners = []; // [{ id, name, role, contact }]
       let tasksDisplayMode = 'list'; // 'list' | 'grouped' | 'by_user' | 'tree'
       let treeCollapsedIds = new Set();
-      let activeView = 'calendar'; // 'calendar' | 'tasks' | 'tasks_calendar'
+      let activeView = 'tasks'; // 'calendar' | 'tasks' | 'tasks_calendar' | 'budget'
       let activeVenue = 'indoor'; // 'indoor' | 'outdoor' (parallel outdoor throws)
       let tcalYear = new Date().getFullYear();
       let tcalMonth = new Date().getMonth(); // 0..11
@@ -5202,6 +5350,7 @@
       let editingTaskId = null;
       let programRef = null;
       let savedLibRef = null;
+      let budgetRef = null;
       let tasksRef = null;
       let taskGroupsRef = null;
       let partnersRef = null;
@@ -5209,11 +5358,15 @@
       let usersListRef = null;
       let myUserRoleRef = null;
       let connectedRef = null;
-      let programListenersAttached = false;
+      let programScheduleListenersAttached = false;
+      let tasksListenersAttached = false;
+      let budgetListenersAttached = false;
+      let connectedListenerAttached = false;
       let authFlowSeq = 0;
       let isSigningIn = false;
       let roleRetryTimer = null;
       let programRetryTimer = null;
+      let budgetRetryTimer = null;
       let loadingTimeoutTimer = null;
 
       function normalizeEmail(email) {
@@ -5252,22 +5405,112 @@
         return p === 'file:' || h === 'localhost' || h === '127.0.0.1' || h === '';
       }
 
+      function normalizePermValue(val, fallback = 'none') {
+        const s = String(val || '').trim().toLowerCase();
+        if (s === 'editor' || s === 'viewer' || s === 'none') return s;
+        return fallback;
+      }
+
+      function resolveUserPermissions(userData) {
+        if (!userData || typeof userData !== 'object') {
+          return { tasks: 'none', program: 'none', budget: 'none' };
+        }
+        const rawRole = String(userData.role || '').trim().toLowerCase();
+        if (rawRole === 'admin') {
+          return { tasks: 'editor', program: 'editor', budget: 'editor' };
+        }
+        const legacyFallback = (rawRole === 'editor' || rawRole === 'viewer') ? rawRole : 'none';
+        const p = userData.permissions && typeof userData.permissions === 'object' ? userData.permissions : null;
+        if (!p) {
+          return { tasks: legacyFallback, program: legacyFallback, budget: legacyFallback };
+        }
+        return {
+          tasks: normalizePermValue(p.tasks, legacyFallback),
+          program: normalizePermValue(p.program, legacyFallback),
+          budget: normalizePermValue(p.budget, legacyFallback),
+        };
+      }
+
+      function computeSummaryRole(isAdminFlag, perms) {
+        if (isAdminFlag) return 'admin';
+        if (perms && (perms.tasks === 'editor' || perms.program === 'editor' || perms.budget === 'editor')) {
+          return 'editor';
+        }
+        return 'viewer';
+      }
+
+      function getActiveModule() {
+        if (activeView === 'tasks' || activeView === 'tasks_calendar') return 'tasks';
+        if (activeView === 'budget') return 'budget';
+        return 'program';
+      }
+
+      function getModuleForView(view) {
+        if (view === 'tasks' || view === 'tasks_calendar') return 'tasks';
+        if (view === 'budget') return 'budget';
+        return 'program';
+      }
+
       function isAdmin() {
         return currentRole === 'admin';
       }
 
+      function getModulePermission(mod) {
+        if (isAdmin()) return 'editor';
+        if (!currentRole || !currentPermissions) return 'none';
+        return normalizePermValue(currentPermissions[mod], 'none');
+      }
+
+      function canViewModule(mod) {
+        return getModulePermission(mod) !== 'none';
+      }
+
+      function canEditModule(mod) {
+        return getModulePermission(mod) === 'editor';
+      }
+
+      function hasAnyModuleAccess() {
+        return isAdmin() || canViewModule('tasks') || canViewModule('program') || canViewModule('budget');
+      }
+
+      function getFirstAllowedView() {
+        if (canViewModule('tasks')) return 'tasks';
+        if (canViewModule('program')) return 'calendar';
+        if (canViewModule('budget')) return 'budget';
+        return null;
+      }
+
+      function canEditProgram() {
+        return canEditModule('program');
+      }
+
+      function canEditTasks() {
+        return canEditModule('tasks');
+      }
+
+      function canEditBudget() {
+        return canEditModule('budget');
+      }
+
       function canEdit() {
-        return currentRole === 'admin' || currentRole === 'editor';
+        return canEditModule(getActiveModule());
       }
 
       function isViewer() {
-        return currentRole === 'viewer';
+        return Boolean(currentRole) && !isAdmin() && !canEditModule(getActiveModule());
+      }
+
+      function getPermLabel(perm) {
+        if (perm === 'editor') return 'Επεξεργασία';
+        if (perm === 'viewer') return 'Προβολή';
+        return 'Αποκλεισμένος';
       }
 
       function getRoleLabel(role) {
         if (role === 'admin') return 'Admin';
         if (role === 'editor') return 'Editor';
-        return 'Viewer';
+        if (role === 'viewer') return 'Viewer';
+        return 'Χωρίς πρόσβαση';
       }
 
       function getSidebarPrefKey() {
@@ -5601,7 +5844,6 @@
 
       function buildCloudPayload() {
         const ot = state.outdoorThrows || createDefaultOutdoorThrows(state.days);
-        const bg = state.budget || createDefaultBudget(state.days.length);
         return {
           meetTitle: state.meetTitle,
           startHour: state.startHour,
@@ -5617,11 +5859,23 @@
             fields: ot.fields.map(f => ({ id: f.id, name: f.name, color: f.color, visible: true })),
             events: ot.events || [],
           },
-          budget: bg,
           updatedAt: Date.now(),
           updatedBy: currentUser ? currentUser.email : 'local',
           _sessionId: CLIENT_SESSION_ID,
           _seq: lastSentSeq,
+        };
+      }
+
+      function buildBudgetCloudPayload() {
+        const bg = state.budget || createDefaultBudget(state.days ? state.days.length : 2);
+        return {
+          drivers: bg.drivers || [],
+          categories: bg.categories || { income: [], expense: [] },
+          items: bg.items || [],
+          updatedAt: Date.now(),
+          updatedBy: currentUser ? currentUser.email : 'local',
+          _sessionId: CLIENT_SESSION_ID,
+          _seq: lastBudgetSentSeq,
         };
       }
 
@@ -5805,7 +6059,7 @@
       }
 
       function flushCloudSave() {
-        if (!firebaseEnabled || !fbDb || !isCloudSynced || !canEdit()) return;
+        if (!firebaseEnabled || !fbDb || !isCloudSynced || !canEditProgram()) return;
         const payload = buildCloudPayload();
         setSyncStatus('saving', 'Αποθήκευση στο Firebase...');
         fbDb.ref('program/current').set(payload)
@@ -5816,7 +6070,7 @@
             console.error('Firebase save failed:', err);
             setSyncStatus('err', 'Σφάλμα αποθήκευσης Firebase');
             if (err && err.code === 'PERMISSION_DENIED') {
-              showToast('Δεν έχετε δικαίωμα αποθήκευσης αλλαγών');
+              showToast('Δεν έχετε δικαίωμα αποθήκευσης στο Πρόγραμμα Αγώνα');
             }
           });
       }
@@ -5824,12 +6078,14 @@
       function saveState(immediate = false) {
         saveLocalPrefs();
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          if (canViewModule('program') || !firebaseEnabled) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          }
         } catch (e) {
           console.warn('Could not save state:', e);
         }
 
-        if (!firebaseEnabled || !isCloudSynced || !canEdit()) return;
+        if (!firebaseEnabled || !isCloudSynced || !canEditProgram()) return;
         lastSentSeq += 1;
         clearTimeout(cloudSaveTimer);
         if (immediate) {
@@ -5840,8 +6096,44 @@
         }
       }
 
+      function flushBudgetCloudSave() {
+        if (!firebaseEnabled || !fbDb || !isBudgetSynced || !canEditBudget()) return;
+        const payload = buildBudgetCloudPayload();
+        setSyncStatus('saving', 'Αποθήκευση προϋπολογισμού...');
+        fbDb.ref('program/budget').set(payload)
+          .then(() => {
+            setSyncStatus('ok', 'Συγχρονισμένο με Firebase ✓');
+          })
+          .catch((err) => {
+            console.error('Firebase budget save failed:', err);
+            setSyncStatus('err', 'Σφάλμα αποθήκευσης Προϋπολογισμού');
+            if (err && err.code === 'PERMISSION_DENIED') {
+              showToast('Δεν έχετε δικαίωμα αποθήκευσης στον Προϋπολογισμό');
+            }
+          });
+      }
+
+      function saveBudgetState(immediate = false) {
+        if (!canEditBudget()) return;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          console.warn('Could not save budget locally:', e);
+        }
+
+        if (!firebaseEnabled || !isBudgetSynced) return;
+        lastBudgetSentSeq += 1;
+        clearTimeout(budgetSaveTimer);
+        if (immediate) {
+          flushBudgetCloudSave();
+        } else {
+          setSyncStatus('saving', 'Αποθήκευση...');
+          budgetSaveTimer = setTimeout(flushBudgetCloudSave, 250);
+        }
+      }
+
       function snapshotForUndo() {
-        if (!canEdit()) return;
+        if (!canEditProgram()) return;
         undoStack.push(JSON.stringify(state));
         if (undoStack.length > 60) undoStack.shift();
         redoStack = [];
@@ -5849,7 +6141,7 @@
       }
 
       function undo() {
-        if (!canEdit() || !undoStack.length) return;
+        if (!canEditProgram() || !undoStack.length) return;
         redoStack.push(JSON.stringify(state));
         state = JSON.parse(undoStack.pop());
         closePopover();
@@ -5859,7 +6151,7 @@
       }
 
       function redo() {
-        if (!canEdit() || !redoStack.length) return;
+        if (!canEditProgram() || !redoStack.length) return;
         undoStack.push(JSON.stringify(state));
         state = JSON.parse(redoStack.pop());
         closePopover();
@@ -8290,7 +8582,15 @@
       }
 
       function exportJSON() {
-        downloadStateAsJson(state, state.meetTitle || 'programma');
+        if (!canViewModule('program')) {
+          showToast('Δεν έχετε πρόσβαση στο Πρόγραμμα Αγώνα');
+          return;
+        }
+        const dataToExport = JSON.parse(JSON.stringify(state));
+        if (!canViewModule('budget')) {
+          delete dataToExport.budget;
+        }
+        downloadStateAsJson(dataToExport, state.meetTitle || 'programma');
       }
 
       function exportCSV() {
@@ -8388,8 +8688,9 @@
           els.statusLeft.textContent = `${venueLabel} • ${activeDay ? activeDay.name : ''} • ${dayEvs.length} αγωνίσματα (${venueEvents.length} συνολικά) • ${visibleCount}/${venueFields.length} παράλληλα πεδία`;
         }
 
-        const roleStr = currentRole ? `Ρόλος: ${getRoleLabel(currentRole)} • ` : '';
-        const snapStr = (activeView === 'calendar' && canEdit()) ? `Βήμα: ${state.snapMinutes}λ • ` : '';
+        const activePermLabel = isAdmin() ? 'Admin' : getPermLabel(getModulePermission(getActiveModule()));
+        const roleStr = currentRole ? `Δικαιώματα: ${activePermLabel} • ` : '';
+        const snapStr = (activeView === 'calendar' && canEditProgram()) ? `Βήμα: ${state.snapMinutes}λ • ` : '';
         els.statusRight.innerHTML = `<span class="sync-status">${escapeHtml(roleStr)}${escapeHtml(snapStr)}<span class="sync-dot ${syncStateKind}"></span>${escapeHtml(syncStateText)}</span>`;
       }
 
@@ -8866,32 +9167,91 @@
         }
       }
 
-      function applyRoleUI() {
-        document.body.classList.toggle('role-is-admin', isAdmin());
-        document.body.classList.toggle('role-is-editor', currentRole === 'editor');
-        document.body.classList.toggle('role-is-viewer', isViewer());
+      function updateActiveModuleBadgeAndClasses() {
+        const activeMod = getActiveModule();
+        const activePerm = getModulePermission(activeMod);
+        const viewerNow = Boolean(currentRole) && !isAdmin() && activePerm !== 'editor';
 
-        els.meetTitleInput.readOnly = !canEdit();
-        els.snapSelect.disabled = !canEdit();
-        els.startHourSelect.disabled = !canEdit();
-        els.endHourSelect.disabled = !canEdit();
-        document.getElementById('chkAskOnConflict').disabled = !canEdit();
+        document.body.classList.toggle('role-is-admin', isAdmin());
+        document.body.classList.toggle('role-is-editor', !isAdmin() && activePerm === 'editor');
+        document.body.classList.toggle('role-is-viewer', viewerNow);
+
+        document.body.classList.toggle('can-view-tasks', canViewModule('tasks'));
+        document.body.classList.toggle('can-edit-tasks', canEditTasks());
+        document.body.classList.toggle('can-view-program', canViewModule('program'));
+        document.body.classList.toggle('can-edit-program', canEditProgram());
+        document.body.classList.toggle('can-view-budget', canViewModule('budget'));
+        document.body.classList.toggle('can-edit-budget', canEditBudget());
+
+        const badge = document.getElementById('userRoleBadge');
+        const menuRole = document.getElementById('userMenuRole');
+        if (badge && menuRole && currentUser && currentRole) {
+          let roleClass = 'role-badge role-viewer';
+          let roleText = 'Viewer';
+          if (isAdmin()) {
+            roleClass = 'role-badge role-admin';
+            roleText = 'Admin';
+          } else if (activePerm === 'editor') {
+            roleClass = 'role-badge role-editor';
+            roleText = 'Editor';
+          } else {
+            roleClass = 'role-badge role-viewer';
+            roleText = 'Viewer';
+          }
+          badge.className = roleClass;
+          badge.textContent = roleText;
+          menuRole.className = isAdmin() ? 'role-badge role-admin' : roleClass;
+          menuRole.textContent = isAdmin() ? 'Admin (Πλήρης)' : 'Δικαιώματα ανά Τμήμα';
+        }
+      }
+
+      function renderUserMenuPerms() {
+        const box = document.getElementById('userMenuPerms');
+        if (!box) return;
+        if (!currentUser || !currentRole) {
+          box.innerHTML = '';
+          return;
+        }
+        const rows = [
+          { label: '✅ Εργασίες', perm: getModulePermission('tasks') },
+          { label: '🏟️ Πρόγραμμα', perm: getModulePermission('program') },
+          { label: '💰 Προϋπολογισμός', perm: getModulePermission('budget') },
+        ];
+        box.innerHTML = rows.map(r => `
+          <div class="user-menu-perm-line">
+            <span>${r.label}</span>
+            <strong class="is-${r.perm}">${getPermLabel(r.perm)}</strong>
+          </div>
+        `).join('');
+      }
+
+      function applyRoleUI() {
+        // Ensure activeView points to a module this user is allowed to see
+        if (currentUser && currentRole && hasAnyModuleAccess()) {
+          if (!canViewModule(getModuleForView(activeView))) {
+            const firstView = getFirstAllowedView();
+            if (firstView) {
+              activeView = firstView;
+            }
+          }
+        }
+
+        updateActiveModuleBadgeAndClasses();
+
+        els.meetTitleInput.readOnly = !canEditProgram();
+        els.snapSelect.disabled = !canEditProgram();
+        els.startHourSelect.disabled = !canEditProgram();
+        els.endHourSelect.disabled = !canEditProgram();
+        document.getElementById('chkAskOnConflict').disabled = !canEditProgram();
 
         const wrap = document.getElementById('userProfileWrap');
-        if (currentUser && currentRole) {
+        if (currentUser && currentRole && hasAnyModuleAccess()) {
           wrap.style.display = 'inline-block';
           const fallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(currentUser.displayName || currentUser.email || 'U')}&background=007aff&color=fff&size=64`;
           document.getElementById('userAvatar').src = currentUser.photoURL || fallbackAvatar;
-          const badge = document.getElementById('userRoleBadge');
-          const menuRole = document.getElementById('userMenuRole');
-          const roleClass = `role-badge role-${currentRole}`;
-          const roleText = getRoleLabel(currentRole);
-          badge.className = roleClass;
-          badge.textContent = roleText;
-          menuRole.className = roleClass;
-          menuRole.textContent = roleText;
           document.getElementById('userMenuName').textContent = currentUser.displayName || currentUser.email;
           document.getElementById('userMenuEmail').textContent = currentUser.email || '';
+          renderUserMenuPerms();
         } else {
           wrap.style.display = 'none';
         }
@@ -8899,16 +9259,27 @@
         if (!isAdmin()) {
           document.getElementById('usersModal').classList.remove('open');
         }
-        if (!canEdit()) {
+        if (!canEditProgram()) {
           document.getElementById('storageModal').classList.remove('open');
           closePopover();
         }
+        if (!canEditTasks()) {
+          document.getElementById('taskGroupsModal')?.classList.remove('open');
+          document.getElementById('partnersModal')?.classList.remove('open');
+        }
+        if (!canEditBudget()) {
+          document.getElementById('budgetItemModal')?.classList.remove('open');
+          document.getElementById('budgetCategoriesModal')?.classList.remove('open');
+          document.getElementById('budgetDriverModal')?.classList.remove('open');
+        }
 
         applyUserSidebarPref();
-        renderAll();
+        if (currentUser && currentRole && hasAnyModuleAccess()) {
+          setActiveView(activeView);
+        } else {
+          renderAll();
+        }
         updateTasksBadge();
-        if (activeView === 'tasks') renderTasksView();
-        else if (activeView === 'tasks_calendar') renderTasksCalendarView();
       }
 
       function detachUsersListener() {
@@ -8919,7 +9290,7 @@
         cloudUsers = [];
       }
 
-      function detachProgramListeners() {
+      function detachCompetitionScheduleListeners() {
         clearTimeout(programRetryTimer);
         programRetryTimer = null;
         if (programRef) {
@@ -8930,6 +9301,12 @@
           savedLibRef.off();
           savedLibRef = null;
         }
+        programScheduleListenersAttached = false;
+        isCloudSynced = false;
+        cloudSavedLibrary = [];
+      }
+
+      function detachTasksListeners() {
         if (tasksRef) {
           tasksRef.off();
           tasksRef = null;
@@ -8946,12 +9323,33 @@
           userDirRef.off();
           userDirRef = null;
         }
+        tasksListenersAttached = false;
+        tasks = [];
+        taskGroups = [];
+        externalPartners = [];
+        userDirectory = [];
+      }
+
+      function detachBudgetListeners() {
+        clearTimeout(budgetRetryTimer);
+        budgetRetryTimer = null;
+        if (budgetRef) {
+          budgetRef.off();
+          budgetRef = null;
+        }
+        budgetListenersAttached = false;
+        isBudgetSynced = false;
+      }
+
+      function detachProgramListeners() {
+        detachCompetitionScheduleListeners();
+        detachTasksListeners();
+        detachBudgetListeners();
         if (connectedRef) {
           connectedRef.off();
           connectedRef = null;
         }
-        programListenersAttached = false;
-        isCloudSynced = false;
+        connectedListenerAttached = false;
       }
 
       function detachAllCloudListeners() {
@@ -8967,21 +9365,26 @@
         detachProgramListeners();
       }
 
-      function attachProgramListeners(retryAttempt = 0) {
-        if (!fbDb || programListenersAttached) return;
-        programListenersAttached = true;
-
-        setSyncStatus('saving', 'Φόρτωση από Firebase...');
-
+      function attachConnectedListener() {
+        if (!fbDb || connectedListenerAttached) return;
+        connectedListenerAttached = true;
         connectedRef = fbDb.ref('.info/connected');
         connectedRef.on('value', snap => {
           isOnline = !!snap.val();
           if (!isOnline) {
             setSyncStatus('err', 'Εκτός σύνδεσης (Offline)');
-          } else if (isCloudSynced) {
+          } else if (isCloudSynced || isBudgetSynced || tasksListenersAttached) {
             setSyncStatus('ok', 'Συγχρονισμένο με Firebase ✓');
           }
         });
+      }
+
+      function attachCompetitionScheduleListeners(retryAttempt = 0) {
+        if (!fbDb || !canViewModule('program') || programScheduleListenersAttached) return;
+        programScheduleListenersAttached = true;
+        attachConnectedListener();
+
+        setSyncStatus('saving', 'Φόρτωση Προγράμματος από Firebase...');
 
         programRef = fbDb.ref('program/current');
         programRef.on('value', snap => {
@@ -8990,8 +9393,7 @@
           isCloudSynced = true;
 
           if (!val) {
-            // Empty database on very first run: seed from local state if user can edit
-            if (canEdit()) {
+            if (canEditProgram()) {
               setSyncStatus('saving', 'Αρχικοποίηση βάσης Firebase...');
               lastSentSeq += 1;
               fbDb.ref('program/current').set(buildCloudPayload())
@@ -9003,7 +9405,6 @@
             return;
           }
 
-          // Skip echoing our own sent writes (including older in-flight echoes)
           if (val._sessionId === CLIENT_SESSION_ID && Number(val._seq || 0) <= lastSentSeq && wasSynced) {
             if (Number(val._seq || 0) === lastSentSeq) {
               setSyncStatus('ok', 'Συγχρονισμένο με Firebase ✓');
@@ -9011,7 +9412,14 @@
             return;
           }
 
+          const preservedBudget = state.budget;
           state = normalizeProgramData(val);
+          // Keep budget governed by dedicated program/budget listener (or hidden if user has no budget access)
+          if (!canViewModule('budget')) {
+            state.budget = null;
+          } else if (isBudgetSynced && preservedBudget) {
+            state.budget = preservedBudget;
+          }
           document.title = state.meetTitle || 'Πρόγραμμα Αγώνων Κλειστού Στίβου';
           try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -9020,21 +9428,21 @@
           renderAll();
         }, err => {
           console.error('Program read error:', err);
-          if (currentUser && currentRole && retryAttempt < 3) {
+          if (currentUser && canViewModule('program') && retryAttempt < 3) {
             setSyncStatus('saving', 'Επανασύνδεση με Firebase...');
-            detachProgramListeners();
+            detachCompetitionScheduleListeners();
             const delay = 500 * (retryAttempt + 1);
             programRetryTimer = setTimeout(() => {
-              if (!currentUser || !currentRole) return;
+              if (!currentUser || !canViewModule('program')) return;
               currentUser.getIdToken(true)
                 .catch(() => {})
                 .finally(() => {
-                  if (currentUser && currentRole) attachProgramListeners(retryAttempt + 1);
+                  if (currentUser && canViewModule('program')) attachCompetitionScheduleListeners(retryAttempt + 1);
                 });
             }, delay);
             return;
           }
-          setSyncStatus('err', 'Σφάλμα πρόσβασης Firebase');
+          setSyncStatus('err', 'Σφάλμα πρόσβασης Προγράμματος');
         });
 
         savedLibRef = fbDb.ref('program/savedLibrary');
@@ -9049,14 +9457,20 @@
         }, err => {
           console.warn('Saved library read error:', err);
         });
+      }
 
-        // Listen for Tasks (shared across all authorized users under program/tasks)
+      function attachTasksListeners() {
+        if (!fbDb || !canViewModule('tasks') || tasksListenersAttached) return;
+        tasksListenersAttached = true;
+        attachConnectedListener();
+
         tasksRef = fbDb.ref('program/tasks');
         tasksRef.on('value', snap => {
           const val = snap.val();
           tasks = normalizeArray(val).filter(t => t && t.id && t.title !== undefined);
           saveLocalTasks();
           updateTasksBadge();
+          setSyncStatus('ok', 'Συγχρονισμένο με Firebase ✓');
           if (activeView === 'tasks') {
             renderTasksView();
             renderStatus();
@@ -9068,7 +9482,6 @@
           console.warn('Tasks read error:', err);
         });
 
-        // Listen for Task Groups (under program/taskGroups)
         taskGroupsRef = fbDb.ref('program/taskGroups');
         taskGroupsRef.on('value', snap => {
           const val = snap.val();
@@ -9084,7 +9497,6 @@
           console.warn('Task groups read error:', err);
         });
 
-        // Listen for External Partners (under program/externalPartners)
         partnersRef = fbDb.ref('program/externalPartners');
         partnersRef.on('value', snap => {
           const val = snap.val();
@@ -9100,7 +9512,6 @@
           console.warn('External partners read error:', err);
         });
 
-        // Listen for User Directory (names + emails for task assignment dropdown)
         userDirRef = fbDb.ref('program/userDirectory');
         userDirRef.on('value', snap => {
           const val = snap.val();
@@ -9111,8 +9522,7 @@
           console.warn('User directory read error:', err);
         });
 
-        // Ensure current user is reflected in userDirectory if they have write permission
-        if (canEdit() && currentUser) {
+        if (canEditTasks() && currentUser) {
           const myEmail = getUserEmail(currentUser);
           if (myEmail) {
             fbDb.ref(`program/userDirectory/${emailToKey(myEmail)}`).update({
@@ -9122,6 +9532,113 @@
             }).catch(() => {});
           }
         }
+      }
+
+      function attachBudgetListeners(retryAttempt = 0) {
+        if (!fbDb || !canViewModule('budget') || budgetListenersAttached) return;
+        budgetListenersAttached = true;
+        attachConnectedListener();
+
+        budgetRef = fbDb.ref('program/budget');
+        budgetRef.on('value', snap => {
+          const val = snap.val();
+          const wasSynced = isBudgetSynced;
+          isBudgetSynced = true;
+
+          if (!val) {
+            // One-time seamless migration from legacy program/current/budget if present
+            const seedFrom = (legacyBudget) => {
+              state.budget = normalizeBudgetData(legacyBudget || state.budget, state.days ? state.days.length : 2);
+              if (canEditBudget()) {
+                lastBudgetSentSeq += 1;
+                fbDb.ref('program/budget').set(buildBudgetCloudPayload())
+                  .then(() => setSyncStatus('ok', 'Συγχρονισμένο με Firebase ✓'))
+                  .catch(err => console.warn('Budget seed failed:', err));
+              }
+              if (activeView === 'budget') renderBudgetView();
+            };
+
+            if (canViewModule('program')) {
+              fbDb.ref('program/current/budget').once('value')
+                .then(legacySnap => seedFrom(legacySnap.val()))
+                .catch(() => seedFrom(null));
+            } else {
+              seedFrom(null);
+            }
+            return;
+          }
+
+          if (val._sessionId === CLIENT_SESSION_ID && Number(val._seq || 0) <= lastBudgetSentSeq && wasSynced) {
+            if (Number(val._seq || 0) === lastBudgetSentSeq) {
+              setSyncStatus('ok', 'Συγχρονισμένο με Firebase ✓');
+            }
+            return;
+          }
+
+          state.budget = normalizeBudgetData(val, state.days ? state.days.length : 2);
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          } catch (_) {}
+          setSyncStatus('ok', 'Συγχρονισμένο με Firebase ✓');
+          if (activeView === 'budget') renderBudgetView();
+        }, err => {
+          console.error('Budget read error:', err);
+          if (currentUser && canViewModule('budget') && retryAttempt < 3) {
+            detachBudgetListeners();
+            const delay = 500 * (retryAttempt + 1);
+            budgetRetryTimer = setTimeout(() => {
+              if (!currentUser || !canViewModule('budget')) return;
+              currentUser.getIdToken(true)
+                .catch(() => {})
+                .finally(() => {
+                  if (currentUser && canViewModule('budget')) attachBudgetListeners(retryAttempt + 1);
+                });
+            }, delay);
+            return;
+          }
+          setSyncStatus('err', 'Σφάλμα πρόσβασης Προϋπολογισμού');
+        });
+      }
+
+      function syncCloudListenersForPermissions() {
+        if (!fbDb || !currentUser || !currentRole || !hasAnyModuleAccess()) {
+          detachProgramListeners();
+          detachUsersListener();
+          return;
+        }
+
+        // 1. Competition Schedule (Πρόγραμμα Αγώνα)
+        if (canViewModule('program')) {
+          attachCompetitionScheduleListeners();
+        } else {
+          detachCompetitionScheduleListeners();
+        }
+
+        // 2. Tasks (Εργασίες + Ημερολόγιο Εργασιών)
+        if (canViewModule('tasks')) {
+          attachTasksListeners();
+        } else {
+          detachTasksListeners();
+        }
+
+        // 3. Budget (Προϋπολογισμός)
+        if (canViewModule('budget')) {
+          attachBudgetListeners();
+        } else {
+          detachBudgetListeners();
+          state.budget = null;
+        }
+
+        // 4. Admin Users Management
+        if (isAdmin()) {
+          attachUsersListener();
+        } else {
+          detachUsersListener();
+        }
+      }
+
+      function attachProgramListeners() {
+        syncCloudListenersForPermissions();
       }
 
       function syncUserDirectoryToCloud() {
@@ -9180,12 +9697,14 @@
         const superRow = document.createElement('div');
         superRow.className = 'user-row';
         superRow.innerHTML = `
-          <div class="user-row-info">
-            <div class="user-row-name">Super Admin <span class="role-badge role-admin">Admin</span></div>
-            <div class="user-row-email">${escapeHtml(SUPER_ADMIN_EMAIL)}</div>
-          </div>
-          <div class="user-row-controls">
-            <span style="font-size:11px;color:var(--text-tertiary)">Μόνιμος διαχειριστής</span>
+          <div class="user-row-head">
+            <div class="user-row-info">
+              <div class="user-row-name">Super Admin <span class="role-badge role-admin">Admin</span></div>
+              <div class="user-row-email">${escapeHtml(SUPER_ADMIN_EMAIL)}</div>
+            </div>
+            <div class="user-row-controls">
+              <span style="font-size:11px;color:var(--text-tertiary)">Μόνιμος διαχειριστής · Όλα τα τμήματα</span>
+            </div>
           </div>
         `;
         container.appendChild(superRow);
@@ -9199,41 +9718,61 @@
           return;
         }
 
+        const MODULES = [
+          { key: 'tasks', label: '✅ Εργασίες' },
+          { key: 'program', label: '🏟️ Πρόγραμμα Αγώνα' },
+          { key: 'budget', label: '💰 Προϋπολογισμός' },
+        ];
+
         others.forEach(u => {
-          const email = String(u.email || '').trim().toLowerCase();
-          const role = ['admin', 'editor', 'viewer'].includes(u.role) ? u.role : 'viewer';
-          const isMe = currentUser && (currentUser.email || '').toLowerCase() === email;
+          const email = normalizeEmail(u.email);
+          const isUserAdmin = String(u.role || '').trim().toLowerCase() === 'admin';
+          const perms = resolveUserPermissions(u);
+          const isMe = currentUser && getUserEmail(currentUser) === email;
 
           const row = document.createElement('div');
           row.className = 'user-row';
 
+          const head = document.createElement('div');
+          head.className = 'user-row-head';
+
           const info = document.createElement('div');
           info.className = 'user-row-info';
           info.innerHTML = `
-            <div class="user-row-name">${escapeHtml(u.name || email.split('@')[0])}${isMe ? ' <span style="font-size:11px;color:var(--text-tertiary)">(Εσείς)</span>' : ''}</div>
+            <div class="user-row-name">
+              ${escapeHtml(u.name || email.split('@')[0])}
+              ${isUserAdmin ? '<span class="role-badge role-admin">Admin</span>' : ''}
+              ${isMe ? '<span style="font-size:11px;color:var(--text-tertiary)">(Εσείς)</span>' : ''}
+            </div>
             <div class="user-row-email">${escapeHtml(email)}</div>
           `;
 
           const controls = document.createElement('div');
           controls.className = 'user-row-controls';
 
-          const sel = document.createElement('select');
-          sel.className = 'user-role-select';
-          sel.innerHTML = `
-            <option value="viewer">Viewer</option>
-            <option value="editor">Editor</option>
-            <option value="admin">Admin</option>
+          const typeSel = document.createElement('select');
+          typeSel.className = 'user-role-select';
+          typeSel.innerHTML = `
+            <option value="custom">Ανά Τμήμα</option>
+            <option value="admin">🛡️ Admin (Όλα)</option>
           `;
-          sel.value = role;
-          if (isMe) sel.disabled = true;
-          sel.addEventListener('change', () => {
-            const newRole = sel.value;
-            fbDb.ref(`users/${emailToKey(email)}/role`).set(newRole)
-              .then(() => showToast(`Ο ρόλος του ${email} άλλαξε σε ${getRoleLabel(newRole)}`))
+          typeSel.value = isUserAdmin ? 'admin' : 'custom';
+          if (isMe) typeSel.disabled = true;
+          typeSel.addEventListener('change', () => {
+            const makeAdmin = typeSel.value === 'admin';
+            const nextPerms = makeAdmin
+              ? { tasks: 'editor', program: 'editor', budget: 'editor' }
+              : { tasks: perms.tasks, program: perms.program, budget: perms.budget };
+            const nextRole = computeSummaryRole(makeAdmin, nextPerms);
+            fbDb.ref(`users/${emailToKey(email)}`).update({
+              role: nextRole,
+              permissions: nextPerms,
+            })
+              .then(() => showToast(makeAdmin ? `Ο ${email} έγινε Admin` : `Ο ${email} έχει πλέον δικαιώματα ανά τμήμα`))
               .catch(err => {
                 console.error(err);
-                showToast('Σφάλμα ενημέρωσης ρόλου');
-                sel.value = role;
+                showToast('Σφάλμα ενημέρωσης δικαιωμάτων');
+                typeSel.value = isUserAdmin ? 'admin' : 'custom';
               });
           });
 
@@ -9246,7 +9785,7 @@
             delBtn.title = 'Δεν μπορείτε να διαγράψετε τον εαυτό σας';
           } else {
             delBtn.addEventListener('click', () => {
-              if (!confirm(`Να αφαιρεθεί η πρόσβαση για το ${email};`)) return;
+              if (!confirm(`Να αφαιρεθεί πλήρως η πρόσβαση για το ${email};`)) return;
               fbDb.ref(`users/${emailToKey(email)}`).remove()
                 .then(() => showToast(`Αφαιρέθηκε ο χρήστης ${email}`))
                 .catch(err => {
@@ -9256,8 +9795,63 @@
             });
           }
 
-          controls.append(sel, delBtn);
-          row.append(info, controls);
+          controls.append(typeSel, delBtn);
+          head.append(info, controls);
+          row.appendChild(head);
+
+          if (!isUserAdmin) {
+            const permsGrid = document.createElement('div');
+            permsGrid.className = 'user-perms-grid';
+
+            MODULES.forEach(m => {
+              const cell = document.createElement('div');
+              cell.className = 'user-perm-cell';
+
+              const lbl = document.createElement('span');
+              lbl.className = 'user-perm-label';
+              lbl.textContent = m.label;
+
+              const pSel = document.createElement('select');
+              const curVal = perms[m.key];
+              pSel.className = `user-perm-select perm-${curVal}`;
+              pSel.innerHTML = `
+                <option value="editor">✏️ Επεξεργασία</option>
+                <option value="viewer">👁️ Προβολή</option>
+                <option value="none">🚫 Αποκλεισμένος</option>
+              `;
+              pSel.value = curVal;
+              if (isMe) pSel.disabled = true;
+
+              pSel.addEventListener('change', () => {
+                const newVal = pSel.value;
+                const updatedPerms = {
+                  tasks: perms.tasks,
+                  program: perms.program,
+                  budget: perms.budget,
+                  [m.key]: newVal,
+                };
+                const updatedRole = computeSummaryRole(false, updatedPerms);
+                fbDb.ref(`users/${emailToKey(email)}`).update({
+                  role: updatedRole,
+                  permissions: updatedPerms,
+                })
+                  .then(() => {
+                    showToast(`${email} · ${m.label}: ${getPermLabel(newVal)}`);
+                  })
+                  .catch(err => {
+                    console.error(err);
+                    showToast('Σφάλμα αποθήκευσης δικαιωμάτων');
+                    pSel.value = curVal;
+                  });
+              });
+
+              cell.append(lbl, pSel);
+              permsGrid.appendChild(cell);
+            });
+
+            row.appendChild(permsGrid);
+          }
+
           container.appendChild(row);
         });
       }
@@ -9308,7 +9902,26 @@
         detachAllCloudListeners();
         currentUser = null;
         currentRole = null;
+        currentPermissions = { tasks: 'none', program: 'none', budget: 'none' };
         fbAuth.signOut().catch(err => console.error('Sign-out error:', err));
+      }
+
+      function showDeniedScreen(user, email, customMessage = '') {
+        detachProgramListeners();
+        detachUsersListener();
+        currentRole = null;
+        currentPermissions = { tasks: 'none', program: 'none', budget: 'none' };
+        const fallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.displayName || email)}&background=ff3b30&color=fff&size=80`;
+        document.getElementById('deniedUserAvatar').src = user.photoURL || fallbackAvatar;
+        document.getElementById('deniedUserName').textContent = user.displayName || 'Χρήστης Google';
+        document.getElementById('deniedUserEmail').textContent = email;
+        const deniedSub = document.querySelector('#authStateDenied .auth-subtitle');
+        if (deniedSub) {
+          deniedSub.innerHTML = customMessage ||
+            'Ο λογαριασμός σας δεν έχει προστεθεί στη λίστα εξουσιοδοτημένων χρηστών.<br/>Δεν έχετε δικαίωμα εισόδου σε καμία οθόνη. Ζητήστε πρόσβαση από έναν <strong>Admin</strong>.';
+        }
+        applyRoleUI();
+        showAuthOverlay('Denied');
       }
 
       function attachUserRoleListener(user, email, seq, retryAttempt = 0) {
@@ -9343,30 +9956,32 @@
           const role = ['admin', 'editor', 'viewer'].includes(rawRole) ? rawRole : null;
 
           if (!role) {
-            detachProgramListeners();
-            detachUsersListener();
-            currentRole = null;
-            const fallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.displayName || email)}&background=ff3b30&color=fff&size=80`;
-            document.getElementById('deniedUserAvatar').src = user.photoURL || fallbackAvatar;
-            document.getElementById('deniedUserName').textContent = user.displayName || 'Χρήστης Google';
-            document.getElementById('deniedUserEmail').textContent = email;
-            applyRoleUI();
-            showAuthOverlay('Denied');
+            showDeniedScreen(user, email);
             return;
           }
 
-          const prevRole = currentRole;
-          currentRole = role;
-          showAuthOverlay(null);
-          applyRoleUI();
-          attachProgramListeners();
-          if (isAdmin()) {
-            attachUsersListener();
-          } else {
-            detachUsersListener();
+          const nextPerms = resolveUserPermissions(data);
+          const hasAccess = role === 'admin' || nextPerms.tasks !== 'none' || nextPerms.program !== 'none' || nextPerms.budget !== 'none';
+          if (!hasAccess) {
+            showDeniedScreen(
+              user,
+              email,
+              'Έχετε αποκλειστεί από όλα τα τμήματα της εφαρμογής (Εργασίες, Πρόγραμμα Αγώνα, Προϋπολογισμός).<br/>Επικοινωνήστε με έναν <strong>Admin</strong> για να σας ενεργοποιήσει πρόσβαση.'
+            );
+            return;
           }
-          if (prevRole && prevRole !== role) {
-            showToast(`Τα δικαιώματά σας ενημερώθηκαν σε: ${getRoleLabel(role)}`);
+
+          const prevSignature = currentRole ? `${currentRole}:${JSON.stringify(currentPermissions)}` : null;
+          currentRole = role;
+          currentPermissions = nextPerms;
+          const nextSignature = `${currentRole}:${JSON.stringify(currentPermissions)}`;
+
+          showAuthOverlay(null);
+          syncCloudListenersForPermissions();
+          applyRoleUI();
+
+          if (prevSignature && prevSignature !== nextSignature) {
+            showToast('Τα δικαιώματα πρόσβασής σας ενημερώθηκαν');
           }
         }, err => {
           if (seq !== authFlowSeq) return;
@@ -9407,6 +10022,7 @@
           if (isLocalHostOrFile()) {
             // Local offline preview until firebase-config.js is filled in
             currentRole = 'admin';
+            currentPermissions = { tasks: 'editor', program: 'editor', budget: 'editor' };
             currentUser = {
               displayName: 'Τοπικός Διαχειριστής',
               email: SUPER_ADMIN_EMAIL,
@@ -9453,7 +10069,7 @@
 
         fbAuth.onAuthStateChanged(user => {
           // If same authenticated user fires again while session is active, don't interrupt or flash loading
-          if (user && currentUser && currentUser.uid === user.uid && currentRole) {
+          if (user && currentUser && currentUser.uid === user.uid && currentRole && hasAnyModuleAccess()) {
             currentUser = user;
             if (!myUserRoleRef && getUserEmail(user) !== SUPER_ADMIN_EMAIL) {
               attachUserRoleListener(user, getUserEmail(user), authFlowSeq, 0);
@@ -9467,6 +10083,7 @@
           if (!user) {
             currentUser = null;
             currentRole = null;
+            currentPermissions = { tasks: 'none', program: 'none', budget: 'none' };
             applyRoleUI();
             showAuthOverlay('Login');
             return;
@@ -9477,6 +10094,7 @@
 
           if (!email) {
             currentRole = null;
+            currentPermissions = { tasks: 'none', program: 'none', budget: 'none' };
             applyRoleUI();
             showAuthOverlay('Login', 'Ο λογαριασμός Google δεν επέστρεψε διεύθυνση email.');
             return;
@@ -9485,6 +10103,7 @@
           // Permanent Super Admin
           if (email === SUPER_ADMIN_EMAIL) {
             currentRole = 'admin';
+            currentPermissions = { tasks: 'editor', program: 'editor', budget: 'editor' };
             // Wait briefly for ID token propagation before cloud writes/listeners
             user.getIdToken().catch(() => {}).finally(() => {
               if (seq !== authFlowSeq) return;
@@ -9492,11 +10111,11 @@
                 email,
                 name: user.displayName || 'Super Admin',
                 role: 'admin',
+                permissions: { tasks: 'editor', program: 'editor', budget: 'editor' },
               }).catch(() => {});
               showAuthOverlay(null);
+              syncCloudListenersForPermissions();
               applyRoleUI();
-              attachProgramListeners();
-              attachUsersListener();
             });
             return;
           }
@@ -9559,6 +10178,14 @@
         document.getElementById('configBanner').classList.remove('show');
       });
 
+      const newUserRoleSelect = document.getElementById('newUserRole');
+      const syncNewUserPermsUI = () => {
+        const isAdm = newUserRoleSelect.value === 'admin';
+        document.getElementById('newUserPermsWrap').classList.toggle('is-admin-selected', isAdm);
+      };
+      newUserRoleSelect.addEventListener('change', syncNewUserPermsUI);
+      syncNewUserPermsUI();
+
       document.getElementById('addUserForm').addEventListener('submit', e => {
         e.preventDefault();
         if (!isAdmin()) return;
@@ -9568,11 +10195,18 @@
         }
         const emailInput = document.getElementById('newUserEmail');
         const nameInput = document.getElementById('newUserName');
-        const roleSelect = document.getElementById('newUserRole');
 
         const email = normalizeEmail(emailInput.value);
         const name = nameInput.value.trim();
-        const role = roleSelect.value;
+        const isAdm = newUserRoleSelect.value === 'admin';
+        const perms = isAdm
+          ? { tasks: 'editor', program: 'editor', budget: 'editor' }
+          : {
+              tasks: document.getElementById('newPermTasks').value,
+              program: document.getElementById('newPermProgram').value,
+              budget: document.getElementById('newPermBudget').value,
+            };
+        const role = computeSummaryRole(isAdm, perms);
 
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
           showToast('Εισάγετε έγκυρο email');
@@ -9587,14 +10221,19 @@
           email,
           name: name || email.split('@')[0],
           role,
+          permissions: perms,
           addedAt: new Date().toISOString(),
           addedBy: currentUser ? currentUser.email : SUPER_ADMIN_EMAIL,
         })
           .then(() => {
             emailInput.value = '';
             nameInput.value = '';
-            roleSelect.value = 'viewer';
-            showToast(`Προστέθηκε: ${email} (${getRoleLabel(role)})`);
+            newUserRoleSelect.value = 'custom';
+            document.getElementById('newPermTasks').value = 'viewer';
+            document.getElementById('newPermProgram').value = 'viewer';
+            document.getElementById('newPermBudget').value = 'none';
+            syncNewUserPermsUI();
+            showToast(`Αποθηκεύτηκαν τα δικαιώματα για ${email}`);
           })
           .catch(err => {
             console.error('Add user error:', err);
@@ -9666,7 +10305,7 @@
       }
 
       function canModifyTask(task) {
-        if (!task || !canEdit()) return false;
+        if (!task || !canEditTasks()) return false;
         if (isAdmin()) return true;
         return isMyTaskOrSupervised(task, getUserEmail(currentUser));
       }
@@ -10495,7 +11134,15 @@
       }
 
       function setActiveView(view) {
-        activeView = (view === 'tasks' || view === 'tasks_calendar' || view === 'budget') ? view : 'calendar';
+        let requested = (view === 'tasks' || view === 'tasks_calendar' || view === 'budget') ? view : 'calendar';
+        if (currentUser && currentRole) {
+          if (!canViewModule(getModuleForView(requested))) {
+            const fallback = getFirstAllowedView();
+            if (!fallback) return;
+            requested = fallback;
+          }
+        }
+        activeView = requested;
         const isTasks = activeView === 'tasks';
         const isTcal = activeView === 'tasks_calendar';
         const isBudget = activeView === 'budget';
@@ -10504,6 +11151,7 @@
         document.body.classList.toggle('view-tasks', isTasks);
         document.body.classList.toggle('view-tasks-calendar', isTcal);
         document.body.classList.toggle('view-budget', isBudget);
+        updateActiveModuleBadgeAndClasses();
 
         const btnCal = document.getElementById('btnViewCalendar');
         const btnTasks = document.getElementById('btnViewTasks');
@@ -10950,6 +11598,7 @@
       }
 
       function renderTasksView() {
+        if (firebaseEnabled && !canViewModule('tasks')) return;
         const myEmail = getUserEmail(currentUser);
         const today = getTodayIso();
 
@@ -11697,6 +12346,7 @@
       }
 
       function renderTasksCalendarView() {
+        if (firebaseEnabled && !canViewModule('tasks')) return;
         const titleEl = document.getElementById('tcalMonthTitle');
         const gridEl = document.getElementById('tcalGrid');
         const unschedEl = document.getElementById('tcalUnscheduled');
@@ -12595,9 +13245,10 @@
       }
 
       function renderBudgetView() {
+        if (firebaseEnabled && !canViewModule('budget')) return;
         const bg = getBudget();
         const summary = computeBudgetSummary();
-        const editable = canEdit();
+        const editable = canEditBudget();
 
         // 1. KPI Summary Cards
         const kpiGrid = document.getElementById('budgetKpiGrid');
@@ -12682,7 +13333,7 @@
               delBtn.addEventListener('click', () => {
                 if (!confirm(`Να διαγραφεί η παράμετρος «${drv.label}»;`)) return;
                 bg.drivers = bg.drivers.filter(x => x.key !== drv.key);
-                saveState(true);
+                saveBudgetState(true);
                 renderBudgetView();
                 renderStatus();
               });
@@ -12699,7 +13350,7 @@
             btnMinus.addEventListener('click', () => {
               if (!editable) return;
               drv.value = Math.max(0, (Number(drv.value) || 0) - (Number(drv.step) || 1));
-              saveState(true);
+              saveBudgetState(true);
               renderBudgetView();
               renderStatus();
             });
@@ -12714,7 +13365,7 @@
             inp.addEventListener('change', () => {
               if (!editable) return;
               drv.value = Math.max(0, Number(inp.value) || 0);
-              saveState(true);
+              saveBudgetState(true);
               renderBudgetView();
               renderStatus();
             });
@@ -12726,7 +13377,7 @@
             btnPlus.addEventListener('click', () => {
               if (!editable) return;
               drv.value = (Number(drv.value) || 0) + (Number(drv.step) || 1);
-              saveState(true);
+              saveBudgetState(true);
               renderBudgetView();
               renderStatus();
             });
@@ -12806,7 +13457,7 @@
         if (!tbody) return;
         const bg = getBudget();
         const cats = type === 'income' ? bg.categories.income : bg.categories.expense;
-        const editable = canEdit();
+        const editable = canEditBudget();
         const q = (budgetSearchQuery || '').trim().toLowerCase();
 
         const filtered = (bg.items || []).filter(item => {
@@ -12899,7 +13550,7 @@
               if (!editable) return;
               const order = ['planned', 'confirmed', 'paid'];
               item.status = order[(order.indexOf(item.status) + 1) % order.length];
-              saveState(true);
+              saveBudgetState(true);
               renderBudgetView();
               renderStatus();
             });
@@ -12910,7 +13561,7 @@
               if (!editable) return;
               const copy = { ...JSON.parse(JSON.stringify(item)), id: 'bitem_' + uid(), name: `${item.name} (αντίγραφο)` };
               bg.items.push(copy);
-              saveState(true);
+              saveBudgetState(true);
               renderBudgetView();
               renderStatus();
               showToast('Δημιουργήθηκε αντίγραφο κονδυλίου');
@@ -12919,7 +13570,7 @@
               if (!editable) return;
               if (!confirm(`Να διαγραφεί το κονδύλι «${item.name}»;`)) return;
               bg.items = bg.items.filter(x => x.id !== item.id);
-              saveState(true);
+              saveBudgetState(true);
               renderBudgetView();
               renderStatus();
               showToast('Το κονδύλι διαγράφηκε');
@@ -13044,9 +13695,10 @@
       }
 
       function openBudgetItemModal(defaultType = 'expense', itemId = null) {
+        if (firebaseEnabled && !canViewModule('budget')) return;
         const bg = getBudget();
         const existing = itemId ? (bg.items || []).find(i => i.id === itemId) : null;
-        const editable = canEdit();
+        const editable = canEditBudget();
         const type = existing ? existing.type : defaultType;
 
         document.getElementById('budgetItemModalTitle').textContent = existing
@@ -13127,7 +13779,7 @@
             colInp.style.cssText = 'width:26px;height:26px;border:none;background:transparent;cursor:pointer;padding:0;';
             colInp.addEventListener('change', () => {
               cat.color = colInp.value;
-              saveState(true);
+              saveBudgetState(true);
               renderBudgetView();
             });
 
@@ -13140,7 +13792,7 @@
               const v = nameInp.value.trim();
               if (!v) { nameInp.value = cat.name; return; }
               cat.name = v;
-              saveState(true);
+              saveBudgetState(true);
               renderBudgetView();
             });
 
@@ -13163,7 +13815,7 @@
               else bg.categories.expense = next;
               const fallbackId = next[0].id;
               (bg.items || []).forEach(i => { if (i.type === type && i.categoryId === cat.id) i.categoryId = fallbackId; });
-              saveState(true);
+              saveBudgetState(true);
               renderBudgetCategoriesModal();
               renderBudgetView();
             });
@@ -13296,7 +13948,7 @@
       });
 
       document.getElementById('btnSaveBudgetItem')?.addEventListener('click', () => {
-        if (!canEdit()) return;
+        if (!canEditBudget()) return;
         const draft = readBudgetItemDraftFromModal();
         if (!draft.name) {
           showToast('Συμπληρώστε όνομα / περιγραφή κονδυλίου');
@@ -13312,14 +13964,14 @@
           bg.items.push(draft);
         }
         document.getElementById('budgetItemModal').classList.remove('open');
-        saveState(true);
+        saveBudgetState(true);
         renderBudgetView();
         renderStatus();
         showToast(idx >= 0 ? 'Το κονδύλι ενημερώθηκε' : 'Προστέθηκε νέο κονδύλι');
       });
 
       document.getElementById('btnDeleteBudgetItem')?.addEventListener('click', () => {
-        if (!canEdit()) return;
+        if (!canEditBudget()) return;
         const existingId = document.getElementById('budgetItemId').value;
         if (!existingId) return;
         const bg = getBudget();
@@ -13327,7 +13979,7 @@
         if (!it || !confirm(`Να διαγραφεί το κονδύλι «${it.name}»;`)) return;
         bg.items = bg.items.filter(i => i.id !== existingId);
         document.getElementById('budgetItemModal').classList.remove('open');
-        saveState(true);
+        saveBudgetState(true);
         renderBudgetView();
         renderStatus();
         showToast('Το κονδύλι διαγράφηκε');
@@ -13335,7 +13987,7 @@
 
       // Budget Categories Modal Listeners
       document.getElementById('btnBudgetCategories')?.addEventListener('click', () => {
-        if (!canEdit()) return;
+        if (!canEditBudget()) return;
         renderBudgetCategoriesModal();
         document.getElementById('budgetCategoriesModal').classList.add('open');
       });
@@ -13345,7 +13997,7 @@
         if (e.target.id === 'budgetCategoriesModal') e.target.classList.remove('open');
       });
       document.getElementById('btnAddBudgetCategory')?.addEventListener('click', () => {
-        if (!canEdit()) return;
+        if (!canEditBudget()) return;
         const type = document.getElementById('newBudgetCatType').value === 'income' ? 'income' : 'expense';
         const nameInp = document.getElementById('newBudgetCatName');
         const color = document.getElementById('newBudgetCatColor').value || '#007AFF';
@@ -13359,7 +14011,7 @@
         const list = type === 'income' ? bg.categories.income : bg.categories.expense;
         list.push({ id: `bcat_${type}_${uid()}`, name, color });
         nameInp.value = '';
-        saveState(true);
+        saveBudgetState(true);
         renderBudgetCategoriesModal();
         renderBudgetView();
         showToast(`Προστέθηκε η κατηγορία «${name}»`);
@@ -13367,7 +14019,7 @@
 
       // Custom Driver Modal Listeners
       document.getElementById('btnBudgetAddDriver')?.addEventListener('click', () => {
-        if (!canEdit()) return;
+        if (!canEditBudget()) return;
         document.getElementById('newDriverLabel').value = '';
         document.getElementById('newDriverValue').value = '20';
         document.getElementById('newDriverUnit').value = 'μονάδες';
@@ -13381,7 +14033,7 @@
         if (e.target.id === 'budgetDriverModal') e.target.classList.remove('open');
       });
       document.getElementById('btnSaveBudgetDriver')?.addEventListener('click', () => {
-        if (!canEdit()) return;
+        if (!canEditBudget()) return;
         const label = document.getElementById('newDriverLabel').value.trim();
         if (!label) {
           showToast('Γράψτε όνομα παραμέτρου');
@@ -13394,22 +14046,24 @@
         const bg = getBudget();
         bg.drivers.push({ key: 'drv_' + uid(), label, value, unit, step, builtin: false });
         document.getElementById('budgetDriverModal').classList.remove('open');
-        saveState(true);
+        saveBudgetState(true);
         renderBudgetView();
         renderStatus();
         showToast(`Προστέθηκε η παράμετρος «${label}»`);
       });
 
       // Init
-      tasks = loadLocalTasks();
-      taskGroups = loadLocalTaskGroups();
-      externalPartners = loadLocalPartners();
-      setTasksDisplayMode(loadTasksDisplayMode());
       initHourSelects();
       renderPresets();
-      renderAll();
-      setActiveView('tasks');
-      updateTasksBadge();
+      setTasksDisplayMode(loadTasksDisplayMode());
+      if (!isFirebaseConfigured()) {
+        tasks = loadLocalTasks();
+        taskGroups = loadLocalTaskGroups();
+        externalPartners = loadLocalPartners();
+        renderAll();
+        setActiveView('tasks');
+        updateTasksBadge();
+      }
       initFirebaseAndAuth();
     })();
   </script>
