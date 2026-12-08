@@ -1716,7 +1716,7 @@
       color: var(--text-primary);
       flex-shrink: 0;
     }
-    body.venue-is-outdoor:not(.view-tasks):not(.view-tasks-calendar) .outdoor-venue-banner {
+    body.venue-is-outdoor:not(.view-tasks):not(.view-tasks-calendar):not(.view-budget) .outdoor-venue-banner {
       display: flex;
     }
     .timetable-venue-heading {
@@ -2195,11 +2195,13 @@
       display: none;
     }
 
-    .tasks-only {
+    .tasks-only,
+    .budget-only {
       display: none !important;
     }
     body.view-tasks .calendar-only,
-    body.view-tasks-calendar .calendar-only {
+    body.view-tasks-calendar .calendar-only,
+    body.view-budget .calendar-only {
       display: none !important;
     }
     body.view-tasks .tasks-only,
@@ -2210,18 +2212,29 @@
     body.view-tasks-calendar .tasks-only.edit-only {
       display: inline-flex !important;
     }
+    body.view-budget .budget-only {
+      display: inline-flex !important;
+    }
+    body.view-budget .budget-only.edit-only {
+      display: inline-flex !important;
+    }
     body:not(.view-tasks):not(.view-tasks-calendar) .tasks-only {
+      display: none !important;
+    }
+    body:not(.view-budget) .budget-only {
       display: none !important;
     }
     body:not(.role-is-admin) .admin-only {
       display: none !important;
     }
     body.view-tasks.role-is-viewer .edit-only,
-    body.view-tasks-calendar.role-is-viewer .edit-only {
+    body.view-tasks-calendar.role-is-viewer .edit-only,
+    body.view-budget.role-is-viewer .edit-only {
       display: none !important;
     }
     body.view-tasks #calendarWorkspace,
-    body.view-tasks-calendar #calendarWorkspace {
+    body.view-tasks-calendar #calendarWorkspace,
+    body.view-budget #calendarWorkspace {
       display: none !important;
     }
     body.view-tasks #tasksWorkspace {
@@ -2229,6 +2242,9 @@
     }
     body.view-tasks-calendar #tasksCalendarWorkspace {
       display: flex !important;
+    }
+    body.view-budget #budgetWorkspace {
+      display: block !important;
     }
 
     /* =====================================================
@@ -3326,6 +3342,540 @@
       body.view-tasks #btnAddMyTaskQuick {
         display: none !important;
       }
+      body.view-budget .budget-workspace {
+        overflow: visible !important;
+        padding: 0 !important;
+        background: #fff !important;
+      }
+      body.view-budget .budget-toolbar,
+      body.view-budget .budget-driver-actions,
+      body.view-budget .budget-driver-stepper button,
+      body.view-budget .budget-row-actions,
+      body.view-budget .budget-table th:last-child,
+      body.view-budget .budget-section-add {
+        display: none !important;
+      }
+      body.view-budget .budget-card,
+      body.view-budget .budget-kpi-card,
+      body.view-budget .budget-section {
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+    }
+
+    /* =====================================================
+       COMPETITION BUDGET WORKSPACE
+       ===================================================== */
+    .budget-workspace {
+      display: none;
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 22px 36px;
+      background: var(--bg-app);
+    }
+    .budget-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .budget-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 980px) {
+      .budget-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .budget-kpi-grid { grid-template-columns: 1fr; }
+    }
+    .budget-kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      position: relative;
+      overflow: hidden;
+    }
+    .budget-kpi-card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--kpi-accent, var(--accent));
+    }
+    .budget-kpi-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .budget-kpi-value {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+    .budget-kpi-sub {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .budget-kpi-card.is-income { --kpi-accent: #34C759; }
+    .budget-kpi-card.is-income .budget-kpi-value { color: #1b8a3a; }
+    [data-theme="dark"] .budget-kpi-card.is-income .budget-kpi-value { color: #30d158; }
+    .budget-kpi-card.is-expense { --kpi-accent: #FF3B30; }
+    .budget-kpi-card.is-expense .budget-kpi-value { color: #c92a22; }
+    [data-theme="dark"] .budget-kpi-card.is-expense .budget-kpi-value { color: #ff6961; }
+    .budget-kpi-card.is-positive { --kpi-accent: #007AFF; }
+    .budget-kpi-card.is-positive .budget-kpi-value { color: #0066d6; }
+    [data-theme="dark"] .budget-kpi-card.is-positive .budget-kpi-value { color: #409cff; }
+    .budget-kpi-card.is-negative { --kpi-accent: #FF3B30; }
+    .budget-kpi-card.is-negative .budget-kpi-value { color: #c92a22; }
+    [data-theme="dark"] .budget-kpi-card.is-negative .budget-kpi-value { color: #ff6961; }
+    .budget-kpi-card.is-breakeven { --kpi-accent: #AF52DE; }
+
+    /* Global Competition Drivers / What-If Card */
+    .budget-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .budget-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .budget-card-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .budget-card-subtitle {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+    .budget-drivers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 10px;
+    }
+    .budget-driver-tile {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.15s;
+    }
+    .budget-driver-tile:focus-within {
+      border-color: var(--accent);
+    }
+    .budget-driver-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .budget-driver-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .budget-driver-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .budget-driver-del {
+      border: none;
+      background: transparent;
+      color: var(--text-tertiary);
+      cursor: pointer;
+      font-size: 12px;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+    .budget-driver-del:hover {
+      color: #ff3b30;
+      background: rgba(255, 59, 48, 0.1);
+    }
+    .budget-driver-stepper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .budget-driver-stepper button {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .budget-driver-stepper button:hover {
+      background: var(--bg-hover);
+    }
+    .budget-driver-input {
+      width: 100%;
+      min-width: 0;
+      height: 28px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      padding: 0 6px;
+      outline: none;
+    }
+    .budget-driver-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+    .budget-driver-unit {
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    /* Breakdown bars */
+    .budget-breakdown-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 820px) {
+      .budget-breakdown-grid { grid-template-columns: 1fr; }
+    }
+    .budget-stack-bar {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--bg-surface-2);
+      overflow: hidden;
+      display: flex;
+      gap: 2px;
+      margin: 8px 0 10px;
+    }
+    .budget-stack-seg {
+      height: 100%;
+      min-width: 3px;
+      transition: width 0.25s ease;
+    }
+    .budget-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+    .budget-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .budget-legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Toolbar / filters */
+    .budget-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .budget-toolbar-left,
+    .budget-toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Ledger Sections */
+    .budget-section {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .budget-section-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--bg-surface-2);
+    }
+    .budget-section-header.is-income {
+      border-left: 4px solid #34C759;
+    }
+    .budget-section-header.is-expense {
+      border-left: 4px solid #FF3B30;
+    }
+    .budget-section-title {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .budget-section-total {
+      font-size: 15px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .budget-table-wrap {
+      overflow-x: auto;
+    }
+    .budget-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .budget-table th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-surface);
+      white-space: nowrap;
+    }
+    .budget-table th.num,
+    .budget-table td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .budget-table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: middle;
+    }
+    .budget-table tbody tr:hover td {
+      background: var(--bg-hover);
+    }
+    .budget-cat-row td {
+      background: var(--bg-surface-2) !important;
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--text-primary);
+      padding: 7px 12px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .budget-cat-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .budget-item-title {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .budget-item-notes {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+    .budget-formula-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 7px;
+      white-space: nowrap;
+    }
+    .budget-formula-pill.is-linked {
+      border-color: rgba(0, 122, 255, 0.32);
+      background: rgba(0, 122, 255, 0.07);
+      color: var(--accent);
+      font-weight: 500;
+    }
+    .budget-nature-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .budget-nature-pill.fixed {
+      background: rgba(88, 86, 214, 0.13);
+      color: #5856d6;
+    }
+    [data-theme="dark"] .budget-nature-pill.fixed {
+      color: #9e9cff;
+    }
+    .budget-nature-pill.variable {
+      background: rgba(255, 149, 0, 0.15);
+      color: #b86800;
+    }
+    [data-theme="dark"] .budget-nature-pill.variable {
+      color: #ffb340;
+    }
+    .budget-status-btn {
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: filter 0.15s;
+    }
+    .budget-status-btn:hover { filter: brightness(0.95); }
+    .budget-status-btn.planned {
+      background: rgba(142, 142, 147, 0.16);
+      color: var(--text-secondary);
+    }
+    .budget-status-btn.confirmed {
+      background: rgba(0, 122, 255, 0.14);
+      color: #0066d6;
+    }
+    [data-theme="dark"] .budget-status-btn.confirmed { color: #5ac8fa; }
+    .budget-status-btn.paid {
+      background: rgba(52, 199, 89, 0.16);
+      color: #1b8a3a;
+    }
+    [data-theme="dark"] .budget-status-btn.paid { color: #30d158; }
+    .budget-amount-main {
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+    .budget-amount-vat {
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      display: block;
+    }
+    .budget-row-actions {
+      display: inline-flex;
+      gap: 4px;
+      justify-content: flex-end;
+    }
+    .budget-empty-row td {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+    }
+    .budget-live-preview {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .budget-live-formula {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+    .budget-live-total {
+      font-size: 20px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+    }
+    .budget-calc-box {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 560px) {
+      .budget-calc-box { grid-template-columns: 1fr; }
+    }
+    .budget-check-inline {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--text-primary);
+      cursor: pointer;
+      user-select: none;
+    }
+    .budget-check-inline input {
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+    }
+    .budget-btn-income {
+      background: #28a745;
+      color: #fff;
+      border-color: #28a745;
+    }
+    .budget-btn-income:hover {
+      background: #218838;
+      border-color: #218838;
     }
   </style>
 </head>
@@ -3411,6 +3961,7 @@
           </button>
           <button type="button" class="view-switch-btn" id="btnViewTasksCalendar" role="tab" aria-selected="false">🗓️ Ημερολόγιο Εργασιών</button>
           <button type="button" class="view-switch-btn" id="btnViewCalendar" role="tab" aria-selected="false">🏟️ Πρόγραμμα Αγώνα</button>
+          <button type="button" class="view-switch-btn" id="btnViewBudget" role="tab" aria-selected="false">💰 Προϋπολογισμός</button>
         </div>
       </div>
 
@@ -3424,6 +3975,13 @@
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           Νέα Εργασία
         </button>
+
+        <!-- Budget Toolbar Controls -->
+        <button class="btn budget-only edit-only" id="btnBudgetCategories" title="Ρύθμιση Κατηγοριών Εσόδων & Εξόδων">⚙️ Κατηγορίες</button>
+        <button class="btn budget-only" id="btnExportBudgetCsv" title="Εξαγωγή προϋπολογισμού σε Excel (.csv)">📊 Excel</button>
+        <button class="btn budget-only" id="btnPrintBudget" title="Εκτύπωση / PDF Προϋπολογισμού">🖨️ Εκτύπωση</button>
+        <button class="btn budget-btn-income budget-only edit-only" id="btnNewIncome" title="Προσθήκη νέου εσόδου">+ Έσοδο</button>
+        <button class="btn btn-primary budget-only edit-only" id="btnNewExpense" title="Προσθήκη νέου εξόδου">+ Έξοδο</button>
 
         <button class="btn admin-only" id="btnUsersModal" title="Διαχείριση Χρηστών & Δικαιωμάτων">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -3776,6 +4334,119 @@
       </div>
 
       <div class="tcal-unscheduled" id="tcalUnscheduled"></div>
+    </section>
+
+    <!-- Competition Budget Workspace -->
+    <section class="budget-workspace" id="budgetWorkspace" aria-label="Προϋπολογισμός Αγώνα">
+      <div class="budget-container">
+        <!-- Top KPI Summary Cards -->
+        <div class="budget-kpi-grid" id="budgetKpiGrid"></div>
+
+        <!-- Global Competition Parameters / What-If Drivers -->
+        <div class="budget-card">
+          <div class="budget-card-header">
+            <div>
+              <div class="budget-card-title">
+                ⚙️ Παράμετροι Αγώνα (Δυναμικός Υπολογισμός)
+                <span class="budget-card-subtitle">— Αλλάξτε οποιαδήποτε τιμή για άμεσο επανυπολογισμό εσόδων &amp; εξόδων</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button type="button" class="btn edit-only" id="btnBudgetAddDriver">+ Νέα Παράμετρος</button>
+            </div>
+          </div>
+          <div class="budget-drivers-grid" id="budgetDriversGrid"></div>
+        </div>
+
+        <!-- Category Distribution Bars -->
+        <div class="budget-breakdown-grid" id="budgetBreakdownGrid"></div>
+
+        <!-- Filter & Search Bar -->
+        <div class="budget-toolbar">
+          <div class="budget-toolbar-left">
+            <div class="tasks-mode-toggle" role="tablist" aria-label="Φίλτρο Εσόδων / Εξόδων">
+              <button type="button" class="tasks-mode-btn active" id="btnBudgetShowAll">📊 Όλα</button>
+              <button type="button" class="tasks-mode-btn" id="btnBudgetShowIncome">📈 Έσοδα</button>
+              <button type="button" class="tasks-mode-btn" id="btnBudgetShowExpense">📉 Έξοδα</button>
+            </div>
+            <select class="toolbar-select" id="budgetFilterNature" title="Πάγια / Μεταβλητά">
+              <option value="all">Όλοι οι τύποι (Πάγια + Μεταβλητά)</option>
+              <option value="fixed">📌 Μόνο Πάγια / Σταθερά</option>
+              <option value="variable">📐 Μόνο Μεταβλητά</option>
+            </select>
+            <select class="toolbar-select" id="budgetFilterCategory" title="Φίλτρο κατηγορίας">
+              <option value="all">Όλες οι κατηγορίες</option>
+            </select>
+            <select class="toolbar-select" id="budgetFilterStatus" title="Φίλτρο κατάστασης">
+              <option value="all">Όλες οι καταστάσεις</option>
+              <option value="planned">Εκτίμηση</option>
+              <option value="confirmed">Επιβεβαιωμένο / Εγκεκριμένο</option>
+              <option value="paid">Εισπράχθηκε / Πληρώθηκε</option>
+            </select>
+          </div>
+          <div class="budget-toolbar-right">
+            <input type="search" class="form-input" id="budgetSearchInput" placeholder="🔍 Αναζήτηση κονδυλίου..." style="width:210px;height:30px;" />
+          </div>
+        </div>
+
+        <!-- Income Ledger Section -->
+        <div class="budget-section" id="budgetIncomeSection">
+          <div class="budget-section-header is-income">
+            <div class="budget-section-title">
+              📈 Έσοδα Αγώνα
+              <span class="badge-field" id="budgetIncomeCount" style="background:rgba(52,199,89,0.14);color:#1b8a3a;">0</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span class="budget-section-total" id="budgetIncomeTotal" style="color:#1b8a3a;">€0</span>
+              <button type="button" class="btn budget-btn-income budget-section-add edit-only" id="btnAddIncomeInline">+ Έσοδο</button>
+            </div>
+          </div>
+          <div class="budget-table-wrap">
+            <table class="budget-table">
+              <thead>
+                <tr>
+                  <th style="min-width:210px">Κονδύλι / Περιγραφή</th>
+                  <th>Τύπος</th>
+                  <th>Υπολογισμός / Τύπος Ποσού</th>
+                  <th>Κατάσταση</th>
+                  <th class="num">Ποσό (€)</th>
+                  <th style="width:86px;text-align:right">Ενέργειες</th>
+                </tr>
+              </thead>
+              <tbody id="budgetIncomeTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Expense Ledger Section -->
+        <div class="budget-section" id="budgetExpenseSection">
+          <div class="budget-section-header is-expense">
+            <div class="budget-section-title">
+              📉 Έξοδα Αγώνα
+              <span class="badge-field" id="budgetExpenseCount" style="background:rgba(255,59,48,0.14);color:#c92a22;">0</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span class="budget-section-total" id="budgetExpenseTotal" style="color:#c92a22;">€0</span>
+              <button type="button" class="btn btn-primary budget-section-add edit-only" id="btnAddExpenseInline">+ Έξοδο</button>
+            </div>
+          </div>
+          <div class="budget-table-wrap">
+            <table class="budget-table">
+              <thead>
+                <tr>
+                  <th style="min-width:210px">Κονδύλι / Περιγραφή</th>
+                  <th>Τύπος</th>
+                  <th>Υπολογισμός / Τύπος Ποσού</th>
+                  <th>Κατάσταση</th>
+                  <th class="num">Ποσό (€)</th>
+                  <th style="width:86px;text-align:right">Ενέργειες</th>
+                </tr>
+              </thead>
+              <tbody id="budgetExpenseTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- Status Footer -->
@@ -4210,6 +4881,282 @@
     <option value="Διάλειμμα"></option>
   </datalist>
 
+  <!-- Budget Item Add/Edit Modal -->
+  <div class="modal-backdrop" id="budgetItemModal">
+    <div class="modal" style="max-width:600px;">
+      <div class="modal-header">
+        <h2 id="budgetItemModalTitle">Νέο Κονδύλι Προϋπολογισμού</h2>
+        <button class="btn btn-ghost btn-icon" id="btnCloseBudgetItemModal" type="button">✕</button>
+      </div>
+      <div class="modal-body" style="padding:16px 20px;display:flex;flex-direction:column;gap:12px;">
+        <input type="hidden" id="budgetItemId" value="" />
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="form-field">
+            <label for="budgetItemType">Είδος</label>
+            <select class="form-select" id="budgetItemType">
+              <option value="income">📈 Έσοδο</option>
+              <option value="expense">📉 Έξοδο</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="budgetItemCategory">Κατηγορία</label>
+            <select class="form-select" id="budgetItemCategory"></select>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px;">
+          <div class="form-field">
+            <label for="budgetItemName">Περιγραφή / Όνομα Κονδυλίου *</label>
+            <input type="text" class="form-input" id="budgetItemName" placeholder="π.χ. Παράβολα Αθλητών, Αμοιβή Κριτών, Ρεύμα Σταδίου..." />
+          </div>
+          <div class="form-field">
+            <label for="budgetItemNature">Χαρακτήρας</label>
+            <select class="form-select" id="budgetItemNature">
+              <option value="fixed">📌 Πάγιο / Σταθερό</option>
+              <option value="variable">📐 Μεταβλητό</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="budgetItemCalcMode">Τρόπος Υπολογισμού</label>
+          <select class="form-select" id="budgetItemCalcMode">
+            <option value="fixed">💶 Σταθερό ποσό (€)</option>
+            <option value="per_athlete">🏃 Ανά Αθλητή (Αθλητές × Τιμή €)</option>
+            <option value="per_unit">🔢 Πλήθος × Τιμή Μονάδας (π.χ. Κριτές × Αμοιβή × Ημέρες)</option>
+            <option value="per_day">🏟️ Ανά Ημέρα ή Χρήση Σταδίου (π.χ. Ρεύμα / Ενοίκιο)</option>
+            <option value="hourly">⏱️ Ωριαία Αμοιβή (Άτομα × Ώρες × Ωρομίσθιο €)</option>
+            <option value="per_driver">⚙️ Βάσει Παραμέτρου Αγώνα (Παράμετρος × Τιμή €)</option>
+          </select>
+        </div>
+
+        <!-- Dynamic Formula Inputs -->
+        <div class="budget-calc-box" id="budgetCalcInputsBox">
+          <!-- Mode: fixed -->
+          <div class="form-field bmode-field" data-modes="fixed" style="grid-column:1/-1;">
+            <label for="biFixedAmount">Σταθερό Ποσό (€)</label>
+            <input type="number" class="form-input" id="biFixedAmount" min="0" step="any" value="0" />
+          </div>
+
+          <!-- Mode: per_athlete -->
+          <div class="form-field bmode-field" data-modes="per_athlete" style="grid-column:1/-1;">
+            <label class="budget-check-inline">
+              <input type="checkbox" id="biLinkAthletes" checked />
+              <span>Αυτόματη σύνδεση με τον συνολικό αριθμό αθλητών (<strong id="biAthletesHint">0</strong>)</span>
+            </label>
+          </div>
+          <div class="form-field bmode-field" data-modes="per_athlete" id="biCustomAthletesWrap">
+            <label for="biCustomAthletes">Πλήθος Αθλητών (προσαρμοσμένο)</label>
+            <input type="number" class="form-input" id="biCustomAthletes" min="0" step="1" value="100" />
+          </div>
+          <div class="form-field bmode-field" data-modes="per_athlete">
+            <label for="biPerAthletePrice">Τιμή ανά Αθλητή (€)</label>
+            <input type="number" class="form-input" id="biPerAthletePrice" min="0" step="any" value="35" />
+          </div>
+
+          <!-- Mode: per_unit -->
+          <div class="form-field bmode-field" data-modes="per_unit">
+            <label for="biUnitDriver">Πηγή Πλήθους</label>
+            <select class="form-select" id="biUnitDriver"></select>
+          </div>
+          <div class="form-field bmode-field" data-modes="per_unit" id="biUnitQtyWrap">
+            <label for="biUnitQty">Πλήθος (π.χ. άτομα / τεμάχια)</label>
+            <input type="number" class="form-input" id="biUnitQty" min="0" step="any" value="1" />
+          </div>
+          <div class="form-field bmode-field" data-modes="per_unit">
+            <label for="biUnitLabel">Μονάδα (εμφάνιση)</label>
+            <input type="text" class="form-input" id="biUnitLabel" placeholder="π.χ. κριτές, τεμ., σετ" value="μονάδες" />
+          </div>
+          <div class="form-field bmode-field" data-modes="per_unit">
+            <label for="biUnitPrice">Τιμή Μονάδας (€)</label>
+            <input type="number" class="form-input" id="biUnitPrice" min="0" step="any" value="50" />
+          </div>
+          <div class="form-field bmode-field" data-modes="per_unit" style="grid-column:1/-1;">
+            <label class="budget-check-inline">
+              <input type="checkbox" id="biUnitMultiplyDays" />
+              <span>Πολλαπλασιασμός × Ημέρες Αγώνα (<strong id="biUnitDaysHint">2</strong> ημέρες)</span>
+            </label>
+          </div>
+
+          <!-- Mode: per_day -->
+          <div class="form-field bmode-field" data-modes="per_day">
+            <label for="biDaySource">Βάση Υπολογισμού</label>
+            <select class="form-select" id="biDaySource">
+              <option value="days">Ημέρες Σταδίου (Παράμετρος)</option>
+              <option value="stadiumUses">Χρήσεις / Βάρδιες Σταδίου (Παράμετρος)</option>
+              <option value="custom">Προσαρμοσμένος αριθμός ημερών/χρήσεων</option>
+            </select>
+          </div>
+          <div class="form-field bmode-field" data-modes="per_day" id="biCustomDaysWrap">
+            <label for="biCustomDays">Πλήθος Ημερών / Χρήσεων</label>
+            <input type="number" class="form-input" id="biCustomDays" min="0" step="any" value="2" />
+          </div>
+          <div class="form-field bmode-field" data-modes="per_day">
+            <label for="biDayPrice">Κόστος / Έσοδο ανά Ημέρα ή Χρήση (€)</label>
+            <input type="number" class="form-input" id="biDayPrice" min="0" step="any" value="500" />
+          </div>
+
+          <!-- Mode: hourly -->
+          <div class="form-field bmode-field" data-modes="hourly">
+            <label for="biHourlyPeople">Αριθμός Ατόμων</label>
+            <input type="number" class="form-input" id="biHourlyPeople" min="0" step="1" value="1" />
+          </div>
+          <div class="form-field bmode-field" data-modes="hourly">
+            <label for="biHourlyHours">Ώρες Εργασίας (ανά άτομο)</label>
+            <input type="number" class="form-input" id="biHourlyHours" min="0" step="0.5" value="8" />
+          </div>
+          <div class="form-field bmode-field" data-modes="hourly">
+            <label for="biHourlyRate">Ωριαία Αμοιβή (€/ώρα)</label>
+            <input type="number" class="form-input" id="biHourlyRate" min="0" step="any" value="20" />
+          </div>
+          <div class="form-field bmode-field" data-modes="hourly" style="display:flex;align-items:flex-end;padding-bottom:6px;">
+            <label class="budget-check-inline">
+              <input type="checkbox" id="biHourlyMultiplyDays" />
+              <span>× Ημέρες Αγώνα (<strong id="biHourlyDaysHint">2</strong> ημ.)</span>
+            </label>
+          </div>
+
+          <!-- Mode: per_driver -->
+          <div class="form-field bmode-field" data-modes="per_driver">
+            <label for="biDriverKey">Παράμετρος Αγώνα</label>
+            <select class="form-select" id="biDriverKey"></select>
+          </div>
+          <div class="form-field bmode-field" data-modes="per_driver">
+            <label for="biDriverPrice">Τιμή ανά Μονάδα (€)</label>
+            <input type="number" class="form-input" id="biDriverPrice" min="0" step="any" value="10" />
+          </div>
+          <div class="form-field bmode-field" data-modes="per_driver" style="grid-column:1/-1;">
+            <label class="budget-check-inline">
+              <input type="checkbox" id="biDriverMultiplyDays" />
+              <span>Πολλαπλασιασμός × Ημέρες Αγώνα (<strong id="biDriverDaysHint">2</strong> ημέρες)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- VAT & Status -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="form-field">
+            <label for="budgetItemVat">ΦΠΑ (%)</label>
+            <select class="form-select" id="budgetItemVat">
+              <option value="0">0% (Χωρίς ΦΠΑ / Τελική τιμή)</option>
+              <option value="6">6% ΦΠΑ</option>
+              <option value="13">13% ΦΠΑ</option>
+              <option value="24">24% ΦΠΑ</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="budgetItemStatus">Κατάσταση</label>
+            <select class="form-select" id="budgetItemStatus">
+              <option value="planned">Εκτίμηση</option>
+              <option value="confirmed">Επιβεβαιωμένο / Εγκεκριμένο</option>
+              <option value="paid">Εισπράχθηκε / Πληρώθηκε</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="budgetItemNotes">Σημειώσεις / Προμηθευτής / Λεπτομέρειες</label>
+          <textarea class="form-textarea" id="budgetItemNotes" rows="2" placeholder="Προαιρετικές σημειώσεις..."></textarea>
+        </div>
+
+        <!-- Live Calculation Preview -->
+        <div class="budget-live-preview">
+          <div>
+            <div style="font-size:11px;font-weight:600;color:var(--text-secondary);text-transform:uppercase;">Προεπισκόπηση Υπολογισμού</div>
+            <div class="budget-live-formula" id="budgetItemLiveFormula">—</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="budget-live-total" id="budgetItemLiveTotal">€0,00</div>
+            <div style="font-size:11px;color:var(--text-secondary);" id="budgetItemLiveVatNote"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="padding:12px 20px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+        <button class="btn btn-danger" id="btnDeleteBudgetItem" type="button" style="display:none">Διαγραφή</button>
+        <div style="display:flex;gap:8px;margin-left:auto;">
+          <button class="btn" id="btnCancelBudgetItem" type="button">Ακύρωση</button>
+          <button class="btn btn-primary" id="btnSaveBudgetItem" type="button">Αποθήκευση</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Budget Categories Manager Modal -->
+  <div class="modal-backdrop" id="budgetCategoriesModal">
+    <div class="modal" style="max-width:580px;">
+      <div class="modal-header">
+        <h2>⚙️ Κατηγορίες Προϋπολογισμού</h2>
+        <button class="btn btn-ghost btn-icon" id="btnCloseBudgetCatModal" type="button">✕</button>
+      </div>
+      <div class="modal-body" style="padding:16px 20px;display:flex;flex-direction:column;gap:14px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">
+          <div class="form-field" style="width:130px;">
+            <label for="newBudgetCatType">Είδος</label>
+            <select class="form-select" id="newBudgetCatType">
+              <option value="income">📈 Έσοδα</option>
+              <option value="expense">📉 Έξοδα</option>
+            </select>
+          </div>
+          <div class="form-field" style="flex:1;min-width:170px;">
+            <label for="newBudgetCatName">Όνομα Νέας Κατηγορίας</label>
+            <input type="text" class="form-input" id="newBudgetCatName" placeholder="π.χ. Τηλεοπτικά Δικαιώματα, Ξενοδοχεία..." />
+          </div>
+          <div class="form-field" style="width:66px;">
+            <label for="newBudgetCatColor">Χρώμα</label>
+            <input type="color" class="form-input" id="newBudgetCatColor" value="#007AFF" style="padding:2px;height:32px;cursor:pointer;" />
+          </div>
+          <button type="button" class="btn btn-primary" id="btnAddBudgetCategory" style="height:32px;">+ Προσθήκη</button>
+        </div>
+
+        <div>
+          <div style="font-size:12px;font-weight:700;color:#1b8a3a;margin-bottom:6px;">📈 Κατηγορίες Εσόδων</div>
+          <div id="budgetIncomeCatsList" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+        <div>
+          <div style="font-size:12px;font-weight:700;color:#c92a22;margin-bottom:6px;">📉 Κατηγορίες Εξόδων</div>
+          <div id="budgetExpenseCatsList" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+      </div>
+      <div class="modal-footer" style="padding:12px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;">
+        <button class="btn btn-primary" id="btnDoneBudgetCatModal" type="button">Κλείσιμο</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Custom Global Driver Modal -->
+  <div class="modal-backdrop" id="budgetDriverModal">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-header">
+        <h2>⚙️ Νέα Παράμετρος Αγώνα</h2>
+        <button class="btn btn-ghost btn-icon" id="btnCloseBudgetDriverModal" type="button">✕</button>
+      </div>
+      <div class="modal-body" style="padding:16px 20px;display:flex;flex-direction:column;gap:12px;">
+        <div class="form-field">
+          <label for="newDriverLabel">Όνομα Παραμέτρου *</label>
+          <input type="text" class="form-input" id="newDriverLabel" placeholder="π.χ. Εθελοντές, Χώρες, Ξενοδοχεία, Αποστολές..." />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+          <div class="form-field">
+            <label for="newDriverValue">Αρχική Τιμή</label>
+            <input type="number" class="form-input" id="newDriverValue" min="0" step="any" value="20" />
+          </div>
+          <div class="form-field">
+            <label for="newDriverUnit">Μονάδα</label>
+            <input type="text" class="form-input" id="newDriverUnit" placeholder="π.χ. άτομα" value="μονάδες" />
+          </div>
+          <div class="form-field">
+            <label for="newDriverStep">Βήμα +/-</label>
+            <input type="number" class="form-input" id="newDriverStep" min="1" step="any" value="1" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="padding:12px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn" id="btnCancelBudgetDriver" type="button">Ακύρωση</button>
+        <button class="btn btn-primary" id="btnSaveBudgetDriver" type="button">Προσθήκη</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -4426,6 +5373,174 @@
         }
       }
 
+      function createDefaultBudget(daysCount = 2) {
+        const dCount = Math.max(1, Number(daysCount) || 2);
+        return {
+          drivers: [
+            { key: 'athletes', label: 'Αθλητές / Συμμετέχοντες', value: 450, unit: 'αθλητές', step: 10, builtin: true },
+            { key: 'days', label: 'Ημέρες Αγώνα / Σταδίου', value: dCount, unit: 'ημέρες', step: 1, builtin: true },
+            { key: 'stadiumUses', label: 'Χρήσεις / Βάρδιες Σταδίου', value: dCount * 2, unit: 'χρήσεις', step: 1, builtin: true },
+            { key: 'judges', label: 'Αριθμός Κριτών', value: 45, unit: 'κριτές', step: 1, builtin: true },
+          ],
+          categories: {
+            income: [
+              { id: 'bcat_inc_fees', name: 'Παράβολα Συμμετοχής', color: '#007AFF' },
+              { id: 'bcat_inc_sponsors', name: 'Χορηγίες', color: '#34C759' },
+              { id: 'bcat_inc_grants', name: 'Επιχορηγήσεις / Φορείς', color: '#AF52DE' },
+              { id: 'bcat_inc_other', name: 'Εισιτήρια & Άλλα Έσοδα', color: '#30B0C7' },
+            ],
+            expense: [
+              { id: 'bcat_exp_fixed', name: 'Πάγια Έξοδα', color: '#5856D6' },
+              { id: 'bcat_exp_judges', name: 'Κριτές & Αγωνιστικό Προσωπικό', color: '#FF9500' },
+              { id: 'bcat_exp_venue', name: 'Στάδιο, Ρεύμα & Εγκαταστάσεις', color: '#FF3B30' },
+              { id: 'bcat_exp_tech', name: 'Τεχνικό Προσωπικό (Εργάτες / Ηλεκτρ. / Υδραυλ.)', color: '#FF2D55' },
+              { id: 'bcat_exp_athletes', name: 'Αθλητές & Διοργάνωση', color: '#30B0C7' },
+              { id: 'bcat_exp_other', name: 'Άλλα Έξοδα', color: '#8E8E93' },
+            ],
+          },
+          items: [
+            {
+              id: 'bitem_fees', type: 'income', costNature: 'variable', categoryId: 'bcat_inc_fees',
+              name: 'Παράβολα Συμμετοχής Αθλητών', calcMode: 'per_athlete',
+              linkAthletes: true, customQty: 450, unitPrice: 35, vatRate: 0, status: 'planned',
+              notes: 'Αυτόματος υπολογισμός βάσει συνολικού αριθμού αθλητών',
+            },
+            {
+              id: 'bitem_spon_main', type: 'income', costNature: 'fixed', categoryId: 'bcat_inc_sponsors',
+              name: 'Κύριος Χορηγός Αγώνα', calcMode: 'fixed',
+              unitPrice: 15000, vatRate: 0, status: 'planned',
+              notes: 'Συμφωνία κεντρικής χορηγίας',
+            },
+            {
+              id: 'bitem_spon_sub', type: 'income', costNature: 'fixed', categoryId: 'bcat_inc_sponsors',
+              name: 'Υποστηρικτές / Επιμέρους Χορηγίες', calcMode: 'fixed',
+              unitPrice: 5000, vatRate: 0, status: 'planned',
+              notes: '',
+            },
+            {
+              id: 'bitem_grant', type: 'income', costNature: 'fixed', categoryId: 'bcat_inc_grants',
+              name: 'Επιχορήγηση Δήμου / Περιφέρειας', calcMode: 'fixed',
+              unitPrice: 10000, vatRate: 0, status: 'planned',
+              notes: '',
+            },
+            {
+              id: 'bitem_timing', type: 'expense', costNature: 'fixed', categoryId: 'bcat_exp_fixed',
+              name: 'Ηλεκτρονική Χρονομέτρηση & Photo-Finish', calcMode: 'fixed',
+              unitPrice: 4500, vatRate: 24, status: 'planned',
+              notes: 'Πάγια χρέωση πακέτου διοργάνωσης',
+            },
+            {
+              id: 'bitem_judges', type: 'expense', costNature: 'variable', categoryId: 'bcat_exp_judges',
+              name: 'Αμοιβές Κριτών Αγώνα', calcMode: 'per_unit',
+              driverKey: 'judges', customQty: 45, unitLabel: 'κριτές', unitPrice: 60, multiplyDays: true,
+              vatRate: 0, status: 'planned',
+              notes: 'Αριθμός κριτών × ημερήσια αμοιβή × ημέρες αγώνα',
+            },
+            {
+              id: 'bitem_electricity', type: 'expense', costNature: 'variable', categoryId: 'bcat_exp_venue',
+              name: 'Ρεύμα & Φωτισμός / Θέρμανση Σταδίου', calcMode: 'per_day',
+              daySource: 'stadiumUses', customQty: 4, unitPrice: 750,
+              vatRate: 24, status: 'planned',
+              notes: 'Εξαρτάται από τις χρήσεις / βάρδιες του σταδίου',
+            },
+            {
+              id: 'bitem_medical', type: 'expense', costNature: 'variable', categoryId: 'bcat_exp_venue',
+              name: 'Ιατρική Κάλυψη & Ασθενοφόρο', calcMode: 'per_day',
+              daySource: 'days', customQty: 2, unitPrice: 600,
+              vatRate: 0, status: 'planned',
+              notes: 'Ανά ημέρα αγώνων',
+            },
+            {
+              id: 'bitem_bibs', type: 'expense', costNature: 'variable', categoryId: 'bcat_exp_athletes',
+              name: 'Αριθμοί Αγώνα (Bibs), Νερά & Πακέτο Αθλητή', calcMode: 'per_athlete',
+              linkAthletes: true, customQty: 450, unitPrice: 5,
+              vatRate: 24, status: 'planned',
+              notes: 'Εξαρτάται από τον αριθμό συμμετεχόντων',
+            },
+            {
+              id: 'bitem_workers', type: 'expense', costNature: 'variable', categoryId: 'bcat_exp_tech',
+              name: 'Εργάτες Σταδίου (Στήσιμο / Μεταφορές)', calcMode: 'hourly',
+              people: 4, hours: 8, hourlyRate: 15, multiplyDays: true,
+              vatRate: 0, status: 'planned',
+              notes: '4 άτομα × 8 ώρες × €15/ώρα × ημέρες',
+            },
+            {
+              id: 'bitem_electricians', type: 'expense', costNature: 'variable', categoryId: 'bcat_exp_tech',
+              name: 'Ηλεκτρολόγοι Εγκατάστασης', calcMode: 'hourly',
+              people: 2, hours: 8, hourlyRate: 30, multiplyDays: true,
+              vatRate: 24, status: 'planned',
+              notes: 'Τεχνική κάλυψη ρεύματος & ήχου',
+            },
+            {
+              id: 'bitem_plumbers', type: 'expense', costNature: 'variable', categoryId: 'bcat_exp_tech',
+              name: 'Υδραυλικοί Εγκαταστάσεων', calcMode: 'hourly',
+              people: 1, hours: 6, hourlyRate: 30, multiplyDays: false,
+              vatRate: 24, status: 'planned',
+              notes: 'Έλεγχος & υποστήριξη αποδυτηρίων',
+            },
+          ],
+        };
+      }
+
+      function normalizeBudgetData(rawBudget, daysCount = 2) {
+        const def = createDefaultBudget(daysCount);
+        if (!rawBudget || typeof rawBudget !== 'object') return def;
+
+        const rawDrivers = normalizeArray(rawBudget.drivers);
+        const drivers = rawDrivers.length
+          ? rawDrivers.map(d => ({
+              key: String(d.key || uid()),
+              label: String(d.label || 'Παράμετρος'),
+              value: Number.isFinite(Number(d.value)) ? Math.max(0, Number(d.value)) : 0,
+              unit: String(d.unit || ''),
+              step: Number.isFinite(Number(d.step)) && Number(d.step) > 0 ? Number(d.step) : 1,
+              builtin: Boolean(d.builtin),
+            }))
+          : def.drivers;
+        // Ensure core builtin drivers always exist
+        def.drivers.forEach(bd => {
+          if (!drivers.some(d => d.key === bd.key)) {
+            drivers.push({ ...bd });
+          }
+        });
+
+        const rawIncCats = rawBudget.categories ? normalizeArray(rawBudget.categories.income) : [];
+        const rawExpCats = rawBudget.categories ? normalizeArray(rawBudget.categories.expense) : [];
+        const incomeCats = rawIncCats.length ? rawIncCats : def.categories.income;
+        const expenseCats = rawExpCats.length ? rawExpCats : def.categories.expense;
+
+        const hasItemsProp = Object.prototype.hasOwnProperty.call(rawBudget, 'items');
+        const items = hasItemsProp
+          ? normalizeArray(rawBudget.items).map(it => ({
+              id: String(it.id || ('bitem_' + uid())),
+              type: it.type === 'income' ? 'income' : 'expense',
+              costNature: it.costNature === 'variable' ? 'variable' : 'fixed',
+              categoryId: String(it.categoryId || (it.type === 'income' ? incomeCats[0].id : expenseCats[0].id)),
+              name: String(it.name || ''),
+              calcMode: ['fixed', 'per_athlete', 'per_unit', 'per_day', 'hourly', 'per_driver'].includes(it.calcMode) ? it.calcMode : 'fixed',
+              linkAthletes: it.linkAthletes !== false,
+              driverKey: String(it.driverKey || ''),
+              daySource: ['days', 'stadiumUses', 'custom'].includes(it.daySource) ? it.daySource : 'days',
+              customQty: Number.isFinite(Number(it.customQty)) ? Number(it.customQty) : 1,
+              unitLabel: String(it.unitLabel || 'μονάδες'),
+              unitPrice: Number.isFinite(Number(it.unitPrice)) ? Number(it.unitPrice) : 0,
+              people: Number.isFinite(Number(it.people)) ? Number(it.people) : 1,
+              hours: Number.isFinite(Number(it.hours)) ? Number(it.hours) : 1,
+              hourlyRate: Number.isFinite(Number(it.hourlyRate)) ? Number(it.hourlyRate) : 0,
+              multiplyDays: Boolean(it.multiplyDays),
+              vatRate: Number.isFinite(Number(it.vatRate)) ? Math.max(0, Number(it.vatRate)) : 0,
+              status: ['planned', 'confirmed', 'paid'].includes(it.status) ? it.status : 'planned',
+              notes: String(it.notes || ''),
+            }))
+          : def.items;
+
+        return {
+          drivers,
+          categories: { income: incomeCats, expense: expenseCats },
+          items,
+        };
+      }
+
       function normalizeArray(val) {
         if (!val) return [];
         if (Array.isArray(val)) return val.filter(Boolean);
@@ -4480,11 +5595,13 @@
             fields: outFields,
             events: outEvents,
           },
+          budget: normalizeBudgetData(raw.budget, safeDays.length),
         };
       }
 
       function buildCloudPayload() {
         const ot = state.outdoorThrows || createDefaultOutdoorThrows(state.days);
+        const bg = state.budget || createDefaultBudget(state.days.length);
         return {
           meetTitle: state.meetTitle,
           startHour: state.startHour,
@@ -4500,6 +5617,7 @@
             fields: ot.fields.map(f => ({ id: f.id, name: f.name, color: f.color, visible: true })),
             events: ot.events || [],
           },
+          budget: bg,
           updatedAt: Date.now(),
           updatedBy: currentUser ? currentUser.email : 'local',
           _sessionId: CLIENT_SESSION_ID,
@@ -4659,6 +5777,7 @@
               { id: uid(), dayId: d1, fieldId: 'out_field_1', title: 'Βαρύ Όργανο', category: 'Άνδρες / Γυναίκες', round: 'Τελικός', startMin: 12 * 60 + 45, durationMin: 60, color: '#FF3B30', notes: '' },
             ],
           },
+          budget: createDefaultBudget(2),
         };
       }
 
@@ -5150,6 +6269,9 @@
         renderSidebarFields();
         renderSidebarDays();
         renderCalendarGrid();
+        if (typeof renderBudgetView === 'function' && activeView === 'budget') {
+          renderBudgetView();
+        }
         renderStatus();
         updateUndoButtons();
       }
@@ -7249,6 +8371,11 @@
           const inMonth = tasks.filter(t => String(t.dueDate || '').startsWith(prefix));
           const doneInMonth = inMonth.filter(t => (Number(t.progress) || 0) >= 100).length;
           els.statusLeft.textContent = `Ημερολόγιο Εργασιών • ${monthNames[tcalMonth]} ${tcalYear} • ${inMonth.length} εργασίες αυτόν τον μήνα (${doneInMonth} ολοκληρωμένες)`;
+        } else if (activeView === 'budget') {
+          const totals = typeof computeBudgetSummary === 'function' ? computeBudgetSummary() : { totalIncome: 0, totalExpense: 0, net: 0, itemCount: 0 };
+          const fmt = typeof formatEuro === 'function' ? formatEuro : (v => `€${v}`);
+          const sign = totals.net >= 0 ? '+' : '';
+          els.statusLeft.textContent = `Προϋπολογισμός Αγώνα • Έσοδα: ${fmt(totals.totalIncome)} • Έξοδα: ${fmt(totals.totalExpense)} • Ισοζύγιο: ${sign}${fmt(totals.net)} • ${totals.itemCount} κονδύλια`;
         } else {
           const venueLabel = activeVenue === 'outdoor'
             ? `🥏 ${state.outdoorThrows?.venueName || 'Ρίψεις (Ανοικτός)'}`
@@ -7606,6 +8733,18 @@
             document.getElementById('taskGroupsModal').classList.remove('open');
             return;
           }
+          if (document.getElementById('budgetDriverModal')?.classList.contains('open')) {
+            document.getElementById('budgetDriverModal').classList.remove('open');
+            return;
+          }
+          if (document.getElementById('budgetCategoriesModal')?.classList.contains('open')) {
+            document.getElementById('budgetCategoriesModal').classList.remove('open');
+            return;
+          }
+          if (document.getElementById('budgetItemModal')?.classList.contains('open')) {
+            document.getElementById('budgetItemModal').classList.remove('open');
+            return;
+          }
           document.getElementById('timetableModal').classList.remove('open');
           document.getElementById('storageModal').classList.remove('open');
           document.getElementById('usersModal').classList.remove('open');
@@ -7616,7 +8755,7 @@
           return;
         }
 
-        if (activeView === 'tasks' || activeView === 'tasks_calendar') return;
+        if (activeView === 'tasks' || activeView === 'tasks_calendar' || activeView === 'budget') return;
 
         if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
           e.preventDefault();
@@ -9356,17 +10495,20 @@
       }
 
       function setActiveView(view) {
-        activeView = (view === 'tasks' || view === 'tasks_calendar') ? view : 'calendar';
+        activeView = (view === 'tasks' || view === 'tasks_calendar' || view === 'budget') ? view : 'calendar';
         const isTasks = activeView === 'tasks';
         const isTcal = activeView === 'tasks_calendar';
+        const isBudget = activeView === 'budget';
         const isCal = activeView === 'calendar';
 
         document.body.classList.toggle('view-tasks', isTasks);
         document.body.classList.toggle('view-tasks-calendar', isTcal);
+        document.body.classList.toggle('view-budget', isBudget);
 
         const btnCal = document.getElementById('btnViewCalendar');
         const btnTasks = document.getElementById('btnViewTasks');
         const btnTcal = document.getElementById('btnViewTasksCalendar');
+        const btnBudget = document.getElementById('btnViewBudget');
         if (btnCal) {
           btnCal.classList.toggle('active', isCal);
           btnCal.setAttribute('aria-selected', String(isCal));
@@ -9379,15 +10521,26 @@
           btnTcal.classList.toggle('active', isTcal);
           btnTcal.setAttribute('aria-selected', String(isTcal));
         }
+        if (btnBudget) {
+          btnBudget.classList.toggle('active', isBudget);
+          btnBudget.setAttribute('aria-selected', String(isBudget));
+        }
 
         if (isTasks) {
           closePopover();
           document.getElementById('moreMenu')?.classList.remove('open');
+          document.getElementById('outdoorDaysMenu')?.classList.remove('open');
           renderTasksView();
         } else if (isTcal) {
           closePopover();
           document.getElementById('moreMenu')?.classList.remove('open');
+          document.getElementById('outdoorDaysMenu')?.classList.remove('open');
           renderTasksCalendarView();
+        } else if (isBudget) {
+          closePopover();
+          document.getElementById('moreMenu')?.classList.remove('open');
+          document.getElementById('outdoorDaysMenu')?.classList.remove('open');
+          renderBudgetView();
         } else {
           renderAll();
         }
@@ -10900,10 +12053,11 @@
         showToast('Εξήχθη η λίστα εργασιών σε CSV για Excel');
       }
 
-      // Tasklist Event Listeners
+      // Tasklist & Top View Event Listeners
       document.getElementById('btnViewCalendar').addEventListener('click', () => setActiveView('calendar'));
       document.getElementById('btnViewTasks').addEventListener('click', () => setActiveView('tasks'));
       document.getElementById('btnViewTasksCalendar').addEventListener('click', () => setActiveView('tasks_calendar'));
+      document.getElementById('btnViewBudget')?.addEventListener('click', () => setActiveView('budget'));
 
       // Task Calendar Navigation & Filters
       document.getElementById('btnTcalPrev').addEventListener('click', () => {
@@ -11243,6 +12397,1007 @@
         persistTaskToCloudOrLocal(taskObj)
           .then(() => showToast(existing ? 'Η εργασία ενημερώθηκε' : 'Προστέθηκε νέα εργασία'))
           .catch(() => {});
+      });
+
+      // =====================================================
+      // COMPETITION BUDGET MODULE
+      // =====================================================
+
+      let budgetTypeFilter = 'all'; // 'all' | 'income' | 'expense'
+      let budgetNatureFilter = 'all'; // 'all' | 'fixed' | 'variable'
+      let budgetCategoryFilter = 'all';
+      let budgetStatusFilter = 'all';
+      let budgetSearchQuery = '';
+
+      function getBudget() {
+        if (!state.budget) state.budget = createDefaultBudget(state.days ? state.days.length : 2);
+        return state.budget;
+      }
+
+      function getBudgetDriver(key) {
+        const bg = getBudget();
+        return (bg.drivers || []).find(d => d.key === key) || null;
+      }
+
+      function getBudgetDriverValue(key) {
+        const d = getBudgetDriver(key);
+        return d ? (Number(d.value) || 0) : 0;
+      }
+
+      function formatEuro(amount) {
+        const val = Number(amount) || 0;
+        const hasCents = Math.abs(val - Math.round(val)) > 0.004;
+        return new Intl.NumberFormat('el-GR', {
+          style: 'currency',
+          currency: 'EUR',
+          minimumFractionDigits: hasCents ? 2 : 0,
+          maximumFractionDigits: hasCents ? 2 : 0,
+        }).format(val);
+      }
+
+      function formatNumGr(num) {
+        const val = Number(num) || 0;
+        const hasDec = Math.abs(val - Math.round(val)) > 0.004;
+        return new Intl.NumberFormat('el-GR', {
+          minimumFractionDigits: 0,
+          maximumFractionDigits: hasDec ? 2 : 0,
+        }).format(val);
+      }
+
+      function getBudgetStatusLabel(type, status) {
+        if (type === 'income') {
+          if (status === 'paid') return 'Εισπράχθηκε';
+          if (status === 'confirmed') return 'Επιβεβαιωμένο';
+          return 'Εκτίμηση';
+        }
+        if (status === 'paid') return 'Πληρώθηκε';
+        if (status === 'confirmed') return 'Εγκεκριμένο';
+        return 'Εκτίμηση';
+      }
+
+      function calcBudgetItem(item) {
+        const vatRate = Math.max(0, Number(item.vatRate) || 0);
+        const vatMul = 1 + vatRate / 100;
+        const daysVal = getBudgetDriverValue('days');
+        let net = 0;
+        let formulaText = '';
+        let isLinked = false;
+        let athleteUnitGross = 0;
+
+        if (item.calcMode === 'fixed') {
+          net = Math.max(0, Number(item.unitPrice) || 0);
+          formulaText = 'Σταθερό ποσό';
+        } else if (item.calcMode === 'per_athlete') {
+          const linked = item.linkAthletes !== false;
+          const qty = linked ? getBudgetDriverValue('athletes') : Math.max(0, Number(item.customQty) || 0);
+          const price = Math.max(0, Number(item.unitPrice) || 0);
+          net = qty * price;
+          isLinked = linked;
+          formulaText = `${formatNumGr(qty)} αθλ. × ${formatEuro(price)}`;
+          if (linked) athleteUnitGross = price * vatMul;
+        } else if (item.calcMode === 'per_unit') {
+          const drv = item.driverKey && item.driverKey !== 'custom' ? getBudgetDriver(item.driverKey) : null;
+          const qty = drv ? (Number(drv.value) || 0) : Math.max(0, Number(item.customQty) || 0);
+          const label = drv ? (drv.unit || drv.label) : (item.unitLabel || 'μον.');
+          const price = Math.max(0, Number(item.unitPrice) || 0);
+          const dMul = item.multiplyDays ? daysVal : 1;
+          net = qty * price * dMul;
+          isLinked = Boolean(drv) || Boolean(item.multiplyDays);
+          formulaText = `${formatNumGr(qty)} ${label} × ${formatEuro(price)}` + (item.multiplyDays ? ` × ${formatNumGr(daysVal)} ημ.` : '');
+          if (drv && drv.key === 'athletes') athleteUnitGross = price * dMul * vatMul;
+        } else if (item.calcMode === 'per_day') {
+          const src = item.daySource || 'days';
+          let qty = 0;
+          let label = 'ημ.';
+          if (src === 'days') {
+            qty = daysVal;
+            label = 'ημ.';
+            isLinked = true;
+          } else if (src === 'stadiumUses') {
+            qty = getBudgetDriverValue('stadiumUses');
+            label = 'χρήσ.';
+            isLinked = true;
+          } else {
+            qty = Math.max(0, Number(item.customQty) || 0);
+            label = 'ημ./χρήσ.';
+          }
+          const price = Math.max(0, Number(item.unitPrice) || 0);
+          net = qty * price;
+          formulaText = `${formatNumGr(qty)} ${label} × ${formatEuro(price)}`;
+        } else if (item.calcMode === 'hourly') {
+          const people = Math.max(0, Number(item.people) || 0);
+          const hours = Math.max(0, Number(item.hours) || 0);
+          const rate = Math.max(0, Number(item.hourlyRate) || 0);
+          const dMul = item.multiplyDays ? daysVal : 1;
+          net = people * hours * rate * dMul;
+          isLinked = Boolean(item.multiplyDays);
+          formulaText = `${formatNumGr(people)} άτ. × ${formatNumGr(hours)} ώρ. × ${formatEuro(rate)}/ώρ.` + (item.multiplyDays ? ` × ${formatNumGr(daysVal)} ημ.` : '');
+        } else if (item.calcMode === 'per_driver') {
+          const drv = getBudgetDriver(item.driverKey);
+          const qty = drv ? (Number(drv.value) || 0) : 0;
+          const label = drv ? (drv.unit || drv.label) : 'παράμ.';
+          const price = Math.max(0, Number(item.unitPrice) || 0);
+          const dMul = item.multiplyDays ? daysVal : 1;
+          net = qty * price * dMul;
+          isLinked = Boolean(drv);
+          formulaText = `${formatNumGr(qty)} ${label} × ${formatEuro(price)}` + (item.multiplyDays ? ` × ${formatNumGr(daysVal)} ημ.` : '');
+          if (drv && drv.key === 'athletes') athleteUnitGross = price * dMul * vatMul;
+        }
+
+        const vat = net * (vatRate / 100);
+        const total = net + vat;
+        return { net, vat, total, vatRate, formulaText, isLinked, athleteUnitGross };
+      }
+
+      function computeBudgetSummary() {
+        const bg = getBudget();
+        let totalIncome = 0, confirmedIncome = 0, paidIncome = 0;
+        let totalExpense = 0, fixedExpense = 0, variableExpense = 0, confirmedExpense = 0, paidExpense = 0;
+        let revPerAthleteLinked = 0, expPerAthleteLinked = 0;
+        let nonAthleteIncome = 0, nonAthleteExpense = 0;
+
+        const incomeByCat = new Map();
+        const expenseByCat = new Map();
+
+        (bg.items || []).forEach(item => {
+          const c = calcBudgetItem(item);
+          if (item.type === 'income') {
+            totalIncome += c.total;
+            if (item.status === 'confirmed' || item.status === 'paid') confirmedIncome += c.total;
+            if (item.status === 'paid') paidIncome += c.total;
+            incomeByCat.set(item.categoryId, (incomeByCat.get(item.categoryId) || 0) + c.total);
+            if (c.athleteUnitGross > 0) {
+              revPerAthleteLinked += c.athleteUnitGross;
+            } else {
+              nonAthleteIncome += c.total;
+            }
+          } else {
+            totalExpense += c.total;
+            if (item.costNature === 'fixed') fixedExpense += c.total;
+            else variableExpense += c.total;
+            if (item.status === 'confirmed' || item.status === 'paid') confirmedExpense += c.total;
+            if (item.status === 'paid') paidExpense += c.total;
+            expenseByCat.set(item.categoryId, (expenseByCat.get(item.categoryId) || 0) + c.total);
+            if (c.athleteUnitGross > 0) {
+              expPerAthleteLinked += c.athleteUnitGross;
+            } else {
+              nonAthleteExpense += c.total;
+            }
+          }
+        });
+
+        const net = totalIncome - totalExpense;
+        const marginPct = totalIncome > 0 ? (net / totalIncome) * 100 : 0;
+        const athletes = getBudgetDriverValue('athletes');
+        const costPerAthlete = athletes > 0 ? totalExpense / athletes : 0;
+        const revPerAthlete = athletes > 0 ? totalIncome / athletes : 0;
+
+        // Break-even athletes calculation
+        const cmPerAthlete = revPerAthleteLinked - expPerAthleteLinked;
+        const baseToCover = nonAthleteExpense - nonAthleteIncome;
+        let breakEvenAthletes = null;
+        let breakEvenCovered = false;
+        if (baseToCover <= 0) {
+          breakEvenCovered = true;
+          breakEvenAthletes = 0;
+        } else if (cmPerAthlete > 0) {
+          breakEvenAthletes = Math.ceil(baseToCover / cmPerAthlete);
+        }
+
+        return {
+          totalIncome, confirmedIncome, paidIncome,
+          totalExpense, fixedExpense, variableExpense, confirmedExpense, paidExpense,
+          net, marginPct, athletes, costPerAthlete, revPerAthlete,
+          breakEvenAthletes, breakEvenCovered, cmPerAthlete,
+          incomeByCat, expenseByCat,
+          itemCount: (bg.items || []).length,
+        };
+      }
+
+      function renderBudgetView() {
+        const bg = getBudget();
+        const summary = computeBudgetSummary();
+        const editable = canEdit();
+
+        // 1. KPI Summary Cards
+        const kpiGrid = document.getElementById('budgetKpiGrid');
+        if (kpiGrid) {
+          const netSign = summary.net > 0 ? '+' : '';
+          const netCls = summary.net >= 0 ? 'is-positive' : 'is-negative';
+          const fixedPct = summary.totalExpense > 0 ? Math.round((summary.fixedExpense / summary.totalExpense) * 100) : 0;
+          const varPct = summary.totalExpense > 0 ? 100 - fixedPct : 0;
+
+          let beMain = '—';
+          let beSub = `Κόστος/αθλητή: <strong>${formatEuro(summary.costPerAthlete)}</strong>`;
+          if (summary.breakEvenCovered) {
+            beMain = 'Καλύπτεται';
+            beSub = `Πάγια έσοδα καλύπτουν τα έξοδα · Κόστος/αθλ.: <strong>${formatEuro(summary.costPerAthlete)}</strong>`;
+          } else if (summary.breakEvenAthletes !== null) {
+            const diff = summary.athletes - summary.breakEvenAthletes;
+            const diffStr = diff >= 0
+              ? `<span style="color:#1b8a3a;font-weight:600">+${formatNumGr(diff)} περιθώριο</span>`
+              : `<span style="color:#c92a22;font-weight:600">${formatNumGr(diff)} αθλ.</span>`;
+            beMain = `${formatNumGr(summary.breakEvenAthletes)} αθλ.`;
+            beSub = `${diffStr} · Κόστος/αθλ.: <strong>${formatEuro(summary.costPerAthlete)}</strong>`;
+          } else {
+            beMain = formatEuro(summary.costPerAthlete) + '/αθλ.';
+            beSub = `Έσοδο/αθλητή: <strong>${formatEuro(summary.revPerAthlete)}</strong>`;
+          }
+
+          kpiGrid.innerHTML = `
+            <div class="budget-kpi-card is-income">
+              <div class="budget-kpi-label"><span>Σύνολο Εσόδων</span><span>📈</span></div>
+              <div class="budget-kpi-value">${formatEuro(summary.totalIncome)}</div>
+              <div class="budget-kpi-sub">
+                <span>Επιβεβαιωμένα: <strong>${formatEuro(summary.confirmedIncome)}</strong></span>
+                <span>Εισπραγμένα: <strong>${formatEuro(summary.paidIncome)}</strong></span>
+              </div>
+            </div>
+            <div class="budget-kpi-card is-expense">
+              <div class="budget-kpi-label"><span>Σύνολο Εξόδων</span><span>📉</span></div>
+              <div class="budget-kpi-value">${formatEuro(summary.totalExpense)}</div>
+              <div class="budget-kpi-sub">
+                <span>Πάγια: <strong>${formatEuro(summary.fixedExpense)}</strong> (${fixedPct}%)</span>
+                <span>Μεταβλητά: <strong>${formatEuro(summary.variableExpense)}</strong> (${varPct}%)</span>
+              </div>
+            </div>
+            <div class="budget-kpi-card ${netCls}">
+              <div class="budget-kpi-label"><span>Καθαρό Αποτέλεσμα</span><span>${summary.net >= 0 ? '✅' : '⚠️'}</span></div>
+              <div class="budget-kpi-value">${netSign}${formatEuro(summary.net)}</div>
+              <div class="budget-kpi-sub">
+                <span>Περιθώριο: <strong>${summary.marginPct >= 0 ? '+' : ''}${summary.marginPct.toFixed(1)}%</strong></span>
+                <span>Πληρωμένα έξοδα: <strong>${formatEuro(summary.paidExpense)}</strong></span>
+              </div>
+            </div>
+            <div class="budget-kpi-card is-breakeven">
+              <div class="budget-kpi-label"><span>Νεκρό Σημείο (Break-Even)</span><span>⚖️</span></div>
+              <div class="budget-kpi-value">${beMain}</div>
+              <div class="budget-kpi-sub">${beSub}</div>
+            </div>
+          `;
+        }
+
+        // 2. Global Drivers / What-If Parameters
+        const driversGrid = document.getElementById('budgetDriversGrid');
+        if (driversGrid) {
+          driversGrid.innerHTML = '';
+          (bg.drivers || []).forEach(drv => {
+            const tile = document.createElement('div');
+            tile.className = 'budget-driver-tile';
+
+            const top = document.createElement('div');
+            top.className = 'budget-driver-top';
+            const nameEl = document.createElement('div');
+            nameEl.className = 'budget-driver-name';
+            nameEl.title = drv.label;
+            nameEl.textContent = drv.label;
+            top.appendChild(nameEl);
+
+            if (!drv.builtin && editable) {
+              const delBtn = document.createElement('button');
+              delBtn.type = 'button';
+              delBtn.className = 'budget-driver-del';
+              delBtn.title = 'Διαγραφή παραμέτρου';
+              delBtn.textContent = '✕';
+              delBtn.addEventListener('click', () => {
+                if (!confirm(`Να διαγραφεί η παράμετρος «${drv.label}»;`)) return;
+                bg.drivers = bg.drivers.filter(x => x.key !== drv.key);
+                saveState(true);
+                renderBudgetView();
+                renderStatus();
+              });
+              top.appendChild(delBtn);
+            }
+
+            const stepper = document.createElement('div');
+            stepper.className = 'budget-driver-stepper';
+
+            const btnMinus = document.createElement('button');
+            btnMinus.type = 'button';
+            btnMinus.textContent = '−';
+            btnMinus.disabled = !editable;
+            btnMinus.addEventListener('click', () => {
+              if (!editable) return;
+              drv.value = Math.max(0, (Number(drv.value) || 0) - (Number(drv.step) || 1));
+              saveState(true);
+              renderBudgetView();
+              renderStatus();
+            });
+
+            const inp = document.createElement('input');
+            inp.type = 'number';
+            inp.className = 'budget-driver-input';
+            inp.min = '0';
+            inp.step = 'any';
+            inp.value = drv.value;
+            inp.readOnly = !editable;
+            inp.addEventListener('change', () => {
+              if (!editable) return;
+              drv.value = Math.max(0, Number(inp.value) || 0);
+              saveState(true);
+              renderBudgetView();
+              renderStatus();
+            });
+
+            const btnPlus = document.createElement('button');
+            btnPlus.type = 'button';
+            btnPlus.textContent = '+';
+            btnPlus.disabled = !editable;
+            btnPlus.addEventListener('click', () => {
+              if (!editable) return;
+              drv.value = (Number(drv.value) || 0) + (Number(drv.step) || 1);
+              saveState(true);
+              renderBudgetView();
+              renderStatus();
+            });
+
+            const unitEl = document.createElement('span');
+            unitEl.className = 'budget-driver-unit';
+            unitEl.textContent = drv.unit || '';
+
+            stepper.append(btnMinus, inp, btnPlus, unitEl);
+            tile.append(top, stepper);
+            driversGrid.appendChild(tile);
+          });
+        }
+
+        // 3. Category Distribution Bars
+        const breakdownGrid = document.getElementById('budgetBreakdownGrid');
+        if (breakdownGrid) {
+          function buildDistCard(title, cats, map, total) {
+            const entries = cats
+              .map(c => ({ ...c, amt: map.get(c.id) || 0 }))
+              .filter(e => e.amt > 0)
+              .sort((a, b) => b.amt - a.amt);
+            const segs = total > 0
+              ? entries.map(e => `<div class="budget-stack-seg" style="width:${((e.amt / total) * 100).toFixed(2)}%;background:${e.color}" title="${escapeHtml(e.name)}: ${formatEuro(e.amt)} (${((e.amt / total) * 100).toFixed(1)}%)"></div>`).join('')
+              : '';
+            const legend = entries.length
+              ? entries.map(e => `<span class="budget-legend-item"><span class="budget-legend-dot" style="background:${e.color}"></span><span>${escapeHtml(e.name)}: <strong>${formatEuro(e.amt)}</strong> (${total > 0 ? ((e.amt / total) * 100).toFixed(0) : 0}%)</span></span>`).join('')
+              : `<span style="color:var(--text-tertiary)">Δεν υπάρχουν ποσά ακόμη</span>`;
+            return `
+              <div class="budget-card">
+                <div class="budget-card-title" style="justify-content:space-between;">
+                  <span>${title}</span>
+                  <span style="font-variant-numeric:tabular-nums">${formatEuro(total)}</span>
+                </div>
+                <div class="budget-stack-bar">${segs}</div>
+                <div class="budget-legend">${legend}</div>
+              </div>
+            `;
+          }
+          breakdownGrid.innerHTML =
+            buildDistCard('📈 Κατανομή Εσόδων ανά Κατηγορία', bg.categories.income, summary.incomeByCat, summary.totalIncome) +
+            buildDistCard('📉 Κατανομή Εξόδων ανά Κατηγορία', bg.categories.expense, summary.expenseByCat, summary.totalExpense);
+        }
+
+        // 4. Refresh category filter dropdown
+        const catFilterEl = document.getElementById('budgetFilterCategory');
+        if (catFilterEl) {
+          const prev = budgetCategoryFilter;
+          let opts = `<option value="all">Όλες οι κατηγορίες</option>`;
+          if (budgetTypeFilter !== 'expense') {
+            opts += `<optgroup label="📈 Έσοδα">` +
+              bg.categories.income.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('') +
+              `</optgroup>`;
+          }
+          if (budgetTypeFilter !== 'income') {
+            opts += `<optgroup label="📉 Έξοδα">` +
+              bg.categories.expense.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('') +
+              `</optgroup>`;
+          }
+          catFilterEl.innerHTML = opts;
+          const valid = Array.from(catFilterEl.options).some(o => o.value === prev);
+          catFilterEl.value = valid ? prev : 'all';
+          budgetCategoryFilter = catFilterEl.value;
+        }
+
+        // 5. Render Income & Expense Sections
+        const incSection = document.getElementById('budgetIncomeSection');
+        const expSection = document.getElementById('budgetExpenseSection');
+        if (incSection) incSection.style.display = budgetTypeFilter === 'expense' ? 'none' : '';
+        if (expSection) expSection.style.display = budgetTypeFilter === 'income' ? 'none' : '';
+
+        renderBudgetLedger('income', document.getElementById('budgetIncomeTbody'), document.getElementById('budgetIncomeCount'), document.getElementById('budgetIncomeTotal'));
+        renderBudgetLedger('expense', document.getElementById('budgetExpenseTbody'), document.getElementById('budgetExpenseCount'), document.getElementById('budgetExpenseTotal'));
+      }
+
+      function renderBudgetLedger(type, tbody, countEl, totalEl) {
+        if (!tbody) return;
+        const bg = getBudget();
+        const cats = type === 'income' ? bg.categories.income : bg.categories.expense;
+        const editable = canEdit();
+        const q = (budgetSearchQuery || '').trim().toLowerCase();
+
+        const filtered = (bg.items || []).filter(item => {
+          if (item.type !== type) return false;
+          if (budgetNatureFilter !== 'all' && item.costNature !== budgetNatureFilter) return false;
+          if (budgetCategoryFilter !== 'all' && item.categoryId !== budgetCategoryFilter) return false;
+          if (budgetStatusFilter !== 'all' && item.status !== budgetStatusFilter) return false;
+          if (q) {
+            const cat = cats.find(c => c.id === item.categoryId);
+            const hay = `${item.name} ${item.notes || ''} ${cat ? cat.name : ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        let sectionTotal = 0;
+        filtered.forEach(it => { sectionTotal += calcBudgetItem(it).total; });
+
+        if (countEl) countEl.textContent = String(filtered.length);
+        if (totalEl) totalEl.textContent = formatEuro(sectionTotal);
+
+        tbody.innerHTML = '';
+        if (!filtered.length) {
+          tbody.innerHTML = `<tr class="budget-empty-row"><td colspan="6">Δεν βρέθηκαν κονδύλια ${type === 'income' ? 'εσόδων' : 'εξόδων'} με τα τρέχοντα φίλτρα.</td></tr>`;
+          return;
+        }
+
+        // Group items by category in configured category order
+        const grouped = [];
+        const catIdsUsed = new Set();
+        cats.forEach(cat => {
+          const catItems = filtered.filter(i => i.categoryId === cat.id);
+          if (catItems.length) {
+            grouped.push({ cat, items: catItems });
+            catIdsUsed.add(cat.id);
+          }
+        });
+        const uncategorized = filtered.filter(i => !catIdsUsed.has(i.categoryId));
+        if (uncategorized.length) {
+          grouped.push({ cat: { id: '_other', name: 'Λοιπά', color: '#8E8E93' }, items: uncategorized });
+        }
+
+        grouped.forEach(({ cat, items }) => {
+          const catTotal = items.reduce((sum, it) => sum + calcBudgetItem(it).total, 0);
+          const catTr = document.createElement('tr');
+          catTr.className = 'budget-cat-row';
+          catTr.innerHTML = `
+            <td colspan="4">
+              <span class="budget-cat-dot" style="background:${cat.color || '#8E8E93'}"></span>
+              ${escapeHtml(cat.name)}
+              <span style="font-weight:500;color:var(--text-secondary);margin-left:6px">(${items.length})</span>
+            </td>
+            <td class="num">${formatEuro(catTotal)}</td>
+            <td></td>
+          `;
+          tbody.appendChild(catTr);
+
+          items.forEach(item => {
+            const c = calcBudgetItem(item);
+            const tr = document.createElement('tr');
+
+            const natureLabel = item.costNature === 'variable' ? 'Μεταβλητό' : 'Πάγιο';
+            const statusLabel = getBudgetStatusLabel(type, item.status);
+            const vatSub = c.vatRate > 0 ? `<span class="budget-amount-vat">Καθ. ${formatEuro(c.net)} + ${c.vatRate}% ΦΠΑ</span>` : '';
+
+            tr.innerHTML = `
+              <td>
+                <div class="budget-item-title">${escapeHtml(item.name || '(Χωρίς περιγραφή)')}</div>
+                ${item.notes ? `<div class="budget-item-notes">${escapeHtml(item.notes)}</div>` : ''}
+              </td>
+              <td><span class="budget-nature-pill ${item.costNature}">${natureLabel}</span></td>
+              <td><span class="budget-formula-pill ${c.isLinked ? 'is-linked' : ''}" title="${c.isLinked ? 'Συνδεδεμένο με Παράμετρο Αγώνα' : 'Ανεξάρτητος υπολογισμός'}">${c.isLinked ? '⚡ ' : ''}${escapeHtml(c.formulaText)}</span></td>
+              <td>
+                <button type="button" class="budget-status-btn ${item.status}" data-action="cycle-status" title="${editable ? 'Κλικ για αλλαγή κατάστασης' : statusLabel}">${statusLabel}</button>
+              </td>
+              <td class="num">
+                <span class="budget-amount-main">${formatEuro(c.total)}</span>
+                ${vatSub}
+              </td>
+              <td class="num">
+                <div class="budget-row-actions">
+                  <button type="button" class="btn btn-ghost btn-icon" data-action="edit" title="${editable ? 'Επεξεργασία' : 'Προβολή'}">✎</button>
+                  ${editable ? `<button type="button" class="btn btn-ghost btn-icon" data-action="duplicate" title="Αντιγραφή">⧉</button>` : ''}
+                  ${editable ? `<button type="button" class="btn btn-ghost btn-icon" data-action="delete" title="Διαγραφή" style="color:#ff3b30">✕</button>` : ''}
+                </div>
+              </td>
+            `;
+
+            tr.querySelector('[data-action="cycle-status"]')?.addEventListener('click', () => {
+              if (!editable) return;
+              const order = ['planned', 'confirmed', 'paid'];
+              item.status = order[(order.indexOf(item.status) + 1) % order.length];
+              saveState(true);
+              renderBudgetView();
+              renderStatus();
+            });
+            tr.querySelector('[data-action="edit"]')?.addEventListener('click', () => {
+              openBudgetItemModal(item.type, item.id);
+            });
+            tr.querySelector('[data-action="duplicate"]')?.addEventListener('click', () => {
+              if (!editable) return;
+              const copy = { ...JSON.parse(JSON.stringify(item)), id: 'bitem_' + uid(), name: `${item.name} (αντίγραφο)` };
+              bg.items.push(copy);
+              saveState(true);
+              renderBudgetView();
+              renderStatus();
+              showToast('Δημιουργήθηκε αντίγραφο κονδυλίου');
+            });
+            tr.querySelector('[data-action="delete"]')?.addEventListener('click', () => {
+              if (!editable) return;
+              if (!confirm(`Να διαγραφεί το κονδύλι «${item.name}»;`)) return;
+              bg.items = bg.items.filter(x => x.id !== item.id);
+              saveState(true);
+              renderBudgetView();
+              renderStatus();
+              showToast('Το κονδύλι διαγράφηκε');
+            });
+
+            tbody.appendChild(tr);
+          });
+        });
+      }
+
+      // ---- Budget Item Modal ----
+      function populateBudgetModalCategories(type, selectedCatId) {
+        const bg = getBudget();
+        const cats = type === 'income' ? bg.categories.income : bg.categories.expense;
+        const sel = document.getElementById('budgetItemCategory');
+        sel.innerHTML = cats.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+        if (selectedCatId && cats.some(c => c.id === selectedCatId)) {
+          sel.value = selectedCatId;
+        } else if (cats.length) {
+          sel.value = cats[0].id;
+        }
+      }
+
+      function populateBudgetModalDrivers(selectedUnitDrv, selectedDrvKey) {
+        const bg = getBudget();
+        const unitSel = document.getElementById('biUnitDriver');
+        const drvSel = document.getElementById('biDriverKey');
+
+        unitSel.innerHTML = `<option value="custom">Προσαρμοσμένο πλήθος (χειροκίνητο)</option>` +
+          bg.drivers.map(d => `<option value="${d.key}">${escapeHtml(d.label)} (${formatNumGr(d.value)} ${escapeHtml(d.unit)})</option>`).join('');
+        unitSel.value = selectedUnitDrv && bg.drivers.some(d => d.key === selectedUnitDrv) ? selectedUnitDrv : 'custom';
+
+        drvSel.innerHTML = bg.drivers.map(d => `<option value="${d.key}">${escapeHtml(d.label)} (${formatNumGr(d.value)} ${escapeHtml(d.unit)})</option>`).join('');
+        drvSel.value = selectedDrvKey && bg.drivers.some(d => d.key === selectedDrvKey) ? selectedDrvKey : (bg.drivers[0]?.key || 'athletes');
+
+        document.getElementById('biAthletesHint').textContent = formatNumGr(getBudgetDriverValue('athletes'));
+        const daysStr = formatNumGr(getBudgetDriverValue('days'));
+        document.getElementById('biUnitDaysHint').textContent = daysStr;
+        document.getElementById('biHourlyDaysHint').textContent = daysStr;
+        document.getElementById('biDriverDaysHint').textContent = daysStr;
+      }
+
+      function syncBudgetCalcModeUI() {
+        const mode = document.getElementById('budgetItemCalcMode').value;
+        document.querySelectorAll('#budgetCalcInputsBox .bmode-field').forEach(el => {
+          const modes = (el.dataset.modes || '').split(',').map(s => s.trim());
+          el.style.display = modes.includes(mode) ? '' : 'none';
+        });
+
+        if (mode === 'per_athlete') {
+          const linked = document.getElementById('biLinkAthletes').checked;
+          document.getElementById('biCustomAthletesWrap').style.display = linked ? 'none' : '';
+        }
+        if (mode === 'per_unit') {
+          const isCustom = document.getElementById('biUnitDriver').value === 'custom';
+          document.getElementById('biUnitQtyWrap').style.display = isCustom ? '' : 'none';
+          const lblField = document.getElementById('biUnitLabel').closest('.bmode-field');
+          if (lblField) lblField.style.display = isCustom ? '' : 'none';
+        }
+        if (mode === 'per_day') {
+          const isCustom = document.getElementById('biDaySource').value === 'custom';
+          document.getElementById('biCustomDaysWrap').style.display = isCustom ? '' : 'none';
+        }
+
+        updateBudgetItemLivePreview();
+      }
+
+      function readBudgetItemDraftFromModal() {
+        const calcMode = document.getElementById('budgetItemCalcMode').value;
+        let unitPrice = 0;
+        if (calcMode === 'fixed') unitPrice = Number(document.getElementById('biFixedAmount').value) || 0;
+        else if (calcMode === 'per_athlete') unitPrice = Number(document.getElementById('biPerAthletePrice').value) || 0;
+        else if (calcMode === 'per_unit') unitPrice = Number(document.getElementById('biUnitPrice').value) || 0;
+        else if (calcMode === 'per_day') unitPrice = Number(document.getElementById('biDayPrice').value) || 0;
+        else if (calcMode === 'per_driver') unitPrice = Number(document.getElementById('biDriverPrice').value) || 0;
+
+        let customQty = 1;
+        if (calcMode === 'per_athlete') customQty = Number(document.getElementById('biCustomAthletes').value) || 0;
+        else if (calcMode === 'per_unit') customQty = Number(document.getElementById('biUnitQty').value) || 0;
+        else if (calcMode === 'per_day') customQty = Number(document.getElementById('biCustomDays').value) || 0;
+
+        let driverKey = '';
+        if (calcMode === 'per_unit') driverKey = document.getElementById('biUnitDriver').value;
+        else if (calcMode === 'per_driver') driverKey = document.getElementById('biDriverKey').value;
+
+        let multiplyDays = false;
+        if (calcMode === 'per_unit') multiplyDays = document.getElementById('biUnitMultiplyDays').checked;
+        else if (calcMode === 'hourly') multiplyDays = document.getElementById('biHourlyMultiplyDays').checked;
+        else if (calcMode === 'per_driver') multiplyDays = document.getElementById('biDriverMultiplyDays').checked;
+
+        return {
+          id: document.getElementById('budgetItemId').value || ('bitem_' + uid()),
+          type: document.getElementById('budgetItemType').value === 'income' ? 'income' : 'expense',
+          costNature: document.getElementById('budgetItemNature').value === 'variable' ? 'variable' : 'fixed',
+          categoryId: document.getElementById('budgetItemCategory').value,
+          name: document.getElementById('budgetItemName').value.trim(),
+          calcMode,
+          linkAthletes: document.getElementById('biLinkAthletes').checked,
+          driverKey,
+          daySource: document.getElementById('biDaySource').value,
+          customQty,
+          unitLabel: document.getElementById('biUnitLabel').value.trim() || 'μονάδες',
+          unitPrice,
+          people: Number(document.getElementById('biHourlyPeople').value) || 0,
+          hours: Number(document.getElementById('biHourlyHours').value) || 0,
+          hourlyRate: Number(document.getElementById('biHourlyRate').value) || 0,
+          multiplyDays,
+          vatRate: Number(document.getElementById('budgetItemVat').value) || 0,
+          status: document.getElementById('budgetItemStatus').value,
+          notes: document.getElementById('budgetItemNotes').value.trim(),
+        };
+      }
+
+      function updateBudgetItemLivePreview() {
+        const draft = readBudgetItemDraftFromModal();
+        const c = calcBudgetItem(draft);
+        document.getElementById('budgetItemLiveFormula').textContent = c.formulaText;
+        document.getElementById('budgetItemLiveTotal').textContent = formatEuro(c.total);
+        document.getElementById('budgetItemLiveVatNote').textContent = c.vatRate > 0
+          ? `Καθαρό: ${formatEuro(c.net)} + ΦΠΑ (${c.vatRate}%): ${formatEuro(c.vat)}`
+          : '';
+      }
+
+      function openBudgetItemModal(defaultType = 'expense', itemId = null) {
+        const bg = getBudget();
+        const existing = itemId ? (bg.items || []).find(i => i.id === itemId) : null;
+        const editable = canEdit();
+        const type = existing ? existing.type : defaultType;
+
+        document.getElementById('budgetItemModalTitle').textContent = existing
+          ? (editable ? 'Επεξεργασία Κονδυλίου' : 'Προβολή Κονδυλίου')
+          : (type === 'income' ? '📈 Νέο Έσοδο Αγώνα' : '📉 Νέο Έξοδο Αγώνα');
+
+        document.getElementById('budgetItemId').value = existing ? existing.id : '';
+        document.getElementById('budgetItemType').value = type;
+        populateBudgetModalCategories(type, existing ? existing.categoryId : null);
+        document.getElementById('budgetItemName').value = existing ? existing.name : '';
+        document.getElementById('budgetItemNature').value = existing ? existing.costNature : (type === 'income' ? 'variable' : 'fixed');
+
+        const mode = existing ? existing.calcMode : (type === 'income' ? 'fixed' : 'fixed');
+        document.getElementById('budgetItemCalcMode').value = mode;
+
+        populateBudgetModalDrivers(
+          existing && existing.calcMode === 'per_unit' ? existing.driverKey : 'custom',
+          existing && existing.calcMode === 'per_driver' ? existing.driverKey : 'athletes'
+        );
+
+        document.getElementById('biFixedAmount').value = existing && existing.calcMode === 'fixed' ? existing.unitPrice : 0;
+        document.getElementById('biLinkAthletes').checked = existing ? existing.linkAthletes !== false : true;
+        document.getElementById('biCustomAthletes').value = existing ? existing.customQty : getBudgetDriverValue('athletes');
+        document.getElementById('biPerAthletePrice').value = existing && existing.calcMode === 'per_athlete' ? existing.unitPrice : 35;
+
+        document.getElementById('biUnitQty').value = existing && existing.calcMode === 'per_unit' ? existing.customQty : 10;
+        document.getElementById('biUnitLabel').value = existing ? (existing.unitLabel || 'μονάδες') : 'κριτές';
+        document.getElementById('biUnitPrice').value = existing && existing.calcMode === 'per_unit' ? existing.unitPrice : 60;
+        document.getElementById('biUnitMultiplyDays').checked = existing ? Boolean(existing.multiplyDays) : false;
+
+        document.getElementById('biDaySource').value = existing ? (existing.daySource || 'days') : 'days';
+        document.getElementById('biCustomDays').value = existing && existing.calcMode === 'per_day' ? existing.customQty : getBudgetDriverValue('days');
+        document.getElementById('biDayPrice').value = existing && existing.calcMode === 'per_day' ? existing.unitPrice : 500;
+
+        document.getElementById('biHourlyPeople').value = existing ? (existing.people ?? 1) : 2;
+        document.getElementById('biHourlyHours').value = existing ? (existing.hours ?? 8) : 8;
+        document.getElementById('biHourlyRate').value = existing ? (existing.hourlyRate ?? 20) : 20;
+        document.getElementById('biHourlyMultiplyDays').checked = existing ? Boolean(existing.multiplyDays) : true;
+
+        document.getElementById('biDriverPrice').value = existing && existing.calcMode === 'per_driver' ? existing.unitPrice : 10;
+        document.getElementById('biDriverMultiplyDays').checked = existing ? Boolean(existing.multiplyDays) : false;
+
+        document.getElementById('budgetItemVat').value = String(existing ? (existing.vatRate || 0) : 0);
+        document.getElementById('budgetItemStatus').value = existing ? existing.status : 'planned';
+        document.getElementById('budgetItemNotes').value = existing ? (existing.notes || '') : '';
+
+        // Disable fields in viewer mode
+        document.querySelectorAll('#budgetItemModal input, #budgetItemModal select, #budgetItemModal textarea').forEach(el => {
+          if (el.type === 'hidden') return;
+          el.disabled = !editable;
+        });
+        document.getElementById('btnSaveBudgetItem').style.display = editable ? '' : 'none';
+        document.getElementById('btnDeleteBudgetItem').style.display = (existing && editable) ? '' : 'none';
+
+        syncBudgetCalcModeUI();
+        document.getElementById('budgetItemModal').classList.add('open');
+        if (editable) {
+          setTimeout(() => document.getElementById('budgetItemName').focus(), 30);
+        }
+      }
+
+      // ---- Budget Categories Manager Modal ----
+      function renderBudgetCategoriesModal() {
+        const bg = getBudget();
+        function renderList(type, containerId) {
+          const container = document.getElementById(containerId);
+          if (!container) return;
+          const list = type === 'income' ? bg.categories.income : bg.categories.expense;
+          container.innerHTML = '';
+          list.forEach(cat => {
+            const count = (bg.items || []).filter(i => i.type === type && i.categoryId === cat.id).length;
+            const row = document.createElement('div');
+            row.style.cssText = 'display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--bg-surface-2);border:1px solid var(--border);border-radius:8px;';
+
+            const colInp = document.createElement('input');
+            colInp.type = 'color';
+            colInp.value = cat.color || '#007AFF';
+            colInp.style.cssText = 'width:26px;height:26px;border:none;background:transparent;cursor:pointer;padding:0;';
+            colInp.addEventListener('change', () => {
+              cat.color = colInp.value;
+              saveState(true);
+              renderBudgetView();
+            });
+
+            const nameInp = document.createElement('input');
+            nameInp.type = 'text';
+            nameInp.className = 'form-input';
+            nameInp.value = cat.name;
+            nameInp.style.cssText = 'flex:1;height:28px;';
+            nameInp.addEventListener('change', () => {
+              const v = nameInp.value.trim();
+              if (!v) { nameInp.value = cat.name; return; }
+              cat.name = v;
+              saveState(true);
+              renderBudgetView();
+            });
+
+            const meta = document.createElement('span');
+            meta.style.cssText = 'font-size:11px;color:var(--text-secondary);white-space:nowrap;';
+            meta.textContent = `${count} κονδ.`;
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'btn btn-ghost btn-icon';
+            delBtn.textContent = '✕';
+            delBtn.style.color = '#ff3b30';
+            delBtn.disabled = list.length <= 1;
+            delBtn.title = list.length <= 1 ? 'Πρέπει να υπάρχει τουλάχιστον 1 κατηγορία' : 'Διαγραφή κατηγορίας';
+            delBtn.addEventListener('click', () => {
+              if (list.length <= 1) return;
+              if (count > 0 && !confirm(`Η κατηγορία «${cat.name}» έχει ${count} κονδύλια. Θα μεταφερθούν στην 1η κατηγορία. Συνέχεια;`)) return;
+              const next = list.filter(c => c.id !== cat.id);
+              if (type === 'income') bg.categories.income = next;
+              else bg.categories.expense = next;
+              const fallbackId = next[0].id;
+              (bg.items || []).forEach(i => { if (i.type === type && i.categoryId === cat.id) i.categoryId = fallbackId; });
+              saveState(true);
+              renderBudgetCategoriesModal();
+              renderBudgetView();
+            });
+
+            row.append(colInp, nameInp, meta, delBtn);
+            container.appendChild(row);
+          });
+        }
+        renderList('income', 'budgetIncomeCatsList');
+        renderList('expense', 'budgetExpenseCatsList');
+      }
+
+      function exportBudgetCSV() {
+        const bg = getBudget();
+        const summary = computeBudgetSummary();
+        const rows = [];
+        rows.push(['ΠΑΡΑΜΕΤΡΟΙ ΑΓΩΝΑ', 'Τιμή', 'Μονάδα']);
+        (bg.drivers || []).forEach(d => rows.push([d.label, String(d.value), d.unit || '']));
+        rows.push([]);
+        rows.push(['Είδος', 'Κατηγορία', 'Κονδύλι', 'Χαρακτήρας', 'Υπολογισμός', 'Καθαρό (€)', 'ΦΠΑ (%)', 'ΦΠΑ (€)', 'Σύνολο (€)', 'Κατάσταση', 'Σημειώσεις']);
+
+        const allCats = [...bg.categories.income, ...bg.categories.expense];
+        const sorted = [...(bg.items || [])].sort((a, b) => (a.type === b.type ? 0 : a.type === 'income' ? -1 : 1));
+        sorted.forEach(item => {
+          const c = calcBudgetItem(item);
+          const cat = allCats.find(x => x.id === item.categoryId);
+          rows.push([
+            item.type === 'income' ? 'Έσοδο' : 'Έξοδο',
+            cat ? cat.name : '',
+            item.name,
+            item.costNature === 'variable' ? 'Μεταβλητό' : 'Πάγιο',
+            c.formulaText,
+            c.net.toFixed(2),
+            String(c.vatRate),
+            c.vat.toFixed(2),
+            c.total.toFixed(2),
+            getBudgetStatusLabel(item.type, item.status),
+            item.notes || '',
+          ]);
+        });
+        rows.push([]);
+        rows.push(['ΣΥΝΟΨΗ', '', '', '', '', '', '', '', '', '', '']);
+        rows.push(['Σύνολο Εσόδων', '', '', '', '', '', '', '', summary.totalIncome.toFixed(2), '', '']);
+        rows.push(['Σύνολο Εξόδων (Πάγια)', '', '', '', '', '', '', '', summary.fixedExpense.toFixed(2), '', '']);
+        rows.push(['Σύνολο Εξόδων (Μεταβλητά)', '', '', '', '', '', '', '', summary.variableExpense.toFixed(2), '', '']);
+        rows.push(['Σύνολο Εξόδων', '', '', '', '', '', '', '', summary.totalExpense.toFixed(2), '', '']);
+        rows.push(['Καθαρό Αποτέλεσμα (Ισοζύγιο)', '', '', '', '', '', '', '', summary.net.toFixed(2), '', '']);
+
+        const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        const safeName = (state.meetTitle || 'bamaci2027').replace(/[^\p{L}\p{N}_-]+/gu, '_');
+        a.download = `${safeName}_budget.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Εξήχθη ο προϋπολογισμός σε CSV για Excel');
+      }
+
+      // ---- Budget Event Listeners ----
+      document.getElementById('btnNewIncome')?.addEventListener('click', () => openBudgetItemModal('income'));
+      document.getElementById('btnNewExpense')?.addEventListener('click', () => openBudgetItemModal('expense'));
+      document.getElementById('btnAddIncomeInline')?.addEventListener('click', () => openBudgetItemModal('income'));
+      document.getElementById('btnAddExpenseInline')?.addEventListener('click', () => openBudgetItemModal('expense'));
+      document.getElementById('btnExportBudgetCsv')?.addEventListener('click', exportBudgetCSV);
+      document.getElementById('btnPrintBudget')?.addEventListener('click', () => {
+        els.app.classList.remove('printing-table');
+        window.print();
+      });
+
+      // Budget Filter Buttons
+      function setBudgetTypeFilter(mode) {
+        budgetTypeFilter = mode;
+        document.getElementById('btnBudgetShowAll')?.classList.toggle('active', mode === 'all');
+        document.getElementById('btnBudgetShowIncome')?.classList.toggle('active', mode === 'income');
+        document.getElementById('btnBudgetShowExpense')?.classList.toggle('active', mode === 'expense');
+        renderBudgetView();
+      }
+      document.getElementById('btnBudgetShowAll')?.addEventListener('click', () => setBudgetTypeFilter('all'));
+      document.getElementById('btnBudgetShowIncome')?.addEventListener('click', () => setBudgetTypeFilter('income'));
+      document.getElementById('btnBudgetShowExpense')?.addEventListener('click', () => setBudgetTypeFilter('expense'));
+      document.getElementById('budgetFilterNature')?.addEventListener('change', e => {
+        budgetNatureFilter = e.target.value;
+        renderBudgetView();
+      });
+      document.getElementById('budgetFilterCategory')?.addEventListener('change', e => {
+        budgetCategoryFilter = e.target.value;
+        renderBudgetView();
+      });
+      document.getElementById('budgetFilterStatus')?.addEventListener('change', e => {
+        budgetStatusFilter = e.target.value;
+        renderBudgetView();
+      });
+      document.getElementById('budgetSearchInput')?.addEventListener('input', e => {
+        budgetSearchQuery = e.target.value;
+        renderBudgetView();
+      });
+
+      // Budget Item Modal Listeners
+      document.getElementById('btnCloseBudgetItemModal')?.addEventListener('click', () => document.getElementById('budgetItemModal').classList.remove('open'));
+      document.getElementById('btnCancelBudgetItem')?.addEventListener('click', () => document.getElementById('budgetItemModal').classList.remove('open'));
+      document.getElementById('budgetItemModal')?.addEventListener('click', e => {
+        if (e.target.id === 'budgetItemModal') e.target.classList.remove('open');
+      });
+      document.getElementById('budgetItemType')?.addEventListener('change', e => {
+        populateBudgetModalCategories(e.target.value, null);
+        updateBudgetItemLivePreview();
+      });
+      document.getElementById('budgetItemCalcMode')?.addEventListener('change', e => {
+        // Automatically suggest Fixed vs Variable nature when switching calculation mode
+        const natEl = document.getElementById('budgetItemNature');
+        if (natEl) natEl.value = e.target.value === 'fixed' ? 'fixed' : 'variable';
+        syncBudgetCalcModeUI();
+      });
+      ['biLinkAthletes', 'biUnitDriver', 'biDaySource'].forEach(id => {
+        document.getElementById(id)?.addEventListener('change', syncBudgetCalcModeUI);
+      });
+      [
+        'biFixedAmount', 'biCustomAthletes', 'biPerAthletePrice',
+        'biUnitQty', 'biUnitLabel', 'biUnitPrice', 'biUnitMultiplyDays',
+        'biCustomDays', 'biDayPrice',
+        'biHourlyPeople', 'biHourlyHours', 'biHourlyRate', 'biHourlyMultiplyDays',
+        'biDriverKey', 'biDriverPrice', 'biDriverMultiplyDays', 'budgetItemVat',
+      ].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('input', updateBudgetItemLivePreview);
+        el.addEventListener('change', updateBudgetItemLivePreview);
+      });
+
+      document.getElementById('btnSaveBudgetItem')?.addEventListener('click', () => {
+        if (!canEdit()) return;
+        const draft = readBudgetItemDraftFromModal();
+        if (!draft.name) {
+          showToast('Συμπληρώστε όνομα / περιγραφή κονδυλίου');
+          document.getElementById('budgetItemName').focus();
+          return;
+        }
+        const bg = getBudget();
+        const existingId = document.getElementById('budgetItemId').value;
+        const idx = existingId ? bg.items.findIndex(i => i.id === existingId) : -1;
+        if (idx >= 0) {
+          bg.items[idx] = draft;
+        } else {
+          bg.items.push(draft);
+        }
+        document.getElementById('budgetItemModal').classList.remove('open');
+        saveState(true);
+        renderBudgetView();
+        renderStatus();
+        showToast(idx >= 0 ? 'Το κονδύλι ενημερώθηκε' : 'Προστέθηκε νέο κονδύλι');
+      });
+
+      document.getElementById('btnDeleteBudgetItem')?.addEventListener('click', () => {
+        if (!canEdit()) return;
+        const existingId = document.getElementById('budgetItemId').value;
+        if (!existingId) return;
+        const bg = getBudget();
+        const it = bg.items.find(i => i.id === existingId);
+        if (!it || !confirm(`Να διαγραφεί το κονδύλι «${it.name}»;`)) return;
+        bg.items = bg.items.filter(i => i.id !== existingId);
+        document.getElementById('budgetItemModal').classList.remove('open');
+        saveState(true);
+        renderBudgetView();
+        renderStatus();
+        showToast('Το κονδύλι διαγράφηκε');
+      });
+
+      // Budget Categories Modal Listeners
+      document.getElementById('btnBudgetCategories')?.addEventListener('click', () => {
+        if (!canEdit()) return;
+        renderBudgetCategoriesModal();
+        document.getElementById('budgetCategoriesModal').classList.add('open');
+      });
+      document.getElementById('btnCloseBudgetCatModal')?.addEventListener('click', () => document.getElementById('budgetCategoriesModal').classList.remove('open'));
+      document.getElementById('btnDoneBudgetCatModal')?.addEventListener('click', () => document.getElementById('budgetCategoriesModal').classList.remove('open'));
+      document.getElementById('budgetCategoriesModal')?.addEventListener('click', e => {
+        if (e.target.id === 'budgetCategoriesModal') e.target.classList.remove('open');
+      });
+      document.getElementById('btnAddBudgetCategory')?.addEventListener('click', () => {
+        if (!canEdit()) return;
+        const type = document.getElementById('newBudgetCatType').value === 'income' ? 'income' : 'expense';
+        const nameInp = document.getElementById('newBudgetCatName');
+        const color = document.getElementById('newBudgetCatColor').value || '#007AFF';
+        const name = nameInp.value.trim();
+        if (!name) {
+          showToast('Γράψτε όνομα κατηγορίας');
+          nameInp.focus();
+          return;
+        }
+        const bg = getBudget();
+        const list = type === 'income' ? bg.categories.income : bg.categories.expense;
+        list.push({ id: `bcat_${type}_${uid()}`, name, color });
+        nameInp.value = '';
+        saveState(true);
+        renderBudgetCategoriesModal();
+        renderBudgetView();
+        showToast(`Προστέθηκε η κατηγορία «${name}»`);
+      });
+
+      // Custom Driver Modal Listeners
+      document.getElementById('btnBudgetAddDriver')?.addEventListener('click', () => {
+        if (!canEdit()) return;
+        document.getElementById('newDriverLabel').value = '';
+        document.getElementById('newDriverValue').value = '20';
+        document.getElementById('newDriverUnit').value = 'μονάδες';
+        document.getElementById('newDriverStep').value = '1';
+        document.getElementById('budgetDriverModal').classList.add('open');
+        setTimeout(() => document.getElementById('newDriverLabel').focus(), 30);
+      });
+      document.getElementById('btnCloseBudgetDriverModal')?.addEventListener('click', () => document.getElementById('budgetDriverModal').classList.remove('open'));
+      document.getElementById('btnCancelBudgetDriver')?.addEventListener('click', () => document.getElementById('budgetDriverModal').classList.remove('open'));
+      document.getElementById('budgetDriverModal')?.addEventListener('click', e => {
+        if (e.target.id === 'budgetDriverModal') e.target.classList.remove('open');
+      });
+      document.getElementById('btnSaveBudgetDriver')?.addEventListener('click', () => {
+        if (!canEdit()) return;
+        const label = document.getElementById('newDriverLabel').value.trim();
+        if (!label) {
+          showToast('Γράψτε όνομα παραμέτρου');
+          document.getElementById('newDriverLabel').focus();
+          return;
+        }
+        const value = Math.max(0, Number(document.getElementById('newDriverValue').value) || 0);
+        const unit = document.getElementById('newDriverUnit').value.trim() || 'μον.';
+        const step = Math.max(1, Number(document.getElementById('newDriverStep').value) || 1);
+        const bg = getBudget();
+        bg.drivers.push({ key: 'drv_' + uid(), label, value, unit, step, builtin: false });
+        document.getElementById('budgetDriverModal').classList.remove('open');
+        saveState(true);
+        renderBudgetView();
+        renderStatus();
+        showToast(`Προστέθηκε η παράμετρος «${label}»`);
       });
 
       // Init
