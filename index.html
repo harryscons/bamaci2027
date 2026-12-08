@@ -3197,6 +3197,76 @@
     .progress-cell {
       min-width: 155px;
     }
+    .task-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .task-status-select {
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+      border: 1px solid transparent;
+      max-width: 155px;
+    }
+    .task-status-pill.status-not_started,
+    .task-status-select.status-not_started {
+      background: rgba(142, 142, 147, 0.14);
+      color: var(--text-secondary);
+      border-color: rgba(142, 142, 147, 0.25);
+    }
+    .task-status-pill.status-in_progress,
+    .task-status-select.status-in_progress {
+      background: rgba(0, 122, 255, 0.14);
+      color: #0066d6;
+      border-color: rgba(0, 122, 255, 0.28);
+    }
+    .task-status-pill.status-almost_done,
+    .task-status-select.status-almost_done {
+      background: rgba(255, 149, 0, 0.16);
+      color: #b45309;
+      border-color: rgba(217, 119, 6, 0.34);
+    }
+    .task-status-pill.status-done,
+    .task-status-select.status-done {
+      background: rgba(52, 199, 89, 0.16);
+      color: #15803d;
+      border-color: rgba(52, 199, 89, 0.32);
+    }
+    [data-theme="dark"] .task-status-pill.status-in_progress,
+    [data-theme="dark"] .task-status-select.status-in_progress {
+      color: #5ac8fa;
+    }
+    [data-theme="dark"] .task-status-pill.status-almost_done,
+    [data-theme="dark"] .task-status-select.status-almost_done {
+      color: #ffb340;
+    }
+    [data-theme="dark"] .task-status-pill.status-done,
+    [data-theme="dark"] .task-status-select.status-done {
+      color: #4ade80;
+    }
+    .task-status-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .task-status-pills-row .quick-pill.is-selected {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
     .progress-top {
       display: flex;
       align-items: center;
@@ -5018,7 +5088,7 @@
               <span class="task-group-count" id="myTasksCount">0</span>
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <label class="hide-done-toggle" id="myTasksHideDoneWrap" title="Απόκρυψη δικών σας ολοκληρωμένων εργασιών (100%)">
+              <label class="hide-done-toggle" id="myTasksHideDoneWrap" title="Απόκρυψη δικών σας ολοκληρωμένων εργασιών">
                 <input type="checkbox" id="chkMyTasksHideDone" />
                 <span>Απόκρυψη ολοκληρωμένων</span>
                 <span class="hide-done-count" id="myTasksHideDoneCount">0</span>
@@ -5056,9 +5126,12 @@
               </select>
               <select class="toolbar-select" id="tasksFilterStatus" title="Φίλτρο κατάστασης">
                 <option value="all">Όλες οι καταστάσεις</option>
-                <option value="active">Σε εξέλιξη (&lt;100%)</option>
-                <option value="done">Ολοκληρωμένες (100%)</option>
-                <option value="overdue">Εκπρόθεσμες</option>
+                <option value="not_started">○ Δεν ξεκίνησε</option>
+                <option value="in_progress">◐ Σε εξέλιξη</option>
+                <option value="almost_done">◕ Σχεδόν τελείωσε</option>
+                <option value="done">✓ Ολοκληρωμένη</option>
+                <option value="active">Όλες οι ανοιχτές</option>
+                <option value="overdue">⚠️ Εκπρόθεσμες</option>
               </select>
               <select class="toolbar-select" id="tasksFilterAssignee" title="Φίλτρο χρήστη">
                 <option value="all">Όλοι οι χρήστες</option>
@@ -5066,11 +5139,11 @@
               <select class="toolbar-select" id="tasksSortBy" title="Ταξινόμηση">
                 <option value="due_asc">Λήξη (Πιο κοντινή)</option>
                 <option value="priority_desc">Προτεραιότητα (Υψηλότερη)</option>
-                <option value="progress_asc">Πρόοδος (Χαμηλότερη)</option>
-                <option value="progress_desc">Πρόοδος (Υψηλότερη)</option>
+                <option value="progress_asc">Κατάσταση (Αρχικές πρώτα)</option>
+                <option value="progress_desc">Κατάσταση (Ολοκληρωμένες πρώτα)</option>
                 <option value="assigned_desc">Ανάθεση (Νεότερες)</option>
               </select>
-              <label class="hide-done-toggle" id="tasksHideDoneWrap" title="Απόκρυψη εργασιών με πρόοδο 100%">
+              <label class="hide-done-toggle" id="tasksHideDoneWrap" title="Απόκρυψη ολοκληρωμένων εργασιών">
                 <input type="checkbox" id="chkTasksHideDone" />
                 <span>Απόκρυψη ολοκληρωμένων</span>
                 <span class="hide-done-count" id="tasksHideDoneCount">0</span>
@@ -5117,7 +5190,7 @@
           <select class="toolbar-select" id="tcalFilterAssignee" title="Φίλτρο χρήστη / συνεργάτη">
             <option value="all">Όλοι οι χρήστες</option>
           </select>
-          <label class="hide-done-toggle" id="tcalHideDoneWrap" title="Απόκρυψη εργασιών με πρόοδο 100%">
+          <label class="hide-done-toggle" id="tcalHideDoneWrap" title="Απόκρυψη ολοκληρωμένων εργασιών">
             <input type="checkbox" id="chkTcalHideDone" />
             <span>Απόκρυψη ολοκληρωμένων</span>
           </label>
@@ -5620,17 +5693,18 @@
             </div>
 
             <div class="form-field full">
-              <label for="taskProgressRange">Ποσοστό Προόδου (%)</label>
-              <div class="progress-modal-row">
-                <input type="range" id="taskProgressRange" min="0" max="100" step="5" value="0" />
-                <input type="number" class="form-input" id="taskProgressNumber" min="0" max="100" step="1" value="0" />
-              </div>
-              <div class="quick-pills" id="taskProgressPills" style="margin-top:6px">
-                <button type="button" class="quick-pill" data-progress="0">0%</button>
-                <button type="button" class="quick-pill" data-progress="25">25%</button>
-                <button type="button" class="quick-pill" data-progress="50">50%</button>
-                <button type="button" class="quick-pill" data-progress="75">75%</button>
-                <button type="button" class="quick-pill" data-progress="100">100%</button>
+              <label for="taskStatusSelect">Κατάσταση Εργασίας</label>
+              <select class="form-select" id="taskStatusSelect">
+                <option value="not_started">○ Δεν ξεκίνησε</option>
+                <option value="in_progress">◐ Σε εξέλιξη</option>
+                <option value="almost_done">◕ Σχεδόν τελείωσε</option>
+                <option value="done">✓ Ολοκληρωμένη</option>
+              </select>
+              <div class="task-status-pills-row" id="taskStatusPills">
+                <button type="button" class="quick-pill" data-status="not_started">○ Δεν ξεκίνησε</button>
+                <button type="button" class="quick-pill" data-status="in_progress">◐ Σε εξέλιξη</button>
+                <button type="button" class="quick-pill" data-status="almost_done">◕ Σχεδόν τελείωσε</button>
+                <button type="button" class="quick-pill" data-status="done">✓ Ολοκληρωμένη</button>
               </div>
             </div>
 
@@ -9680,16 +9754,14 @@
         if (activeView === 'tasks') {
           const myEmail = getUserEmail(currentUser);
           const myTasks = tasks.filter(t => isMyTaskOrSupervised(t, myEmail));
-          const myPending = myTasks.filter(t => (Number(t.progress) || 0) < 100).length;
-          const avg = tasks.length
-            ? Math.round(tasks.reduce((sum, t) => sum + (Number(t.progress) || 0), 0) / tasks.length)
-            : 0;
-          els.statusLeft.textContent = `Λίστα Εργασιών • ${myPending} εκκρεμείς δικές σας (${myTasks.length} σύνολο) • ${tasks.length} συνολικές εργασίες • Μέση πρόοδος: ${avg}%`;
+          const myPending = myTasks.filter(t => !isTaskDone(t)).length;
+          const doneAll = tasks.filter(t => isTaskDone(t)).length;
+          els.statusLeft.textContent = `Λίστα Εργασιών • ${myPending} ανοιχτές δικές σας (${myTasks.length} σύνολο) • ${doneAll}/${tasks.length} ολοκληρωμένες`;
         } else if (activeView === 'tasks_calendar') {
           const monthNames = ['Ιανουάριος', 'Φεβρουάριος', 'Μάρτιος', 'Απρίλιος', 'Μάιος', 'Ιούνιος', 'Ιούλιος', 'Αύγουστος', 'Σεπτέμβριος', 'Οκτώβριος', 'Νοέμβριος', 'Δεκέμβριος'];
           const prefix = `${tcalYear}-${String(tcalMonth + 1).padStart(2, '0')}-`;
           const inMonth = tasks.filter(t => String(t.dueDate || '').startsWith(prefix));
-          const doneInMonth = inMonth.filter(t => (Number(t.progress) || 0) >= 100).length;
+          const doneInMonth = inMonth.filter(t => isTaskDone(t)).length;
           els.statusLeft.textContent = `Ημερολόγιο Εργασιών • ${monthNames[tcalMonth]} ${tcalYear} • ${inMonth.length} εργασίες αυτόν τον μήνα (${doneInMonth} ολοκληρωμένες)`;
         } else if (activeView === 'budget') {
           const totals = typeof computeBudgetSummary === 'function' ? computeBudgetSummary() : { totalIncome: 0, totalExpense: 0, indoorExpense: 0, outdoorExpense: 0, net: 0, itemCount: 0, outdoorCount: 0, excludedUncertainCount: 0 };
@@ -11727,6 +11799,35 @@
       // TASK DEPENDENCIES HELPERS (LOCK & CYCLE PREVENTION)
       // =====================================================
 
+      const TASK_STATUS_ORDER = ['not_started', 'in_progress', 'almost_done', 'done'];
+      const TASK_STATUSES = {
+        not_started: { key: 'not_started', label: 'Δεν ξεκίνησε',    icon: '○', color: '#8E8E93', order: 0, progress: 0 },
+        in_progress: { key: 'in_progress', label: 'Σε εξέλιξη',      icon: '◐', color: '#007AFF', order: 1, progress: 50 },
+        almost_done: { key: 'almost_done', label: 'Σχεδόν τελείωσε', icon: '◕', color: '#FF9500', order: 2, progress: 85 },
+        done:        { key: 'done',        label: 'Ολοκληρωμένη',    icon: '✓', color: '#34C759', order: 3, progress: 100 },
+      };
+
+      function getTaskStatusKey(task) {
+        if (!task) return 'not_started';
+        if (task.status && TASK_STATUSES[task.status]) return task.status;
+        const p = Number(task.progress) || 0;
+        if (p >= 100) return 'done';
+        if (p >= 75) return 'almost_done';
+        if (p > 0) return 'in_progress';
+        return 'not_started';
+      }
+
+      function getTaskStatusMeta(taskOrKey) {
+        if (typeof taskOrKey === 'string' && TASK_STATUSES[taskOrKey]) {
+          return TASK_STATUSES[taskOrKey];
+        }
+        return TASK_STATUSES[getTaskStatusKey(taskOrKey)];
+      }
+
+      function isTaskDone(task) {
+        return getTaskStatusKey(task) === 'done';
+      }
+
       function getPrerequisiteTask(task) {
         if (!task || !task.dependsOn) return null;
         return tasks.find(t => t.id === task.dependsOn) || null;
@@ -11740,7 +11841,7 @@
           visited.add(curId);
           const parent = tasks.find(t => t.id === curId);
           if (!parent) return null;
-          if ((Number(parent.progress) || 0) < 100) return parent;
+          if (!isTaskDone(parent)) return parent;
           curId = parent.dependsOn || '';
         }
         return null;
@@ -11778,35 +11879,48 @@
         sel.innerHTML = `<option value="">— Καμία εξάρτηση (Ανεξάρτητη) —</option>` +
           candidates.map(t => {
             const grp = resolveTaskGroup(t);
-            const prog = Math.max(0, Math.min(100, Number(t.progress) || 0));
+            const st = getTaskStatusMeta(t);
             const grpPrefix = grp ? `[${grp.name}] ` : '';
-            const statusSuffix = prog >= 100 ? ' ✓ 100%' : ` (${prog}%)`;
+            const statusSuffix = ` (${st.icon} ${st.label})`;
             return `<option value="${escapeHtml(t.id)}">${escapeHtml(grpPrefix + (t.title || '(Χωρίς τίτλο)') + statusSuffix)}</option>`;
           }).join('');
         sel.value = selectedParentId || '';
       }
 
+      function syncTaskStatusPillsUI(statusKey) {
+        const key = TASK_STATUSES[statusKey] ? statusKey : 'not_started';
+        const sel = document.getElementById('taskStatusSelect');
+        if (sel && sel.value !== key) sel.value = key;
+        document.querySelectorAll('#taskStatusPills .quick-pill').forEach(btn => {
+          btn.classList.toggle('is-selected', btn.dataset.status === key);
+        });
+      }
+
       function syncTaskDependencyUI() {
         const depId = document.getElementById('taskDependsOnSelect')?.value || '';
         const warnEl = document.getElementById('taskDepWarning');
-        const pill100 = document.querySelector('#taskProgressPills .quick-pill[data-progress="100"]');
+        const pillDone = document.querySelector('#taskStatusPills .quick-pill[data-status="done"]');
+        const optDone = document.querySelector('#taskStatusSelect option[value="done"]');
         const blocking = getBlockingPrerequisiteById(depId);
 
         if (warnEl) {
           if (blocking) {
-            const bProg = Math.max(0, Math.min(100, Number(blocking.progress) || 0));
-            warnEl.innerHTML = `🔒 Η προαπαιτούμενη εργασία <strong>«${escapeHtml(blocking.title || '(Χωρίς τίτλο)')}»</strong> είναι στο <strong>${bProg}%</strong>. Αυτή η εργασία δεν μπορεί να ολοκληρωθεί (100%) μέχρι να ολοκληρωθεί η προηγούμενη.`;
+            const bSt = getTaskStatusMeta(blocking);
+            warnEl.innerHTML = `🔒 Η προαπαιτούμενη εργασία <strong>«${escapeHtml(blocking.title || '(Χωρίς τίτλο)')}»</strong> είναι στην κατάσταση <strong>«${escapeHtml(bSt.label)}»</strong>. Αυτή η εργασία δεν μπορεί να γίνει «Ολοκληρωμένη» μέχρι να ολοκληρωθεί η προηγούμενη.`;
             warnEl.classList.add('show');
           } else {
             warnEl.textContent = '';
             warnEl.classList.remove('show');
           }
         }
-        if (pill100) {
-          pill100.disabled = Boolean(blocking);
-          pill100.style.opacity = blocking ? '0.4' : '';
-          pill100.style.cursor = blocking ? 'not-allowed' : '';
-          pill100.title = blocking ? `Κλειδωμένο μέχρι να ολοκληρωθεί η «${blocking.title}»` : '100%';
+        if (optDone) {
+          optDone.disabled = Boolean(blocking);
+        }
+        if (pillDone) {
+          pillDone.disabled = Boolean(blocking);
+          pillDone.style.opacity = blocking ? '0.4' : '';
+          pillDone.style.cursor = blocking ? 'not-allowed' : '';
+          pillDone.title = blocking ? `Κλειδωμένο μέχρι να ολοκληρωθεί η «${blocking.title}»` : 'Ολοκληρωμένη';
         }
       }
 
@@ -12099,8 +12213,7 @@
       }
 
       function getDueStatus(task) {
-        const prog = Math.max(0, Math.min(100, Number(task.progress) || 0));
-        if (prog >= 100) return { kind: 'completed', label: '✓ Ολοκληρώθηκε' };
+        if (isTaskDone(task)) return { kind: 'completed', label: '✓ Ολοκληρωμένη' };
         if (!task.dueDate) return null;
         const today = getTodayIso();
         if (task.dueDate < today) return { kind: 'overdue', label: '⚠️ Εκπρόθεσμη' };
@@ -12173,7 +12286,7 @@
         if (!badge) return;
         const myEmail = getUserEmail(currentUser);
         const myPending = myEmail
-          ? tasks.filter(t => isMyTaskOrSupervised(t, myEmail) && (Number(t.progress) || 0) < 100).length
+          ? tasks.filter(t => isMyTaskOrSupervised(t, myEmail) && !isTaskDone(t)).length
           : 0;
         badge.textContent = String(myPending);
         badge.classList.toggle('is-zero', myPending === 0);
@@ -12304,28 +12417,30 @@
         }
       }
 
-      function updateTaskProgressInline(taskId, newProgress) {
+      function updateTaskStatusInline(taskId, newStatusKey) {
         const orig = tasks.find(x => x.id === taskId);
         if (!orig) return;
         if (!canModifyTask(orig)) {
           showToast('Μπορείτε να αλλάξετε μόνο εργασίες που έχετε δημιουργήσει εσείς');
           return;
         }
-        let clamped = Math.max(0, Math.min(100, Math.round(Number(newProgress) || 0)));
+        const stMeta = TASK_STATUSES[newStatusKey] || TASK_STATUSES.not_started;
         const blocking = getBlockingPrerequisite(orig);
-        if (blocking && clamped >= 100) {
-          showToast(`🔒 Πρέπει πρώτα να ολοκληρωθεί η «${blocking.title || 'προαπαιτούμενη εργασία'}» (${Number(blocking.progress) || 0}%)`);
+        if (blocking && stMeta.key === 'done') {
+          const bSt = getTaskStatusMeta(blocking);
+          showToast(`🔒 Πρέπει πρώτα να ολοκληρωθεί η «${blocking.title || 'προαπαιτούμενη εργασία'}» (${bSt.label})`);
           refreshActiveTaskViews();
           return;
         }
         const updated = {
           ...orig,
-          progress: clamped,
+          status: stMeta.key,
+          progress: stMeta.progress,
           updatedAt: new Date().toISOString(),
           updatedBy: getUserEmail(currentUser) || 'local',
         };
         persistTaskToCloudOrLocal(updated).then(() => {
-          if (clamped === 100) showToast(`✓ Ολοκληρώθηκε: «${orig.title}»`);
+          showToast(`${stMeta.icon} ${stMeta.label}: «${orig.title}»`);
         }).catch(() => {});
       }
 
@@ -12366,30 +12481,30 @@
       function sortTasksList(list, sortBy) {
         const arr = [...list];
         arr.sort((a, b) => {
-          const pa = Number(a.progress) || 0;
-          const pb = Number(b.progress) || 0;
+          const sa = getTaskStatusMeta(a).order;
+          const sb = getTaskStatusMeta(b).order;
           const wa = getPriorityMeta(a.priority).weight;
           const wb = getPriorityMeta(b.priority).weight;
           if (sortBy === 'priority_desc') {
-            const doneA = pa >= 100 ? 1 : 0;
-            const doneB = pb >= 100 ? 1 : 0;
+            const doneA = isTaskDone(a) ? 1 : 0;
+            const doneB = isTaskDone(b) ? 1 : 0;
             if (doneA !== doneB) return doneA - doneB;
             if (wb !== wa) return wb - wa;
             return String(a.dueDate || '9999-99-99').localeCompare(String(b.dueDate || '9999-99-99'));
           }
           if (sortBy === 'progress_asc') {
-            return pa - pb || (wb - wa) || String(a.dueDate || '9999-99-99').localeCompare(String(b.dueDate || '9999-99-99'));
+            return sa - sb || (wb - wa) || String(a.dueDate || '9999-99-99').localeCompare(String(b.dueDate || '9999-99-99'));
           }
           if (sortBy === 'progress_desc') {
-            return pb - pa || (wb - wa) || String(a.dueDate || '9999-99-99').localeCompare(String(b.dueDate || '9999-99-99'));
+            return sb - sa || (wb - wa) || String(a.dueDate || '9999-99-99').localeCompare(String(b.dueDate || '9999-99-99'));
           }
           if (sortBy === 'assigned_desc') {
             return String(b.assignedDate || '').localeCompare(String(a.assignedDate || '')) ||
               String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
           }
           // Default 'due_asc': incomplete before completed, then earliest due date, then higher priority
-          const doneA = pa >= 100 ? 1 : 0;
-          const doneB = pb >= 100 ? 1 : 0;
+          const doneA = isTaskDone(a) ? 1 : 0;
+          const doneB = isTaskDone(b) ? 1 : 0;
           if (doneA !== doneB) return doneA - doneB;
           const da = a.dueDate || '9999-99-99';
           const db = b.dueDate || '9999-99-99';
@@ -12419,7 +12534,7 @@
               <th>Ανάθεση / Επόπτης</th>
               <th>Ημ/νία Ανάθεσης</th>
               <th>Ημ/νία Λήξης</th>
-              <th>Πρόοδος</th>
+              <th>Κατάσταση</th>
               <th style="text-align:right">Ενέργειες</th>
             </tr>
           </thead>
@@ -12429,8 +12544,8 @@
 
         list.forEach(task => {
           const rowEditable = canModifyTask(task);
-          const prog = Math.max(0, Math.min(100, Number(task.progress) || 0));
-          const isDone = prog >= 100;
+          const statusMeta = getTaskStatusMeta(task);
+          const isDone = statusMeta.key === 'done';
           const tr = document.createElement('tr');
           if (isDone) tr.classList.add('task-done');
 
@@ -12445,7 +12560,6 @@
           const supName = supEmail ? getDisplayNameForEmail(supEmail, task.supervisorName) : '';
           const isSupMe = Boolean(supEmail && myEmail && supEmail === myEmail);
           const dueStatus = getDueStatus(task);
-          const pColor = getProgressColor(prog);
           const grp = resolveTaskGroup(task);
           const prereq = getPrerequisiteTask(task);
           const blocking = getBlockingPrerequisite(task);
@@ -12456,9 +12570,10 @@
             badgesParts.push(`<span class="task-group-badge" style="background:${hexToRgba(grp.color || '#007AFF', 0.14)};color:${grp.color || '#007AFF'}">● ${escapeHtml(grp.name)}</span>`);
           }
           if (prereq) {
-            const pProg = Math.max(0, Math.min(100, Number(prereq.progress) || 0));
+            const pSt = getTaskStatusMeta(prereq);
             if (blocking) {
-              badgesParts.push(`<span class="dep-pill is-blocked" title="Κλειδωμένη ολοκλήρωση — περιμένει: ${escapeHtml(blocking.title)} (${Number(blocking.progress) || 0}%)">🔒 Περιμένει: ${escapeHtml(prereq.title || '')} (${pProg}%)</span>`);
+              const bSt = getTaskStatusMeta(blocking);
+              badgesParts.push(`<span class="dep-pill is-blocked" title="Κλειδωμένη ολοκλήρωση — περιμένει: ${escapeHtml(blocking.title)} (${escapeHtml(bSt.label)})">🔒 Περιμένει: ${escapeHtml(prereq.title || '')} (${escapeHtml(pSt.label)})</span>`);
             } else {
               badgesParts.push(`<span class="dep-pill is-ready" title="Προαπαιτούμενη εργασία ολοκληρώθηκε">🔗 Μετά από: ${escapeHtml(prereq.title || '')} ✓</span>`);
             }
@@ -12549,51 +12664,29 @@
             ${dueStatus ? `<span class="due-badge ${dueStatus.kind}">${escapeHtml(dueStatus.label)}</span>` : ''}
           `;
 
-          // 5. Progress %
+          // 5. Status (4 discrete states)
           const tdProg = document.createElement('td');
           tdProg.className = 'progress-cell';
-          tdProg.innerHTML = `
-            <div class="progress-top">
-              <span style="color:${pColor}">${prog}%</span>
-              <span style="font-weight:500;color:var(--text-tertiary);font-size:10.5px">${isDone ? 'Ολοκληρωμένη' : (prog > 0 ? 'Σε εξέλιξη' : 'Εκκρεμεί')}</span>
-            </div>
-            <div class="progress-track">
-              <div class="progress-fill" style="width:${prog}%;background:${pColor}"></div>
-            </div>
-          `;
           if (rowEditable) {
-            const slider = document.createElement('input');
-            slider.type = 'range';
-            slider.className = 'progress-inline-range';
-            slider.min = '0';
-            slider.max = '100';
-            slider.step = '5';
-            slider.value = String(prog);
-            slider.title = 'Σύρε για άμεση αλλαγή ποσοστού προόδου';
-            slider.addEventListener('input', () => {
-              let v = Number(slider.value);
-              if (blocking && v >= 100) {
-                v = 95;
-                slider.value = '95';
-              }
-              const c = getProgressColor(v);
-              tdProg.querySelector('.progress-top span').textContent = `${v}%`;
-              tdProg.querySelector('.progress-top span').style.color = c;
-              const fill = tdProg.querySelector('.progress-fill');
-              fill.style.width = `${v}%`;
-              fill.style.background = c;
+            const sel = document.createElement('select');
+            sel.className = `task-status-select status-${statusMeta.key}`;
+            sel.title = 'Αλλαγή κατάστασης εργασίας';
+            TASK_STATUS_ORDER.forEach(k => {
+              const s = TASK_STATUSES[k];
+              const opt = document.createElement('option');
+              opt.value = k;
+              const isLockedDone = k === 'done' && Boolean(blocking);
+              opt.disabled = isLockedDone;
+              opt.textContent = isLockedDone ? `🔒 ${s.label}` : `${s.icon} ${s.label}`;
+              sel.appendChild(opt);
             });
-            slider.addEventListener('change', () => {
-              const v = Number(slider.value);
-              if (blocking && v >= 100) {
-                slider.value = '95';
-                showToast(`🔒 Πρέπει πρώτα να ολοκληρωθεί η «${blocking.title || 'προαπαιτούμενη'}»`);
-                updateTaskProgressInline(task.id, 95);
-                return;
-              }
-              updateTaskProgressInline(task.id, v);
+            sel.value = statusMeta.key;
+            sel.addEventListener('change', () => {
+              updateTaskStatusInline(task.id, sel.value);
             });
-            tdProg.appendChild(slider);
+            tdProg.appendChild(sel);
+          } else {
+            tdProg.innerHTML = `<span class="task-status-pill status-${statusMeta.key}">${statusMeta.icon} ${escapeHtml(statusMeta.label)}</span>`;
           }
 
           // 6. Actions
@@ -12611,9 +12704,9 @@
               btnDone.textContent = '🔒';
               btnDone.title = `Κλειδωμένο: περιμένει την ολοκλήρωση της «${blocking.title || ''}»`;
             } else {
-              btnDone.title = isDone ? 'Επαναφορά σε εξέλιξη (50%)' : 'Σήμανση ως 100% ολοκληρωμένη';
+              btnDone.title = isDone ? 'Επαναφορά σε «Σε εξέλιξη»' : 'Σήμανση ως «Ολοκληρωμένη»';
               btnDone.textContent = isDone ? '↩️' : '✓';
-              btnDone.addEventListener('click', () => updateTaskProgressInline(task.id, isDone ? 50 : 100));
+              btnDone.addEventListener('click', () => updateTaskStatusInline(task.id, isDone ? 'in_progress' : 'done'));
             }
             wrap.appendChild(btnDone);
           }
@@ -12706,14 +12799,14 @@
         const today = getTodayIso();
 
         const myTasksAll = tasks.filter(t => isMyTaskOrSupervised(t, myEmail));
-        const myPendingCount = myTasksAll.filter(t => (Number(t.progress) || 0) < 100).length;
+        const myPendingCount = myTasksAll.filter(t => !isTaskDone(t)).length;
         const myDoneCount = myTasksAll.length - myPendingCount;
-        const doneCount = tasks.filter(t => (Number(t.progress) || 0) >= 100).length;
+        const notStartedCount = tasks.filter(t => getTaskStatusKey(t) === 'not_started').length;
+        const inProgressCount = tasks.filter(t => getTaskStatusKey(t) === 'in_progress').length;
+        const almostDoneCount = tasks.filter(t => getTaskStatusKey(t) === 'almost_done').length;
+        const doneCount = tasks.filter(t => isTaskDone(t)).length;
         syncHideCompletedUI(doneCount, myDoneCount);
-        const overdueCount = tasks.filter(t => (Number(t.progress) || 0) < 100 && t.dueDate && t.dueDate < today).length;
-        const avgProgress = tasks.length
-          ? Math.round(tasks.reduce((s, t) => s + (Number(t.progress) || 0), 0) / tasks.length)
-          : 0;
+        const overdueCount = tasks.filter(t => !isTaskDone(t) && t.dueDate && t.dueDate < today).length;
 
         // KPI Summary Cards
         const kpiRow = document.getElementById('tasksKpiRow');
@@ -12721,27 +12814,27 @@
           <div class="kpi-card">
             <div class="kpi-label">📌 Οι Εργασίες μου</div>
             <div class="kpi-value" style="color:var(--accent)">${myTasksAll.length}</div>
-            <div class="kpi-sub">${myPendingCount} σε εξέλιξη</div>
+            <div class="kpi-sub">${myPendingCount} ανοιχτές</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-label">📋 Σύνολο Εργασιών</div>
             <div class="kpi-value">${tasks.length}</div>
-            <div class="kpi-sub">${tasks.length - doneCount} ανοιχτές</div>
+            <div class="kpi-sub">${notStartedCount} δεν ξεκίνησαν</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">◐ Σε Εξέλιξη</div>
+            <div class="kpi-value" style="color:#007AFF">${inProgressCount + almostDoneCount}</div>
+            <div class="kpi-sub">${almostDoneCount} σχεδόν τελείωσαν</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-label">✅ Ολοκληρωμένες</div>
             <div class="kpi-value" style="color:#34C759">${doneCount}</div>
-            <div class="kpi-sub">${tasks.length ? Math.round((doneCount / tasks.length) * 100) : 0}% του συνόλου</div>
+            <div class="kpi-sub">από ${tasks.length} συνολικά</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-label">⚠️ Εκπρόθεσμες</div>
             <div class="kpi-value" style="color:${overdueCount > 0 ? 'var(--danger)' : 'var(--text-primary)'}">${overdueCount}</div>
             <div class="kpi-sub">${overdueCount > 0 ? 'Χρειάζονται προσοχή' : 'Όλες εντός χρόνου'}</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-label">📊 Μέση Πρόοδος</div>
-            <div class="kpi-value">${avgProgress}%</div>
-            <div class="kpi-sub">Συνολική πορεία</div>
           </div>
         `;
 
@@ -12778,7 +12871,7 @@
 
         // Group 1: My Assigned & Supervised Tasks
         const myVisibleTasks = hideMyCompletedTasks
-          ? myTasksAll.filter(t => (Number(t.progress) || 0) < 100)
+          ? myTasksAll.filter(t => !isTaskDone(t))
           : myTasksAll;
         const mySorted = sortTasksList(myVisibleTasks, 'due_asc');
         document.getElementById('myTasksCount').textContent =
@@ -12791,7 +12884,7 @@
           buildTasksTableElement(
             mySorted,
             hideMyCompletedTasks && myTasksAll.length > 0
-              ? 'Όλες οι δικές σας εργασίες είναι ολοκληρωμένες (100%) και έχουν αποκρυφτεί.'
+              ? 'Όλες οι δικές σας εργασίες είναι ολοκληρωμένες και έχουν αποκρυφτεί.'
               : 'Δεν σας έχει ανατεθεί κάποια εργασία ακόμη.'
           )
         );
@@ -12805,7 +12898,8 @@
         const sortBy = document.getElementById('tasksSortBy').value || 'due_asc';
 
         const filteredAll = tasks.filter(t => {
-          const prog = Number(t.progress) || 0;
+          const stKey = getTaskStatusKey(t);
+          const stMeta = TASK_STATUSES[stKey];
           const prioKey = normalizePriority(t.priority);
           const prioMeta = getPriorityMeta(prioKey);
           const isExt = isExternalTask(t);
@@ -12816,10 +12910,10 @@
           if (groupSel === '__nogroup__' && t.groupId) return false;
           if (groupSel !== 'all' && groupSel !== '__nogroup__' && t.groupId !== groupSel) return false;
           if (prioFilter !== 'all' && prioKey !== prioFilter) return false;
-          if (hideCompletedTasks && statusFilter !== 'done' && prog >= 100) return false;
-          if (statusFilter === 'active' && prog >= 100) return false;
-          if (statusFilter === 'done' && prog < 100) return false;
-          if (statusFilter === 'overdue' && !(prog < 100 && t.dueDate && t.dueDate < today)) return false;
+          if (hideCompletedTasks && statusFilter !== 'done' && stKey === 'done') return false;
+          if (statusFilter === 'active' && stKey === 'done') return false;
+          if (TASK_STATUSES[statusFilter] && stKey !== statusFilter) return false;
+          if (statusFilter === 'overdue' && !(stKey !== 'done' && t.dueDate && t.dueDate < today)) return false;
           if (assigneeSel === '__all_external__' && !isExt) return false;
           if (assigneeSel === '__unassigned__' && (em || isExt)) return false;
           if (assigneeSel.startsWith('user:')) {
@@ -12830,7 +12924,7 @@
             if (!isExt || t.assigneeExternalId !== targetExtId) return false;
           }
           if (query) {
-            const hay = `${t.title || ''} ${t.notes || ''} ${prioMeta.label} ${t.assigneeName || ''} ${em} ${supEm} ${t.supervisorName || ''} ${extObj ? (extObj.name + ' ' + extObj.role + ' ' + extObj.contact) : ''} ${grp ? grp.name : ''}`.toLowerCase();
+            const hay = `${t.title || ''} ${t.notes || ''} ${stMeta.label} ${prioMeta.label} ${t.assigneeName || ''} ${em} ${supEm} ${t.supervisorName || ''} ${extObj ? (extObj.name + ' ' + extObj.role + ' ' + extObj.contact) : ''} ${grp ? grp.name : ''}`.toLowerCase();
             if (!hay.includes(query)) return false;
           }
           return true;
@@ -12871,11 +12965,7 @@
               card.className = 'task-subgroup-card';
 
               const totalCount = bucket.items.length;
-              const doneInGroup = bucket.items.filter(t => (Number(t.progress) || 0) >= 100).length;
-              const avgInGroup = totalCount
-                ? Math.round(bucket.items.reduce((s, t) => s + (Number(t.progress) || 0), 0) / totalCount)
-                : 0;
-              const avgColor = getProgressColor(avgInGroup);
+              const doneInGroup = bucket.items.filter(t => isTaskDone(t)).length;
 
               const header = document.createElement('div');
               header.className = 'task-subgroup-header';
@@ -12887,9 +12977,7 @@
                 </div>
                 <div class="task-subgroup-right">
                   <div class="task-subgroup-progress">
-                    <span>${doneInGroup}/${totalCount} ολοκλ.</span>
-                    <div class="progress-track"><div class="progress-fill" style="width:${avgInGroup}%;background:${avgColor}"></div></div>
-                    <strong style="color:${avgColor}">${avgInGroup}%</strong>
+                    <span>✓ ${doneInGroup}/${totalCount} ολοκληρωμένες</span>
                   </div>
                 </div>
               `;
@@ -13018,11 +13106,7 @@
               card.className = 'task-subgroup-card';
 
               const totalCount = bucket.items.length;
-              const doneCountB = bucket.items.filter(t => (Number(t.progress) || 0) >= 100).length;
-              const avgB = totalCount
-                ? Math.round(bucket.items.reduce((s, t) => s + (Number(t.progress) || 0), 0) / totalCount)
-                : 0;
-              const avgColor = getProgressColor(avgB);
+              const doneCountB = bucket.items.filter(t => isTaskDone(t)).length;
 
               const header = document.createElement('div');
               header.className = 'task-subgroup-header';
@@ -13037,9 +13121,7 @@
                 </div>
                 <div class="task-subgroup-right">
                   <div class="task-subgroup-progress">
-                    <span>${doneCountB}/${totalCount} ολοκλ.</span>
-                    <div class="progress-track"><div class="progress-fill" style="width:${avgB}%;background:${avgColor}"></div></div>
-                    <strong style="color:${avgColor}">${avgB}%</strong>
+                    <span>✓ ${doneCountB}/${totalCount} ολοκληρωμένες</span>
                   </div>
                 </div>
               `;
@@ -13171,14 +13253,13 @@
 
           const kids = childrenMap.get(task.id) || [];
           const isCollapsed = treeCollapsedIds.has(task.id);
-          const prog = Math.max(0, Math.min(100, Number(task.progress) || 0));
-          const isDone = prog >= 100;
+          const statusMeta = getTaskStatusMeta(task);
+          const isDone = statusMeta.key === 'done';
           const blocking = getBlockingPrerequisite(task);
           const prereq = getPrerequisiteTask(task);
           const rowEditable = canModifyTask(task);
           const prioMeta = getPriorityMeta(task.priority);
           const grp = resolveTaskGroup(task);
-          const pColor = getProgressColor(prog);
           const accentColor = (grp && grp.color) ? grp.color : getTaskCalendarColor(task);
           const dueStatus = getDueStatus(task);
 
@@ -13240,8 +13321,9 @@
             badges.push(`<span class="dep-pill has-children">🛡️ ${escapeHtml(supName)}</span>`);
           }
           if (prereq && !visibleIds.has(prereq.id)) {
+            const pSt = getTaskStatusMeta(prereq);
             badges.push(blocking
-              ? `<span class="dep-pill is-blocked">🔒 Περιμένει: ${escapeHtml(prereq.title || '')} (${Number(prereq.progress) || 0}%)</span>`
+              ? `<span class="dep-pill is-blocked">🔒 Περιμένει: ${escapeHtml(prereq.title || '')} (${escapeHtml(pSt.label)})</span>`
               : `<span class="dep-pill is-ready">🔗 Μετά από: ${escapeHtml(prereq.title || '')} ✓</span>`
             );
           }
@@ -13273,13 +13355,31 @@
             right.appendChild(dueWrap);
           }
 
-          const progEl = document.createElement('div');
-          progEl.className = 'tree-node-progress';
-          progEl.innerHTML = `
-            <div class="progress-track"><div class="progress-fill" style="width:${prog}%;background:${pColor}"></div></div>
-            <span style="color:${pColor}">${prog}%</span>
-          `;
-          right.appendChild(progEl);
+          const statusWrap = document.createElement('div');
+          if (rowEditable) {
+            const sel = document.createElement('select');
+            sel.className = `task-status-select status-${statusMeta.key}`;
+            sel.title = 'Αλλαγή κατάστασης εργασίας';
+            TASK_STATUS_ORDER.forEach(k => {
+              const s = TASK_STATUSES[k];
+              const opt = document.createElement('option');
+              opt.value = k;
+              const isLockedDone = k === 'done' && Boolean(blocking);
+              opt.disabled = isLockedDone;
+              opt.textContent = isLockedDone ? `🔒 ${s.label}` : `${s.icon} ${s.label}`;
+              sel.appendChild(opt);
+            });
+            sel.value = statusMeta.key;
+            sel.addEventListener('click', e => e.stopPropagation());
+            sel.addEventListener('change', e => {
+              e.stopPropagation();
+              updateTaskStatusInline(task.id, sel.value);
+            });
+            statusWrap.appendChild(sel);
+          } else {
+            statusWrap.innerHTML = `<span class="task-status-pill status-${statusMeta.key}">${statusMeta.icon} ${escapeHtml(statusMeta.label)}</span>`;
+          }
+          right.appendChild(statusWrap);
 
           const acts = document.createElement('div');
           acts.className = 'task-actions-wrap';
@@ -13294,10 +13394,10 @@
               btnDone.title = `Κλειδωμένο: περιμένει την ολοκλήρωση της «${blocking.title || ''}»`;
             } else {
               btnDone.textContent = isDone ? '↩️' : '✓';
-              btnDone.title = isDone ? 'Επαναφορά σε εξέλιξη (50%)' : 'Σήμανση ως 100% ολοκληρωμένη';
+              btnDone.title = isDone ? 'Επαναφορά σε «Σε εξέλιξη»' : 'Σήμανση ως «Ολοκληρωμένη»';
               btnDone.addEventListener('click', e => {
                 e.stopPropagation();
-                updateTaskProgressInline(task.id, isDone ? 50 : 100);
+                updateTaskStatusInline(task.id, isDone ? 'in_progress' : 'done');
               });
             }
             acts.appendChild(btnDone);
@@ -13390,8 +13490,8 @@
       }
 
       function buildTaskCalendarPill(task, dateMode) {
-        const prog = Math.max(0, Math.min(100, Number(task.progress) || 0));
-        const isDone = prog >= 100;
+        const statusMeta = getTaskStatusMeta(task);
+        const isDone = statusMeta.key === 'done';
         const today = getTodayIso();
         const isOverdue = !isDone && task.dueDate && task.dueDate < today;
         const prioMeta = getPriorityMeta(task.priority);
@@ -13425,13 +13525,13 @@
           : (task.assigneeEmail ? getDisplayNameForEmail(task.assigneeEmail, task.assigneeName) : 'Χωρίς ανάθεση');
         const supText = task.supervisorEmail ? `\nΕπόπτης: ${getDisplayNameForEmail(task.supervisorEmail, task.supervisorName)}` : '';
         const blocking = getBlockingPrerequisite(task);
-        const lockNote = blocking ? `\n🔒 Περιμένει: ${blocking.title} (${Number(blocking.progress) || 0}%)` : '';
-        pill.title = `${task.title || '(Χωρίς τίτλο)'}\nΠροτεραιότητα: ${prioMeta.icon} ${prioMeta.label}${grp ? `\nΟμάδα: ${grp.name}` : ''}\nΑνάθεση: ${assigneeText}${supText}${lockNote}\nΑνάθεση: ${formatDateFullGreek(task.assignedDate)} · Λήξη: ${formatDateFullGreek(task.dueDate)}\nΠρόοδος: ${prog}%${canDrag ? '\n(Σύρε σε άλλη ημέρα για αλλαγή ημερομηνίας)' : ''}`;
+        const lockNote = blocking ? `\n🔒 Περιμένει: ${blocking.title} (${getTaskStatusMeta(blocking).label})` : '';
+        pill.title = `${task.title || '(Χωρίς τίτλο)'}\nΠροτεραιότητα: ${prioMeta.icon} ${prioMeta.label}${grp ? `\nΟμάδα: ${grp.name}` : ''}\nΑνάθεση: ${assigneeText}${supText}${lockNote}\nΑνάθεση: ${formatDateFullGreek(task.assignedDate)} · Λήξη: ${formatDateFullGreek(task.dueDate)}\nΚατάσταση: ${statusMeta.icon} ${statusMeta.label}${canDrag ? '\n(Σύρε σε άλλη ημέρα για αλλαγή ημερομηνίας)' : ''}`;
 
         pill.innerHTML = `
           <span>${isDone ? '✅' : (blocking ? '🔒' : prioMeta.icon)}</span>
           <span class="tcal-event-title">${escapeHtml(task.title || '(Χωρίς τίτλο)')}</span>
-          <span class="tcal-event-pct">${prog}%</span>
+          <span class="tcal-event-pct" title="${escapeHtml(statusMeta.label)}">${statusMeta.icon}</span>
         `;
 
         pill.addEventListener('click', e => {
@@ -13506,7 +13606,7 @@
         const assVal = assSelEl.value || 'all';
 
         const filtered = tasks.filter(t => {
-          if (hideCompletedTasks && (Number(t.progress) || 0) >= 100) return false;
+          if (hideCompletedTasks && isTaskDone(t)) return false;
           if (tcalScope === 'mine' && !isMyTaskOrSupervised(t, myEmail)) return false;
           if (grpVal === '__nogroup__' && t.groupId) return false;
           if (grpVal !== 'all' && grpVal !== '__nogroup__' && t.groupId !== grpVal) return false;
@@ -13720,8 +13820,7 @@
         const prioritySelect = document.getElementById('taskPrioritySelect');
         const assignedInput = document.getElementById('taskAssignedDateInput');
         const dueInput = document.getElementById('taskDueDateInput');
-        const progRange = document.getElementById('taskProgressRange');
-        const progNum = document.getElementById('taskProgressNumber');
+        const statusSelect = document.getElementById('taskStatusSelect');
         const notesInput = document.getElementById('taskNotesInput');
 
         if (existing) {
@@ -13732,9 +13831,7 @@
           prioritySelect.value = normalizePriority(existing.priority);
           assignedInput.value = existing.assignedDate || '';
           dueInput.value = existing.dueDate || '';
-          const prog = Math.max(0, Math.min(100, Number(existing.progress) || 0));
-          progRange.value = String(prog);
-          progNum.value = String(prog);
+          syncTaskStatusPillsUI(getTaskStatusKey(existing));
           notesInput.value = existing.notes || '';
         } else {
           const today = getTodayIso();
@@ -13745,15 +13842,14 @@
           prioritySelect.value = 'medium';
           assignedInput.value = today;
           dueInput.value = defaultDueDate || today;
-          progRange.value = '0';
-          progNum.value = '0';
+          syncTaskStatusPillsUI('not_started');
           notesInput.value = '';
         }
 
         syncSupervisorRequirement();
         syncTaskDependencyUI();
 
-        [titleInput, assignedInput, dueInput, progNum, notesInput].forEach(el => {
+        [titleInput, assignedInput, dueInput, notesInput].forEach(el => {
           el.readOnly = !editable;
         });
         groupSelect.disabled = !editable;
@@ -13761,7 +13857,7 @@
         assigneeSelect.disabled = !editable;
         supervisorSelect.disabled = !editable;
         prioritySelect.disabled = !editable;
-        progRange.disabled = !editable;
+        statusSelect.disabled = !editable;
         document.getElementById('btnQuickAddGroup').style.display = adminEditable ? '' : 'none';
         document.getElementById('btnEditGroupsFromTask').style.display = adminEditable ? '' : 'none';
         document.getElementById('quickAddGroupBox').classList.remove('open');
@@ -13772,7 +13868,7 @@
         document.getElementById('quickPartnerNameInput').value = '';
         document.getElementById('quickPartnerRoleInput').value = '';
         document.getElementById('quickPartnerContactInput').value = '';
-        document.getElementById('taskProgressPills').style.display = editable ? '' : 'none';
+        document.getElementById('taskStatusPills').style.display = editable ? 'flex' : 'none';
         document.getElementById('btnSaveTaskModal').style.display = editable ? '' : 'none';
         document.getElementById('btnDeleteTaskModal').style.display = (existing && editable) ? '' : 'none';
         document.getElementById('btnCancelTaskModal').textContent = editable ? 'Ακύρωση' : 'Κλείσιμο';
@@ -13784,7 +13880,7 @@
       }
 
       function exportTasksCSV() {
-        const rows = [['Εργασία', 'Ομάδα Εργασιών', 'Εξαρτάται από', 'Προτεραιότητα', 'Τύπος Ανάθεσης', 'Ανάθεση σε', 'Επικοινωνία', 'Επόπτης (Supervisor)', 'Ημερομηνία Ανάθεσης', 'Ημερομηνία Λήξης', 'Πρόοδος (%)', 'Γενικές Σημειώσεις']];
+        const rows = [['Εργασία', 'Ομάδα Εργασιών', 'Εξαρτάται από', 'Προτεραιότητα', 'Τύπος Ανάθεσης', 'Ανάθεση σε', 'Επικοινωνία', 'Επόπτης (Supervisor)', 'Ημερομηνία Ανάθεσης', 'Ημερομηνία Λήξης', 'Κατάσταση', 'Γενικές Σημειώσεις']];
         sortTasksList(tasks, 'due_asc').forEach(t => {
           const isExt = isExternalTask(t);
           const em = isExt ? '' : normalizeEmail(t.assigneeEmail);
@@ -13794,6 +13890,7 @@
           const grp = resolveTaskGroup(t);
           const prereq = getPrerequisiteTask(t);
           const prioMeta = getPriorityMeta(t.priority);
+          const statusMeta = getTaskStatusMeta(t);
           rows.push([
             t.title || '',
             grp ? grp.name : 'Χωρίς ομάδα',
@@ -13805,7 +13902,7 @@
             supLabel,
             t.assignedDate || '',
             t.dueDate || '',
-            String(Number(t.progress) || 0),
+            statusMeta.label,
             t.notes || '',
           ]);
         });
@@ -13973,18 +14070,15 @@
         deleteTaskById(idToDelete);
       });
 
-      const taskProgRange = document.getElementById('taskProgressRange');
-      const taskProgNum = document.getElementById('taskProgressNumber');
-      taskProgRange.addEventListener('input', () => { taskProgNum.value = taskProgRange.value; });
-      taskProgNum.addEventListener('input', () => {
-        const v = Math.max(0, Math.min(100, Number(taskProgNum.value) || 0));
-        taskProgRange.value = String(v);
+      const taskStatusSelectEl = document.getElementById('taskStatusSelect');
+      taskStatusSelectEl?.addEventListener('change', () => {
+        syncTaskStatusPillsUI(taskStatusSelectEl.value);
       });
-      document.querySelectorAll('#taskProgressPills .quick-pill').forEach(btn => {
+      document.querySelectorAll('#taskStatusPills .quick-pill').forEach(btn => {
         btn.addEventListener('click', () => {
-          const v = btn.dataset.progress || '0';
-          taskProgRange.value = v;
-          taskProgNum.value = v;
+          if (btn.disabled) return;
+          const st = btn.dataset.status || 'not_started';
+          syncTaskStatusPillsUI(st);
         });
       });
 
@@ -14134,13 +14228,16 @@
         const priority = normalizePriority(document.getElementById('taskPrioritySelect').value);
         const assignedDate = document.getElementById('taskAssignedDateInput').value || '';
         const dueDate = document.getElementById('taskDueDateInput').value || '';
-        const progress = Math.max(0, Math.min(100, Math.round(Number(taskProgNum.value) || 0)));
+        const rawStatus = document.getElementById('taskStatusSelect')?.value || 'not_started';
+        const statusMeta = TASK_STATUSES[rawStatus] || TASK_STATUSES.not_started;
+        const status = statusMeta.key;
+        const progress = statusMeta.progress;
         const notes = document.getElementById('taskNotesInput').value.trim();
 
         const blockingPrereq = getBlockingPrerequisiteById(dependsOn);
-        if (blockingPrereq && progress >= 100) {
-          showToast(`🔒 Δεν μπορεί να ολοκληρωθεί (100%) πριν ολοκληρωθεί η «${blockingPrereq.title || 'προαπαιτούμενη εργασία'}»`);
-          taskProgNum.focus();
+        if (blockingPrereq && status === 'done') {
+          showToast(`🔒 Δεν μπορεί να γίνει «Ολοκληρωμένη» πριν ολοκληρωθεί η «${blockingPrereq.title || 'προαπαιτούμενη εργασία'}»`);
+          document.getElementById('taskStatusSelect')?.focus();
           return;
         }
 
@@ -14161,6 +14258,7 @@
           supervisorName,
           assignedDate,
           dueDate,
+          status,
           progress,
           notes,
           createdAt: existing ? (existing.createdAt || nowIso) : nowIso,
