@@ -3284,7 +3284,7 @@
       <div class="toolbar-right">
         <!-- Tasklist Toolbar Controls -->
         <button class="btn tasks-only admin-only" id="btnManageTaskGroups" title="Διαχείριση Ομάδων Εργασιών">📁 Ομάδες</button>
-        <button class="btn tasks-only admin-only" id="btnManagePartners" title="Διαχείριση Εξωτερικών Συνεργατών">🤝 Συνεργάτες</button>
+        <button class="btn tasks-only admin-only" id="btnManagePartners" title="Διαχείριση Συνεργατών">🤝 Συνεργάτες</button>
         <button class="btn tasks-only" id="btnExportTasksCsv" title="Εξαγωγή λίστας εργασιών σε Excel (.csv)">📊 Excel</button>
         <button class="btn tasks-only" id="btnPrintTasks" title="Εκτύπωση λίστας εργασιών">🖨️ Εκτύπωση</button>
         <button class="btn btn-primary tasks-only edit-only" id="btnNewTask">
@@ -3837,14 +3837,14 @@
             </div>
 
             <div class="form-field full">
-              <label for="taskAssigneeSelect">Ανάθεση σε (Χρήστης ή Εξωτερικός Συνεργάτης)</label>
+              <label for="taskAssigneeSelect">Ανάθεση σε (Χρήστης ή Συνεργάτης)</label>
               <div class="task-group-row-inline">
                 <select class="form-select" id="taskAssigneeSelect"></select>
-                <button type="button" class="btn edit-only" id="btnQuickAddPartner" style="height:34px" title="Προσθήκη νέου εξωτερικού συνεργάτη">+ Συνεργάτης</button>
-                <button type="button" class="btn btn-icon edit-only" id="btnEditPartnersFromTask" style="height:34px;width:34px" title="Διαχείριση εξωτερικών συνεργατών">✏️</button>
+                <button type="button" class="btn edit-only" id="btnQuickAddPartner" style="height:34px" title="Προσθήκη νέου συνεργάτη">+ Συνεργάτης</button>
+                <button type="button" class="btn btn-icon edit-only" id="btnEditPartnersFromTask" style="height:34px;width:34px" title="Διαχείριση συνεργατών">✏️</button>
               </div>
               <div class="quick-group-box" id="quickAddPartnerBox" style="flex-wrap:wrap">
-                <input type="text" class="form-input" id="quickPartnerNameInput" placeholder="Όνομα / Εταιρεία εξωτ. συνεργάτη *" style="height:30px;flex:1.2;min-width:140px" />
+                <input type="text" class="form-input" id="quickPartnerNameInput" placeholder="Όνομα / Εταιρεία συνεργάτη *" style="height:30px;flex:1.2;min-width:140px" />
                 <input type="text" class="form-input" id="quickPartnerRoleInput" placeholder="Ειδικότητα (προαιρ.)" style="height:30px;flex:1;min-width:110px" />
                 <input type="text" class="form-input" id="quickPartnerContactInput" placeholder="Τηλ. / Email (προαιρ.)" style="height:30px;flex:1;min-width:110px" />
                 <button type="button" class="btn btn-primary" id="btnConfirmQuickPartner" style="height:30px">ΟΚ</button>
@@ -3855,7 +3855,7 @@
             <div class="form-field full" id="taskSupervisorField">
               <label for="taskSupervisorSelect">
                 🛡️ Επόπτης (Supervisor — Χρήστης)
-                <span class="supervisor-req-hint" id="taskSupervisorHint" style="display:none">* Υποχρεωτικό για εξωτερικό συνεργάτη</span>
+                <span class="supervisor-req-hint" id="taskSupervisorHint" style="display:none">* Υποχρεωτικό για συνεργάτη</span>
               </label>
               <select class="form-select" id="taskSupervisorSelect"></select>
             </div>
@@ -3956,12 +3956,12 @@
   <div class="modal-backdrop" id="partnersModal">
     <div class="modal modal-sm" style="max-width:680px">
       <div class="modal-header">
-        <h2>🤝 Διαχείριση Εξωτερικών Συνεργατών</h2>
+        <h2>🤝 Διαχείριση Συνεργατών</h2>
         <button class="btn btn-ghost btn-icon" id="btnClosePartnersModal" type="button">✕</button>
       </div>
       <div class="modal-body">
         <div class="storage-box">
-          <div class="storage-box-title">Νέος Εξωτερικός Συνεργάτης (χωρίς λογαριασμό στην εφαρμογή)</div>
+          <div class="storage-box-title">Νέος Συνεργάτης (χωρίς λογαριασμό στην εφαρμογή)</div>
           <form class="partner-form-grid" id="addPartnerForm">
             <div class="form-field">
               <label for="newPartnerName">Όνομα / Εταιρεία *</label>
@@ -3981,12 +3981,12 @@
 
         <div class="storage-box" style="margin-bottom:0">
           <div class="storage-box-title" style="display:flex;justify-content:space-between;align-items:center;">
-            <span>Εξωτερικοί Συνεργάτες</span>
+            <span>Συνεργάτες</span>
             <span id="partnersCount" style="font-weight:500">0 συνεργάτες</span>
           </div>
           <div class="users-list" id="partnersList"></div>
           <div class="role-legend">
-            <div><strong>🤝 Εξωτερικοί Συνεργάτες:</strong> Δεν έχουν πρόσβαση/login στην εφαρμογή, αλλά μπορούν να τους ανατεθούν εργασίες. Για κάθε εργασία εξωτερικού συνεργάτη ορίζεται υποχρεωτικά <strong>🛡️ Επόπτης (Supervisor)</strong> από τους χρήστες της εφαρμογής.</div>
+            <div><strong>🤝 Συνεργάτες:</strong> Δεν έχουν πρόσβαση/login στην εφαρμογή, αλλά μπορούν να τους ανατεθούν εργασίες. Για κάθε εργασία συνεργάτη ορίζεται υποχρεωτικά <strong>🛡️ Επόπτης (Supervisor)</strong> από τους χρήστες της εφαρμογής.</div>
           </div>
         </div>
       </div>
@@ -8053,7 +8053,7 @@
         const linked = tasks.filter(t => t.assigneeExternalId === partnerId);
         const msg = linked.length
           ? `Ο συνεργάτης «${partner.name}» έχει ${linked.length} ${linked.length === 1 ? 'εργασία' : 'εργασίες'}. Οι εργασίες θα παραμείνουν «Χωρίς ανάθεση». Να διαγραφεί ο συνεργάτης;`
-          : `Να διαγραφεί ο εξωτερικός συνεργάτης «${partner.name}»;`;
+          : `Να διαγραφεί ο συνεργάτης «${partner.name}»;`;
         if (!confirm(msg)) return;
 
         linked.forEach(t => {
@@ -8112,7 +8112,7 @@
         container.innerHTML = '';
 
         if (!list.length) {
-          container.innerHTML = `<div class="saved-empty">Δεν έχουν καταχωρηθεί ακόμη εξωτερικοί συνεργάτες.<br/>Προσθέστε έναν παραπάνω για να μπορείτε να του αναθέτετε εργασίες με Επόπτη.</div>`;
+          container.innerHTML = `<div class="saved-empty">Δεν έχουν καταχωρηθεί ακόμη συνεργάτες.<br/>Προσθέστε έναν παραπάνω για να μπορείτε να του αναθέτετε εργασίες με Επόπτη.</div>`;
           return;
         }
 
@@ -8235,7 +8235,7 @@
             `</optgroup>`;
         }
         if (partners.length) {
-          html += `<optgroup label="🤝 Εξωτερικοί Συνεργάτες">` +
+          html += `<optgroup label="🤝 Συνεργάτες">` +
             partners.map(p => {
               const extra = [p.role, p.contact].filter(Boolean).join(' · ');
               return `<option value="ext:${escapeHtml(p.id)}">🤝 ${escapeHtml(p.name)}${extra ? ` (${escapeHtml(extra)})` : ''}</option>`;
@@ -9009,7 +9009,7 @@
           const assigneeEmail = isExt ? '' : normalizeEmail(task.assigneeEmail);
           const extPartner = isExt ? resolveExternalPartner(task.assigneeExternalId, task.assigneeName) : null;
           const assigneeName = isExt
-            ? ((extPartner && extPartner.name) || task.assigneeName || 'Εξωτερικός Συνεργάτης')
+            ? ((extPartner && extPartner.name) || task.assigneeName || 'Συνεργάτης')
             : getDisplayNameForEmail(assigneeEmail, task.assigneeName);
           const isMine = Boolean(!isExt && assigneeEmail && myEmail && assigneeEmail === myEmail);
           const supEmail = normalizeEmail(task.supervisorEmail);
@@ -9083,7 +9083,7 @@
           if (isExt) {
             const extMeta = extPartner ? [extPartner.role, extPartner.contact].filter(Boolean).join(' · ') : '';
             assigneeHtml = `
-              <span class="assignee-pill is-external" title="Εξωτερικός Συνεργάτης${extMeta ? ' · ' + escapeHtml(extMeta) : ''}">
+              <span class="assignee-pill is-external" title="Συνεργάτης${extMeta ? ' · ' + escapeHtml(extMeta) : ''}">
                 <span class="assignee-initials">🤝</span>
                 <span>${escapeHtml(assigneeName)}</span>
               </span>
@@ -9273,13 +9273,13 @@
         const users = getAssignableUsers();
         const partners = getAllExternalPartners();
         let filterHtml = `<option value="all">Όλοι (Χρήστες &amp; Συνεργάτες)</option>` +
-          `<option value="__all_external__">🤝 Όλοι οι Εξωτερικοί Συνεργάτες</option>` +
+          `<option value="__all_external__">🤝 Όλοι οι Συνεργάτες</option>` +
           `<option value="__unassigned__">Χωρίς ανάθεση</option>`;
         filterHtml += `<optgroup label="👤 Χρήστες (Ανάθεση ή Επόπτης)">` +
           users.map(u => `<option value="user:${escapeHtml(u.email)}">${escapeHtml(u.name)}${u.email === myEmail ? ' (Εσείς)' : ''}</option>`).join('') +
           `</optgroup>`;
         if (partners.length) {
-          filterHtml += `<optgroup label="🤝 Εξωτερικοί Συνεργάτες">` +
+          filterHtml += `<optgroup label="🤝 Συνεργάτες">` +
             partners.map(p => `<option value="ext:${escapeHtml(p.id)}">🤝 ${escapeHtml(p.name)}</option>`).join('') +
             `</optgroup>`;
         }
@@ -9469,7 +9469,7 @@
                   key: `ext:${p.id}`,
                   partnerId: p.id,
                   name: p.name,
-                  sub: [p.role, p.contact].filter(Boolean).join(' · ') || 'Εξωτερικός Συνεργάτης',
+                  sub: [p.role, p.contact].filter(Boolean).join(' · ') || 'Συνεργάτης',
                   color: '#FF9500',
                   badgeText: '🤝',
                   items: supTasks,
@@ -9486,7 +9486,7 @@
                 key: `ext:${p.id}`,
                 partnerId: p.id,
                 name: p.name,
-                sub: [p.role, p.contact].filter(Boolean).join(' · ') || 'Εξωτερικός Συνεργάτης',
+                sub: [p.role, p.contact].filter(Boolean).join(' · ') || 'Συνεργάτης',
                 color: '#FF9500',
                 badgeText: '🤝',
                 items: pTasks,
@@ -9530,7 +9530,7 @@
                 <div class="task-subgroup-left">
                   <span class="assignee-initials" style="background:${bucket.color}">${escapeHtml(bucket.badgeText)}</span>
                   <div style="min-width:0">
-                    <div class="task-subgroup-name">${escapeHtml(bucket.name)}${bucket.kind === 'external' ? ' <span style="font-size:10.5px;font-weight:600;color:#b86200;margin-left:4px">(Εξωτ. Συνεργάτης)</span>' : ''}</div>
+                    <div class="task-subgroup-name">${escapeHtml(bucket.name)}${bucket.kind === 'external' ? ' <span style="font-size:10.5px;font-weight:600;color:#b86200;margin-left:4px">(Συνεργάτης)</span>' : ''}</div>
                     ${bucket.sub ? `<div style="font-size:11px;color:var(--text-secondary)">${escapeHtml(bucket.sub)}</div>` : ''}
                   </div>
                   <span class="task-group-count">${totalCount} ${totalCount === 1 ? 'εργασία' : 'εργασίες'}</span>
@@ -9686,7 +9686,7 @@
           const assigneeEmail = isExt ? '' : normalizeEmail(task.assigneeEmail);
           const extPartner = isExt ? resolveExternalPartner(task.assigneeExternalId, task.assigneeName) : null;
           const assigneeName = isExt
-            ? ((extPartner && extPartner.name) || task.assigneeName || 'Εξωτερικός Συνεργάτης')
+            ? ((extPartner && extPartner.name) || task.assigneeName || 'Συνεργάτης')
             : getDisplayNameForEmail(assigneeEmail, task.assigneeName);
           const isMine = Boolean(!isExt && assigneeEmail && myEmail && assigneeEmail === myEmail);
           const supEmail = normalizeEmail(task.supervisorEmail);
@@ -9921,7 +9921,7 @@
         const grp = resolveTaskGroup(task);
         const isExt = isExternalTask(task);
         const assigneeText = isExt
-          ? `🤝 ${(resolveExternalPartner(task.assigneeExternalId, task.assigneeName)?.name || task.assigneeName || 'Εξωτ. Συνεργάτης')}`
+          ? `🤝 ${(resolveExternalPartner(task.assigneeExternalId, task.assigneeName)?.name || task.assigneeName || 'Συνεργάτης')}`
           : (task.assigneeEmail ? getDisplayNameForEmail(task.assigneeEmail, task.assigneeName) : 'Χωρίς ανάθεση');
         const supText = task.supervisorEmail ? `\nΕπόπτης: ${getDisplayNameForEmail(task.supervisorEmail, task.supervisorName)}` : '';
         const blocking = getBlockingPrerequisite(task);
@@ -9986,13 +9986,13 @@
         const assSelEl = document.getElementById('tcalFilterAssignee');
         const prevAss = assSelEl.value || 'all';
         let assHtml = `<option value="all">Όλοι (Χρήστες &amp; Συνεργάτες)</option>` +
-          `<option value="__all_external__">🤝 Όλοι οι Εξωτερικοί Συνεργάτες</option>` +
+          `<option value="__all_external__">🤝 Όλοι οι Συνεργάτες</option>` +
           `<option value="__unassigned__">Χωρίς ανάθεση</option>`;
         assHtml += `<optgroup label="👤 Χρήστες (Ανάθεση ή Επόπτης)">` +
           users.map(u => `<option value="user:${escapeHtml(u.email)}">${escapeHtml(u.name)}${u.email === myEmail ? ' (Εσείς)' : ''}</option>`).join('') +
           `</optgroup>`;
         if (partners.length) {
-          assHtml += `<optgroup label="🤝 Εξωτερικοί Συνεργάτες">` +
+          assHtml += `<optgroup label="🤝 Συνεργάτες">` +
             partners.map(p => `<option value="ext:${escapeHtml(p.id)}">🤝 ${escapeHtml(p.name)}</option>`).join('') +
             `</optgroup>`;
         }
@@ -10297,7 +10297,7 @@
             grp ? grp.name : 'Χωρίς ομάδα',
             prereq ? (prereq.title || '') : '',
             prioMeta.label,
-            isExt ? 'Εξωτερικός Συνεργάτης' : (em ? 'Χρήστης' : 'Χωρίς ανάθεση'),
+            isExt ? 'Συνεργάτης' : (em ? 'Χρήστης' : 'Χωρίς ανάθεση'),
             isExt ? ((extObj && extObj.name) || t.assigneeName || '') : (em ? getDisplayNameForEmail(em, t.assigneeName) : 'Χωρίς ανάθεση'),
             isExt ? ((extObj && extObj.contact) || '') : em,
             supLabel,
@@ -10532,7 +10532,7 @@
         const contactInp = document.getElementById('quickPartnerContactInput');
         const name = nameInp.value.trim();
         if (!name) {
-          showToast('Συμπληρώστε όνομα εξωτερικού συνεργάτη');
+          showToast('Συμπληρώστε όνομα συνεργάτη');
           nameInp.focus();
           return;
         }
@@ -10606,7 +10606,7 @@
         const supervisorName = supervisorEmail ? getDisplayNameForEmail(supervisorEmail) : '';
 
         if (assigneeType === 'external' && !supervisorEmail) {
-          showToast('Επιλέξτε Επόπτη (Supervisor) από τους χρήστες για τον εξωτερικό συνεργάτη');
+          showToast('Επιλέξτε Επόπτη (Supervisor) από τους χρήστες για τον συνεργάτη');
           document.getElementById('taskSupervisorSelect').focus();
           return;
         }
