@@ -4549,6 +4549,15 @@
       background: rgba(142, 142, 147, 0.16);
       color: var(--text-secondary);
     }
+    .budget-status-btn.uncertain {
+      background: rgba(255, 149, 0, 0.16);
+      color: #b45309;
+      border: 1px dashed rgba(217, 119, 6, 0.55);
+    }
+    [data-theme="dark"] .budget-status-btn.uncertain {
+      color: #ffb340;
+      border-color: rgba(255, 179, 64, 0.5);
+    }
     .budget-status-btn.confirmed {
       background: rgba(0, 122, 255, 0.14);
       color: #0066d6;
@@ -5175,6 +5184,7 @@
             <select class="toolbar-select" id="budgetFilterStatus" title="Φίλτρο κατάστασης">
               <option value="all">Όλες οι καταστάσεις</option>
               <option value="planned">Εκτίμηση</option>
+              <option value="uncertain">⚠️ Αμφίβολο</option>
               <option value="confirmed">Επιβεβαιωμένο / Εγκεκριμένο</option>
               <option value="paid">Εισπράχθηκε / Πληρώθηκε</option>
             </select>
@@ -5924,6 +5934,7 @@
             <label for="budgetItemStatus">Κατάσταση</label>
             <select class="form-select" id="budgetItemStatus">
               <option value="planned">Εκτίμηση</option>
+              <option value="uncertain">⚠️ Αμφίβολο</option>
               <option value="confirmed">Επιβεβαιωμένο / Εγκεκριμένο</option>
               <option value="paid">Εισπράχθηκε / Πληρώθηκε</option>
             </select>
@@ -6001,6 +6012,7 @@
             <option value="indoor">🏟️ Μόνο Κλειστός Στίβος</option>
             <option value="outdoor">🥏 Μόνο Ανοικτός (Ρίψεις)</option>
           </select>
+          <label class="brp-check"><input type="checkbox" id="brpExcludeUncertain" /><span>Εξαίρεση αμφίβολων εξόδων <strong id="brpUncertainCount"></strong></span></label>
           <label class="brp-check"><input type="checkbox" id="brpIncFunding" checked /><span>Ανάλυση Χορηγιών</span></label>
           <label class="brp-check"><input type="checkbox" id="brpIncNotes" checked /><span>Σημειώσεις</span></label>
         </div>
@@ -6616,7 +6628,7 @@
                 ? Math.max(0, Math.min(100, Number(it.fundedCoveragePct)))
                 : 100,
               vatRate: Number.isFinite(Number(it.vatRate)) ? Math.max(0, Number(it.vatRate)) : 0,
-              status: ['planned', 'confirmed', 'paid'].includes(it.status) ? it.status : 'planned',
+              status: ['planned', 'uncertain', 'confirmed', 'paid'].includes(it.status) ? it.status : 'planned',
               notes: String(it.notes || ''),
             }))
           : def.items;
@@ -14027,6 +14039,7 @@
       }
 
       function getBudgetStatusLabel(type, status) {
+        if (status === 'uncertain') return 'Αμφίβολο';
         if (type === 'income') {
           if (status === 'paid') return 'Εισπράχθηκε';
           if (status === 'confirmed') return 'Επιβεβαιωμένο';
@@ -14184,16 +14197,18 @@
         return { net, vat, total, vatRate, formulaText, isLinked, athleteUnitGross, nonAthleteGross };
       }
 
-      function getIncomeAllocationStats(incomeId, excludeExpenseId = null) {
+      function getIncomeAllocationStats(incomeId, excludeExpenseId = null, opts = {}) {
         if (!incomeId) return null;
         const bg = getBudget();
         const inc = (bg.items || []).find(i => i.type === 'income' && i.id === incomeId);
         if (!inc) return null;
         const incTotal = calcBudgetItem(inc).total;
+        const skipUncertain = Boolean(opts && opts.excludeUncertainExpenses);
         let allocated = 0;
         let expenseCount = 0;
         (bg.items || []).forEach(exp => {
           if (exp.type !== 'expense' || exp.id === excludeExpenseId) return;
+          if (skipUncertain && exp.status === 'uncertain') return;
           if (exp.fundedByIncomeId !== incomeId) return;
           const pct = Math.max(0, Math.min(100, Number(exp.fundedCoveragePct) || 0));
           if (pct <= 0) return;
@@ -14206,9 +14221,9 @@
         return { inc, incTotal, allocated, remaining, available, overAllocated, expenseCount };
       }
 
-      function getExpenseFundingInfo(item) {
+      function getExpenseFundingInfo(item, opts = {}) {
         if (!item || item.type !== 'expense' || !item.fundedByIncomeId) return null;
-        const stats = getIncomeAllocationStats(item.fundedByIncomeId, item.id);
+        const stats = getIncomeAllocationStats(item.fundedByIncomeId, item.id, opts);
         if (!stats) return null;
         const expTotal = calcBudgetItem(item).total;
         const pct = Math.max(0, Math.min(100, Number(item.fundedCoveragePct) || 0));
@@ -14236,8 +14251,10 @@
         };
       }
 
-      function computeBudgetSummary() {
+      function computeBudgetSummary(opts = {}) {
         const bg = getBudget();
+        const skipUncertainExp = Boolean(opts && opts.excludeUncertainExpenses);
+        let excludedUncertainCount = 0;
         let totalIncome = 0, confirmedIncome = 0, paidIncome = 0;
         let totalExpense = 0, fixedExpense = 0, variableExpense = 0, confirmedExpense = 0, paidExpense = 0;
         let totalFundedExpense = 0, indoorFundedExpense = 0, outdoorFundedExpense = 0;
@@ -14252,6 +14269,10 @@
         const outdoorExpenseByCat = new Map();
 
         (bg.items || []).forEach(item => {
+          if (skipUncertainExp && item.type === 'expense' && item.status === 'uncertain') {
+            excludedUncertainCount += 1;
+            return;
+          }
           const c = calcBudgetItem(item);
           if (item.type === 'income') {
             totalIncome += c.total;
@@ -14265,7 +14286,7 @@
             }
           } else {
             const isOut = item.venue === 'outdoor';
-            const fInfo = getExpenseFundingInfo(item);
+            const fInfo = getExpenseFundingInfo(item, opts);
             const covered = fInfo ? Math.min(c.total, fInfo.coveredAmount) : 0;
             totalFundedExpense += covered;
             if (isOut) outdoorFundedExpense += covered;
@@ -14346,7 +14367,8 @@
           outdoorShareOfExpenses, outdoorShareOfIncome,
           breakEvenAthletes, breakEvenCovered, cmPerAthlete,
           incomeByCat, expenseByCat, indoorExpenseByCat, outdoorExpenseByCat,
-          itemCount: (bg.items || []).length,
+          excludedUncertainCount,
+          itemCount: (bg.items || []).length - excludedUncertainCount,
         };
       }
 
@@ -14785,7 +14807,7 @@
 
             tr.querySelector('[data-action="cycle-status"]')?.addEventListener('click', () => {
               if (!editable) return;
-              const order = ['planned', 'confirmed', 'paid'];
+              const order = ['planned', 'uncertain', 'confirmed', 'paid'];
               item.status = order[(order.indexOf(item.status) + 1) % order.length];
               saveBudgetState(true);
               renderBudgetView();
@@ -15587,16 +15609,18 @@
 </styleSheet>`;
       }
 
-      function exportBudgetXLSX() {
+      function exportBudgetXLSX(opts = {}) {
         if (firebaseEnabled && !canViewModule('budget')) return;
         const bg = getBudget();
-        const summary = computeBudgetSummary();
+        const skipUncertain = Boolean(opts && opts.excludeUncertainExpenses);
+        const calcOpts = { excludeUncertainExpenses: skipUncertain };
+        const summary = computeBudgetSummary(calcOpts);
         const title = state.meetTitle || 'BAMACI 2027 · Προϋπολογισμός Αγώνα';
         const nowStr = new Date().toLocaleString('el-GR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
         // Sheet 1: Executive Summary & Parameters
         const s1 = [];
-        s1.push([{ v: `${title} — Οικονομικός Προϋπολογισμός`, s: 1 }, { v: '', s: 1 }, { v: '', s: 1 }, { v: '', s: 1 }, { v: '', s: 1 }]);
+        s1.push([{ v: `${title} — Οικονομικός Προϋπολογισμός${skipUncertain ? ' (Χωρίς αμφίβολα έξοδα)' : ''}`, s: 1 }, { v: '', s: 1 }, { v: '', s: 1 }, { v: '', s: 1 }, { v: '', s: 1 }]);
         s1.push([{ v: `Ημερομηνία εξαγωγής: ${nowStr}`, s: 2 }]);
         s1.push([]);
         s1.push([{ v: 'ΣΥΝΟΨΗ ΠΡΟΫΠΟΛΟΓΙΣΜΟΥ', s: 3 }, { v: 'Ποσό / Τιμή', s: 3 }, { v: 'Παρατηρήσεις', s: 3 }]);
@@ -15618,7 +15642,7 @@
         // Sponsor/Grant Allocation Overview in Sheet 1
         const fundedIncs = (bg.items || [])
           .filter(i => i.type === 'income')
-          .map(i => getIncomeAllocationStats(i.id))
+          .map(i => getIncomeAllocationStats(i.id, null, calcOpts))
           .filter(st => st && (st.expenseCount > 0 || st.inc.categoryId === 'bcat_inc_sponsors' || st.inc.categoryId === 'bcat_inc_grants'));
         if (fundedIncs.length) {
           s1.push([]);
@@ -15646,7 +15670,7 @@
           let catSum = 0;
           items.forEach(it => {
             const c = calcBudgetItem(it);
-            const st = getIncomeAllocationStats(it.id);
+            const st = getIncomeAllocationStats(it.id, null, calcOpts);
             const alloc = st ? st.allocated : 0;
             const rem = st ? st.remaining : c.total;
             catSum += c.total;
@@ -15684,7 +15708,11 @@
           rows.push([{ v: `${title} — ${sheetTitle}`, s: 1 }, ...Array(12).fill({ v: '', s: 1 })]);
           rows.push(['Κατηγορία', 'Κονδύλι / Περιγραφή', 'Χαρακτήρας', 'Υπολογισμός', 'Καθαρό (€)', 'ΦΠΑ (%)', 'Σύνολο (€)', 'Κάλυψη Χορηγίας', 'Κάλυψη %', 'Ποσό Κάλυψης (€)', 'Ίδια Επιβάρυνση (€)', 'Κατάσταση', 'Σημειώσεις'].map(v => ({ v, s: headerStyle })));
           let gNet = 0, gTotal = 0, gCov = 0, gSelf = 0;
-          const allVenueItems = (bg.items || []).filter(i => i.type === 'expense' && ((i.venue === 'outdoor' ? 'outdoor' : 'indoor') === venueKey));
+          const allVenueItems = (bg.items || []).filter(i =>
+            i.type === 'expense' &&
+            ((i.venue === 'outdoor' ? 'outdoor' : 'indoor') === venueKey) &&
+            (!skipUncertain || i.status !== 'uncertain')
+          );
           const usedIds = new Set();
           const renderCatGroup = (catName, catItems) => {
             if (!catItems.length) return;
@@ -15692,7 +15720,7 @@
             catItems.forEach(it => {
               usedIds.add(it.id);
               const c = calcBudgetItem(it);
-              const fInfo = getExpenseFundingInfo(it);
+              const fInfo = getExpenseFundingInfo(it, calcOpts);
               const cov = fInfo ? fInfo.coveredAmount : 0;
               const self = fInfo ? fInfo.selfCost : c.total;
               cTotal += c.total; cCov += cov; cSelf += self;
@@ -15811,15 +15839,24 @@
         const sheet = document.getElementById('budgetReportSheet');
         if (!sheet) return;
         const bg = getBudget();
-        const summary = computeBudgetSummary();
         const scope = document.getElementById('brpScopeSelect')?.value || 'all';
+        const excludeUncertain = Boolean(document.getElementById('brpExcludeUncertain')?.checked);
+        const calcOpts = { excludeUncertainExpenses: excludeUncertain };
+        const summary = computeBudgetSummary(calcOpts);
         const incFunding = document.getElementById('brpIncFunding')?.checked !== false;
         const incNotes = document.getElementById('brpIncNotes')?.checked !== false;
+
+        const uncertainExpCount = (bg.items || []).filter(i => i.type === 'expense' && i.status === 'uncertain').length;
+        const uncCountEl = document.getElementById('brpUncertainCount');
+        if (uncCountEl) uncCountEl.textContent = uncertainExpCount > 0 ? `(${uncertainExpCount})` : '';
 
         const title = state.meetTitle || 'BAMACI 2027 · Οικονομικός Προϋπολογισμός';
         const scopeLabel = scope === 'indoor'
           ? 'Ανάλυση Κλειστού Στίβου (Κεντρικός Αγώνας)'
           : (scope === 'outdoor' ? 'Ανάλυση Εξόδων Ανοικτού Στίβου (Ρίψεις)' : 'Συνολική Οικονομική Αναφορά (Κλειστός + Ανοικτός Ρίψεων)');
+        const exclNote = excludeUncertain && summary.excludedUncertainCount > 0
+          ? ` · Χωρίς αμφίβολα έξοδα (εξαιρέθηκαν ${summary.excludedUncertainCount})`
+          : (excludeUncertain ? ' · Χωρίς αμφίβολα έξοδα' : '');
         const nowStr = new Date().toLocaleString('el-GR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
         const authorStr = currentUser ? (currentUser.displayName || currentUser.email || '') : '';
 
@@ -15827,7 +15864,7 @@
           <div class="brp-banner">
             <div>
               <h1>${escapeHtml(title)}</h1>
-              <div class="brp-banner-sub">Οικονομικός Προϋπολογισμός · ${scopeLabel}</div>
+              <div class="brp-banner-sub">Οικονομικός Προϋπολογισμός · ${scopeLabel}${exclNote}</div>
             </div>
             <div class="brp-banner-meta">
               <div><strong>Ημερομηνία:</strong> ${escapeHtml(nowStr)}</div>
@@ -15925,7 +15962,7 @@
         if (incFunding) {
           const fundRows = (bg.items || [])
             .filter(i => i.type === 'income')
-            .map(i => getIncomeAllocationStats(i.id))
+            .map(i => getIncomeAllocationStats(i.id, null, calcOpts))
             .filter(st => st && (st.expenseCount > 0 || st.inc.categoryId === 'bcat_inc_sponsors' || st.inc.categoryId === 'bcat_inc_grants'));
           if (fundRows.length) {
             let fTot = 0, fAlloc = 0;
@@ -15992,7 +16029,11 @@
 
         // Expense Table Builder (Indoor / Outdoor)
         function buildBrpExpenseSection(venueKey, headingText, headerCls) {
-          const vItems = (bg.items || []).filter(i => i.type === 'expense' && ((i.venue === 'outdoor' ? 'outdoor' : 'indoor') === venueKey));
+          const vItems = (bg.items || []).filter(i =>
+            i.type === 'expense' &&
+            ((i.venue === 'outdoor' ? 'outdoor' : 'indoor') === venueKey) &&
+            (!excludeUncertain || i.status !== 'uncertain')
+          );
           let rowsHtml = '';
           let gNet = 0, gTot = 0, gCov = 0, gSelf = 0;
           const used = new Set();
@@ -16002,7 +16043,7 @@
             let cTot = 0, cSelf = 0;
             items.forEach(it => {
               const c = calcBudgetItem(it);
-              const fInfo = getExpenseFundingInfo(it);
+              const fInfo = getExpenseFundingInfo(it, calcOpts);
               cTot += c.total;
               cSelf += fInfo ? fInfo.selfCost : c.total;
             });
@@ -16010,7 +16051,7 @@
             items.forEach(it => {
               used.add(it.id);
               const c = calcBudgetItem(it);
-              const fInfo = getExpenseFundingInfo(it);
+              const fInfo = getExpenseFundingInfo(it, calcOpts);
               const cov = fInfo ? fInfo.coveredAmount : 0;
               const self = fInfo ? fInfo.selfCost : c.total;
               gNet += c.net; gTot += c.total; gCov += cov; gSelf += self;
@@ -16097,8 +16138,10 @@
         if (e.target.id === 'budgetReportModal') e.target.classList.remove('open');
       });
       document.getElementById('btnBrpPrintPdf')?.addEventListener('click', printBudgetReportPDF);
-      document.getElementById('btnBrpExportXlsx')?.addEventListener('click', exportBudgetXLSX);
-      ['brpScopeSelect', 'brpIncFunding', 'brpIncNotes'].forEach(id => {
+      document.getElementById('btnBrpExportXlsx')?.addEventListener('click', () => {
+        exportBudgetXLSX({ excludeUncertainExpenses: Boolean(document.getElementById('brpExcludeUncertain')?.checked) });
+      });
+      ['brpScopeSelect', 'brpExcludeUncertain', 'brpIncFunding', 'brpIncNotes'].forEach(id => {
         document.getElementById(id)?.addEventListener('change', renderBudgetReportSheet);
       });
 
