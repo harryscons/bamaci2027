@@ -2263,6 +2263,59 @@
       color: var(--accent);
       font-weight: 600;
     }
+    .assignee-pill.is-external {
+      background: rgba(255, 149, 0, 0.12);
+      border-color: rgba(255, 149, 0, 0.35);
+      color: #b86200;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .assignee-pill.is-external {
+      color: #ffb340;
+    }
+    .assignee-pill.is-external .assignee-initials {
+      background: #FF9500;
+    }
+    .supervisor-line {
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .supervisor-line.is-me {
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .partner-form-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr auto;
+      gap: 8px;
+      align-items: end;
+    }
+    @media (max-width: 640px) {
+      .partner-form-grid { grid-template-columns: 1fr; }
+    }
+    .partner-edit-inputs {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+    }
+    @media (max-width: 640px) {
+      .partner-edit-inputs { grid-template-columns: 1fr; }
+    }
+    .supervisor-req-hint {
+      font-size: 11px;
+      font-weight: 600;
+      color: #c77100;
+      margin-left: 6px;
+    }
+    [data-theme="dark"] .supervisor-req-hint {
+      color: #ffb340;
+    }
     .assignee-initials {
       width: 20px;
       height: 20px;
@@ -2706,6 +2759,7 @@
 
         <!-- Tasklist Toolbar Controls -->
         <button class="btn tasks-only edit-only" id="btnManageTaskGroups" title="Διαχείριση Ομάδων Εργασιών">📁 Ομάδες</button>
+        <button class="btn tasks-only edit-only" id="btnManagePartners" title="Διαχείριση Εξωτερικών Συνεργατών">🤝 Συνεργάτες</button>
         <button class="btn tasks-only" id="btnExportTasksCsv" title="Εξαγωγή λίστας εργασιών σε Excel (.csv)">📊 Excel</button>
         <button class="btn tasks-only" id="btnPrintTasks" title="Εκτύπωση λίστας εργασιών">🖨️ Εκτύπωση</button>
         <button class="btn btn-primary tasks-only edit-only" id="btnNewTask">
@@ -3138,8 +3192,27 @@
             </div>
 
             <div class="form-field full">
-              <label for="taskAssigneeSelect">Ανάθεση σε Χρήστη</label>
-              <select class="form-select" id="taskAssigneeSelect"></select>
+              <label for="taskAssigneeSelect">Ανάθεση σε (Χρήστης ή Εξωτερικός Συνεργάτης)</label>
+              <div class="task-group-row-inline">
+                <select class="form-select" id="taskAssigneeSelect"></select>
+                <button type="button" class="btn edit-only" id="btnQuickAddPartner" style="height:34px" title="Προσθήκη νέου εξωτερικού συνεργάτη">+ Συνεργάτης</button>
+                <button type="button" class="btn btn-icon edit-only" id="btnEditPartnersFromTask" style="height:34px;width:34px" title="Διαχείριση εξωτερικών συνεργατών">✏️</button>
+              </div>
+              <div class="quick-group-box" id="quickAddPartnerBox" style="flex-wrap:wrap">
+                <input type="text" class="form-input" id="quickPartnerNameInput" placeholder="Όνομα / Εταιρεία εξωτ. συνεργάτη *" style="height:30px;flex:1.2;min-width:140px" />
+                <input type="text" class="form-input" id="quickPartnerRoleInput" placeholder="Ειδικότητα (προαιρ.)" style="height:30px;flex:1;min-width:110px" />
+                <input type="text" class="form-input" id="quickPartnerContactInput" placeholder="Τηλ. / Email (προαιρ.)" style="height:30px;flex:1;min-width:110px" />
+                <button type="button" class="btn btn-primary" id="btnConfirmQuickPartner" style="height:30px">ΟΚ</button>
+                <button type="button" class="btn btn-ghost btn-icon" id="btnCancelQuickPartner" style="height:30px">✕</button>
+              </div>
+            </div>
+
+            <div class="form-field full" id="taskSupervisorField">
+              <label for="taskSupervisorSelect">
+                🛡️ Επόπτης (Supervisor — Χρήστης)
+                <span class="supervisor-req-hint" id="taskSupervisorHint" style="display:none">* Υποχρεωτικό για εξωτερικό συνεργάτη</span>
+              </label>
+              <select class="form-select" id="taskSupervisorSelect"></select>
             </div>
 
             <div class="form-field">
@@ -3224,6 +3297,47 @@
     </div>
   </div>
 
+  <!-- External Partners Management Modal -->
+  <div class="modal-backdrop" id="partnersModal">
+    <div class="modal modal-sm" style="max-width:680px">
+      <div class="modal-header">
+        <h2>🤝 Διαχείριση Εξωτερικών Συνεργατών</h2>
+        <button class="btn btn-ghost btn-icon" id="btnClosePartnersModal" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="storage-box">
+          <div class="storage-box-title">Νέος Εξωτερικός Συνεργάτης (χωρίς λογαριασμό στην εφαρμογή)</div>
+          <form class="partner-form-grid" id="addPartnerForm">
+            <div class="form-field">
+              <label for="newPartnerName">Όνομα / Εταιρεία *</label>
+              <input type="text" class="form-input" id="newPartnerName" placeholder="π.χ. SoundPro / Γ. Ιωάννου" required />
+            </div>
+            <div class="form-field">
+              <label for="newPartnerRole">Ειδικότητα (προαιρ.)</label>
+              <input type="text" class="form-input" id="newPartnerRole" placeholder="π.χ. Ήχος, Catering..." />
+            </div>
+            <div class="form-field">
+              <label for="newPartnerContact">Τηλ. / Email (προαιρ.)</label>
+              <input type="text" class="form-input" id="newPartnerContact" placeholder="π.χ. 697..." />
+            </div>
+            <button type="submit" class="btn btn-primary" style="height:34px">Προσθήκη</button>
+          </form>
+        </div>
+
+        <div class="storage-box" style="margin-bottom:0">
+          <div class="storage-box-title" style="display:flex;justify-content:space-between;align-items:center;">
+            <span>Εξωτερικοί Συνεργάτες</span>
+            <span id="partnersCount" style="font-weight:500">0 συνεργάτες</span>
+          </div>
+          <div class="users-list" id="partnersList"></div>
+          <div class="role-legend">
+            <div><strong>🤝 Εξωτερικοί Συνεργάτες:</strong> Δεν έχουν πρόσβαση/login στην εφαρμογή, αλλά μπορούν να τους ανατεθούν εργασίες. Για κάθε εργασία εξωτερικού συνεργάτη ορίζεται υποχρεωτικά <strong>🛡️ Επόπτης (Supervisor)</strong> από τους χρήστες της εφαρμογής.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Hidden File Input for JSON Import -->
   <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none" />
 
@@ -3266,6 +3380,7 @@
       const UI_PREFS_KEY = 'bamaci2027_ui_prefs_v1';
       const TASKS_STORAGE_KEY = 'bamaci2027_tasks_v1';
       const TASK_GROUPS_STORAGE_KEY = 'bamaci2027_task_groups_v1';
+      const EXTERNAL_PARTNERS_KEY = 'bamaci2027_external_partners_v1';
       const TASKS_DISPLAY_MODE_KEY = 'bamaci2027_tasks_mode_v1';
       const ALL_FIELDS_ID = '__all__';
       const SUPER_ADMIN_EMAIL = String(window.BAMACI_SUPER_ADMIN_EMAIL || 'cha.kons@gmail.com').trim().toLowerCase();
@@ -3288,6 +3403,7 @@
       let userDirectory = []; // Mirror of users under program/userDirectory for Editors/Viewers
       let tasks = []; // [{ id, title, groupId, groupName, assigneeEmail, assigneeName, assignedDate, dueDate, progress, notes, ... }]
       let taskGroups = []; // [{ id, name, color }]
+      let externalPartners = []; // [{ id, name, role, contact }]
       let tasksDisplayMode = 'list'; // 'list' | 'grouped'
       let activeView = 'calendar'; // 'calendar' | 'tasks'
       let editingTaskId = null;
@@ -3295,6 +3411,7 @@
       let savedLibRef = null;
       let tasksRef = null;
       let taskGroupsRef = null;
+      let partnersRef = null;
       let userDirRef = null;
       let usersListRef = null;
       let myUserRoleRef = null;
@@ -5919,7 +6036,7 @@
       function renderStatus() {
         if (activeView === 'tasks') {
           const myEmail = getUserEmail(currentUser);
-          const myTasks = tasks.filter(t => normalizeEmail(t.assigneeEmail) === myEmail);
+          const myTasks = tasks.filter(t => isMyTaskOrSupervised(t, myEmail));
           const myPending = myTasks.filter(t => (Number(t.progress) || 0) < 100).length;
           const avg = tasks.length
             ? Math.round(tasks.reduce((sum, t) => sum + (Number(t.progress) || 0), 0) / tasks.length)
@@ -6236,6 +6353,10 @@
             return;
           }
           closePopover();
+          if (document.getElementById('partnersModal').classList.contains('open')) {
+            document.getElementById('partnersModal').classList.remove('open');
+            return;
+          }
           if (document.getElementById('taskGroupsModal').classList.contains('open')) {
             document.getElementById('taskGroupsModal').classList.remove('open');
             return;
@@ -6431,6 +6552,10 @@
           taskGroupsRef.off();
           taskGroupsRef = null;
         }
+        if (partnersRef) {
+          partnersRef.off();
+          partnersRef = null;
+        }
         if (userDirRef) {
           userDirRef.off();
           userDirRef = null;
@@ -6569,6 +6694,23 @@
           }
         }, err => {
           console.warn('Task groups read error:', err);
+        });
+
+        // Listen for External Partners (under program/externalPartners)
+        partnersRef = fbDb.ref('program/externalPartners');
+        partnersRef.on('value', snap => {
+          const val = snap.val();
+          externalPartners = normalizeArray(val).filter(p => p && p.id && p.name);
+          externalPartners.sort((a, b) => String(a.name).localeCompare(String(b.name), 'el'));
+          saveLocalPartners();
+          if (document.getElementById('partnersModal').classList.contains('open')) {
+            renderPartnersList();
+          }
+          if (activeView === 'tasks') {
+            renderTasksView();
+          }
+        }, err => {
+          console.warn('External partners read error:', err);
         });
 
         // Listen for User Directory (names + emails for task assignment dropdown)
@@ -7110,6 +7252,353 @@
         } catch (_) {}
       }
 
+      function loadLocalPartners() {
+        try {
+          const raw = localStorage.getItem(EXTERNAL_PARTNERS_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveLocalPartners() {
+        try {
+          localStorage.setItem(EXTERNAL_PARTNERS_KEY, JSON.stringify(externalPartners));
+        } catch (_) {}
+      }
+
+      function isExternalTask(task) {
+        return Boolean(task && (task.assigneeType === 'external' || task.assigneeExternalId));
+      }
+
+      function isMyTaskOrSupervised(task, myEmail) {
+        if (!task || !myEmail) return false;
+        const assignedToMe = !isExternalTask(task) && normalizeEmail(task.assigneeEmail) === myEmail;
+        const supervisedByMe = normalizeEmail(task.supervisorEmail) === myEmail;
+        return assignedToMe || supervisedByMe;
+      }
+
+      function getAllExternalPartners() {
+        const map = new Map();
+        externalPartners.forEach(p => {
+          if (p && p.id && p.name) {
+            map.set(p.id, { id: p.id, name: p.name, role: p.role || '', contact: p.contact || '' });
+          }
+        });
+        tasks.forEach(t => {
+          if (t.assigneeExternalId && t.assigneeName && !map.has(t.assigneeExternalId)) {
+            map.set(t.assigneeExternalId, { id: t.assigneeExternalId, name: t.assigneeName, role: '', contact: '' });
+          }
+        });
+        return Array.from(map.values()).sort((a, b) => String(a.name).localeCompare(String(b.name), 'el'));
+      }
+
+      function resolveExternalPartner(partnerId, fallbackName = '') {
+        if (!partnerId) return null;
+        const found = externalPartners.find(p => p.id === partnerId);
+        if (found) return found;
+        if (fallbackName) return { id: partnerId, name: fallbackName, role: '', contact: '' };
+        return null;
+      }
+
+      function persistPartner(partner) {
+        if (firebaseEnabled && fbDb) {
+          return fbDb.ref(`program/externalPartners/${partner.id}`).set(partner)
+            .catch(err => {
+              console.error('Partner save failed:', err);
+              showToast('Σφάλμα αποθήκευσης συνεργάτη');
+              throw err;
+            });
+        }
+        const idx = externalPartners.findIndex(p => p.id === partner.id);
+        if (idx >= 0) externalPartners[idx] = partner;
+        else externalPartners.push(partner);
+        externalPartners.sort((a, b) => String(a.name).localeCompare(String(b.name), 'el'));
+        saveLocalPartners();
+        if (document.getElementById('partnersModal').classList.contains('open')) renderPartnersList();
+        if (activeView === 'tasks') renderTasksView();
+        return Promise.resolve();
+      }
+
+      function createOrFindPartner(rawName, rawRole = '', rawContact = '') {
+        const name = String(rawName || '').trim();
+        if (!name) return null;
+        const existing = externalPartners.find(p => p.name.toLowerCase() === name.toLowerCase());
+        if (existing) return existing;
+        const partner = {
+          id: 'ext_' + uid(),
+          name,
+          role: String(rawRole || '').trim(),
+          contact: String(rawContact || '').trim(),
+        };
+        externalPartners.push(partner);
+        externalPartners.sort((a, b) => String(a.name).localeCompare(String(b.name), 'el'));
+        saveLocalPartners();
+        persistPartner(partner);
+        return partner;
+      }
+
+      function updatePartner(partner, newName, newRole, newContact) {
+        if (!canEdit() || !partner) return Promise.resolve();
+        const trimmed = String(newName || '').trim();
+        if (!trimmed) {
+          showToast('Το όνομα του συνεργάτη δεν μπορεί να είναι κενό');
+          return Promise.resolve();
+        }
+        const nextPartner = {
+          id: partner.id,
+          name: trimmed,
+          role: String(newRole || '').trim(),
+          contact: String(newContact || '').trim(),
+        };
+        const idx = externalPartners.findIndex(p => p.id === partner.id);
+        if (idx >= 0) externalPartners[idx] = nextPartner;
+        else externalPartners.push(nextPartner);
+        externalPartners.sort((a, b) => String(a.name).localeCompare(String(b.name), 'el'));
+        saveLocalPartners();
+
+        return persistPartner(nextPartner).then(() => {
+          if (trimmed !== partner.name) {
+            tasks.filter(t => t.assigneeExternalId === partner.id).forEach(t => {
+              persistTaskToCloudOrLocal({ ...t, assigneeName: trimmed }).catch(() => {});
+            });
+          }
+          if (document.getElementById('taskModal').classList.contains('open')) {
+            const curVal = document.getElementById('taskAssigneeSelect').value;
+            populateTaskAssigneeSelect(curVal);
+          }
+          if (activeView === 'tasks') renderTasksView();
+          showToast(`Ενημερώθηκε ο συνεργάτης «${trimmed}»`);
+        }).catch(() => {});
+      }
+
+      function deletePartnerById(partnerId) {
+        if (!canEdit()) return;
+        const partner = externalPartners.find(p => p.id === partnerId);
+        if (!partner) return;
+        const linked = tasks.filter(t => t.assigneeExternalId === partnerId);
+        const msg = linked.length
+          ? `Ο συνεργάτης «${partner.name}» έχει ${linked.length} ${linked.length === 1 ? 'εργασία' : 'εργασίες'}. Οι εργασίες θα παραμείνουν «Χωρίς ανάθεση». Να διαγραφεί ο συνεργάτης;`
+          : `Να διαγραφεί ο εξωτερικός συνεργάτης «${partner.name}»;`;
+        if (!confirm(msg)) return;
+
+        linked.forEach(t => {
+          persistTaskToCloudOrLocal({
+            ...t,
+            assigneeType: '',
+            assigneeExternalId: '',
+            assigneeName: '',
+            updatedAt: new Date().toISOString(),
+          }).catch(() => {});
+        });
+
+        if (firebaseEnabled && fbDb) {
+          fbDb.ref(`program/externalPartners/${partnerId}`).remove()
+            .then(() => {
+              if (document.getElementById('taskModal').classList.contains('open')) {
+                populateTaskAssigneeSelect(document.getElementById('taskAssigneeSelect').value);
+              }
+              showToast(`Διαγράφηκε ο συνεργάτης «${partner.name}»`);
+            })
+            .catch(err => {
+              console.error(err);
+              showToast('Σφάλμα διαγραφής συνεργάτη');
+            });
+        } else {
+          externalPartners = externalPartners.filter(p => p.id !== partnerId);
+          saveLocalPartners();
+          renderPartnersList();
+          if (activeView === 'tasks') renderTasksView();
+          showToast(`Διαγράφηκε ο συνεργάτης «${partner.name}»`);
+        }
+      }
+
+      function openPartnersModal(focusPartnerId = '') {
+        if (!canEdit()) return;
+        renderPartnersList();
+        document.getElementById('partnersModal').classList.add('open');
+        if (focusPartnerId) {
+          setTimeout(() => {
+            const inp = document.querySelector(`#partnersList input[data-partner-id="${focusPartnerId}"]`);
+            if (inp) {
+              inp.focus();
+              inp.select();
+            }
+          }, 40);
+        } else {
+          setTimeout(() => document.getElementById('newPartnerName').focus(), 30);
+        }
+      }
+
+      function renderPartnersList() {
+        const container = document.getElementById('partnersList');
+        const countEl = document.getElementById('partnersCount');
+        const list = getAllExternalPartners();
+        countEl.textContent = `${list.length} ${list.length === 1 ? 'συνεργάτης' : 'συνεργάτες'}`;
+        container.innerHTML = '';
+
+        if (!list.length) {
+          container.innerHTML = `<div class="saved-empty">Δεν έχουν καταχωρηθεί ακόμη εξωτερικοί συνεργάτες.<br/>Προσθέστε έναν παραπάνω για να μπορείτε να του αναθέτετε εργασίες με Επόπτη.</div>`;
+          return;
+        }
+
+        list.forEach(p => {
+          const pTasks = tasks.filter(t => t.assigneeExternalId === p.id);
+          const row = document.createElement('div');
+          row.className = 'group-edit-row';
+
+          const main = document.createElement('div');
+          main.className = 'group-edit-main';
+
+          const inputsWrap = document.createElement('div');
+          inputsWrap.className = 'partner-edit-inputs';
+
+          const nameInp = document.createElement('input');
+          nameInp.type = 'text';
+          nameInp.className = 'group-edit-input';
+          nameInp.value = p.name;
+          nameInp.placeholder = 'Όνομα / Εταιρεία';
+          nameInp.dataset.partnerId = p.id;
+
+          const roleInp = document.createElement('input');
+          roleInp.type = 'text';
+          roleInp.className = 'group-edit-input';
+          roleInp.style.fontWeight = '500';
+          roleInp.style.fontSize = '12px';
+          roleInp.value = p.role || '';
+          roleInp.placeholder = 'Ειδικότητα';
+
+          const contactInp = document.createElement('input');
+          contactInp.type = 'text';
+          contactInp.className = 'group-edit-input';
+          contactInp.style.fontWeight = '400';
+          contactInp.style.fontSize = '12px';
+          contactInp.value = p.contact || '';
+          contactInp.placeholder = 'Τηλ. / Email';
+
+          inputsWrap.append(nameInp, roleInp, contactInp);
+
+          const meta = document.createElement('div');
+          meta.className = 'group-edit-meta';
+          meta.textContent = `${pTasks.length} ${pTasks.length === 1 ? 'εργασία' : 'εργασίες'}`;
+
+          main.append(inputsWrap, meta);
+
+          const controls = document.createElement('div');
+          controls.className = 'user-row-controls';
+
+          const saveBtn = document.createElement('button');
+          saveBtn.type = 'button';
+          saveBtn.className = 'btn btn-primary';
+          saveBtn.style.height = '28px';
+          saveBtn.style.padding = '0 9px';
+          saveBtn.style.fontSize = '11.5px';
+          saveBtn.textContent = 'Αποθήκευση';
+          saveBtn.style.display = 'none';
+
+          const hasChanges = () => (
+            nameInp.value.trim() !== p.name ||
+            roleInp.value.trim() !== (p.role || '') ||
+            contactInp.value.trim() !== (p.contact || '')
+          );
+
+          const commitEdit = () => {
+            if (!nameInp.value.trim()) {
+              nameInp.value = p.name;
+              saveBtn.style.display = 'none';
+              return;
+            }
+            if (!hasChanges()) {
+              saveBtn.style.display = 'none';
+              return;
+            }
+            saveBtn.style.display = 'none';
+            updatePartner(p, nameInp.value.trim(), roleInp.value.trim(), contactInp.value.trim());
+          };
+
+          [nameInp, roleInp, contactInp].forEach(inp => {
+            inp.addEventListener('input', () => {
+              saveBtn.style.display = (hasChanges() && nameInp.value.trim().length > 0) ? 'inline-flex' : 'none';
+            });
+            inp.addEventListener('keydown', e => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                commitEdit();
+              }
+            });
+          });
+          saveBtn.addEventListener('click', commitEdit);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn btn-danger btn-icon';
+          delBtn.title = 'Διαγραφή συνεργάτη';
+          delBtn.textContent = '✕';
+          delBtn.addEventListener('click', () => deletePartnerById(p.id));
+
+          controls.append(saveBtn, delBtn);
+          row.append(main, controls);
+          container.appendChild(row);
+        });
+      }
+
+      function populateTaskAssigneeSelect(selectedVal = '') {
+        const assigneeSelect = document.getElementById('taskAssigneeSelect');
+        if (!assigneeSelect) return;
+        const users = getAssignableUsers();
+        const partners = getAllExternalPartners();
+        const myEmail = getUserEmail(currentUser);
+
+        let html = `<option value="">— Χωρίς ανάθεση —</option>`;
+        html += `<optgroup label="👤 Χρήστες Εφαρμογής">` +
+          users.map(u => `<option value="user:${escapeHtml(u.email)}">${escapeHtml(u.name)} (${escapeHtml(u.email)})${u.email === myEmail ? ' · Εσείς' : ''}</option>`).join('') +
+          `</optgroup>`;
+        if (partners.length) {
+          html += `<optgroup label="🤝 Εξωτερικοί Συνεργάτες">` +
+            partners.map(p => {
+              const extra = [p.role, p.contact].filter(Boolean).join(' · ');
+              return `<option value="ext:${escapeHtml(p.id)}">🤝 ${escapeHtml(p.name)}${extra ? ` (${escapeHtml(extra)})` : ''}</option>`;
+            }).join('') +
+            `</optgroup>`;
+        }
+        assigneeSelect.innerHTML = html;
+        assigneeSelect.value = selectedVal || '';
+      }
+
+      function populateTaskSupervisorSelect(selectedEmail = '') {
+        const supSelect = document.getElementById('taskSupervisorSelect');
+        if (!supSelect) return;
+        const users = getAssignableUsers();
+        const myEmail = getUserEmail(currentUser);
+        const isExt = String(document.getElementById('taskAssigneeSelect')?.value || '').startsWith('ext:');
+        const emptyLabel = isExt ? '— Επιλέξτε Επόπτη (Χρήστη) * —' : '— Χωρίς επόπτη —';
+        supSelect.innerHTML = `<option value="">${emptyLabel}</option>` +
+          users.map(u => `<option value="${escapeHtml(u.email)}">${escapeHtml(u.name)} (${escapeHtml(u.email)})${u.email === myEmail ? ' · Εσείς' : ''}</option>`).join('');
+        supSelect.value = normalizeEmail(selectedEmail);
+      }
+
+      function syncSupervisorRequirement() {
+        const assigneeVal = String(document.getElementById('taskAssigneeSelect')?.value || '');
+        const isExt = assigneeVal.startsWith('ext:');
+        const supSelect = document.getElementById('taskSupervisorSelect');
+        const hint = document.getElementById('taskSupervisorHint');
+        if (!supSelect) return;
+
+        const curSup = supSelect.value;
+        populateTaskSupervisorSelect(curSup);
+        if (hint) hint.style.display = isExt ? 'inline' : 'none';
+        supSelect.required = isExt;
+
+        // Default supervisor to logged-in user when assigning to an external partner
+        if (isExt && !supSelect.value) {
+          const myEmail = getUserEmail(currentUser);
+          if (myEmail && Array.from(supSelect.options).some(o => o.value === myEmail)) {
+            supSelect.value = myEmail;
+          }
+        }
+      }
+
       function loadTasksDisplayMode() {
         try {
           return localStorage.getItem(TASKS_DISPLAY_MODE_KEY) === 'grouped' ? 'grouped' : 'list';
@@ -7453,7 +7942,8 @@
           addEntry(getUserEmail(currentUser), currentUser.displayName, currentRole);
         }
         tasks.forEach(t => {
-          if (t.assigneeEmail) addEntry(t.assigneeEmail, t.assigneeName, '');
+          if (!isExternalTask(t) && t.assigneeEmail) addEntry(t.assigneeEmail, t.assigneeName, '');
+          if (t.supervisorEmail) addEntry(t.supervisorEmail, t.supervisorName, '');
         });
 
         return Array.from(map.values()).sort((a, b) =>
@@ -7489,7 +7979,7 @@
         if (!badge) return;
         const myEmail = getUserEmail(currentUser);
         const myPending = myEmail
-          ? tasks.filter(t => normalizeEmail(t.assigneeEmail) === myEmail && (Number(t.progress) || 0) < 100).length
+          ? tasks.filter(t => isMyTaskOrSupervised(t, myEmail) && (Number(t.progress) || 0) < 100).length
           : 0;
         badge.textContent = String(myPending);
         badge.classList.toggle('is-zero', myPending === 0);
@@ -7619,7 +8109,7 @@
           <thead>
             <tr>
               <th>Εργασία &amp; Σημειώσεις</th>
-              <th>Ανάθεση σε</th>
+              <th>Ανάθεση / Επόπτης</th>
               <th>Ημ/νία Ανάθεσης</th>
               <th>Ημ/νία Λήξης</th>
               <th>Πρόοδος</th>
@@ -7636,9 +8126,16 @@
           const tr = document.createElement('tr');
           if (isDone) tr.classList.add('task-done');
 
-          const assigneeEmail = normalizeEmail(task.assigneeEmail);
-          const assigneeName = getDisplayNameForEmail(assigneeEmail, task.assigneeName);
-          const isMine = Boolean(assigneeEmail && myEmail && assigneeEmail === myEmail);
+          const isExt = isExternalTask(task);
+          const assigneeEmail = isExt ? '' : normalizeEmail(task.assigneeEmail);
+          const extPartner = isExt ? resolveExternalPartner(task.assigneeExternalId, task.assigneeName) : null;
+          const assigneeName = isExt
+            ? ((extPartner && extPartner.name) || task.assigneeName || 'Εξωτερικός Συνεργάτης')
+            : getDisplayNameForEmail(assigneeEmail, task.assigneeName);
+          const isMine = Boolean(!isExt && assigneeEmail && myEmail && assigneeEmail === myEmail);
+          const supEmail = normalizeEmail(task.supervisorEmail);
+          const supName = supEmail ? getDisplayNameForEmail(supEmail, task.supervisorName) : '';
+          const isSupMe = Boolean(supEmail && myEmail && supEmail === myEmail);
           const dueStatus = getDueStatus(task);
           const pColor = getProgressColor(prog);
           const grp = resolveTaskGroup(task);
@@ -7660,18 +8157,35 @@
           `;
           tdTitle.addEventListener('click', () => openTaskModal(task.id));
 
-          // 2. Assignee
+          // 2. Assignee & Supervisor
           const tdAssignee = document.createElement('td');
-          if (assigneeEmail) {
-            tdAssignee.innerHTML = `
+          let assigneeHtml = '';
+          if (isExt) {
+            const extMeta = extPartner ? [extPartner.role, extPartner.contact].filter(Boolean).join(' · ') : '';
+            assigneeHtml = `
+              <span class="assignee-pill is-external" title="Εξωτερικός Συνεργάτης${extMeta ? ' · ' + escapeHtml(extMeta) : ''}">
+                <span class="assignee-initials">🤝</span>
+                <span>${escapeHtml(assigneeName)}</span>
+              </span>
+            `;
+          } else if (assigneeEmail) {
+            assigneeHtml = `
               <span class="assignee-pill${isMine ? ' is-me' : ''}" title="${escapeHtml(assigneeEmail)}">
                 <span class="assignee-initials">${escapeHtml(getInitials(assigneeName))}</span>
                 <span>${escapeHtml(assigneeName)}${isMine ? ' (Εσείς)' : ''}</span>
               </span>
             `;
           } else {
-            tdAssignee.innerHTML = `<span style="color:var(--text-tertiary);font-size:12px">— Χωρίς ανάθεση —</span>`;
+            assigneeHtml = `<span style="color:var(--text-tertiary);font-size:12px">— Χωρίς ανάθεση —</span>`;
           }
+          if (supEmail) {
+            assigneeHtml += `
+              <div class="supervisor-line${isSupMe ? ' is-me' : ''}" title="Επόπτης (Supervisor): ${escapeHtml(supEmail)}">
+                <span>🛡️ Επόπτης: ${escapeHtml(supName)}${isSupMe ? ' (Εσείς)' : ''}</span>
+              </div>
+            `;
+          }
+          tdAssignee.innerHTML = assigneeHtml;
 
           // 3. Assigned Date
           const tdAssigned = document.createElement('td');
@@ -7768,7 +8282,7 @@
         const myEmail = getUserEmail(currentUser);
         const today = getTodayIso();
 
-        const myTasksAll = tasks.filter(t => myEmail && normalizeEmail(t.assigneeEmail) === myEmail);
+        const myTasksAll = tasks.filter(t => isMyTaskOrSupervised(t, myEmail));
         const myPendingCount = myTasksAll.filter(t => (Number(t.progress) || 0) < 100).length;
         const doneCount = tasks.filter(t => (Number(t.progress) || 0) >= 100).length;
         const overdueCount = tasks.filter(t => (Number(t.progress) || 0) < 100 && t.dueDate && t.dueDate < today).length;
@@ -7816,17 +8330,28 @@
           groupFilter.value = prevGroupVal;
         }
 
-        // Update Assignee Filter dropdown preserving current value
+        // Update Assignee Filter dropdown preserving current value (Users + External Partners)
         const assigneeFilter = document.getElementById('tasksFilterAssignee');
         const prevFilterVal = assigneeFilter.value || 'all';
         const users = getAssignableUsers();
-        assigneeFilter.innerHTML = `<option value="all">Όλοι οι χρήστες</option><option value="__unassigned__">Χωρίς ανάθεση</option>` +
-          users.map(u => `<option value="${escapeHtml(u.email)}">${escapeHtml(u.name)}${u.email === myEmail ? ' (Εσείς)' : ''}</option>`).join('');
+        const partners = getAllExternalPartners();
+        let filterHtml = `<option value="all">Όλοι (Χρήστες &amp; Συνεργάτες)</option>` +
+          `<option value="__all_external__">🤝 Όλοι οι Εξωτερικοί Συνεργάτες</option>` +
+          `<option value="__unassigned__">Χωρίς ανάθεση</option>`;
+        filterHtml += `<optgroup label="👤 Χρήστες (Ανάθεση ή Επόπτης)">` +
+          users.map(u => `<option value="user:${escapeHtml(u.email)}">${escapeHtml(u.name)}${u.email === myEmail ? ' (Εσείς)' : ''}</option>`).join('') +
+          `</optgroup>`;
+        if (partners.length) {
+          filterHtml += `<optgroup label="🤝 Εξωτερικοί Συνεργάτες">` +
+            partners.map(p => `<option value="ext:${escapeHtml(p.id)}">🤝 ${escapeHtml(p.name)}</option>`).join('') +
+            `</optgroup>`;
+        }
+        assigneeFilter.innerHTML = filterHtml;
         if (Array.from(assigneeFilter.options).some(o => o.value === prevFilterVal)) {
           assigneeFilter.value = prevFilterVal;
         }
 
-        // Group 1: My Assigned Tasks
+        // Group 1: My Assigned & Supervised Tasks
         const mySorted = sortTasksList(myTasksAll, 'due_asc');
         document.getElementById('myTasksCount').textContent = `${mySorted.length}`;
         const myContainer = document.getElementById('myTasksContainer');
@@ -7844,17 +8369,27 @@
 
         const filteredAll = tasks.filter(t => {
           const prog = Number(t.progress) || 0;
-          const em = normalizeEmail(t.assigneeEmail);
+          const isExt = isExternalTask(t);
+          const em = isExt ? '' : normalizeEmail(t.assigneeEmail);
+          const supEm = normalizeEmail(t.supervisorEmail);
+          const extObj = isExt ? resolveExternalPartner(t.assigneeExternalId, t.assigneeName) : null;
           const grp = resolveTaskGroup(t);
           if (groupSel === '__nogroup__' && t.groupId) return false;
           if (groupSel !== 'all' && groupSel !== '__nogroup__' && t.groupId !== groupSel) return false;
           if (statusFilter === 'active' && prog >= 100) return false;
           if (statusFilter === 'done' && prog < 100) return false;
           if (statusFilter === 'overdue' && !(prog < 100 && t.dueDate && t.dueDate < today)) return false;
-          if (assigneeSel === '__unassigned__' && em) return false;
-          if (assigneeSel !== 'all' && assigneeSel !== '__unassigned__' && em !== assigneeSel) return false;
+          if (assigneeSel === '__all_external__' && !isExt) return false;
+          if (assigneeSel === '__unassigned__' && (em || isExt)) return false;
+          if (assigneeSel.startsWith('user:')) {
+            const targetEm = assigneeSel.slice(5);
+            if (em !== targetEm && supEm !== targetEm) return false;
+          } else if (assigneeSel.startsWith('ext:')) {
+            const targetExtId = assigneeSel.slice(4);
+            if (!isExt || t.assigneeExternalId !== targetExtId) return false;
+          }
           if (query) {
-            const hay = `${t.title || ''} ${t.notes || ''} ${t.assigneeName || ''} ${em} ${grp ? grp.name : ''}`.toLowerCase();
+            const hay = `${t.title || ''} ${t.notes || ''} ${t.assigneeName || ''} ${em} ${supEm} ${t.supervisorName || ''} ${extObj ? (extObj.name + ' ' + extObj.role + ' ' + extObj.contact) : ''} ${grp ? grp.name : ''}`.toLowerCase();
             if (!hay.includes(query)) return false;
           }
           return true;
@@ -7974,17 +8509,26 @@
           ? (editable ? 'Επεξεργασία Εργασίας' : 'Λεπτομέρειες Εργασίας')
           : 'Νέα Εργασία';
 
-        // Populate group select & assignee select
+        // Populate group, assignee & supervisor selects
         populateTaskGroupSelect(existing ? (existing.groupId || '') : (defaultGroupId || ''));
 
-        const assigneeSelect = document.getElementById('taskAssigneeSelect');
-        const users = getAssignableUsers();
-        const myEmail = getUserEmail(currentUser);
-        assigneeSelect.innerHTML = `<option value="">— Χωρίς ανάθεση —</option>` +
-          users.map(u => `<option value="${escapeHtml(u.email)}">${escapeHtml(u.name)} (${escapeHtml(u.email)})${u.email === myEmail ? ' · Εσείς' : ''}</option>`).join('');
+        let initialAssigneeVal = '';
+        if (existing) {
+          if (isExternalTask(existing) && existing.assigneeExternalId) {
+            initialAssigneeVal = `ext:${existing.assigneeExternalId}`;
+          } else if (existing.assigneeEmail) {
+            initialAssigneeVal = `user:${normalizeEmail(existing.assigneeEmail)}`;
+          }
+        } else if (defaultAssigneeEmail) {
+          initialAssigneeVal = `user:${normalizeEmail(defaultAssigneeEmail)}`;
+        }
+        populateTaskAssigneeSelect(initialAssigneeVal);
+        populateTaskSupervisorSelect(existing ? (existing.supervisorEmail || '') : '');
 
         const titleInput = document.getElementById('taskTitleInput');
         const groupSelect = document.getElementById('taskGroupSelect');
+        const assigneeSelect = document.getElementById('taskAssigneeSelect');
+        const supervisorSelect = document.getElementById('taskSupervisorSelect');
         const assignedInput = document.getElementById('taskAssignedDateInput');
         const dueInput = document.getElementById('taskDueDateInput');
         const progRange = document.getElementById('taskProgressRange');
@@ -7994,7 +8538,8 @@
         if (existing) {
           titleInput.value = existing.title || '';
           groupSelect.value = existing.groupId || '';
-          assigneeSelect.value = normalizeEmail(existing.assigneeEmail);
+          assigneeSelect.value = initialAssigneeVal;
+          supervisorSelect.value = normalizeEmail(existing.supervisorEmail);
           assignedInput.value = existing.assignedDate || '';
           dueInput.value = existing.dueDate || '';
           const prog = Math.max(0, Math.min(100, Number(existing.progress) || 0));
@@ -8005,7 +8550,8 @@
           const today = getTodayIso();
           titleInput.value = '';
           groupSelect.value = defaultGroupId || '';
-          assigneeSelect.value = normalizeEmail(defaultAssigneeEmail);
+          assigneeSelect.value = initialAssigneeVal;
+          supervisorSelect.value = '';
           assignedInput.value = today;
           dueInput.value = today;
           progRange.value = '0';
@@ -8013,16 +8559,25 @@
           notesInput.value = '';
         }
 
+        syncSupervisorRequirement();
+
         [titleInput, assignedInput, dueInput, progNum, notesInput].forEach(el => {
           el.readOnly = !editable;
         });
         groupSelect.disabled = !editable;
         assigneeSelect.disabled = !editable;
+        supervisorSelect.disabled = !editable;
         progRange.disabled = !editable;
         document.getElementById('btnQuickAddGroup').style.display = editable ? '' : 'none';
         document.getElementById('btnEditGroupsFromTask').style.display = editable ? '' : 'none';
         document.getElementById('quickAddGroupBox').classList.remove('open');
         document.getElementById('quickGroupNameInput').value = '';
+        document.getElementById('btnQuickAddPartner').style.display = editable ? '' : 'none';
+        document.getElementById('btnEditPartnersFromTask').style.display = editable ? '' : 'none';
+        document.getElementById('quickAddPartnerBox').classList.remove('open');
+        document.getElementById('quickPartnerNameInput').value = '';
+        document.getElementById('quickPartnerRoleInput').value = '';
+        document.getElementById('quickPartnerContactInput').value = '';
         document.getElementById('taskProgressPills').style.display = editable ? '' : 'none';
         document.getElementById('btnSaveTaskModal').style.display = editable ? '' : 'none';
         document.getElementById('btnDeleteTaskModal').style.display = (existing && editable) ? '' : 'none';
@@ -8035,15 +8590,21 @@
       }
 
       function exportTasksCSV() {
-        const rows = [['Εργασία', 'Ομάδα Εργασιών', 'Ανάθεση σε', 'Email', 'Ημερομηνία Ανάθεσης', 'Ημερομηνία Λήξης', 'Πρόοδος (%)', 'Γενικές Σημειώσεις']];
+        const rows = [['Εργασία', 'Ομάδα Εργασιών', 'Τύπος Ανάθεσης', 'Ανάθεση σε', 'Επικοινωνία', 'Επόπτης (Supervisor)', 'Ημερομηνία Ανάθεσης', 'Ημερομηνία Λήξης', 'Πρόοδος (%)', 'Γενικές Σημειώσεις']];
         sortTasksList(tasks, 'due_asc').forEach(t => {
-          const em = normalizeEmail(t.assigneeEmail);
+          const isExt = isExternalTask(t);
+          const em = isExt ? '' : normalizeEmail(t.assigneeEmail);
+          const extObj = isExt ? resolveExternalPartner(t.assigneeExternalId, t.assigneeName) : null;
+          const supEm = normalizeEmail(t.supervisorEmail);
+          const supLabel = supEm ? `${getDisplayNameForEmail(supEm, t.supervisorName)} (${supEm})` : '';
           const grp = resolveTaskGroup(t);
           rows.push([
             t.title || '',
             grp ? grp.name : 'Χωρίς ομάδα',
-            em ? getDisplayNameForEmail(em, t.assigneeName) : 'Χωρίς ανάθεση',
-            em,
+            isExt ? 'Εξωτερικός Συνεργάτης' : (em ? 'Χρήστης' : 'Χωρίς ανάθεση'),
+            isExt ? ((extObj && extObj.name) || t.assigneeName || '') : (em ? getDisplayNameForEmail(em, t.assigneeName) : 'Χωρίς ανάθεση'),
+            isExt ? ((extObj && extObj.contact) || '') : em,
+            supLabel,
             t.assignedDate || '',
             t.dueDate || '',
             String(Number(t.progress) || 0),
@@ -8179,6 +8740,91 @@
         });
       });
 
+      // External Partners & Supervisor Event Listeners
+      document.getElementById('btnManagePartners').addEventListener('click', () => openPartnersModal(''));
+      document.getElementById('btnEditPartnersFromTask').addEventListener('click', () => {
+        const curVal = String(document.getElementById('taskAssigneeSelect').value || '');
+        openPartnersModal(curVal.startsWith('ext:') ? curVal.slice(4) : '');
+      });
+      document.getElementById('btnClosePartnersModal').addEventListener('click', () => {
+        document.getElementById('partnersModal').classList.remove('open');
+      });
+      document.getElementById('partnersModal').addEventListener('click', e => {
+        if (e.target.id === 'partnersModal') e.target.classList.remove('open');
+      });
+      document.getElementById('addPartnerForm').addEventListener('submit', e => {
+        e.preventDefault();
+        if (!canEdit()) return;
+        const nameEl = document.getElementById('newPartnerName');
+        const roleEl = document.getElementById('newPartnerRole');
+        const contactEl = document.getElementById('newPartnerContact');
+        const name = nameEl.value.trim();
+        if (!name) return;
+        const existed = externalPartners.some(p => p.name.toLowerCase() === name.toLowerCase());
+        const partner = createOrFindPartner(name, roleEl.value, contactEl.value);
+        if (partner) {
+          nameEl.value = '';
+          roleEl.value = '';
+          contactEl.value = '';
+          renderPartnersList();
+          if (document.getElementById('taskModal').classList.contains('open')) {
+            populateTaskAssigneeSelect(`ext:${partner.id}`);
+            syncSupervisorRequirement();
+          }
+          showToast(existed ? `Ο συνεργάτης «${partner.name}» υπάρχει ήδη` : `Προστέθηκε ο συνεργάτης «${partner.name}»`);
+        }
+      });
+      document.getElementById('taskAssigneeSelect').addEventListener('change', syncSupervisorRequirement);
+      document.getElementById('btnQuickAddPartner').addEventListener('click', () => {
+        if (!canEdit()) return;
+        const box = document.getElementById('quickAddPartnerBox');
+        const inp = document.getElementById('quickPartnerNameInput');
+        const isOpen = box.classList.toggle('open');
+        if (isOpen) {
+          inp.value = '';
+          document.getElementById('quickPartnerRoleInput').value = '';
+          document.getElementById('quickPartnerContactInput').value = '';
+          setTimeout(() => inp.focus(), 20);
+        }
+      });
+      const submitQuickPartner = () => {
+        if (!canEdit()) return;
+        const box = document.getElementById('quickAddPartnerBox');
+        const nameInp = document.getElementById('quickPartnerNameInput');
+        const roleInp = document.getElementById('quickPartnerRoleInput');
+        const contactInp = document.getElementById('quickPartnerContactInput');
+        const name = nameInp.value.trim();
+        if (!name) {
+          showToast('Συμπληρώστε όνομα εξωτερικού συνεργάτη');
+          nameInp.focus();
+          return;
+        }
+        const partner = createOrFindPartner(name, roleInp.value, contactInp.value);
+        if (partner) {
+          populateTaskAssigneeSelect(`ext:${partner.id}`);
+          syncSupervisorRequirement();
+          box.classList.remove('open');
+          nameInp.value = '';
+          roleInp.value = '';
+          contactInp.value = '';
+          showToast(`Προστέθηκε ο συνεργάτης «${partner.name}»`);
+        }
+      };
+      document.getElementById('btnConfirmQuickPartner').addEventListener('click', submitQuickPartner);
+      document.getElementById('btnCancelQuickPartner').addEventListener('click', () => {
+        document.getElementById('quickAddPartnerBox').classList.remove('open');
+      });
+      ['quickPartnerNameInput', 'quickPartnerRoleInput', 'quickPartnerContactInput'].forEach(id => {
+        document.getElementById(id).addEventListener('keydown', e => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            submitQuickPartner();
+          } else if (e.key === 'Escape') {
+            document.getElementById('quickAddPartnerBox').classList.remove('open');
+          }
+        });
+      });
+
       document.getElementById('taskForm').addEventListener('submit', e => {
         e.preventDefault();
         if (!canEdit()) return;
@@ -8188,10 +8834,35 @@
           return;
         }
         const groupId = document.getElementById('taskGroupSelect').value || '';
-        const grpObj = groupId ? taskGroups.find(g => g.id === groupId) : null;
+        const grpObj = groupId ? getAllTaskGroups().find(g => g.id === groupId) : null;
         const groupName = grpObj ? grpObj.name : '';
-        const assigneeEmail = normalizeEmail(document.getElementById('taskAssigneeSelect').value);
-        const assigneeName = assigneeEmail ? getDisplayNameForEmail(assigneeEmail) : '';
+
+        const assigneeRaw = String(document.getElementById('taskAssigneeSelect').value || '');
+        let assigneeType = '';
+        let assigneeEmail = '';
+        let assigneeExternalId = '';
+        let assigneeName = '';
+
+        if (assigneeRaw.startsWith('ext:')) {
+          assigneeType = 'external';
+          assigneeExternalId = assigneeRaw.slice(4);
+          const pObj = resolveExternalPartner(assigneeExternalId);
+          assigneeName = pObj ? pObj.name : '';
+        } else if (assigneeRaw.startsWith('user:')) {
+          assigneeType = 'user';
+          assigneeEmail = normalizeEmail(assigneeRaw.slice(5));
+          assigneeName = assigneeEmail ? getDisplayNameForEmail(assigneeEmail) : '';
+        }
+
+        const supervisorEmail = normalizeEmail(document.getElementById('taskSupervisorSelect').value);
+        const supervisorName = supervisorEmail ? getDisplayNameForEmail(supervisorEmail) : '';
+
+        if (assigneeType === 'external' && !supervisorEmail) {
+          showToast('Επιλέξτε Επόπτη (Supervisor) από τους χρήστες για τον εξωτερικό συνεργάτη');
+          document.getElementById('taskSupervisorSelect').focus();
+          return;
+        }
+
         const assignedDate = document.getElementById('taskAssignedDateInput').value || '';
         const dueDate = document.getElementById('taskDueDateInput').value || '';
         const progress = Math.max(0, Math.min(100, Math.round(Number(taskProgNum.value) || 0)));
@@ -8206,8 +8877,12 @@
           title,
           groupId,
           groupName,
+          assigneeType,
           assigneeEmail,
+          assigneeExternalId,
           assigneeName,
+          supervisorEmail,
+          supervisorName,
           assignedDate,
           dueDate,
           progress,
@@ -8227,6 +8902,7 @@
       // Init
       tasks = loadLocalTasks();
       taskGroups = loadLocalTaskGroups();
+      externalPartners = loadLocalPartners();
       setTasksDisplayMode(loadTasksDisplayMode());
       initHourSelects();
       renderPresets();
