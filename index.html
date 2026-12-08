@@ -2501,6 +2501,63 @@
       font-family: var(--font);
       font-size: 12px;
     }
+    .group-edit-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+    }
+    .group-edit-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .group-edit-input {
+      width: 100%;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.12s ease;
+    }
+    .group-edit-input:hover {
+      background: var(--bg-hover);
+      border-color: var(--border);
+    }
+    .group-edit-input:focus {
+      outline: none;
+      background: var(--bg-input);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.16);
+    }
+    .group-edit-meta {
+      font-size: 11px;
+      color: var(--text-secondary);
+      padding-left: 8px;
+    }
+    .quick-group-box {
+      display: none;
+      gap: 6px;
+      align-items: center;
+      margin-top: 6px;
+      padding: 8px;
+      border-radius: 8px;
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border);
+    }
+    .quick-group-box.open {
+      display: flex;
+    }
 
     @media print {
       body.view-tasks .tasks-workspace {
@@ -3071,6 +3128,12 @@
               <div class="task-group-row-inline">
                 <select class="form-select" id="taskGroupSelect"></select>
                 <button type="button" class="btn edit-only" id="btnQuickAddGroup" style="height:34px" title="Δημιουργία νέας ομάδας έργων">+ Νέα</button>
+                <button type="button" class="btn btn-icon edit-only" id="btnEditGroupsFromTask" style="height:34px;width:34px" title="Επεξεργασία ομάδων έργων">✏️</button>
+              </div>
+              <div class="quick-group-box" id="quickAddGroupBox">
+                <input type="text" class="form-input" id="quickGroupNameInput" placeholder="Όνομα νέας ομάδας (π.χ. Τεχνικά, Μεταφορές)..." style="height:30px;flex:1" />
+                <button type="button" class="btn btn-primary" id="btnConfirmQuickGroup" style="height:30px">ΟΚ</button>
+                <button type="button" class="btn btn-ghost btn-icon" id="btnCancelQuickGroup" style="height:30px">✕</button>
               </div>
             </div>
 
@@ -6173,11 +6236,14 @@
             return;
           }
           closePopover();
+          if (document.getElementById('taskGroupsModal').classList.contains('open')) {
+            document.getElementById('taskGroupsModal').classList.remove('open');
+            return;
+          }
           document.getElementById('timetableModal').classList.remove('open');
           document.getElementById('storageModal').classList.remove('open');
           document.getElementById('usersModal').classList.remove('open');
           document.getElementById('taskModal').classList.remove('open');
-          document.getElementById('taskGroupsModal').classList.remove('open');
           document.getElementById('moreMenu').classList.remove('open');
           document.getElementById('userMenu')?.classList.remove('open');
           return;
@@ -7150,66 +7216,169 @@
         }
       }
 
-      function renderTaskGroupsList() {
+      function updateTaskGroup(grp, newName, newColor) {
+        if (!canEdit() || !grp) return Promise.resolve();
+        const trimmed = String(newName || '').trim();
+        if (!trimmed) {
+          showToast('Το όνομα ομάδας δεν μπορεί να είναι κενό');
+          return Promise.resolve();
+        }
+        const duplicate = getAllTaskGroups().find(g => g.id !== grp.id && g.name.toLowerCase() === trimmed.toLowerCase());
+        if (duplicate) {
+          showToast(`Υπάρχει ήδη ομάδα με όνομα «${duplicate.name}»`);
+          return Promise.resolve();
+        }
+        const nextGroup = { id: grp.id, name: trimmed, color: newColor || grp.color || '#007AFF' };
+        const idx = taskGroups.findIndex(g => g.id === grp.id);
+        if (idx >= 0) taskGroups[idx] = nextGroup;
+        else taskGroups.push(nextGroup);
+        taskGroups.sort((a, b) => String(a.name).localeCompare(String(b.name), 'el'));
+        saveLocalTaskGroups();
+
+        return persistTaskGroup(nextGroup).then(() => {
+          if (trimmed !== grp.name) {
+            tasks.filter(t => t.groupId === grp.id).forEach(t => {
+              persistTaskToCloudOrLocal({ ...t, groupName: trimmed }).catch(() => {});
+            });
+          }
+          if (document.getElementById('taskModal').classList.contains('open')) {
+            const curSel = document.getElementById('taskGroupSelect').value;
+            populateTaskGroupSelect(curSel);
+          }
+          if (activeView === 'tasks') renderTasksView();
+          showToast(`Ενημερώθηκε η ομάδα «${trimmed}»`);
+        }).catch(() => {});
+      }
+
+      function openTaskGroupsModal(focusGroupId = '') {
+        if (!canEdit()) return;
+        renderTaskGroupsList(focusGroupId);
+        document.getElementById('taskGroupsModal').classList.add('open');
+        if (focusGroupId) {
+          setTimeout(() => {
+            const inp = document.querySelector(`#taskGroupsList input[data-group-id="${focusGroupId}"]`);
+            if (inp) {
+              inp.focus();
+              inp.select();
+            }
+          }, 40);
+        } else {
+          setTimeout(() => document.getElementById('newTaskGroupName').focus(), 30);
+        }
+      }
+
+      function renderTaskGroupsList(focusGroupId = '') {
         const container = document.getElementById('taskGroupsList');
         const countEl = document.getElementById('taskGroupsCount');
-        countEl.textContent = `${taskGroups.length} ${taskGroups.length === 1 ? 'ομάδα' : 'ομάδες'}`;
+        const allGroups = getAllTaskGroups();
+        countEl.textContent = `${allGroups.length} ${allGroups.length === 1 ? 'ομάδα' : 'ομάδες'}`;
         container.innerHTML = '';
 
-        if (!taskGroups.length) {
+        if (!allGroups.length) {
           container.innerHTML = `<div class="saved-empty">Δεν έχετε δημιουργήσει ακόμη ομάδες έργων.<br/>Προσθέστε μία παραπάνω (π.χ. Οργάνωση, Τεχνικά, Φιλοξενία).</div>`;
           return;
         }
 
-        taskGroups.forEach(grp => {
+        const colorOptionsHtml = [
+          { hex: '#007AFF', label: '🔵 Μπλε' },
+          { hex: '#34C759', label: '🟢 Πράσινο' },
+          { hex: '#AF52DE', label: '🟣 Μωβ' },
+          { hex: '#FF9500', label: '🟠 Πορτοκαλί' },
+          { hex: '#FF3B30', label: '🔴 Κόκκινο' },
+          { hex: '#30B0C7', label: '🩵 Τιρκουάζ' },
+          { hex: '#FF2D55', label: '🩷 Ροζ' },
+          { hex: '#8E8E93', label: '⚪ Γκρι' },
+        ];
+
+        allGroups.forEach(grp => {
           const grpTasks = tasks.filter(t => t.groupId === grp.id);
           const done = grpTasks.filter(t => (Number(t.progress) || 0) >= 100).length;
 
           const row = document.createElement('div');
-          row.className = 'user-row';
+          row.className = 'group-edit-row';
 
-          const info = document.createElement('div');
-          info.className = 'user-row-info';
-          info.innerHTML = `
-            <div class="user-row-name">
-              <span class="task-subgroup-dot" style="background:${grp.color || '#007AFF'}"></span>
-              <span>${escapeHtml(grp.name)}</span>
-            </div>
-            <div class="user-row-email">${grpTasks.length} ${grpTasks.length === 1 ? 'έργο' : 'έργα'} · ${done} ολοκληρωμένα</div>
-          `;
+          const dot = document.createElement('span');
+          dot.className = 'task-subgroup-dot';
+          dot.style.background = grp.color || '#007AFF';
+
+          const main = document.createElement('div');
+          main.className = 'group-edit-main';
+
+          const nameInput = document.createElement('input');
+          nameInput.type = 'text';
+          nameInput.className = 'group-edit-input';
+          nameInput.value = grp.name;
+          nameInput.dataset.groupId = grp.id;
+          nameInput.title = 'Κάντε κλικ για διόρθωση ονόματος ομάδας (Enter για αποθήκευση)';
+
+          const meta = document.createElement('div');
+          meta.className = 'group-edit-meta';
+          meta.textContent = `${grpTasks.length} ${grpTasks.length === 1 ? 'έργο' : 'έργα'} · ${done} ολοκληρωμένα`;
+
+          main.append(nameInput, meta);
 
           const controls = document.createElement('div');
           controls.className = 'user-row-controls';
 
-          const btnRename = document.createElement('button');
-          btnRename.type = 'button';
-          btnRename.className = 'btn btn-ghost btn-icon';
-          btnRename.title = 'Μετονομασία ομάδας';
-          btnRename.textContent = '✏️';
-          btnRename.addEventListener('click', () => {
-            const nextName = prompt('Νέο όνομα ομάδας έργων:', grp.name);
-            if (!nextName || !nextName.trim() || nextName.trim() === grp.name) return;
-            const trimmed = nextName.trim();
-            persistTaskGroup({ ...grp, name: trimmed })
-              .then(() => {
-                // Keep cached groupName in sync on linked tasks
-                tasks.filter(t => t.groupId === grp.id).forEach(t => {
-                  persistTaskToCloudOrLocal({ ...t, groupName: trimmed }).catch(() => {});
-                });
-                showToast(`Η ομάδα μετονομάστηκε σε «${trimmed}»`);
-              })
-              .catch(() => {});
-          });
+          const colorSel = document.createElement('select');
+          colorSel.className = 'user-role-select';
+          colorSel.title = 'Αλλαγή χρώματος ομάδας';
+          colorSel.innerHTML = colorOptionsHtml.map(c => `<option value="${c.hex}">${c.label}</option>`).join('');
+          const matchedColor = colorOptionsHtml.find(c => c.hex.toLowerCase() === (grp.color || '#007AFF').toLowerCase());
+          colorSel.value = matchedColor ? matchedColor.hex : '#007AFF';
 
-          const btnColor = document.createElement('button');
-          btnColor.type = 'button';
-          btnColor.className = 'color-dot-btn';
-          btnColor.style.background = grp.color || '#007AFF';
-          btnColor.title = 'Αλλαγή χρώματος';
-          btnColor.addEventListener('click', () => {
-            const idx = COLOR_PALETTE.findIndex(c => c.hex.toLowerCase() === (grp.color || '').toLowerCase());
-            const nextColor = COLOR_PALETTE[(idx + 1) % COLOR_PALETTE.length].hex;
-            persistTaskGroup({ ...grp, color: nextColor });
+          const saveBtn = document.createElement('button');
+          saveBtn.type = 'button';
+          saveBtn.className = 'btn btn-primary';
+          saveBtn.style.height = '28px';
+          saveBtn.style.padding = '0 9px';
+          saveBtn.style.fontSize = '11.5px';
+          saveBtn.textContent = 'Αποθήκευση';
+          saveBtn.style.display = 'none';
+
+          const commitEdit = () => {
+            const nextName = nameInput.value.trim();
+            const nextColor = colorSel.value;
+            if (!nextName) {
+              nameInput.value = grp.name;
+              saveBtn.style.display = 'none';
+              return;
+            }
+            if (nextName === grp.name && nextColor.toLowerCase() === (grp.color || '#007AFF').toLowerCase()) {
+              saveBtn.style.display = 'none';
+              return;
+            }
+            saveBtn.style.display = 'none';
+            updateTaskGroup(grp, nextName, nextColor);
+          };
+
+          nameInput.addEventListener('input', () => {
+            const changed = nameInput.value.trim() !== grp.name && nameInput.value.trim().length > 0;
+            saveBtn.style.display = changed ? 'inline-flex' : 'none';
+          });
+          nameInput.addEventListener('keydown', e => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              commitEdit();
+            } else if (e.key === 'Escape') {
+              nameInput.value = grp.name;
+              saveBtn.style.display = 'none';
+              nameInput.blur();
+            }
+          });
+          nameInput.addEventListener('blur', () => {
+            // Slight delay so clicking Save button works cleanly
+            setTimeout(() => {
+              if (document.activeElement !== saveBtn && nameInput.value.trim() && nameInput.value.trim() !== grp.name) {
+                commitEdit();
+              }
+            }, 140);
+          });
+          saveBtn.addEventListener('click', commitEdit);
+
+          colorSel.addEventListener('change', () => {
+            dot.style.background = colorSel.value;
+            updateTaskGroup(grp, nameInput.value.trim() || grp.name, colorSel.value);
           });
 
           const btnDel = document.createElement('button');
@@ -7219,8 +7388,8 @@
           btnDel.textContent = '✕';
           btnDel.addEventListener('click', () => deleteTaskGroupById(grp.id));
 
-          controls.append(btnColor, btnRename, btnDel);
-          row.append(info, controls);
+          controls.append(saveBtn, colorSel, btnDel);
+          row.append(dot, main, controls);
           container.appendChild(row);
         });
       }
@@ -7750,6 +7919,17 @@
               `;
 
               if (canEdit()) {
+                if (bucket.id) {
+                  const editGrpBtn = document.createElement('button');
+                  editGrpBtn.type = 'button';
+                  editGrpBtn.className = 'btn btn-ghost btn-icon';
+                  editGrpBtn.style.height = '26px';
+                  editGrpBtn.style.width = '26px';
+                  editGrpBtn.textContent = '✏️';
+                  editGrpBtn.title = `Διόρθωση ομάδας «${bucket.name}»`;
+                  editGrpBtn.addEventListener('click', () => openTaskGroupsModal(bucket.id));
+                  header.querySelector('.task-subgroup-left').appendChild(editGrpBtn);
+                }
                 const addBtn = document.createElement('button');
                 addBtn.type = 'button';
                 addBtn.className = 'btn';
@@ -7840,6 +8020,9 @@
         assigneeSelect.disabled = !editable;
         progRange.disabled = !editable;
         document.getElementById('btnQuickAddGroup').style.display = editable ? '' : 'none';
+        document.getElementById('btnEditGroupsFromTask').style.display = editable ? '' : 'none';
+        document.getElementById('quickAddGroupBox').classList.remove('open');
+        document.getElementById('quickGroupNameInput').value = '';
         document.getElementById('taskProgressPills').style.display = editable ? '' : 'none';
         document.getElementById('btnSaveTaskModal').style.display = editable ? '' : 'none';
         document.getElementById('btnDeleteTaskModal').style.display = (existing && editable) ? '' : 'none';
@@ -7888,11 +8071,10 @@
       document.getElementById('btnAddMyTaskQuick').addEventListener('click', () => openTaskModal(null, getUserEmail(currentUser), ''));
       document.getElementById('btnExportTasksCsv').addEventListener('click', exportTasksCSV);
       document.getElementById('btnPrintTasks').addEventListener('click', () => window.print());
-      document.getElementById('btnManageTaskGroups').addEventListener('click', () => {
-        if (!canEdit()) return;
-        renderTaskGroupsList();
-        document.getElementById('taskGroupsModal').classList.add('open');
-        setTimeout(() => document.getElementById('newTaskGroupName').focus(), 30);
+      document.getElementById('btnManageTaskGroups').addEventListener('click', () => openTaskGroupsModal(''));
+      document.getElementById('btnEditGroupsFromTask').addEventListener('click', () => {
+        const currentGroupId = document.getElementById('taskGroupSelect').value || '';
+        openTaskGroupsModal(currentGroupId);
       });
       document.getElementById('btnCloseTaskGroupsModal').addEventListener('click', () => {
         document.getElementById('taskGroupsModal').classList.remove('open');
@@ -7911,17 +8093,47 @@
         const grp = createOrFindTaskGroup(name, colorEl.value);
         if (grp) {
           nameEl.value = '';
+          renderTaskGroupsList();
+          if (document.getElementById('taskModal').classList.contains('open')) {
+            populateTaskGroupSelect(grp.id);
+          }
           showToast(existed ? `Η ομάδα «${grp.name}» υπάρχει ήδη` : `Προστέθηκε η ομάδα «${grp.name}»`);
         }
       });
       document.getElementById('btnQuickAddGroup').addEventListener('click', () => {
         if (!canEdit()) return;
-        const name = prompt('Όνομα νέας ομάδας έργων (π.χ. Τεχνικά, Μεταφορές, Τελετές):');
-        if (!name || !name.trim()) return;
-        const grp = createOrFindTaskGroup(name.trim());
+        const box = document.getElementById('quickAddGroupBox');
+        const inp = document.getElementById('quickGroupNameInput');
+        const isOpen = box.classList.toggle('open');
+        if (isOpen) {
+          inp.value = '';
+          setTimeout(() => inp.focus(), 20);
+        }
+      });
+      const submitQuickGroup = () => {
+        if (!canEdit()) return;
+        const box = document.getElementById('quickAddGroupBox');
+        const inp = document.getElementById('quickGroupNameInput');
+        const name = inp.value.trim();
+        if (!name) return;
+        const grp = createOrFindTaskGroup(name);
         if (grp) {
           populateTaskGroupSelect(grp.id);
+          box.classList.remove('open');
+          inp.value = '';
           showToast(`Προστέθηκε η ομάδα «${grp.name}»`);
+        }
+      };
+      document.getElementById('btnConfirmQuickGroup').addEventListener('click', submitQuickGroup);
+      document.getElementById('btnCancelQuickGroup').addEventListener('click', () => {
+        document.getElementById('quickAddGroupBox').classList.remove('open');
+      });
+      document.getElementById('quickGroupNameInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          submitQuickGroup();
+        } else if (e.key === 'Escape') {
+          document.getElementById('quickAddGroupBox').classList.remove('open');
         }
       });
       document.getElementById('menuUserToggleTheme').addEventListener('click', () => {
