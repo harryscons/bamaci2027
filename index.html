@@ -2316,6 +2316,55 @@
     [data-theme="dark"] .supervisor-req-hint {
       color: #ffb340;
     }
+
+    /* Priority Pills & Inline Select */
+    .priority-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 99px;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .priority-select-inline {
+      font-family: var(--font);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 99px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      outline: none;
+    }
+    .priority-urgent {
+      background: rgba(255, 59, 48, 0.14);
+      border-color: rgba(255, 59, 48, 0.32);
+      color: #d70015;
+    }
+    [data-theme="dark"] .priority-urgent {
+      color: #ff6961;
+    }
+    .priority-high {
+      background: rgba(255, 149, 0, 0.15);
+      border-color: rgba(255, 149, 0, 0.34);
+      color: #b86200;
+    }
+    [data-theme="dark"] .priority-high {
+      color: #ffb340;
+    }
+    .priority-medium {
+      background: rgba(0, 122, 255, 0.12);
+      border-color: rgba(0, 122, 255, 0.28);
+      color: var(--accent);
+    }
+    .priority-low {
+      background: rgba(142, 142, 147, 0.14);
+      border-color: rgba(142, 142, 147, 0.28);
+      color: var(--text-secondary);
+    }
     .assignee-initials {
       width: 20px;
       height: 20px;
@@ -2941,6 +2990,13 @@
               <select class="toolbar-select" id="tasksFilterGroup" title="Φίλτρο ομάδας εργασιών">
                 <option value="all">Όλες οι ομάδες</option>
               </select>
+              <select class="toolbar-select" id="tasksFilterPriority" title="Φίλτρο προτεραιότητας">
+                <option value="all">Όλες οι προτεραιότητες</option>
+                <option value="urgent">🔴 Επείγουσα</option>
+                <option value="high">🟠 Υψηλή</option>
+                <option value="medium">🔵 Μεσαία</option>
+                <option value="low">⚪ Χαμηλή</option>
+              </select>
               <select class="toolbar-select" id="tasksFilterStatus" title="Φίλτρο κατάστασης">
                 <option value="all">Όλες οι καταστάσεις</option>
                 <option value="active">Σε εξέλιξη (&lt;100%)</option>
@@ -2952,6 +3008,7 @@
               </select>
               <select class="toolbar-select" id="tasksSortBy" title="Ταξινόμηση">
                 <option value="due_asc">Λήξη (Πιο κοντινή)</option>
+                <option value="priority_desc">Προτεραιότητα (Υψηλότερη)</option>
                 <option value="progress_asc">Πρόοδος (Χαμηλότερη)</option>
                 <option value="progress_desc">Πρόοδος (Υψηλότερη)</option>
                 <option value="assigned_desc">Ανάθεση (Νεότερες)</option>
@@ -3213,6 +3270,16 @@
                 <span class="supervisor-req-hint" id="taskSupervisorHint" style="display:none">* Υποχρεωτικό για εξωτερικό συνεργάτη</span>
               </label>
               <select class="form-select" id="taskSupervisorSelect"></select>
+            </div>
+
+            <div class="form-field full">
+              <label for="taskPrioritySelect">Προτεραιότητα (Priority Level)</label>
+              <select class="form-select" id="taskPrioritySelect">
+                <option value="urgent">🔴 Επείγουσα (Urgent)</option>
+                <option value="high">🟠 Υψηλή (High)</option>
+                <option value="medium" selected>🔵 Μεσαία (Medium)</option>
+                <option value="low">⚪ Χαμηλή (Low)</option>
+              </select>
             </div>
 
             <div class="form-field">
@@ -8066,28 +8133,69 @@
         }).catch(() => {});
       }
 
+      const TASK_PRIORITIES = {
+        urgent: { key: 'urgent', label: 'Επείγουσα', icon: '🔴', weight: 4 },
+        high:   { key: 'high',   label: 'Υψηλή',     icon: '🟠', weight: 3 },
+        medium: { key: 'medium', label: 'Μεσαία',    icon: '🔵', weight: 2 },
+        low:    { key: 'low',    label: 'Χαμηλή',    icon: '⚪', weight: 1 },
+      };
+
+      function normalizePriority(p) {
+        return TASK_PRIORITIES[p] ? p : 'medium';
+      }
+
+      function getPriorityMeta(p) {
+        return TASK_PRIORITIES[normalizePriority(p)];
+      }
+
+      function updateTaskPriorityInline(taskId, newPriority) {
+        if (!canEdit()) return;
+        const orig = tasks.find(x => x.id === taskId);
+        if (!orig) return;
+        const prio = normalizePriority(newPriority);
+        const updated = {
+          ...orig,
+          priority: prio,
+          updatedAt: new Date().toISOString(),
+          updatedBy: getUserEmail(currentUser) || 'local',
+        };
+        persistTaskToCloudOrLocal(updated)
+          .then(() => showToast(`Προτεραιότητα: ${getPriorityMeta(prio).icon} ${getPriorityMeta(prio).label}`))
+          .catch(() => {});
+      }
+
       function sortTasksList(list, sortBy) {
         const arr = [...list];
         arr.sort((a, b) => {
           const pa = Number(a.progress) || 0;
           const pb = Number(b.progress) || 0;
+          const wa = getPriorityMeta(a.priority).weight;
+          const wb = getPriorityMeta(b.priority).weight;
+          if (sortBy === 'priority_desc') {
+            const doneA = pa >= 100 ? 1 : 0;
+            const doneB = pb >= 100 ? 1 : 0;
+            if (doneA !== doneB) return doneA - doneB;
+            if (wb !== wa) return wb - wa;
+            return String(a.dueDate || '9999-99-99').localeCompare(String(b.dueDate || '9999-99-99'));
+          }
           if (sortBy === 'progress_asc') {
-            return pa - pb || String(a.dueDate || '9999-99-99').localeCompare(String(b.dueDate || '9999-99-99'));
+            return pa - pb || (wb - wa) || String(a.dueDate || '9999-99-99').localeCompare(String(b.dueDate || '9999-99-99'));
           }
           if (sortBy === 'progress_desc') {
-            return pb - pa || String(a.dueDate || '9999-99-99').localeCompare(String(b.dueDate || '9999-99-99'));
+            return pb - pa || (wb - wa) || String(a.dueDate || '9999-99-99').localeCompare(String(b.dueDate || '9999-99-99'));
           }
           if (sortBy === 'assigned_desc') {
             return String(b.assignedDate || '').localeCompare(String(a.assignedDate || '')) ||
               String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
           }
-          // Default 'due_asc': incomplete before completed, then earliest due date
+          // Default 'due_asc': incomplete before completed, then earliest due date, then higher priority
           const doneA = pa >= 100 ? 1 : 0;
           const doneB = pb >= 100 ? 1 : 0;
           if (doneA !== doneB) return doneA - doneB;
           const da = a.dueDate || '9999-99-99';
           const db = b.dueDate || '9999-99-99';
           if (da !== db) return da.localeCompare(db);
+          if (wb !== wa) return wb - wa;
           return String(b.assignedDate || '').localeCompare(String(a.assignedDate || ''));
         });
         return arr;
@@ -8109,6 +8217,7 @@
           <thead>
             <tr>
               <th>Εργασία &amp; Σημειώσεις</th>
+              <th>Προτεραιότητα</th>
               <th>Ανάθεση / Επόπτης</th>
               <th>Ημ/νία Ανάθεσης</th>
               <th>Ημ/νία Λήξης</th>
@@ -8156,6 +8265,30 @@
             ${task.notes ? `<div class="task-notes-preview">${escapeHtml(task.notes)}</div>` : ''}
           `;
           tdTitle.addEventListener('click', () => openTaskModal(task.id));
+
+          // 1b. Priority Level
+          const prioMeta = getPriorityMeta(task.priority);
+          const tdPrio = document.createElement('td');
+          tdPrio.style.whiteSpace = 'nowrap';
+          if (editable) {
+            const pSel = document.createElement('select');
+            pSel.className = `priority-select-inline priority-${prioMeta.key}`;
+            pSel.title = 'Αλλαγή επιπέδου προτεραιότητας';
+            pSel.innerHTML = `
+              <option value="urgent">🔴 Επείγουσα</option>
+              <option value="high">🟠 Υψηλή</option>
+              <option value="medium">🔵 Μεσαία</option>
+              <option value="low">⚪ Χαμηλή</option>
+            `;
+            pSel.value = prioMeta.key;
+            pSel.addEventListener('change', () => {
+              pSel.className = `priority-select-inline priority-${pSel.value}`;
+              updateTaskPriorityInline(task.id, pSel.value);
+            });
+            tdPrio.appendChild(pSel);
+          } else {
+            tdPrio.innerHTML = `<span class="priority-pill priority-${prioMeta.key}">${prioMeta.icon} ${escapeHtml(prioMeta.label)}</span>`;
+          }
 
           // 2. Assignee & Supervisor
           const tdAssignee = document.createElement('td');
@@ -8271,7 +8404,7 @@
           }
 
           tdActions.appendChild(wrap);
-          tr.append(tdTitle, tdAssignee, tdAssigned, tdDue, tdProg, tdActions);
+          tr.append(tdTitle, tdPrio, tdAssignee, tdAssigned, tdDue, tdProg, tdActions);
           tbody.appendChild(tr);
         });
 
@@ -8363,12 +8496,15 @@
         // Group 2: All Tasks (with filters, sort & list/grouped display)
         const query = (document.getElementById('tasksSearchInput').value || '').trim().toLowerCase();
         const groupSel = groupFilter.value || 'all';
+        const prioFilter = document.getElementById('tasksFilterPriority').value || 'all';
         const statusFilter = document.getElementById('tasksFilterStatus').value || 'all';
         const assigneeSel = assigneeFilter.value || 'all';
         const sortBy = document.getElementById('tasksSortBy').value || 'due_asc';
 
         const filteredAll = tasks.filter(t => {
           const prog = Number(t.progress) || 0;
+          const prioKey = normalizePriority(t.priority);
+          const prioMeta = getPriorityMeta(prioKey);
           const isExt = isExternalTask(t);
           const em = isExt ? '' : normalizeEmail(t.assigneeEmail);
           const supEm = normalizeEmail(t.supervisorEmail);
@@ -8376,6 +8512,7 @@
           const grp = resolveTaskGroup(t);
           if (groupSel === '__nogroup__' && t.groupId) return false;
           if (groupSel !== 'all' && groupSel !== '__nogroup__' && t.groupId !== groupSel) return false;
+          if (prioFilter !== 'all' && prioKey !== prioFilter) return false;
           if (statusFilter === 'active' && prog >= 100) return false;
           if (statusFilter === 'done' && prog < 100) return false;
           if (statusFilter === 'overdue' && !(prog < 100 && t.dueDate && t.dueDate < today)) return false;
@@ -8389,7 +8526,7 @@
             if (!isExt || t.assigneeExternalId !== targetExtId) return false;
           }
           if (query) {
-            const hay = `${t.title || ''} ${t.notes || ''} ${t.assigneeName || ''} ${em} ${supEm} ${t.supervisorName || ''} ${extObj ? (extObj.name + ' ' + extObj.role + ' ' + extObj.contact) : ''} ${grp ? grp.name : ''}`.toLowerCase();
+            const hay = `${t.title || ''} ${t.notes || ''} ${prioMeta.label} ${t.assigneeName || ''} ${em} ${supEm} ${t.supervisorName || ''} ${extObj ? (extObj.name + ' ' + extObj.role + ' ' + extObj.contact) : ''} ${grp ? grp.name : ''}`.toLowerCase();
             if (!hay.includes(query)) return false;
           }
           return true;
@@ -8404,7 +8541,7 @@
         if (tasksDisplayMode === 'grouped') {
           const stack = document.createElement('div');
           stack.className = 'grouped-tasks-stack';
-          const hasActiveFilter = Boolean(query || statusFilter !== 'all' || assigneeSel !== 'all');
+          const hasActiveFilter = Boolean(query || prioFilter !== 'all' || statusFilter !== 'all' || assigneeSel !== 'all');
 
           const groupsToRender = [];
           allGroups.forEach(g => {
@@ -8529,6 +8666,7 @@
         const groupSelect = document.getElementById('taskGroupSelect');
         const assigneeSelect = document.getElementById('taskAssigneeSelect');
         const supervisorSelect = document.getElementById('taskSupervisorSelect');
+        const prioritySelect = document.getElementById('taskPrioritySelect');
         const assignedInput = document.getElementById('taskAssignedDateInput');
         const dueInput = document.getElementById('taskDueDateInput');
         const progRange = document.getElementById('taskProgressRange');
@@ -8540,6 +8678,7 @@
           groupSelect.value = existing.groupId || '';
           assigneeSelect.value = initialAssigneeVal;
           supervisorSelect.value = normalizeEmail(existing.supervisorEmail);
+          prioritySelect.value = normalizePriority(existing.priority);
           assignedInput.value = existing.assignedDate || '';
           dueInput.value = existing.dueDate || '';
           const prog = Math.max(0, Math.min(100, Number(existing.progress) || 0));
@@ -8552,6 +8691,7 @@
           groupSelect.value = defaultGroupId || '';
           assigneeSelect.value = initialAssigneeVal;
           supervisorSelect.value = '';
+          prioritySelect.value = 'medium';
           assignedInput.value = today;
           dueInput.value = today;
           progRange.value = '0';
@@ -8567,6 +8707,7 @@
         groupSelect.disabled = !editable;
         assigneeSelect.disabled = !editable;
         supervisorSelect.disabled = !editable;
+        prioritySelect.disabled = !editable;
         progRange.disabled = !editable;
         document.getElementById('btnQuickAddGroup').style.display = editable ? '' : 'none';
         document.getElementById('btnEditGroupsFromTask').style.display = editable ? '' : 'none';
@@ -8590,7 +8731,7 @@
       }
 
       function exportTasksCSV() {
-        const rows = [['Εργασία', 'Ομάδα Εργασιών', 'Τύπος Ανάθεσης', 'Ανάθεση σε', 'Επικοινωνία', 'Επόπτης (Supervisor)', 'Ημερομηνία Ανάθεσης', 'Ημερομηνία Λήξης', 'Πρόοδος (%)', 'Γενικές Σημειώσεις']];
+        const rows = [['Εργασία', 'Ομάδα Εργασιών', 'Προτεραιότητα', 'Τύπος Ανάθεσης', 'Ανάθεση σε', 'Επικοινωνία', 'Επόπτης (Supervisor)', 'Ημερομηνία Ανάθεσης', 'Ημερομηνία Λήξης', 'Πρόοδος (%)', 'Γενικές Σημειώσεις']];
         sortTasksList(tasks, 'due_asc').forEach(t => {
           const isExt = isExternalTask(t);
           const em = isExt ? '' : normalizeEmail(t.assigneeEmail);
@@ -8598,9 +8739,11 @@
           const supEm = normalizeEmail(t.supervisorEmail);
           const supLabel = supEm ? `${getDisplayNameForEmail(supEm, t.supervisorName)} (${supEm})` : '';
           const grp = resolveTaskGroup(t);
+          const prioMeta = getPriorityMeta(t.priority);
           rows.push([
             t.title || '',
             grp ? grp.name : 'Χωρίς ομάδα',
+            prioMeta.label,
             isExt ? 'Εξωτερικός Συνεργάτης' : (em ? 'Χρήστης' : 'Χωρίς ανάθεση'),
             isExt ? ((extObj && extObj.name) || t.assigneeName || '') : (em ? getDisplayNameForEmail(em, t.assigneeName) : 'Χωρίς ανάθεση'),
             isExt ? ((extObj && extObj.contact) || '') : em,
@@ -8704,7 +8847,7 @@
         renderAll();
       });
 
-      ['tasksSearchInput', 'tasksFilterGroup', 'tasksFilterStatus', 'tasksFilterAssignee', 'tasksSortBy'].forEach(id => {
+      ['tasksSearchInput', 'tasksFilterGroup', 'tasksFilterPriority', 'tasksFilterStatus', 'tasksFilterAssignee', 'tasksSortBy'].forEach(id => {
         const el = document.getElementById(id);
         el.addEventListener(id === 'tasksSearchInput' ? 'input' : 'change', renderTasksView);
       });
@@ -8863,6 +9006,7 @@
           return;
         }
 
+        const priority = normalizePriority(document.getElementById('taskPrioritySelect').value);
         const assignedDate = document.getElementById('taskAssignedDateInput').value || '';
         const dueDate = document.getElementById('taskDueDateInput').value || '';
         const progress = Math.max(0, Math.min(100, Math.round(Number(taskProgNum.value) || 0)));
@@ -8877,6 +9021,7 @@
           title,
           groupId,
           groupName,
+          priority,
           assigneeType,
           assigneeEmail,
           assigneeExternalId,
