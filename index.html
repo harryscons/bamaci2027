@@ -11428,6 +11428,13 @@
         return Boolean(task) && canEditItemInModule('tasks', task);
       }
 
+      function canUpdateTaskStatus(task) {
+        if (!task) return false;
+        if (canModifyTask(task)) return true;
+        if (firebaseEnabled && !canViewModule('tasks')) return false;
+        return isMyTaskOrSupervised(task, getUserEmail(currentUser));
+      }
+
       function getAllExternalPartners() {
         const map = new Map();
         externalPartners.forEach(p => {
@@ -12420,8 +12427,8 @@
       function updateTaskStatusInline(taskId, newStatusKey) {
         const orig = tasks.find(x => x.id === taskId);
         if (!orig) return;
-        if (!canModifyTask(orig)) {
-          showToast('Μπορείτε να αλλάξετε μόνο εργασίες που έχετε δημιουργήσει εσείς');
+        if (!canUpdateTaskStatus(orig)) {
+          showToast('Μπορείτε να αλλάξετε κατάσταση μόνο σε δικές σας ή ανατεθειμένες σε εσάς εργασίες');
           return;
         }
         const stMeta = TASK_STATUSES[newStatusKey] || TASK_STATUSES.not_started;
@@ -12432,12 +12439,29 @@
           refreshActiveTaskViews();
           return;
         }
+        const nowIso = new Date().toISOString();
+        const myEmail = getUserEmail(currentUser) || 'local';
+        if (firebaseEnabled && fbDb) {
+          fbDb.ref(`program/tasks/${orig.id}`).update({
+            status: stMeta.key,
+            progress: stMeta.progress,
+            updatedAt: nowIso,
+            updatedBy: myEmail,
+          }).then(() => {
+            showToast(`${stMeta.icon} ${stMeta.label}: «${orig.title}»`);
+          }).catch(err => {
+            console.error('Task status update failed:', err);
+            showToast('Σφάλμα ενημέρωσης κατάστασης εργασίας');
+            refreshActiveTaskViews();
+          });
+          return;
+        }
         const updated = {
           ...orig,
           status: stMeta.key,
           progress: stMeta.progress,
-          updatedAt: new Date().toISOString(),
-          updatedBy: getUserEmail(currentUser) || 'local',
+          updatedAt: nowIso,
+          updatedBy: myEmail,
         };
         persistTaskToCloudOrLocal(updated).then(() => {
           showToast(`${stMeta.icon} ${stMeta.label}: «${orig.title}»`);
@@ -12665,9 +12689,10 @@
           `;
 
           // 5. Status (4 discrete states)
+          const statusEditable = canUpdateTaskStatus(task);
           const tdProg = document.createElement('td');
           tdProg.className = 'progress-cell';
-          if (rowEditable) {
+          if (statusEditable) {
             const sel = document.createElement('select');
             sel.className = `task-status-select status-${statusMeta.key}`;
             sel.title = 'Αλλαγή κατάστασης εργασίας';
@@ -12695,7 +12720,7 @@
           const wrap = document.createElement('div');
           wrap.className = 'task-actions-wrap';
 
-          if (rowEditable) {
+          if (statusEditable) {
             const btnDone = document.createElement('button');
             btnDone.type = 'button';
             btnDone.className = 'btn btn-ghost btn-icon';
@@ -13355,8 +13380,9 @@
             right.appendChild(dueWrap);
           }
 
+          const treeStatusEditable = canUpdateTaskStatus(task);
           const statusWrap = document.createElement('div');
-          if (rowEditable) {
+          if (treeStatusEditable) {
             const sel = document.createElement('select');
             sel.className = `task-status-select status-${statusMeta.key}`;
             sel.title = 'Αλλαγή κατάστασης εργασίας';
@@ -13384,7 +13410,7 @@
           const acts = document.createElement('div');
           acts.className = 'task-actions-wrap';
 
-          if (rowEditable) {
+          if (treeStatusEditable) {
             const btnDone = document.createElement('button');
             btnDone.type = 'button';
             btnDone.className = 'btn btn-ghost btn-icon';
@@ -13784,12 +13810,17 @@
       function openTaskModal(taskId = null, defaultAssigneeEmail = '', defaultGroupId = '', defaultDueDate = '', defaultDependsOnId = '') {
         const existing = taskId ? tasks.find(t => t.id === taskId) : null;
         const editable = existing ? canModifyTask(existing) : canEditTasks();
+        const statusEditable = existing ? canUpdateTaskStatus(existing) : canEditTasks();
         if (!existing && !editable) return;
         const adminEditable = editable && isFullAdminMode();
 
         editingTaskId = existing ? existing.id : null;
         document.getElementById('taskModalTitle').textContent = existing
-          ? (editable ? 'Επεξεργασία Εργασίας' : `Λεπτομέρειες Εργασίας (Μόνο προβολή · ${getCreatorTag(existing)})`)
+          ? (editable
+              ? 'Επεξεργασία Εργασίας'
+              : (statusEditable
+                  ? `Ενημέρωση Κατάστασης (Δημιουργός: ${getCreatorTag(existing)})`
+                  : `Λεπτομέρειες Εργασίας (Μόνο προβολή · ${getCreatorTag(existing)})`))
           : 'Νέα Εργασία';
 
         // Populate group, dependency, assignee & supervisor selects
@@ -13857,7 +13888,7 @@
         assigneeSelect.disabled = !editable;
         supervisorSelect.disabled = !editable;
         prioritySelect.disabled = !editable;
-        statusSelect.disabled = !editable;
+        statusSelect.disabled = !statusEditable;
         document.getElementById('btnQuickAddGroup').style.display = adminEditable ? '' : 'none';
         document.getElementById('btnEditGroupsFromTask').style.display = adminEditable ? '' : 'none';
         document.getElementById('quickAddGroupBox').classList.remove('open');
@@ -13868,10 +13899,10 @@
         document.getElementById('quickPartnerNameInput').value = '';
         document.getElementById('quickPartnerRoleInput').value = '';
         document.getElementById('quickPartnerContactInput').value = '';
-        document.getElementById('taskStatusPills').style.display = editable ? 'flex' : 'none';
-        document.getElementById('btnSaveTaskModal').style.display = editable ? '' : 'none';
+        document.getElementById('taskStatusPills').style.display = statusEditable ? 'flex' : 'none';
+        document.getElementById('btnSaveTaskModal').style.display = (editable || statusEditable) ? '' : 'none';
         document.getElementById('btnDeleteTaskModal').style.display = (existing && editable) ? '' : 'none';
-        document.getElementById('btnCancelTaskModal').textContent = editable ? 'Ακύρωση' : 'Κλείσιμο';
+        document.getElementById('btnCancelTaskModal').textContent = (editable || statusEditable) ? 'Ακύρωση' : 'Κλείσιμο';
 
         document.getElementById('taskModal').classList.add('open');
         if (editable) {
@@ -14169,12 +14200,24 @@
 
       document.getElementById('taskForm').addEventListener('submit', e => {
         e.preventDefault();
-        if (!canEditTasks()) return;
         const existing = editingTaskId ? tasks.find(t => t.id === editingTaskId) : null;
         if (existing && !canModifyTask(existing)) {
+          if (canUpdateTaskStatus(existing)) {
+            const rawSt = document.getElementById('taskStatusSelect')?.value || 'not_started';
+            const stMeta = TASK_STATUSES[rawSt] || TASK_STATUSES.not_started;
+            const blocking = getBlockingPrerequisite(existing);
+            if (blocking && stMeta.key === 'done') {
+              showToast(`🔒 Δεν μπορεί να γίνει «Ολοκληρωμένη» πριν ολοκληρωθεί η «${blocking.title || 'προαπαιτούμενη εργασία'}»`);
+              return;
+            }
+            document.getElementById('taskModal').classList.remove('open');
+            updateTaskStatusInline(existing.id, stMeta.key);
+            return;
+          }
           showToast('Μπορείτε να επεξεργαστείτε μόνο εργασίες που έχετε δημιουργήσει εσείς');
           return;
         }
+        if (!canEditTasks()) return;
         const title = document.getElementById('taskTitleInput').value.trim();
         if (!title) {
           showToast('Συμπληρώστε τον τίτλο της εργασίας');
