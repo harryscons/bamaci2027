@@ -1596,6 +1596,139 @@
       min-width: 0;
     }
 
+    /* Venue Switcher (Indoor Arena vs Outdoor Throws Stadium) */
+    .venue-switcher {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(120, 120, 128, 0.14);
+      padding: 2px;
+      border-radius: 8px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .venue-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .venue-btn:hover {
+      color: var(--text-primary);
+    }
+    .venue-btn.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+    .venue-btn.venue-outdoor.active {
+      color: #b86200;
+      box-shadow: 0 1px 3px rgba(255, 149, 0, 0.22);
+    }
+    [data-theme="dark"] .venue-btn.venue-outdoor.active {
+      color: #ffb340;
+    }
+    .venue-count-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 99px;
+      background: rgba(120, 120, 128, 0.16);
+      color: var(--text-secondary);
+    }
+    .venue-btn.active .venue-count-pill {
+      background: rgba(0, 122, 255, 0.14);
+      color: var(--accent);
+    }
+    .venue-btn.venue-outdoor.active .venue-count-pill {
+      background: rgba(255, 149, 0, 0.18);
+      color: #b86200;
+    }
+    [data-theme="dark"] .venue-btn.venue-outdoor.active .venue-count-pill {
+      color: #ffb340;
+    }
+    .outdoor-only {
+      display: none !important;
+    }
+    body.venue-is-outdoor .outdoor-only {
+      display: inline-flex !important;
+    }
+    body.venue-is-outdoor section.outdoor-only {
+      display: flex !important;
+    }
+    body.venue-is-outdoor.role-is-viewer .edit-only.outdoor-only {
+      display: none !important;
+    }
+    body.venue-is-outdoor .indoor-only {
+      display: none !important;
+    }
+    .outdoor-days-menu {
+      min-width: 250px;
+      padding: 10px 12px;
+    }
+    .outdoor-days-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+    .outdoor-day-check {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 12.5px;
+      color: var(--text-primary);
+    }
+    .outdoor-day-check:hover {
+      background: var(--bg-hover);
+    }
+    .outdoor-day-check input {
+      accent-color: #FF9500;
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+    .outdoor-venue-banner {
+      padding: 6px 14px;
+      background: rgba(255, 149, 0, 0.1);
+      border-bottom: 1px solid rgba(255, 149, 0, 0.25);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+    body.venue-is-outdoor:not(.view-tasks):not(.view-tasks-calendar) .outdoor-venue-banner {
+      display: flex;
+    }
+    .timetable-venue-heading {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin: 10px 0 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     @media print {
       body, html {
         overflow: visible !important;
@@ -3317,13 +3450,38 @@
       </div>
     </header>
 
-    <!-- Competition Program Sub-bar (Days + Calendar Controls) -->
+    <!-- Competition Program Sub-bar (Venue + Days + Calendar Controls) -->
     <div class="program-subbar calendar-only">
       <div class="program-subbar-left">
         <button class="btn btn-ghost btn-icon" id="btnToggleSidebar" title="Εμφάνιση/Απόκρυψη Πλευρικής Μπάρας">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
         </button>
+
+        <div class="venue-switcher" role="tablist" aria-label="Επιλογή Σκέλους Αγώνα">
+          <button type="button" class="venue-btn active" id="btnVenueIndoor" role="tab" aria-selected="true">
+            🏟️ Κλειστός Στίβος
+            <span class="venue-count-pill" id="venueIndoorCount">0</span>
+          </button>
+          <button type="button" class="venue-btn venue-outdoor" id="btnVenueOutdoor" role="tab" aria-selected="false">
+            🥏 Ρίψεις (Ανοικτός)
+            <span class="venue-count-pill" id="venueOutdoorCount">0</span>
+          </button>
+        </div>
+
         <div class="day-tabs" id="dayTabs"></div>
+
+        <!-- Quick Configure Days Dropdown for Outdoor Throws -->
+        <div class="dropdown outdoor-only edit-only" id="outdoorDaysDropdown">
+          <button type="button" class="btn" id="btnOutdoorDaysMenu" style="height:28px;font-size:11.5px" title="Επιλογή ημερών διεξαγωγής ρίψεων στον ανοικτό στίβο">
+            ⚙️ Ημέρες Ρίψεων
+          </button>
+          <div class="dropdown-menu outdoor-days-menu" id="outdoorDaysMenu" style="left:0;right:auto">
+            <div class="outdoor-days-title">Γήπεδο Ανοικτού Στίβου</div>
+            <input type="text" class="form-input" id="outdoorVenueNameQuick" placeholder="Όνομα γηπέδου..." style="height:30px;margin-bottom:10px;font-size:12px" />
+            <div class="outdoor-days-title">Ημέρες Διεξαγωγής Ρίψεων</div>
+            <div id="outdoorDaysCheckList"></div>
+          </div>
+        </div>
       </div>
 
       <div class="program-subbar-right">
@@ -3389,14 +3547,32 @@
       </div>
     </div>
 
+    <!-- Outdoor Throws Info Banner -->
+    <div class="outdoor-venue-banner" id="outdoorVenueBanner">
+      <span id="outdoorVenueBannerText">🥏 Παράλληλος Αγώνας Ρίψεων — Ανοικτός Στίβος</span>
+      <span id="outdoorVenueBannerDays" style="font-weight:600;color:#b86200"></span>
+    </div>
+
     <!-- Main Workspace (Calendar) -->
     <div class="workspace" id="calendarWorkspace">
       <!-- Left Sidebar -->
       <aside class="sidebar collapsed" id="sidebar">
+        <!-- Outdoor Throws Venue & Days Config (shown when Outdoor venue is active) -->
+        <section class="sidebar-section outdoor-only" style="flex-direction:column">
+          <div class="section-header">
+            <span class="section-title">🥏 Ανοικτός Στίβος (Ρίψεις)</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <input type="text" class="form-input" id="outdoorVenueNameSidebar" placeholder="Όνομα γηπέδου..." style="height:30px;font-size:12px" />
+            <div style="font-size:11px;font-weight:600;color:var(--text-secondary);margin-top:4px">Ημέρες διεξαγωγής ρίψεων:</div>
+            <div id="outdoorDaysSidebarList" style="display:flex;flex-direction:column;gap:2px"></div>
+          </div>
+        </section>
+
         <!-- Parallel Fields Count & List -->
         <section class="sidebar-section">
           <div class="section-header">
-            <span class="section-title">Παράλληλα Πεδία</span>
+            <span class="section-title" id="sidebarFieldsTitle">Παράλληλα Πεδία</span>
           </div>
 
           <div class="parallel-stepper edit-only">
@@ -3690,6 +3866,11 @@
           <h2 id="modalMeetTitle">Ωρολόγιο Πρόγραμμα</h2>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
+          <select class="toolbar-select" id="timetableFilterVenue">
+            <option value="all">Όλα τα γήπεδα (Κλειστός + Ρίψεις)</option>
+            <option value="indoor">🏟️ Κλειστός Στίβος</option>
+            <option value="outdoor">🥏 Ρίψεις (Ανοικτός Στίβος)</option>
+          </select>
           <select class="toolbar-select" id="timetableFilterDay">
             <option value="all">Όλες οι ημέρες</option>
           </select>
@@ -4013,6 +4194,11 @@
     <option value="Άλμα σε Μήκος"></option>
     <option value="Άλμα Τριπλούν"></option>
     <option value="Σφαιροβολία"></option>
+    <option value="Δισκοβολία"></option>
+    <option value="Ακοντισμός"></option>
+    <option value="Σφυροβολία"></option>
+    <option value="Βαρύ Όργανο (Weight Throw)"></option>
+    <option value="Ρίψεις Πεντάθλου"></option>
     <option value="Πένταθλο - 60μ Εμπ."></option>
     <option value="Πένταθλο - Ύψος"></option>
     <option value="Πένταθλο - Σφαίρα"></option>
@@ -4062,6 +4248,7 @@
       let tasksDisplayMode = 'list'; // 'list' | 'grouped' | 'by_user' | 'tree'
       let treeCollapsedIds = new Set();
       let activeView = 'calendar'; // 'calendar' | 'tasks' | 'tasks_calendar'
+      let activeVenue = 'indoor'; // 'indoor' | 'outdoor' (parallel outdoor throws)
       let tcalYear = new Date().getFullYear();
       let tcalMonth = new Date().getMonth(); // 0..11
       let tcalScope = 'all'; // 'all' | 'mine'
@@ -4169,9 +4356,10 @@
 
       function saveLocalPrefs() {
         try {
-          const hiddenFieldIds = (state.fields || [])
-            .filter(f => f.visible === false)
-            .map(f => f.id);
+          const hiddenFieldIds = [
+            ...(state.fields || []).filter(f => f.visible === false).map(f => f.id),
+            ...((state.outdoorThrows && state.outdoorThrows.fields) || []).filter(f => f.visible === false).map(f => f.id),
+          ];
           localStorage.setItem(UI_PREFS_KEY, JSON.stringify({
             theme: state.theme || 'light',
             hourHeight: state.hourHeight || 96,
@@ -4179,6 +4367,63 @@
             hiddenFieldIds,
           }));
         } catch (_) {}
+      }
+
+      function createDefaultOutdoorThrows(days) {
+        const firstDayId = (days && days.length) ? days[0].id : 'day_1';
+        return {
+          venueName: 'Ανοικτός Στίβος (Ρίψεις)',
+          activeDayIds: [firstDayId],
+          fields: [
+            { id: 'out_field_1', name: 'Κλωβός (Δίσκος / Σφύρα / Βαρύ)', color: '#FF9500', visible: true },
+            { id: 'out_field_2', name: 'Ακόντιο', color: '#34C759', visible: true },
+          ],
+          events: [],
+        };
+      }
+
+      function getVenueDays(venue = activeVenue) {
+        if (venue === 'outdoor') {
+          const ot = state.outdoorThrows || createDefaultOutdoorThrows(state.days);
+          const idSet = new Set(Array.isArray(ot.activeDayIds) ? ot.activeDayIds : []);
+          const matched = state.days.filter(d => idSet.has(d.id));
+          return matched.length ? matched : (state.days.length ? [state.days[0]] : []);
+        }
+        return state.days;
+      }
+
+      function getVenueFields(venue = activeVenue) {
+        if (venue === 'outdoor') {
+          if (!state.outdoorThrows) state.outdoorThrows = createDefaultOutdoorThrows(state.days);
+          return state.outdoorThrows.fields;
+        }
+        return state.fields;
+      }
+
+      function setVenueFields(arr, venue = activeVenue) {
+        if (venue === 'outdoor') {
+          if (!state.outdoorThrows) state.outdoorThrows = createDefaultOutdoorThrows(state.days);
+          state.outdoorThrows.fields = arr;
+        } else {
+          state.fields = arr;
+        }
+      }
+
+      function getVenueEvents(venue = activeVenue) {
+        if (venue === 'outdoor') {
+          if (!state.outdoorThrows) state.outdoorThrows = createDefaultOutdoorThrows(state.days);
+          return state.outdoorThrows.events;
+        }
+        return state.events;
+      }
+
+      function setVenueEvents(arr, venue = activeVenue) {
+        if (venue === 'outdoor') {
+          if (!state.outdoorThrows) state.outdoorThrows = createDefaultOutdoorThrows(state.days);
+          state.outdoorThrows.events = arr;
+        } else {
+          state.events = arr;
+        }
       }
 
       function normalizeArray(val) {
@@ -4205,6 +4450,18 @@
           ? prefs.activeDayId
           : (raw.activeDayId && safeDays.some(d => d.id === raw.activeDayId) ? raw.activeDayId : safeDays[0].id);
 
+        // Normalize Outdoor Throws parallel venue
+        const defOut = createDefaultOutdoorThrows(safeDays);
+        const rawOut = raw.outdoorThrows && typeof raw.outdoorThrows === 'object' ? raw.outdoorThrows : null;
+        const outFieldsRaw = rawOut ? normalizeArray(rawOut.fields) : [];
+        const outFields = (outFieldsRaw.length ? outFieldsRaw : defOut.fields).map(f => ({
+          ...f,
+          visible: hiddenSet.has(f.id) ? false : (f.visible !== false),
+        }));
+        const outDayIdsRaw = rawOut ? normalizeArray(rawOut.activeDayIds).filter(id => safeDays.some(d => d.id === id)) : [];
+        const outActiveDayIds = outDayIdsRaw.length ? outDayIdsRaw : [safeDays[0].id];
+        const outEvents = rawOut ? normalizeArray(rawOut.events) : [];
+
         return {
           meetTitle: raw.meetTitle || fallback.meetTitle,
           startHour: Number.isFinite(Number(raw.startHour)) ? Number(raw.startHour) : fallback.startHour,
@@ -4217,10 +4474,17 @@
           days: safeDays,
           fields: safeFields,
           events,
+          outdoorThrows: {
+            venueName: (rawOut && rawOut.venueName) ? rawOut.venueName : defOut.venueName,
+            activeDayIds: outActiveDayIds,
+            fields: outFields,
+            events: outEvents,
+          },
         };
       }
 
       function buildCloudPayload() {
+        const ot = state.outdoorThrows || createDefaultOutdoorThrows(state.days);
         return {
           meetTitle: state.meetTitle,
           startHour: state.startHour,
@@ -4230,6 +4494,12 @@
           days: state.days,
           fields: state.fields.map(f => ({ id: f.id, name: f.name, color: f.color, visible: true })),
           events: state.events,
+          outdoorThrows: {
+            venueName: ot.venueName || 'Ανοικτός Στίβος (Ρίψεις)',
+            activeDayIds: ot.activeDayIds && ot.activeDayIds.length ? ot.activeDayIds : [state.days[0].id],
+            fields: ot.fields.map(f => ({ id: f.id, name: f.name, color: f.color, visible: true })),
+            events: ot.events || [],
+          },
           updatedAt: Date.now(),
           updatedBy: currentUser ? currentUser.email : 'local',
           _sessionId: CLIENT_SESSION_ID,
@@ -4286,13 +4556,34 @@
         { title: 'Απονομές', duration: 15, color: '#8E8E93', fieldHint: 0 },
       ];
 
+      const OUTDOOR_FIELD_TEMPLATES = [
+        { name: 'Κλωβός (Δίσκος / Σφύρα / Βαρύ)', color: '#FF9500' },
+        { name: 'Ακόντιο', color: '#34C759' },
+        { name: 'Βαλβίδα Σφαίρας (Ανοικτός)', color: '#007AFF' },
+        { name: 'Κλωβός Β', color: '#AF52DE' },
+        { name: 'Τομέας 5', color: '#30B0C7' },
+        { name: 'Τομέας 6', color: '#FF2D55' },
+      ];
+
+      const OUTDOOR_PRESET_EVENTS = [
+        { title: 'Διάλειμμα Ρίψεων', duration: 30, color: '#8E8E93', allFields: true, icon: '☕' },
+        { title: 'Τελετή / Απονομές (Όλα)', duration: 30, color: '#FF9500', allFields: true, icon: '🎉' },
+        { title: 'Δισκοβολία', duration: 60, color: '#FF9500', fieldHint: 0 },
+        { title: 'Σφυροβολία', duration: 60, color: '#AF52DE', fieldHint: 0 },
+        { title: 'Βαρύ Όργανο', duration: 60, color: '#FF3B30', fieldHint: 0 },
+        { title: 'Ακοντισμός', duration: 60, color: '#34C759', fieldHint: 1 },
+        { title: 'Σφαιροβολία', duration: 50, color: '#007AFF', fieldHint: 2 },
+        { title: 'Ρίψεις Πεντάθλου', duration: 60, color: '#30B0C7', fieldHint: 0 },
+        { title: 'Απονομές', duration: 15, color: '#8E8E93', fieldHint: 0 },
+      ];
+
       function isAllFieldsEvent(ev) {
         return Boolean(ev && (ev.allFields || ev.fieldId === ALL_FIELDS_ID));
       }
 
       function getBlockingOverlaps(dayId, startMin, durationMin, excludeEventId = null) {
         const endMin = startMin + durationMin;
-        return state.events
+        return getVenueEvents()
           .filter(o =>
             o.id !== excludeEventId &&
             o.dayId === dayId &&
@@ -4353,7 +4644,21 @@
             { id: uid(), dayId: d2, fieldId: f2, title: 'Άλμα σε Μήκος', category: 'Γυναίκες', round: 'Τελικός', startMin: 10 * 60 + 30, durationMin: 70, color: '', notes: '' },
             { id: uid(), dayId: d2, fieldId: f1, title: '800μ', category: 'Γυναίκες', round: 'Τελικός', startMin: 11 * 60, durationMin: 25, color: '#FF3B30', notes: '' },
             { id: uid(), dayId: d2, fieldId: f1, title: '4x200μ Σκυταλοδρομία', category: 'Μικτό', round: 'Τελικός', startMin: 12 * 60, durationMin: 30, color: '#FF2D55', notes: '' },
-          ]
+          ],
+          outdoorThrows: {
+            venueName: 'Ανοικτός Στίβος (Ρίψεις)',
+            activeDayIds: [d1],
+            fields: [
+              { id: 'out_field_1', name: 'Κλωβός (Δίσκος / Σφύρα / Βαρύ)', color: '#FF9500', visible: true },
+              { id: 'out_field_2', name: 'Ακόντιο', color: '#34C759', visible: true },
+            ],
+            events: [
+              { id: uid(), dayId: d1, fieldId: 'out_field_1', title: 'Δισκοβολία', category: 'Άνδρες', round: 'Τελικός', startMin: 10 * 60, durationMin: 60, color: '#FF9500', notes: '' },
+              { id: uid(), dayId: d1, fieldId: 'out_field_2', title: 'Ακοντισμός', category: 'Γυναίκες', round: 'Τελικός', startMin: 10 * 60, durationMin: 60, color: '#34C759', notes: '' },
+              { id: uid(), dayId: d1, fieldId: 'out_field_1', title: 'Σφυροβολία', category: 'Άνδρες / Γυναίκες', round: 'Τελικός', startMin: 11 * 60 + 15, durationMin: 75, color: '#AF52DE', notes: '' },
+              { id: uid(), dayId: d1, fieldId: 'out_field_1', title: 'Βαρύ Όργανο', category: 'Άνδρες / Γυναίκες', round: 'Τελικός', startMin: 12 * 60 + 45, durationMin: 60, color: '#FF3B30', notes: '' },
+            ],
+          },
         };
       }
 
@@ -4485,10 +4790,10 @@
         return `rgba(${r}, ${g}, ${b}, ${alpha})`;
       }
 
-      function getEventColor(ev) {
+      function getEventColor(ev, venue = activeVenue) {
         if (ev.color) return ev.color;
         if (isAllFieldsEvent(ev)) return '#FF9500';
-        const field = state.fields.find(f => f.id === ev.fieldId);
+        const field = getVenueFields(venue).find(f => f.id === ev.fieldId);
         return field ? field.color : '#007AFF';
       }
 
@@ -4616,10 +4921,11 @@
         }
       }
 
-      // Render Presets in Sidebar
+      // Render Presets in Sidebar (context-aware: Indoor vs Outdoor Throws)
       function renderPresets() {
         els.presetsGrid.innerHTML = '';
-        PRESET_EVENTS.forEach(p => {
+        const list = activeVenue === 'outdoor' ? OUTDOOR_PRESET_EVENTS : PRESET_EVENTS;
+        list.forEach(p => {
           const chip = document.createElement('div');
           chip.className = 'preset-chip' + (p.allFields ? ' preset-all-fields' : '');
           chip.draggable = true;
@@ -4641,8 +4947,10 @@
 
           chip.addEventListener('click', () => {
             if (!canEdit()) return;
+            const venueEvents = getVenueEvents();
+            const venueFields = getVenueFields();
             if (p.allFields) {
-              const dayEvs = state.events
+              const dayEvs = venueEvents
                 .filter(ev => ev.dayId === state.activeDayId)
                 .sort((a, b) => (a.startMin + a.durationMin) - (b.startMin + b.durationMin));
               let startMin = state.startHour * 60;
@@ -4662,11 +4970,10 @@
               return;
             }
 
-            const visibleFields = state.fields.filter(f => f.visible);
+            const visibleFields = venueFields.filter(f => f.visible !== false);
             if (!visibleFields.length) return showToast('Ενεργοποίησε τουλάχιστον ένα πεδίο');
             const targetField = visibleFields[Math.min(p.fieldHint, visibleFields.length - 1)] || visibleFields[0];
-            // Find next free slot in that field starting from startHour + 1
-            const dayEvs = state.events
+            const dayEvs = venueEvents
               .filter(ev => ev.dayId === state.activeDayId && !isAllFieldsEvent(ev) && ev.fieldId === targetField.id)
               .sort((a, b) => a.startMin - b.startMin);
             let startMin = state.startHour * 60 + 60;
@@ -4693,6 +5000,134 @@
         });
       }
 
+      function setActiveVenue(venue) {
+        activeVenue = venue === 'outdoor' ? 'outdoor' : 'indoor';
+        document.body.classList.toggle('venue-is-outdoor', activeVenue === 'outdoor');
+        const btnIn = document.getElementById('btnVenueIndoor');
+        const btnOut = document.getElementById('btnVenueOutdoor');
+        if (btnIn) {
+          btnIn.classList.toggle('active', activeVenue === 'indoor');
+          btnIn.setAttribute('aria-selected', String(activeVenue === 'indoor'));
+        }
+        if (btnOut) {
+          btnOut.classList.toggle('active', activeVenue === 'outdoor');
+          btnOut.setAttribute('aria-selected', String(activeVenue === 'outdoor'));
+        }
+        closePopover();
+        selectedEventId = null;
+        document.getElementById('outdoorDaysMenu')?.classList.remove('open');
+
+        // Ensure activeDayId is valid for the chosen venue
+        const vDays = getVenueDays();
+        if (vDays.length && !vDays.some(d => d.id === state.activeDayId)) {
+          state.activeDayId = vDays[0].id;
+        }
+        renderPresets();
+        renderAll();
+      }
+
+      function toggleOutdoorDay(dayId, enabled) {
+        if (!canEdit()) return;
+        if (!state.outdoorThrows) state.outdoorThrows = createDefaultOutdoorThrows(state.days);
+        const cur = new Set(state.outdoorThrows.activeDayIds || []);
+        if (enabled) {
+          cur.add(dayId);
+        } else {
+          if (cur.size <= 1) {
+            showToast('Πρέπει να είναι επιλεγμένη τουλάχιστον 1 ημέρα για τις ρίψεις');
+            renderOutdoorVenueConfig();
+            return;
+          }
+          const evCount = state.outdoorThrows.events.filter(e => e.dayId === dayId).length;
+          if (evCount > 0) {
+            const dObj = state.days.find(d => d.id === dayId);
+            if (!confirm(`Η «${dObj ? dObj.name : ''}» έχει ${evCount} αγωνίσματα ρίψεων. Να απενεργοποιηθεί από τον ανοικτό στίβο; (Τα αγωνίσματα δεν διαγράφονται και θα επανέλθουν αν την ξαναενεργοποιήσετε.)`)) {
+              renderOutdoorVenueConfig();
+              return;
+            }
+          }
+          cur.delete(dayId);
+        }
+        snapshotForUndo();
+        state.outdoorThrows.activeDayIds = state.days.filter(d => cur.has(d.id)).map(d => d.id);
+        const vDays = getVenueDays('outdoor');
+        if (activeVenue === 'outdoor' && vDays.length && !vDays.some(d => d.id === state.activeDayId)) {
+          state.activeDayId = vDays[0].id;
+        }
+        saveState(true);
+        renderAll();
+      }
+
+      function renderOutdoorVenueConfig() {
+        if (!state.outdoorThrows) state.outdoorThrows = createDefaultOutdoorThrows(state.days);
+        const ot = state.outdoorThrows;
+        const activeIds = new Set(ot.activeDayIds || []);
+        const editable = canEdit();
+
+        // Update venue event count pills
+        const inCountEl = document.getElementById('venueIndoorCount');
+        const outCountEl = document.getElementById('venueOutdoorCount');
+        if (inCountEl) inCountEl.textContent = String((state.events || []).length);
+        if (outCountEl) {
+          const visibleOutEvs = (ot.events || []).filter(e => activeIds.has(e.dayId)).length;
+          outCountEl.textContent = String(visibleOutEvs);
+        }
+
+        // Update banner & sidebar field title
+        const bannerText = document.getElementById('outdoorVenueBannerText');
+        const bannerDays = document.getElementById('outdoorVenueBannerDays');
+        const vDays = getVenueDays('outdoor');
+        if (bannerText) {
+          bannerText.textContent = `🥏 Παράλληλος Αγώνας: ${ot.venueName || 'Ανοικτός Στίβος (Ρίψεις)'}`;
+        }
+        if (bannerDays) {
+          bannerDays.textContent = vDays.map(d => d.name + (d.date ? ` (${formatDateGreek(d.date)})` : '')).join(' · ');
+        }
+        const sfTitle = document.getElementById('sidebarFieldsTitle');
+        if (sfTitle) {
+          sfTitle.textContent = activeVenue === 'outdoor' ? 'Πεδία Ρίψεων (Ανοικτός)' : 'Παράλληλα Πεδία';
+        }
+
+        // Sync venue name inputs
+        const qInp = document.getElementById('outdoorVenueNameQuick');
+        const sInp = document.getElementById('outdoorVenueNameSidebar');
+        if (qInp) { qInp.value = ot.venueName || ''; qInp.readOnly = !editable; }
+        if (sInp) { sInp.value = ot.venueName || ''; sInp.readOnly = !editable; }
+
+        // Render day checkboxes in BOTH the quick dropdown AND the sidebar
+        ['outdoorDaysCheckList', 'outdoorDaysSidebarList'].forEach(containerId => {
+          const container = document.getElementById(containerId);
+          if (!container) return;
+          container.innerHTML = '';
+          state.days.forEach(day => {
+            const evCount = (ot.events || []).filter(e => e.dayId === day.id).length;
+            const lbl = document.createElement('label');
+            lbl.className = 'outdoor-day-check';
+            const left = document.createElement('div');
+            left.style.display = 'flex';
+            left.style.alignItems = 'center';
+            left.style.gap = '8px';
+
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.checked = activeIds.has(day.id);
+            cb.disabled = !editable;
+            cb.addEventListener('change', () => toggleOutdoorDay(day.id, cb.checked));
+
+            const span = document.createElement('span');
+            span.textContent = day.name + (day.date ? ` · ${formatDateGreek(day.date)}` : '');
+            left.append(cb, span);
+
+            const meta = document.createElement('span');
+            meta.className = 'sidebar-item-meta';
+            meta.textContent = `${evCount} αγων.`;
+
+            lbl.append(left, meta);
+            container.appendChild(lbl);
+          });
+        });
+      }
+
       // Main Render
       function renderAll() {
         document.documentElement.setAttribute('data-theme', state.theme || 'light');
@@ -4705,10 +5140,12 @@
         els.endHourSelect.value = String(state.endHour);
         document.getElementById('chkAskOnConflict').checked = state.askOnConflict !== false;
 
-        if (!state.days.some(d => d.id === state.activeDayId) && state.days.length) {
-          state.activeDayId = state.days[0].id;
+        const venueDays = getVenueDays();
+        if (!venueDays.some(d => d.id === state.activeDayId) && venueDays.length) {
+          state.activeDayId = venueDays[0].id;
         }
 
+        renderOutdoorVenueConfig();
         renderDayTabs();
         renderSidebarFields();
         renderSidebarDays();
@@ -4719,8 +5156,10 @@
 
       function renderDayTabs() {
         els.dayTabs.innerHTML = '';
-        state.days.forEach(day => {
-          const count = state.events.filter(e => e.dayId === day.id).length;
+        const venueDays = getVenueDays();
+        const venueEvents = getVenueEvents();
+        venueDays.forEach(day => {
+          const count = venueEvents.filter(e => e.dayId === day.id).length;
           const btn = document.createElement('button');
           btn.className = 'day-tab' + (day.id === state.activeDayId ? ' active' : '');
           const dateStr = day.date ? ` · ${formatDateGreek(day.date)}` : '';
@@ -4734,7 +5173,7 @@
           els.dayTabs.appendChild(btn);
         });
 
-        if (canEdit()) {
+        if (canEdit() && activeVenue === 'indoor') {
           const addBtn = document.createElement('button');
           addBtn.className = 'day-tab-add';
           addBtn.title = 'Προσθήκη νέας ημέρας αγώνων';
@@ -4745,12 +5184,13 @@
       }
 
       function renderSidebarFields() {
-        els.fieldsCountValue.textContent = state.fields.length;
-        document.getElementById('btnFieldsMinus').disabled = state.fields.length <= 1;
-        document.getElementById('btnFieldsPlus').disabled = state.fields.length >= 12;
+        const venueFields = getVenueFields();
+        els.fieldsCountValue.textContent = venueFields.length;
+        document.getElementById('btnFieldsMinus').disabled = venueFields.length <= 1;
+        document.getElementById('btnFieldsPlus').disabled = venueFields.length >= 12;
 
         els.fieldsList.innerHTML = '';
-        state.fields.forEach((field, idx) => {
+        venueFields.forEach((field, idx) => {
           const item = document.createElement('div');
           item.className = 'sidebar-item';
 
@@ -4807,7 +5247,7 @@
           delBtn.className = 'icon-action';
           delBtn.innerHTML = '✕';
           delBtn.title = 'Διαγραφή πεδίου';
-          if (state.fields.length <= 1 || !canEdit()) delBtn.style.visibility = 'hidden';
+          if (venueFields.length <= 1 || !canEdit()) delBtn.style.visibility = 'hidden';
           delBtn.addEventListener('click', e => {
             e.stopPropagation();
             if (!canEdit()) return;
@@ -4821,11 +5261,19 @@
 
       function renderSidebarDays() {
         els.daysList.innerHTML = '';
+        const venueEvents = getVenueEvents();
+        const outdoorActiveSet = new Set(state.outdoorThrows?.activeDayIds || []);
         state.days.forEach((day, idx) => {
+          const isOutdoorInactive = activeVenue === 'outdoor' && !outdoorActiveSet.has(day.id);
           const row = document.createElement('div');
           row.className = 'day-row' + (day.id === state.activeDayId ? ' active' : '');
+          if (isOutdoorInactive) row.style.opacity = '0.58';
           row.addEventListener('click', e => {
             if (canEdit() && (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON')) return;
+            if (isOutdoorInactive) {
+              showToast(`Η «${day.name}» δεν είναι ενεργή για τις Ρίψεις — ενεργοποιήστε την από τις ρυθμίσεις ρίψεων`);
+              return;
+            }
             state.activeDayId = day.id;
             closePopover();
             saveLocalPrefs();
@@ -4844,7 +5292,7 @@
             nameInput.style.pointerEvents = 'none';
           } else {
             nameInput.addEventListener('focus', () => {
-              if (state.activeDayId !== day.id) {
+              if (!isOutdoorInactive && state.activeDayId !== day.id) {
                 state.activeDayId = day.id;
                 saveLocalPrefs();
                 renderDayTabs();
@@ -4856,6 +5304,7 @@
               snapshotForUndo();
               day.name = nameInput.value.trim() || `${idx + 1}η Ημέρα`;
               saveState(true);
+              renderOutdoorVenueConfig();
               renderDayTabs();
               renderStatus();
             });
@@ -4890,15 +5339,16 @@
               snapshotForUndo();
               day.date = dateInput.value;
               saveState(true);
+              renderOutdoorVenueConfig();
               renderDayTabs();
             });
           }
 
-          const count = state.events.filter(e => e.dayId === day.id).length;
+          const count = venueEvents.filter(e => e.dayId === day.id).length;
           const badge = document.createElement('span');
           badge.className = 'sidebar-item-meta';
           badge.style.marginLeft = 'auto';
-          badge.textContent = `${count} αγων.`;
+          badge.textContent = isOutdoorInactive ? 'ανενεργή' : `${count} αγων.`;
 
           bottom.append(dateInput, badge);
           row.append(top, bottom);
@@ -4907,10 +5357,10 @@
       }
 
       function renderCalendarGrid() {
-        const visibleFields = state.fields.filter(f => f.visible !== false);
+        const visibleFields = getVenueFields().filter(f => f.visible !== false);
         const totalHours = Math.max(1, state.endHour - state.startHour);
         const totalHeight = totalHours * state.hourHeight;
-        const dayEvents = state.events.filter(e => e.dayId === state.activeDayId);
+        const dayEvents = getVenueEvents().filter(e => e.dayId === state.activeDayId);
 
         // Column Headers
         els.headerColumns.innerHTML = '';
@@ -5298,7 +5748,7 @@
                 : `${minToTime(currentStartMin)}–${endStr} (${ev.durationMin}λ)`;
             }
 
-            const fObj = state.fields.find(f => f.id === currentFieldId);
+            const fObj = getVenueFields().find(f => f.id === currentFieldId);
             showDragTooltip(
               me.clientX,
               me.clientY,
@@ -5492,6 +5942,8 @@
 
       function createEvent(props, openEditor = false) {
         if (!canEdit()) return null;
+        const venueFields = getVenueFields();
+        const venueEvents = getVenueEvents();
         const allFields = Boolean(props.allFields || props.fieldId === ALL_FIELDS_ID);
         const dayId = props.dayId || state.activeDayId;
         const startMin = props.startMin ?? (state.startHour * 60 + 60);
@@ -5510,7 +5962,7 @@
         const ev = {
           id: uid(),
           dayId,
-          fieldId: allFields ? ALL_FIELDS_ID : (props.fieldId || state.fields[0].id),
+          fieldId: allFields ? ALL_FIELDS_ID : (props.fieldId || venueFields[0].id),
           allFields,
           title: props.title || '',
           category: props.category || '',
@@ -5523,7 +5975,7 @@
 
         // If creating a full-width blocking event over existing events, prompt to shift them out of the way
         if (allFields) {
-          const overlapping = state.events
+          const overlapping = venueEvents
             .filter(o =>
               o.dayId === dayId &&
               startMin < (o.startMin + o.durationMin) &&
@@ -5532,7 +5984,7 @@
             .sort((a, b) => a.startMin - b.startMin);
 
           if (overlapping.length > 0) {
-            state.events.push(ev);
+            venueEvents.push(ev);
             commitMoveOrResizeWithConflictCheck(ev, {
               origFieldId: ALL_FIELDS_ID,
               origStartMin: startMin,
@@ -5549,7 +6001,7 @@
         }
 
         snapshotForUndo();
-        state.events.push(ev);
+        venueEvents.push(ev);
         selectedEventId = ev.id;
         saveState(true);
         renderAll();
@@ -5563,10 +6015,11 @@
 
       function deleteEvent(id) {
         if (!canEdit()) return;
-        const idx = state.events.findIndex(e => e.id === id);
+        const venueEvents = getVenueEvents();
+        const idx = venueEvents.findIndex(e => e.id === id);
         if (idx === -1) return;
         snapshotForUndo();
-        state.events.splice(idx, 1);
+        venueEvents.splice(idx, 1);
         if (selectedEventId === id) selectedEventId = null;
         closePopover();
         saveState(true);
@@ -5576,7 +6029,7 @@
 
       function duplicateEvent(id) {
         if (!canEdit()) return;
-        const orig = state.events.find(e => e.id === id);
+        const orig = getVenueEvents().find(e => e.id === id);
         if (!orig) return;
         const allFields = isAllFieldsEvent(orig);
         let nextStart = clampStartMin(orig.startMin + orig.durationMin + 5, orig.durationMin);
@@ -5599,18 +6052,20 @@
 
       function setParallelFieldsCount(targetCount) {
         if (!canEdit()) return;
+        const venueFields = getVenueFields();
+        const templates = activeVenue === 'outdoor' ? OUTDOOR_FIELD_TEMPLATES : DEFAULT_FIELD_TEMPLATES;
         const clamped = Math.max(1, Math.min(12, targetCount));
-        if (clamped === state.fields.length) return;
+        if (clamped === venueFields.length) return;
 
-        if (clamped > state.fields.length) {
+        if (clamped > venueFields.length) {
           snapshotForUndo();
-          while (state.fields.length < clamped) {
-            const i = state.fields.length;
-            const tpl = DEFAULT_FIELD_TEMPLATES[i] || {
-              name: `Πεδίο ${i + 1}`,
+          while (venueFields.length < clamped) {
+            const i = venueFields.length;
+            const tpl = templates[i] || {
+              name: activeVenue === 'outdoor' ? `Βαλβίδα ${i + 1}` : `Πεδίο ${i + 1}`,
               color: COLOR_PALETTE[i % COLOR_PALETTE.length].hex,
             };
-            state.fields.push({
+            venueFields.push({
               id: uid(),
               name: tpl.name,
               color: tpl.color,
@@ -5619,25 +6074,28 @@
           }
           saveState(true);
           renderAll();
-          showToast(`Ορίστηκαν ${state.fields.length} παράλληλα πεδία`);
+          showToast(`Ορίστηκαν ${venueFields.length} παράλληλα πεδία`);
         } else {
           // Removing from the end
-          const lastField = state.fields[state.fields.length - 1];
+          const lastField = venueFields[venueFields.length - 1];
           removeField(lastField.id);
         }
       }
 
       function removeField(fieldId) {
-        if (!canEdit() || state.fields.length <= 1) return;
-        const field = state.fields.find(f => f.id === fieldId);
-        const affected = state.events.filter(e => !isAllFieldsEvent(e) && e.fieldId === fieldId);
+        const venueFields = getVenueFields();
+        const venueEvents = getVenueEvents();
+        if (!canEdit() || venueFields.length <= 1) return;
+        const field = venueFields.find(f => f.id === fieldId);
+        const affected = venueEvents.filter(e => !isAllFieldsEvent(e) && e.fieldId === fieldId);
         if (affected.length) {
           const ok = confirm(`Το πεδίο "${field.name}" έχει ${affected.length} αγωνίσματα. Θέλετε να μεταφερθούν στο 1ο πεδίο και να διαγραφεί το πεδίο;`);
           if (!ok) return;
         }
         snapshotForUndo();
-        state.fields = state.fields.filter(f => f.id !== fieldId);
-        const fallbackId = state.fields[0].id;
+        const nextFields = venueFields.filter(f => f.id !== fieldId);
+        setVenueFields(nextFields);
+        const fallbackId = nextFields[0].id;
         affected.forEach(ev => { ev.fieldId = fallbackId; });
         closePopover();
         saveState(true);
@@ -5657,7 +6115,9 @@
         }
         const newDay = { id: uid(), name: `${num}η Ημέρα`, date: nextDate };
         state.days.push(newDay);
-        state.activeDayId = newDay.id;
+        if (activeVenue === 'indoor') {
+          state.activeDayId = newDay.id;
+        }
         closePopover();
         saveState(true);
         renderAll();
@@ -5667,14 +6127,23 @@
       function removeDay(dayId) {
         if (!canEdit() || state.days.length <= 1) return;
         const day = state.days.find(d => d.id === dayId);
-        const count = state.events.filter(e => e.dayId === dayId).length;
-        if (count > 0 && !confirm(`Η "${day.name}" περιέχει ${count} αγωνίσματα. Να διαγραφεί μαζί με αυτά;`)) {
+        const inCount = state.events.filter(e => e.dayId === dayId).length;
+        const outCount = (state.outdoorThrows?.events || []).filter(e => e.dayId === dayId).length;
+        const count = inCount + outCount;
+        if (count > 0 && !confirm(`Η "${day.name}" περιέχει ${count} αγωνίσματα${outCount > 0 ? ` (${inCount} κλειστού + ${outCount} ρίψεων)` : ''}. Να διαγραφεί μαζί με αυτά;`)) {
           return;
         }
         snapshotForUndo();
         state.days = state.days.filter(d => d.id !== dayId);
         state.events = state.events.filter(e => e.dayId !== dayId);
-        if (state.activeDayId === dayId) state.activeDayId = state.days[0].id;
+        if (state.outdoorThrows) {
+          state.outdoorThrows.events = (state.outdoorThrows.events || []).filter(e => e.dayId !== dayId);
+          state.outdoorThrows.activeDayIds = (state.outdoorThrows.activeDayIds || []).filter(id => id !== dayId);
+          if (!state.outdoorThrows.activeDayIds.length && state.days.length) {
+            state.outdoorThrows.activeDayIds = [state.days[0].id];
+          }
+        }
+        if (state.activeDayId === dayId) state.activeDayId = getVenueDays()[0]?.id || state.days[0].id;
         closePopover();
         saveState(true);
         renderAll();
@@ -5685,14 +6154,17 @@
       // =====================================================
 
       function openPopover(eventId, anchorEl, focusTitle = false) {
-        const ev = state.events.find(e => e.id === eventId);
+        const venueEvents = getVenueEvents();
+        const venueFields = getVenueFields();
+        const venueDays = getVenueDays();
+        const ev = venueEvents.find(e => e.id === eventId);
         if (!ev) return;
 
         popoverEventId = eventId;
 
         // Populate selects
-        els.popDay.innerHTML = state.days.map(d => `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join('');
-        els.popField.innerHTML = state.fields.map(f => `<option value="${f.id}">${escapeHtml(f.name)}</option>`).join('') +
+        els.popDay.innerHTML = venueDays.map(d => `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join('');
+        els.popField.innerHTML = venueFields.map(f => `<option value="${f.id}">${escapeHtml(f.name)}</option>`).join('') +
           `<option value="${ALL_FIELDS_ID}">⛔ Όλα τα τμήματα (Χωρίς αγωνίσματα)</option>`;
 
         els.popTitle.value = ev.title;
@@ -5719,7 +6191,7 @@
         document.getElementById('popDone').textContent = editable ? 'ΟΚ' : 'Κλείσιμο';
 
         // Render color swatches (First swatch = inherit field color)
-        const field = state.fields.find(f => f.id === ev.fieldId);
+        const field = venueFields.find(f => f.id === ev.fieldId);
         els.popSwatches.innerHTML = '';
 
         const inheritBtn = document.createElement('button');
@@ -5812,7 +6284,7 @@
 
       function applyPopoverFieldChange(recordUndo = true, checkConflict = false) {
         if (!canEdit() || !popoverEventId) return;
-        const ev = state.events.find(e => e.id === popoverEventId);
+        const ev = getVenueEvents().find(e => e.id === popoverEventId);
         if (!ev) return;
 
         const origFieldId = isAllFieldsEvent(ev) ? ALL_FIELDS_ID : ev.fieldId;
@@ -5882,7 +6354,7 @@
 
       function computeDominoPlan(movedEv, newFieldId, newStartMin, newDurationMin, firstConflictStart) {
         const newEnd = newStartMin + newDurationMin;
-        const candidates = state.events
+        const candidates = getVenueEvents()
           .filter(o => o.id !== movedEv.id && o.dayId === movedEv.dayId && !isAllFieldsEvent(o) && o.fieldId === newFieldId && o.startMin >= firstConflictStart)
           .sort((a, b) => a.startMin - b.startMin);
 
@@ -5905,13 +6377,14 @@
       function computeDominoAllFieldsPlan(blockEv, newStartMin, newDurationMin) {
         const newEnd = newStartMin + newDurationMin;
         const moves = [];
+        const venueEvents = getVenueEvents();
         const fieldIds = new Set(
-          state.events
+          venueEvents
             .filter(o => o.id !== blockEv.id && o.dayId === blockEv.dayId)
             .map(o => isAllFieldsEvent(o) ? ALL_FIELDS_ID : o.fieldId)
         );
         fieldIds.forEach(fid => {
-          const candidates = state.events
+          const candidates = venueEvents
             .filter(o =>
               o.id !== blockEv.id &&
               o.dayId === blockEv.dayId &&
@@ -5936,6 +6409,7 @@
 
       function commitMoveOrResizeWithConflictCheck(ev, ctx) {
         if (!canEdit()) return;
+        const venueEvents = getVenueEvents();
         const { origFieldId, origStartMin, origDurationMin, newFieldId, newStartMin, newDurationMin, source } = ctx;
         const origDayId = ctx.origDayId || ev.dayId;
         const newDayId = ctx.newDayId || ev.dayId;
@@ -5978,7 +6452,7 @@
 
         // 2. All-Fields Blocking Event overlapping ANY existing event across ANY field — ALWAYS resolve (no overlap allowed)
         if (targetIsAllFields) {
-          const overlapping = state.events
+          const overlapping = venueEvents
             .filter(o =>
               o.id !== ev.id &&
               o.dayId === newDayId &&
@@ -5993,7 +6467,7 @@
             const shiftDelta = (!ctx.isNewEvent && origFieldId === ALL_FIELDS_ID && newEnd > origEnd && firstConflict.startMin >= origEnd)
               ? Math.max(minPush, newEnd - origEnd)
               : minPush;
-            const allFieldsSubsequent = state.events
+            const allFieldsSubsequent = venueEvents
               .filter(o => o.id !== ev.id && o.dayId === newDayId && (o.startMin + o.durationMin) > newStartMin && o.startMin >= firstConflict.startMin)
               .sort((a, b) => a.startMin - b.startMin);
             const dominoAllMoves = computeDominoAllFieldsPlan(ev, newStartMin, newDurationMin);
@@ -6027,7 +6501,7 @@
         const shouldCheck = !targetIsAllFields && (state.askOnConflict !== false) && (movedDown || movedToOtherField);
 
         if (shouldCheck) {
-          const overlapping = state.events
+          const overlapping = venueEvents
             .filter(o =>
               o.id !== ev.id &&
               o.dayId === newDayId &&
@@ -6040,7 +6514,7 @@
 
           if (overlapping.length > 0) {
             const firstConflict = overlapping[0];
-            const hasIntervening = newFieldId === origFieldId && state.events.some(o =>
+            const hasIntervening = newFieldId === origFieldId && venueEvents.some(o =>
               o.id !== ev.id &&
               o.id !== firstConflict.id &&
               o.dayId === newDayId &&
@@ -6055,13 +6529,13 @@
               ? Math.max(minPush, newEnd - origEnd)
               : minPush;
 
-            const sameFieldSubsequent = state.events
+            const sameFieldSubsequent = venueEvents
               .filter(o => o.id !== ev.id && o.dayId === newDayId && !isAllFieldsEvent(o) && o.fieldId === newFieldId && o.startMin >= firstConflict.startMin)
               .sort((a, b) => a.startMin - b.startMin);
 
             const dominoMoves = computeDominoPlan(ev, newFieldId, newStartMin, newDurationMin, firstConflict.startMin);
 
-            const allFieldsSubsequent = state.events
+            const allFieldsSubsequent = venueEvents
               .filter(o => o.id !== ev.id && o.dayId === newDayId && o.startMin >= firstConflict.startMin)
               .sort((a, b) => a.startMin - b.startMin);
 
@@ -6103,7 +6577,7 @@
 
       function restorePendingConflictOrigin(pc) {
         if (pc.ctx.isNewEvent) {
-          state.events = state.events.filter(e => e.id !== pc.ev.id);
+          setVenueEvents(getVenueEvents().filter(e => e.id !== pc.ev.id));
           return;
         }
         pc.ev.dayId = pc.ctx.origDayId || pc.ev.dayId;
@@ -6140,8 +6614,9 @@
         }
 
         snapshotForUndo();
+        const venueEvents = getVenueEvents();
         if (pc.ctx.isNewEvent) {
-          state.events.push(pc.ev);
+          venueEvents.push(pc.ev);
         }
 
         const newDayId = pc.ctx.newDayId || pc.ev.dayId;
@@ -6155,16 +6630,16 @@
           pc.ev.startMin = pc.afterStart;
           const domino = computeDominoPlan(pc.ev, pc.ev.fieldId, pc.ev.startMin, pc.ev.durationMin, pc.ev.startMin);
           const map = new Map(domino.map(m => [m.id, m.newStart]));
-          state.events.forEach(o => { if (map.has(o.id)) o.startMin = map.get(o.id); });
-          ensureEndHourFits(state.events.filter(e => e.dayId === newDayId));
+          venueEvents.forEach(o => { if (map.has(o.id)) o.startMin = map.get(o.id); });
+          ensureEndHourFits(venueEvents.filter(e => e.dayId === newDayId));
           showToast(`Τοποθετήθηκε μετά το κενό (${minToTime(pc.ev.startMin)})`);
         } else if (mode === 'place-before-block' && pc.beforeStart !== null) {
           pc.ev.startMin = pc.beforeStart;
           showToast(`Τοποθετήθηκε πριν το κενό (${minToTime(pc.ev.startMin)})`);
         } else if (mode === 'domino-all') {
           const map = new Map(pc.dominoAllMoves.map(m => [m.id, m.newStart]));
-          state.events.forEach(o => { if (map.has(o.id)) o.startMin = map.get(o.id); });
-          ensureEndHourFits(state.events.filter(e => e.dayId === newDayId));
+          venueEvents.forEach(o => { if (map.has(o.id)) o.startMin = map.get(o.id); });
+          ensureEndHourFits(venueEvents.filter(e => e.dayId === newDayId));
           showToast(`Μετατοπίστηκαν ${pc.dominoAllMoves.length} συγκρουόμενα αγωνίσματα`);
         } else if (mode === 'proportional-field') {
           pc.sameFieldSubsequent.forEach(o => {
@@ -6173,20 +6648,20 @@
             if (safeS !== null) nextS = safeS;
             o.startMin = nextS;
           });
-          ensureEndHourFits(state.events.filter(e => e.dayId === newDayId));
+          ensureEndHourFits(venueEvents.filter(e => e.dayId === newDayId));
           showToast(`Μεταφέρθηκαν ${pc.sameFieldSubsequent.length} αγωνίσματα κατά +${pc.shiftDelta} λεπτά`);
         } else if (mode === 'domino-field') {
           const map = new Map(pc.dominoMoves.map(m => [m.id, m.newStart]));
-          state.events.forEach(o => {
+          venueEvents.forEach(o => {
             if (map.has(o.id)) o.startMin = map.get(o.id);
           });
-          ensureEndHourFits(state.events.filter(e => e.dayId === newDayId));
+          ensureEndHourFits(venueEvents.filter(e => e.dayId === newDayId));
           showToast(`Ωθήθηκαν ${pc.dominoMoves.length} συγκρουόμενα αγωνίσματα`);
         } else if (mode === 'proportional-all') {
           pc.allFieldsSubsequent.forEach(o => {
             o.startMin = Math.min(24 * 60 - o.durationMin, o.startMin + pc.shiftDelta);
           });
-          ensureEndHourFits(state.events.filter(e => e.dayId === newDayId));
+          ensureEndHourFits(venueEvents.filter(e => e.dayId === newDayId));
           showToast(`Μεταφέρθηκαν ${pc.allFieldsSubsequent.length} αγωνίσματα σε όλα τα πεδία (+${pc.shiftDelta}λ)`);
         } else if (mode === 'keep-overlap') {
           showToast('Διατηρήθηκε με επικάλυψη');
@@ -6312,7 +6787,7 @@
         }
 
         // Mode C: Standard regular-vs-regular conflict in same field
-        const field = state.fields.find(f => f.id === pc.ctx.newFieldId);
+        const field = getVenueFields().find(f => f.id === pc.ctx.newFieldId);
         titleEl.textContent = 'Εντοπίστηκε σύγκρουση ωραρίου';
         descEl.innerHTML =
           `Το αγώνισμα <strong>${escapeHtml(evName)}</strong> (${evRange}) στο πεδίο <strong>${escapeHtml(field ? field.name : '')}</strong> συμπίπτει με ${pc.overlapping.length === 1 ? 'άλλο αγώνισμα' : `${pc.overlapping.length} αγωνίσματα`}:`;
@@ -6513,7 +6988,7 @@
           savedBy: currentUser ? currentUser.email : '',
           daysCount: state.days.length,
           fieldsCount: state.fields.length,
-          eventsCount: state.events.length,
+          eventsCount: state.events.length + (state.outdoorThrows?.events?.length || 0),
           data: JSON.parse(JSON.stringify(state)),
         };
 
@@ -6594,62 +7069,101 @@
           state.days.map(d => `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join('');
         filterSelect.value = 'all';
 
+        const venueSelect = document.getElementById('timetableFilterVenue');
+        if (venueSelect) venueSelect.value = 'all';
+
         document.getElementById('modalMeetTitle').textContent = state.meetTitle || 'Ωρολόγιο Πρόγραμμα';
-        renderTimetableContent('all');
+        renderTimetableContent('all', 'all');
         document.getElementById('timetableModal').classList.add('open');
       }
 
-      function renderTimetableContent(filterDayId) {
+      function renderTimetableContent(filterDayId, filterVenue = 'all') {
         const container = document.getElementById('timetableContent');
         const daysToShow = filterDayId === 'all' ? state.days : state.days.filter(d => d.id === filterDayId);
+        const ot = state.outdoorThrows || createDefaultOutdoorThrows(state.days);
+        const outdoorActiveIds = new Set(ot.activeDayIds || []);
+        const otVenueName = ot.venueName || 'Ανοικτός Στίβος — Ρίψεις';
+
+        function buildVenueTableHtml(evs, fields, venueKey) {
+          if (!evs.length) {
+            return `<p style="color:var(--text-secondary);font-size:12.5px">Δεν έχουν προγραμματιστεί αγωνίσματα.</p>`;
+          }
+          let tbl = `<table class="timetable-table">
+            <thead>
+              <tr>
+                <th style="width:110px">Ώρα</th>
+                <th style="width:65px">Διάρκ.</th>
+                <th>Αγώνισμα</th>
+                <th>Κατηγορία / Φάση</th>
+                <th>Πεδίο / Χώρος</th>
+                <th>Σημειώσεις</th>
+              </tr>
+            </thead>
+            <tbody>`;
+          evs.forEach(ev => {
+            const allFields = isAllFieldsEvent(ev);
+            const field = allFields ? null : fields.find(f => f.id === ev.fieldId);
+            const fColor = allFields ? getEventColor(ev, venueKey) : (field ? field.color : '#007AFF');
+            const catRound = [ev.category, ev.round].filter(Boolean).join(' · ');
+            const fieldBadge = allFields
+              ? `<span class="badge-field" style="background:${hexToRgba(fColor, 0.2)};color:${fColor}">⛔ Όλα τα τμήματα</span>`
+              : `<span class="badge-field" style="background:${hexToRgba(fColor, 0.14)};color:${fColor}">● ${escapeHtml(field ? field.name : '')}</span>`;
+            const rowStyle = allFields ? ` class="timetable-row-all-fields" style="background:${hexToRgba(fColor, 0.08)}"` : '';
+            tbl += `<tr${rowStyle}>
+              <td style="font-weight:600;font-variant-numeric:tabular-nums">${minToTime(ev.startMin)} – ${minToTime(ev.startMin + ev.durationMin)}</td>
+              <td style="color:var(--text-secondary)">${ev.durationMin}λ</td>
+              <td style="font-weight:600">${escapeHtml(ev.title || '(Χωρίς τίτλο)')}</td>
+              <td>${escapeHtml(catRound)}</td>
+              <td>${fieldBadge}</td>
+              <td style="color:var(--text-secondary)">${escapeHtml(ev.notes || '')}</td>
+            </tr>`;
+          });
+          tbl += `</tbody></table>`;
+          return tbl;
+        }
 
         let html = '';
         daysToShow.forEach(day => {
-          const evs = state.events
+          const inEvs = state.events
             .filter(e => e.dayId === day.id)
             .sort((a, b) => a.startMin - b.startMin || state.fields.findIndex(f => f.id === a.fieldId) - state.fields.findIndex(f => f.id === b.fieldId));
+          const outEvs = (ot.events || [])
+            .filter(e => e.dayId === day.id)
+            .sort((a, b) => a.startMin - b.startMin || (ot.fields || []).findIndex(f => f.id === a.fieldId) - (ot.fields || []).findIndex(f => f.id === b.fieldId));
+
+          const showIndoor = filterVenue === 'all' || filterVenue === 'indoor';
+          const dayHasOutdoor = outdoorActiveIds.has(day.id);
+          const showOutdoor = (filterVenue === 'all' && (dayHasOutdoor || outEvs.length > 0)) || filterVenue === 'outdoor';
+
+          if (filterVenue === 'outdoor' && !dayHasOutdoor && outEvs.length === 0) {
+            if (filterDayId === 'all') return;
+          }
 
           const dateText = day.date ? formatDateGreek(day.date) : '';
           html += `<div class="timetable-day">
             <h3><span>${escapeHtml(day.name)}</span><span style="font-weight:500;color:var(--text-secondary)">${escapeHtml(dateText)}</span></h3>`;
 
-          if (!evs.length) {
-            html += `<p style="color:var(--text-secondary);font-size:12.5px">Δεν έχουν προγραμματιστεί αγωνίσματα.</p>`;
-          } else {
-            html += `<table class="timetable-table">
-              <thead>
-                <tr>
-                  <th style="width:110px">Ώρα</th>
-                  <th style="width:65px">Διάρκ.</th>
-                  <th>Αγώνισμα</th>
-                  <th>Κατηγορία / Φάση</th>
-                  <th>Πεδίο / Χώρος</th>
-                  <th>Σημειώσεις</th>
-                </tr>
-              </thead>
-              <tbody>`;
-            evs.forEach(ev => {
-              const allFields = isAllFieldsEvent(ev);
-              const field = allFields ? null : state.fields.find(f => f.id === ev.fieldId);
-              const fColor = allFields ? getEventColor(ev) : (field ? field.color : '#007AFF');
-              const catRound = [ev.category, ev.round].filter(Boolean).join(' · ');
-              const fieldBadge = allFields
-                ? `<span class="badge-field" style="background:${hexToRgba(fColor, 0.2)};color:${fColor}">⛔ Όλα τα τμήματα</span>`
-                : `<span class="badge-field" style="background:${hexToRgba(fColor, 0.14)};color:${fColor}">● ${escapeHtml(field ? field.name : '')}</span>`;
-              const rowStyle = allFields ? ` class="timetable-row-all-fields" style="background:${hexToRgba(fColor, 0.08)}"` : '';
-              html += `<tr${rowStyle}>
-                <td style="font-weight:600;font-variant-numeric:tabular-nums">${minToTime(ev.startMin)} – ${minToTime(ev.startMin + ev.durationMin)}</td>
-                <td style="color:var(--text-secondary)">${ev.durationMin}λ</td>
-                <td style="font-weight:600">${escapeHtml(ev.title || '(Χωρίς τίτλο)')}</td>
-                <td>${escapeHtml(catRound)}</td>
-                <td>${fieldBadge}</td>
-                <td style="color:var(--text-secondary)">${escapeHtml(ev.notes || '')}</td>
-              </tr>`;
-            });
-            html += `</tbody></table>`;
+          if (showIndoor) {
+            if (showOutdoor || filterVenue === 'indoor') {
+              html += `<div class="timetable-venue-heading">🏟️ Κλειστός Στίβος</div>`;
+            }
+            html += buildVenueTableHtml(inEvs, state.fields, 'indoor');
           }
+
+          if (showOutdoor) {
+            html += `<div class="timetable-venue-heading outdoor">🥏 ${escapeHtml(otVenueName)}${!dayHasOutdoor ? ' (ανενεργή ημέρα)' : ''}</div>`;
+            if (!dayHasOutdoor && !outEvs.length) {
+              html += `<p style="color:var(--text-secondary);font-size:12.5px">Δεν διεξάγονται ρίψεις ανοικτού στίβου αυτή την ημέρα.</p>`;
+            } else {
+              html += buildVenueTableHtml(outEvs, ot.fields || [], 'outdoor');
+            }
+          }
+
           html += `</div>`;
         });
+        if (!html) {
+          html = `<p style="color:var(--text-secondary);font-size:13px;padding:12px 0">Δεν υπάρχουν προγραμματισμένες ημέρες για το επιλεγμένο σκέλος.</p>`;
+        }
         container.innerHTML = html;
       }
 
@@ -6658,7 +7172,11 @@
       }
 
       function exportCSV() {
-        const rows = [['Ημέρα', 'Ημερομηνία', 'Ώρα Έναρξης', 'Ώρα Λήξης', 'Διάρκεια (λεπτά)', 'Πεδίο', 'Αγώνισμα', 'Κατηγορία', 'Φάση', 'Σημειώσεις']];
+        const rows = [['Σκέλος / Γήπεδο', 'Ημέρα', 'Ημερομηνία', 'Ώρα Έναρξης', 'Ώρα Λήξης', 'Διάρκεια (λεπτά)', 'Πεδίο', 'Αγώνισμα', 'Κατηγορία', 'Φάση', 'Σημειώσεις']];
+        const ot = state.outdoorThrows || createDefaultOutdoorThrows(state.days);
+        const otName = ot.venueName || 'Ανοικτός Στίβος — Ρίψεις';
+        const outdoorActiveIds = new Set(ot.activeDayIds || []);
+
         state.days.forEach(day => {
           const evs = state.events
             .filter(e => e.dayId === day.id)
@@ -6667,6 +7185,7 @@
             const allFields = isAllFieldsEvent(ev);
             const field = allFields ? null : state.fields.find(f => f.id === ev.fieldId);
             rows.push([
+              'Κλειστός Στίβος',
               day.name,
               day.date || '',
               minToTime(ev.startMin),
@@ -6679,6 +7198,29 @@
               ev.notes || '',
             ]);
           });
+
+          if (outdoorActiveIds.has(day.id) || (ot.events || []).some(e => e.dayId === day.id)) {
+            const outEvs = (ot.events || [])
+              .filter(e => e.dayId === day.id)
+              .sort((a, b) => a.startMin - b.startMin);
+            outEvs.forEach(ev => {
+              const allFields = isAllFieldsEvent(ev);
+              const field = allFields ? null : (ot.fields || []).find(f => f.id === ev.fieldId);
+              rows.push([
+                otName,
+                day.name,
+                day.date || '',
+                minToTime(ev.startMin),
+                minToTime(ev.startMin + ev.durationMin),
+                String(ev.durationMin),
+                allFields ? 'Όλα τα τμήματα (Χωρίς αγωνίσματα)' : (field ? field.name : ''),
+                ev.title || '',
+                ev.category || '',
+                ev.round || '',
+                ev.notes || '',
+              ]);
+            });
+          }
         });
         const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -6708,10 +7250,15 @@
           const doneInMonth = inMonth.filter(t => (Number(t.progress) || 0) >= 100).length;
           els.statusLeft.textContent = `Ημερολόγιο Εργασιών • ${monthNames[tcalMonth]} ${tcalYear} • ${inMonth.length} εργασίες αυτόν τον μήνα (${doneInMonth} ολοκληρωμένες)`;
         } else {
+          const venueLabel = activeVenue === 'outdoor'
+            ? `🥏 ${state.outdoorThrows?.venueName || 'Ρίψεις (Ανοικτός)'}`
+            : '🏟️ Κλειστός Στίβος';
+          const venueEvents = getVenueEvents();
+          const venueFields = getVenueFields();
           const activeDay = state.days.find(d => d.id === state.activeDayId);
-          const dayEvs = state.events.filter(e => e.dayId === state.activeDayId);
-          const visibleCount = state.fields.filter(f => f.visible !== false).length;
-          els.statusLeft.textContent = `${activeDay ? activeDay.name : ''} • ${dayEvs.length} αγωνίσματα (${state.events.length} συνολικά) • ${visibleCount}/${state.fields.length} παράλληλα πεδία`;
+          const dayEvs = venueEvents.filter(e => e.dayId === state.activeDayId);
+          const visibleCount = venueFields.filter(f => f.visible !== false).length;
+          els.statusLeft.textContent = `${venueLabel} • ${activeDay ? activeDay.name : ''} • ${dayEvs.length} αγωνίσματα (${venueEvents.length} συνολικά) • ${visibleCount}/${venueFields.length} παράλληλα πεδία`;
         }
 
         const roleStr = currentRole ? `Ρόλος: ${getRoleLabel(currentRole)} • ` : '';
@@ -6789,13 +7336,35 @@
         renderAll();
       });
 
-      document.getElementById('btnFieldsPlus').addEventListener('click', () => setParallelFieldsCount(state.fields.length + 1));
-      document.getElementById('btnFieldsMinus').addEventListener('click', () => setParallelFieldsCount(state.fields.length - 1));
+      document.getElementById('btnFieldsPlus').addEventListener('click', () => setParallelFieldsCount(getVenueFields().length + 1));
+      document.getElementById('btnFieldsMinus').addEventListener('click', () => setParallelFieldsCount(getVenueFields().length - 1));
       document.getElementById('btnAddDaySidebar').addEventListener('click', addDay);
 
+      // Venue Switcher & Outdoor Throws Config
+      document.getElementById('btnVenueIndoor')?.addEventListener('click', () => setActiveVenue('indoor'));
+      document.getElementById('btnVenueOutdoor')?.addEventListener('click', () => setActiveVenue('outdoor'));
+      document.getElementById('btnOutdoorDaysMenu')?.addEventListener('click', e => {
+        e.stopPropagation();
+        document.getElementById('moreMenu')?.classList.remove('open');
+        document.getElementById('userMenu')?.classList.remove('open');
+        document.getElementById('outdoorDaysMenu')?.classList.toggle('open');
+      });
+      ['outdoorVenueNameQuick', 'outdoorVenueNameSidebar'].forEach(id => {
+        document.getElementById(id)?.addEventListener('change', e => {
+          if (!canEdit()) return;
+          if (!state.outdoorThrows) state.outdoorThrows = createDefaultOutdoorThrows(state.days);
+          snapshotForUndo();
+          state.outdoorThrows.venueName = e.target.value.trim() || 'Ανοικτός Στίβος — Ρίψεις';
+          saveState(true);
+          renderOutdoorVenueConfig();
+          renderStatus();
+        });
+      });
+
       document.getElementById('btnNewEvent').addEventListener('click', () => {
-        const visible = state.fields.filter(f => f.visible !== false);
-        const fieldId = visible.length ? visible[0].id : state.fields[0].id;
+        const venueFields = getVenueFields();
+        const visible = venueFields.filter(f => f.visible !== false);
+        const fieldId = visible.length ? visible[0].id : venueFields[0].id;
         const safeStart = findNextUnblockedStart(state.activeDayId, state.startHour * 60 + 60, 30);
         if (safeStart === null) {
           showToast('Δεν υπάρχει διαθέσιμο ελεύθερο διάστημα στην ημέρα');
@@ -6857,6 +7426,10 @@
         const menu = document.getElementById('moreMenu');
         if (menu.classList.contains('open') && !e.target.closest('.dropdown')) {
           menu.classList.remove('open');
+        }
+        const outMenu = document.getElementById('outdoorDaysMenu');
+        if (outMenu && outMenu.classList.contains('open') && !e.target.closest('#outdoorDaysDropdown')) {
+          outMenu.classList.remove('open');
         }
         const userMenu = document.getElementById('userMenu');
         if (userMenu && userMenu.classList.contains('open') && !e.target.closest('#userProfileWrap')) {
@@ -6938,9 +7511,10 @@
       document.getElementById('menuClearDay').addEventListener('click', () => {
         if (!canEdit()) return;
         document.getElementById('moreMenu').classList.remove('open');
-        if (!confirm('Να διαγραφούν όλα τα αγωνίσματα της τρέχουσας ημέρας;')) return;
+        const vLabel = activeVenue === 'outdoor' ? (state.outdoorThrows?.venueName || 'Ρίψεις Ανοικτού Στίβου') : 'Κλειστός Στίβος';
+        if (!confirm(`Να διαγραφούν όλα τα αγωνίσματα της τρέχουσας ημέρας (${vLabel});`)) return;
         snapshotForUndo();
-        state.events = state.events.filter(e => e.dayId !== state.activeDayId);
+        setVenueEvents(getVenueEvents().filter(e => e.dayId !== state.activeDayId));
         closePopover();
         saveState(true);
         renderAll();
@@ -6950,13 +7524,14 @@
       document.getElementById('menuClearAll').addEventListener('click', () => {
         if (!canEdit()) return;
         document.getElementById('moreMenu').classList.remove('open');
-        if (!confirm('Να διαγραφούν ΟΛΑ τα αγωνίσματα από όλες τις ημέρες;')) return;
+        const vLabel = activeVenue === 'outdoor' ? (state.outdoorThrows?.venueName || 'Ρίψεις Ανοικτού Στίβου') : 'Κλειστός Στίβος';
+        if (!confirm(`Να διαγραφούν ΟΛΑ τα αγωνίσματα από όλες τις ημέρες στο σκέλος «${vLabel}»;`)) return;
         snapshotForUndo();
-        state.events = [];
+        setVenueEvents([]);
         closePopover();
         saveState(true);
         renderAll();
-        showToast('Καθαρίστηκαν όλα τα αγωνίσματα');
+        showToast(`Καθαρίστηκαν όλα τα αγωνίσματα (${vLabel})`);
       });
 
       // Save / Load Library Modal & Conflict Toggle
@@ -6999,7 +7574,12 @@
         if (e.target.id === 'timetableModal') e.target.classList.remove('open');
       });
       document.getElementById('timetableFilterDay').addEventListener('change', e => {
-        renderTimetableContent(e.target.value);
+        const venueVal = document.getElementById('timetableFilterVenue')?.value || 'all';
+        renderTimetableContent(e.target.value, venueVal);
+      });
+      document.getElementById('timetableFilterVenue')?.addEventListener('change', e => {
+        const dayVal = document.getElementById('timetableFilterDay')?.value || 'all';
+        renderTimetableContent(dayVal, e.target.value);
       });
       document.getElementById('btnPrintTable').addEventListener('click', () => {
         els.app.classList.add('printing-table');
@@ -7031,6 +7611,7 @@
           document.getElementById('usersModal').classList.remove('open');
           document.getElementById('taskModal').classList.remove('open');
           document.getElementById('moreMenu').classList.remove('open');
+          document.getElementById('outdoorDaysMenu')?.classList.remove('open');
           document.getElementById('userMenu')?.classList.remove('open');
           return;
         }
@@ -7071,7 +7652,7 @@
         }
 
         if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && selectedEventId && !isTyping) {
-          const ev = state.events.find(x => x.id === selectedEventId);
+          const ev = getVenueEvents().find(x => x.id === selectedEventId);
           if (!ev) return;
           e.preventDefault();
           const delta = (e.key === 'ArrowUp' ? -1 : 1) * (state.snapMinutes || 5);
