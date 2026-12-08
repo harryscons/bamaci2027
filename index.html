@@ -4096,6 +4096,328 @@
     [data-theme="dark"] .budget-self-cost {
       color: #30d158;
     }
+
+    /* Executive Budget PDF Report Preview & Print Sheet */
+    .brp-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 18px;
+      background: var(--bg-sidebar);
+      border-bottom: 1px solid var(--border);
+    }
+    .brp-controls-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brp-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+    .brp-check input {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .brp-paper-wrap {
+      background: #e9ecf1;
+      padding: 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    [data-theme="dark"] .brp-paper-wrap {
+      background: #141416;
+    }
+    .brp-sheet {
+      max-width: 860px;
+      margin: 0 auto;
+      background: #ffffff;
+      color: #111827;
+      border-radius: 10px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.14);
+      padding: 28px 30px;
+      font-family: var(--font);
+      user-select: text;
+    }
+    .brp-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 18px 22px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .brp-banner h1 {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      margin: 0 0 4px;
+    }
+    .brp-banner-sub {
+      font-size: 12px;
+      opacity: 0.88;
+    }
+    .brp-banner-meta {
+      text-align: right;
+      font-size: 11px;
+      opacity: 0.85;
+      line-height: 1.5;
+      white-space: nowrap;
+    }
+    .brp-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .brp-kpi {
+      border: 1px solid #e2e8f0;
+      border-top: 3px solid #007aff;
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #f8fafc;
+    }
+    .brp-kpi.k-green { border-top-color: #16a34a; }
+    .brp-kpi.k-red { border-top-color: #dc2626; }
+    .brp-kpi.k-amber { border-top-color: #d97706; }
+    .brp-kpi.k-purple { border-top-color: #7c3aed; }
+    .brp-kpi-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+    .brp-kpi-val {
+      font-size: 17px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #0f172a;
+      margin-bottom: 3px;
+    }
+    .brp-kpi.k-green .brp-kpi-val { color: #15803d; }
+    .brp-kpi.k-red .brp-kpi-val { color: #b91c1c; }
+    .brp-kpi.k-amber .brp-kpi-val { color: #b45309; }
+    .brp-kpi-sub {
+      font-size: 10px;
+      color: #475569;
+      line-height: 1.35;
+    }
+    .brp-block {
+      margin-bottom: 18px;
+      break-inside: avoid;
+    }
+    .brp-section-h {
+      font-size: 13px;
+      font-weight: 750;
+      color: #0f172a;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      border-left: 4px solid #1e3a8a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .brp-section-h.is-inc { border-left-color: #16a34a; background: #f0fdf4; color: #14532d; }
+    .brp-section-h.is-exp { border-left-color: #dc2626; background: #fef2f2; color: #7f1d1d; }
+    .brp-section-h.is-out { border-left-color: #d97706; background: #fffbeb; color: #78350f; }
+    .brp-drivers-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .brp-driver-box {
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 6px 9px;
+      background: #ffffff;
+    }
+    .brp-driver-box span {
+      display: block;
+      font-size: 10px;
+      color: #64748b;
+    }
+    .brp-driver-box strong {
+      font-size: 13px;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+    }
+    .brp-dist-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .brp-dist-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .brp-dist-bar {
+      height: 10px;
+      border-radius: 99px;
+      overflow: hidden;
+      display: flex;
+      background: #f1f5f9;
+      margin: 7px 0 8px;
+    }
+    .brp-dist-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 10.5px;
+      color: #334155;
+    }
+    .brp-dist-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .brp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      margin-bottom: 4px;
+    }
+    .brp-table th {
+      background: #1e293b;
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 6px 8px;
+      text-align: left;
+    }
+    .brp-table th.num, .brp-table td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .brp-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+      color: #1e293b;
+    }
+    .brp-table tr.brp-cat-tr td {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #0f172a;
+      border-top: 1px solid #cbd5e1;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 5px 8px;
+    }
+    .brp-table tr.brp-total-tr td {
+      background: #0f172a;
+      color: #ffffff;
+      font-weight: 700;
+      padding: 7px 8px;
+    }
+    .brp-table tr.brp-sub-tr td {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: #0f172a;
+      padding: 6px 8px;
+    }
+    .brp-note {
+      font-size: 9.5px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+    .brp-tag {
+      display: inline-block;
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: #dcfce7;
+      color: #166534;
+      margin-top: 2px;
+    }
+    .brp-tag.is-warn {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .brp-footer {
+      margin-top: 22px;
+      padding-top: 12px;
+      border-top: 1px solid #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: #64748b;
+    }
+
+    @page {
+      size: A4;
+      margin: 12mm;
+    }
+    @media print {
+      body.printing-budget-report,
+      body.printing-budget-report * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body.printing-budget-report .app,
+      body.printing-budget-report .modal-backdrop:not(#budgetReportModal) {
+        display: none !important;
+      }
+      body.printing-budget-report #budgetReportModal {
+        position: static !important;
+        display: block !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      body.printing-budget-report #budgetReportModal .modal {
+        box-shadow: none !important;
+        border: none !important;
+        max-width: none !important;
+        max-height: none !important;
+        width: 100% !important;
+        background: #ffffff !important;
+      }
+      body.printing-budget-report #budgetReportModal .modal-header,
+      body.printing-budget-report #budgetReportModal .brp-controls {
+        display: none !important;
+      }
+      body.printing-budget-report .brp-paper-wrap {
+        background: #ffffff !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      body.printing-budget-report .brp-sheet {
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        max-width: none !important;
+      }
+      body.printing-budget-report .brp-block {
+        break-inside: auto;
+      }
+      body.printing-budget-report .brp-table tr {
+        break-inside: avoid;
+      }
+      body.printing-budget-report .brp-kpi-row,
+      body.printing-budget-report .brp-dist-grid,
+      body.printing-budget-report .brp-banner {
+        break-inside: avoid;
+      }
+    }
     .budget-section-title {
       font-size: 14px;
       font-weight: 700;
@@ -4413,8 +4735,8 @@
 
         <!-- Budget Toolbar Controls -->
         <button class="btn budget-only edit-only" id="btnBudgetCategories" title="Ρύθμιση Κατηγοριών Εσόδων & Εξόδων">⚙️ Κατηγορίες</button>
-        <button class="btn budget-only" id="btnExportBudgetCsv" title="Εξαγωγή προϋπολογισμού σε Excel (.csv)">📊 Excel</button>
-        <button class="btn budget-only" id="btnPrintBudget" title="Εκτύπωση / PDF Προϋπολογισμού">🖨️ Εκτύπωση</button>
+        <button class="btn budget-only" id="btnExportBudgetCsv" title="Εξαγωγή Προϋπολογισμού σε μορφοποιημένο Excel (.xlsx) με 4 φύλλα">📊 Excel (.xlsx)</button>
+        <button class="btn budget-only" id="btnPrintBudget" title="Προεπισκόπηση & Εκτύπωση Οικονομικής Αναφοράς PDF">📄 PDF Report</button>
         <button class="btn budget-btn-income budget-only edit-only" id="btnNewIncome" title="Προσθήκη νέου εσόδου">+ Έσοδο</button>
         <button class="btn btn-primary budget-only edit-only" id="btnNewExpense" title="Προσθήκη νέου εξόδου">+ Έξοδο</button>
 
@@ -5648,6 +5970,36 @@
           <button class="btn" id="btnCancelBudgetItem" type="button">Ακύρωση</button>
           <button class="btn btn-primary" id="btnSaveBudgetItem" type="button">Αποθήκευση</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Budget Executive PDF Report Preview Modal -->
+  <div class="modal-backdrop" id="budgetReportModal">
+    <div class="modal" style="max-width:980px;max-height:92vh;">
+      <div class="modal-header">
+        <h2>📄 Οικονομική Αναφορά Προϋπολογισμού (PDF Report)</h2>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="btn" id="btnBrpExportXlsx" type="button">📊 Excel (.xlsx)</button>
+          <button class="btn btn-primary" id="btnBrpPrintPdf" type="button">🖨️ Εκτύπωση / Αποθήκευση PDF</button>
+          <button class="btn btn-ghost btn-icon" id="btnCloseBudgetReportModal" type="button">✕</button>
+        </div>
+      </div>
+      <div class="brp-controls">
+        <div class="brp-controls-left">
+          <select class="toolbar-select" id="brpScopeSelect" title="Περιεχόμενο αναφοράς">
+            <option value="all">📊 Συνολικός (Κλειστός + Ρίψεις)</option>
+            <option value="indoor">🏟️ Μόνο Κλειστός Στίβος</option>
+            <option value="outdoor">🥏 Μόνο Ανοικτός (Ρίψεις)</option>
+          </select>
+          <label class="brp-check"><input type="checkbox" id="brpIncDrivers" checked /><span>Παράμετροι Αγώνα</span></label>
+          <label class="brp-check"><input type="checkbox" id="brpIncFunding" checked /><span>Ανάλυση Χορηγιών</span></label>
+          <label class="brp-check"><input type="checkbox" id="brpIncNotes" checked /><span>Σημειώσεις</span></label>
+        </div>
+        <span style="font-size:11px;color:var(--text-secondary)">Στο παράθυρο εκτύπωσης επιλέξτε «Save as PDF» · A4</span>
+      </div>
+      <div class="brp-paper-wrap">
+        <div class="brp-sheet" id="budgetReportSheet"></div>
       </div>
     </div>
   </div>
@@ -9520,6 +9872,10 @@
           }
           if (document.getElementById('taskGroupsModal').classList.contains('open')) {
             document.getElementById('taskGroupsModal').classList.remove('open');
+            return;
+          }
+          if (document.getElementById('budgetReportModal')?.classList.contains('open')) {
+            document.getElementById('budgetReportModal').classList.remove('open');
             return;
           }
           if (document.getElementById('budgetDriverModal')?.classList.contains('open')) {
@@ -14977,6 +15333,725 @@
         showToast('Εξήχθη ο προϋπολογισμός σε CSV για Excel');
       }
 
+      // ---- Native Multi-Sheet Styled Excel (.xlsx) Generator (Zero External Libraries) ----
+      const XLSX_CRC_TABLE = (() => {
+        const t = new Uint32Array(256);
+        for (let i = 0; i < 256; i++) {
+          let c = i;
+          for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+          t[i] = c >>> 0;
+        }
+        return t;
+      })();
+
+      function xlsxCrc32(bytes) {
+        let crc = 0xFFFFFFFF;
+        for (let i = 0; i < bytes.length; i++) {
+          crc = XLSX_CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+        }
+        return (crc ^ 0xFFFFFFFF) >>> 0;
+      }
+
+      function buildStoreZip(entries) {
+        const enc = new TextEncoder();
+        const files = entries.map(e => ({
+          nameBytes: enc.encode(e.name),
+          dataBytes: typeof e.data === 'string' ? enc.encode(e.data) : e.data,
+        }));
+
+        let offset = 0;
+        const localParts = [];
+        const centralParts = [];
+
+        files.forEach(f => {
+          const crc = xlsxCrc32(f.dataBytes);
+          const nLen = f.nameBytes.length;
+          const dLen = f.dataBytes.length;
+
+          const lfh = new Uint8Array(30 + nLen);
+          const lv = new DataView(lfh.buffer);
+          lv.setUint32(0, 0x04034b50, true);
+          lv.setUint16(4, 20, true);
+          lv.setUint16(6, 0x0800, true); // UTF-8 flag
+          lv.setUint16(8, 0, true); // Store (no compression)
+          lv.setUint16(10, 0, true);
+          lv.setUint16(12, 0x5421, true);
+          lv.setUint32(14, crc, true);
+          lv.setUint32(18, dLen, true);
+          lv.setUint32(22, dLen, true);
+          lv.setUint16(26, nLen, true);
+          lv.setUint16(28, 0, true);
+          lfh.set(f.nameBytes, 30);
+          localParts.push(lfh, f.dataBytes);
+
+          const cdh = new Uint8Array(46 + nLen);
+          const cv = new DataView(cdh.buffer);
+          cv.setUint32(0, 0x02014b50, true);
+          cv.setUint16(4, 20, true);
+          cv.setUint16(6, 20, true);
+          cv.setUint16(8, 0x0800, true);
+          cv.setUint16(10, 0, true);
+          cv.setUint16(12, 0, true);
+          cv.setUint16(14, 0x5421, true);
+          cv.setUint32(16, crc, true);
+          cv.setUint32(20, dLen, true);
+          cv.setUint32(24, dLen, true);
+          cv.setUint16(28, nLen, true);
+          cv.setUint16(30, 0, true);
+          cv.setUint16(32, 0, true);
+          cv.setUint16(34, 0, true);
+          cv.setUint16(36, 0, true);
+          cv.setUint32(38, 0, true);
+          cv.setUint32(42, offset, true);
+          cdh.set(f.nameBytes, 46);
+          centralParts.push(cdh);
+
+          offset += lfh.length + dLen;
+        });
+
+        const cdOffset = offset;
+        let cdSize = 0;
+        centralParts.forEach(p => { cdSize += p.length; });
+
+        const eocd = new Uint8Array(22);
+        const ev = new DataView(eocd.buffer);
+        ev.setUint32(0, 0x06054b50, true);
+        ev.setUint16(4, 0, true);
+        ev.setUint16(6, 0, true);
+        ev.setUint16(8, files.length, true);
+        ev.setUint16(10, files.length, true);
+        ev.setUint32(12, cdSize, true);
+        ev.setUint32(16, cdOffset, true);
+        ev.setUint16(20, 0, true);
+
+        const totalLen = cdOffset + cdSize + 22;
+        const out = new Uint8Array(totalLen);
+        let pos = 0;
+        [...localParts, ...centralParts, eocd].forEach(part => {
+          out.set(part, pos);
+          pos += part.length;
+        });
+        return out;
+      }
+
+      function xlsxEscapeXml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '');
+      }
+
+      function xlsxColRef(colIdx) {
+        let s = '';
+        let n = colIdx + 1;
+        while (n > 0) {
+          const rem = (n - 1) % 26;
+          s = String.fromCharCode(65 + rem) + s;
+          n = Math.floor((n - 1) / 26);
+        }
+        return s;
+      }
+
+      function buildXlsxWorksheetXml(rows, colWidths, merges = []) {
+        const colsXml = colWidths && colWidths.length
+          ? `<cols>${colWidths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols>`
+          : '';
+
+        const rowsXml = rows.map((row, rIdx) => {
+          if (!row || !row.length) return '';
+          const rNum = rIdx + 1;
+          const cells = row.map((cell, cIdx) => {
+            if (cell === null || cell === undefined) return '';
+            const ref = `${xlsxColRef(cIdx)}${rNum}`;
+            const isObj = typeof cell === 'object' && cell !== null;
+            const val = isObj ? cell.v : cell;
+            const style = isObj && cell.s !== undefined ? cell.s : 0;
+            const sAttr = style ? ` s="${style}"` : '';
+            if (typeof val === 'number' && Number.isFinite(val)) {
+              return `<c r="${ref}"${sAttr}><v>${val}</v></c>`;
+            }
+            const txt = xlsxEscapeXml(val);
+            if (!txt && !style) return '';
+            return `<c r="${ref}" t="inlineStr"${sAttr}><is><t xml:space="preserve">${txt}</t></is></c>`;
+          }).join('');
+          return `<row r="${rNum}">${cells}</row>`;
+        }).join('');
+
+        const mergeXml = merges.length
+          ? `<mergeCells count="${merges.length}">${merges.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>`
+          : '';
+
+        return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+          `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
+          `${colsXml}<sheetData>${rowsXml}</sheetData>${mergeXml}</worksheet>`;
+      }
+
+      function buildXlsxStylesXml() {
+        return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <numFmts count="2">
+    <numFmt numFmtId="164" formatCode="#,##0.00 &quot;€&quot;;-#,##0.00 &quot;€&quot;;0.00 &quot;€&quot;"/>
+    <numFmt numFmtId="165" formatCode="0.0&quot;%&quot;"/>
+  </numFmts>
+  <fonts count="7">
+    <font><sz val="10"/><color rgb="FF1E293B"/><name val="Calibri"/></font>
+    <font><b/><sz val="14"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
+    <font><i/><sz val="10"/><color rgb="FF475569"/><name val="Calibri"/></font>
+    <font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
+    <font><b/><sz val="10"/><color rgb="FF0F172A"/><name val="Calibri"/></font>
+    <font><b/><sz val="11"/><color rgb="FF15803D"/><name val="Calibri"/></font>
+    <font><b/><sz val="11"/><color rgb="FFB91C1C"/><name val="Calibri"/></font>
+  </fonts>
+  <fills count="10">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF0F172A"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF1E3A8A"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF15803D"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFB91C1C"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFB45309"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFF1F5F9"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFDCFCE7"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFFEE2E2"/></patternFill></fill>
+  </fills>
+  <borders count="3">
+    <border><left/><right/><top/><bottom/><diagonal/></border>
+    <border>
+      <left style="thin"><color rgb="FFE2E8F0"/></left>
+      <right style="thin"><color rgb="FFE2E8F0"/></right>
+      <top style="thin"><color rgb="FFE2E8F0"/></top>
+      <bottom style="thin"><color rgb="FFE2E8F0"/></bottom>
+    </border>
+    <border>
+      <left style="thin"><color rgb="FFCBD5E1"/></left>
+      <right style="thin"><color rgb="FFCBD5E1"/></right>
+      <top style="medium"><color rgb="FF94A3B8"/></top>
+      <bottom style="medium"><color rgb="FF0F172A"/></bottom>
+    </border>
+  </borders>
+  <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+  <cellXfs count="16">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" applyBorder="1"><alignment vertical="center"/></xf>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="0" applyFont="1" applyFill="1"><alignment vertical="center"/></xf>
+    <xf numFmtId="0" fontId="2" fillId="0" borderId="0" applyFont="1"><alignment vertical="center"/></xf>
+    <xf numFmtId="0" fontId="3" fillId="3" borderId="1" applyFont="1" applyFill="1" applyBorder="1"><alignment vertical="center"/></xf>
+    <xf numFmtId="0" fontId="3" fillId="4" borderId="1" applyFont="1" applyFill="1" applyBorder="1"><alignment vertical="center"/></xf>
+    <xf numFmtId="0" fontId="3" fillId="5" borderId="1" applyFont="1" applyFill="1" applyBorder="1"><alignment vertical="center"/></xf>
+    <xf numFmtId="0" fontId="3" fillId="6" borderId="1" applyFont="1" applyFill="1" applyBorder="1"><alignment vertical="center"/></xf>
+    <xf numFmtId="0" fontId="4" fillId="7" borderId="1" applyFont="1" applyFill="1" applyBorder="1"><alignment vertical="center"/></xf>
+    <xf numFmtId="164" fontId="0" fillId="0" borderId="1" applyNumberFormat="1" applyBorder="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="164" fontId="4" fillId="7" borderId="2" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="165" fontId="0" fillId="0" borderId="1" applyNumberFormat="1" applyBorder="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="4" fillId="7" borderId="2" applyFont="1" applyFill="1" applyBorder="1"><alignment vertical="center"/></xf>
+    <xf numFmtId="0" fontId="3" fillId="2" borderId="2" applyFont="1" applyFill="1" applyBorder="1"><alignment vertical="center"/></xf>
+    <xf numFmtId="164" fontId="3" fillId="2" borderId="2" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="164" fontId="5" fillId="8" borderId="2" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="164" fontId="6" fillId="9" borderId="2" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="right" vertical="center"/></xf>
+  </cellXfs>
+</styleSheet>`;
+      }
+
+      function exportBudgetXLSX() {
+        if (firebaseEnabled && !canViewModule('budget')) return;
+        const bg = getBudget();
+        const summary = computeBudgetSummary();
+        const title = state.meetTitle || 'BAMACI 2027 · Προϋπολογισμός Αγώνα';
+        const nowStr = new Date().toLocaleString('el-GR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+        // Sheet 1: Executive Summary & Parameters
+        const s1 = [];
+        s1.push([{ v: `${title} — Οικονομικός Προϋπολογισμός`, s: 1 }, { v: '', s: 1 }, { v: '', s: 1 }, { v: '', s: 1 }, { v: '', s: 1 }]);
+        s1.push([{ v: `Ημερομηνία εξαγωγής: ${nowStr}`, s: 2 }]);
+        s1.push([]);
+        s1.push([{ v: 'ΣΥΝΟΨΗ ΠΡΟΫΠΟΛΟΓΙΣΜΟΥ', s: 3 }, { v: 'Ποσό / Τιμή', s: 3 }, { v: 'Παρατηρήσεις', s: 3 }]);
+        s1.push([{ v: 'Σύνολο Εσόδων', s: 11 }, { v: Number(summary.totalIncome.toFixed(2)), s: 14 }, { v: `Επιβεβαιωμένα: ${formatEuro(summary.confirmedIncome)} · Εισπραγμένα: ${formatEuro(summary.paidIncome)}`, s: 0 }]);
+        s1.push([{ v: 'Έξοδα Κλειστού Στίβου (Κεντρικός Αγώνας)', s: 0 }, { v: Number(summary.indoorExpense.toFixed(2)), s: 8 }, { v: `Πάγια: ${formatEuro(summary.indoorFixedExpense)} · Μεταβλητά: ${formatEuro(summary.indoorVariableExpense)}`, s: 0 }]);
+        s1.push([{ v: 'Έξοδα Ανοικτού Στίβου (Ρίψεις)', s: 0 }, { v: Number(summary.outdoorExpense.toFixed(2)), s: 8 }, { v: `Πάγια: ${formatEuro(summary.outdoorFixedExpense)} · Μεταβλητά: ${formatEuro(summary.outdoorVariableExpense)}`, s: 0 }]);
+        s1.push([{ v: 'Σύνολο Εξόδων (Κλειστός + Ρίψεις)', s: 11 }, { v: Number(summary.totalExpense.toFixed(2)), s: 9 }, { v: `Πληρωμένα: ${formatEuro(summary.paidExpense)}`, s: 0 }]);
+        s1.push([{ v: 'Κάλυψη Εξόδων από Χορηγίες / Επιχορηγήσεις', s: 0 }, { v: Number(summary.totalFundedExpense.toFixed(2)), s: 8 }, { v: `Ίδια επιβάρυνση διοργάνωσης: ${formatEuro(Math.max(0, summary.totalExpense - summary.totalFundedExpense))}`, s: 0 }]);
+        s1.push([{ v: 'Καθαρό Αποτέλεσμα (Ισοζύγιο)', s: 12 }, { v: Number(summary.net.toFixed(2)), s: summary.net >= 0 ? 14 : 15 }, { v: `Περιθώριο: ${summary.marginPct.toFixed(1)}%`, s: 0 }]);
+        s1.push([{ v: 'Κόστος ανά Αθλητή (Συνολικό)', s: 0 }, { v: Number(summary.costPerAthlete.toFixed(2)), s: 8 }, { v: `Βάσει ${formatNumGr(summary.athletes)} αθλητών · Κόστος/αθλ. ρίψεων: ${formatEuro(summary.outdoorCostPerAthlete)}`, s: 0 }]);
+        s1.push([{ v: 'Νεκρό Σημείο (Break-Even)', s: 0 }, { v: summary.breakEvenCovered ? 'Καλύπτεται' : (summary.breakEvenAthletes !== null ? `${summary.breakEvenAthletes} αθλητές` : '—'), s: 0 }, { v: 'Ελάχιστος αριθμός αθλητών για ισοσκελισμένο αγώνα', s: 0 }]);
+
+        s1.push([]);
+        s1.push([{ v: 'ΠΑΡΑΜΕΤΡΟΙ ΑΓΩΝΑ', s: 3 }, { v: 'Τιμή', s: 3 }, { v: 'Μονάδα', s: 3 }]);
+        (bg.drivers || []).forEach(d => {
+          s1.push([{ v: d.label, s: 0 }, { v: Number(d.value) || 0, s: 0 }, { v: d.unit || '', s: 0 }]);
+        });
+
+        // Sponsor/Grant Allocation Overview in Sheet 1
+        const fundedIncs = (bg.items || [])
+          .filter(i => i.type === 'income')
+          .map(i => getIncomeAllocationStats(i.id))
+          .filter(st => st && (st.expenseCount > 0 || st.inc.categoryId === 'bcat_inc_sponsors' || st.inc.categoryId === 'bcat_inc_grants'));
+        if (fundedIncs.length) {
+          s1.push([]);
+          s1.push([{ v: 'ΑΝΑΛΥΣΗ ΧΟΡΗΓΙΩΝ & ΕΠΙΧΟΡΗΓΗΣΕΩΝ', s: 4 }, { v: 'Συνολικό Ποσό', s: 4 }, { v: 'Δεσμευμένο σε Έξοδα', s: 4 }, { v: 'Διαθέσιμο Υπόλοιπο', s: 4 }, { v: 'Αξιοποίηση %', s: 4 }]);
+          fundedIncs.forEach(st => {
+            const pct = st.incTotal > 0 ? Number(((st.allocated / st.incTotal) * 100).toFixed(1)) : 0;
+            s1.push([
+              { v: st.inc.name, s: 0 },
+              { v: Number(st.incTotal.toFixed(2)), s: 8 },
+              { v: Number(st.allocated.toFixed(2)), s: 8 },
+              { v: Number(st.remaining.toFixed(2)), s: st.overAllocated ? 15 : 8 },
+              { v: pct, s: 10 },
+            ]);
+          });
+        }
+
+        // Sheet 2: Income Ledger
+        const s2 = [];
+        s2.push([{ v: `${title} — Αναλυτικός Πίνακας Εσόδων`, s: 1 }, { v: '', s: 1 }, { v: '', s: 1 }, { v: '', s: 1 }, { v: '', s: 1 }, { v: '', s: 1 }, { v: '', s: 1 }, { v: '', s: 1 }, { v: '', s: 1 }, { v: '', s: 1 }]);
+        s2.push(['Κατηγορία', 'Κονδύλι / Περιγραφή', 'Χαρακτήρας', 'Υπολογισμός', 'Καθαρό (€)', 'ΦΠΑ (%)', 'Σύνολο (€)', 'Δεσμευμένο (€)', 'Διαθέσιμο (€)', 'Κατάσταση', 'Σημειώσεις'].map(v => ({ v, s: 4 })));
+        let incGrandNet = 0, incGrandTotal = 0, incGrandAlloc = 0;
+        (bg.categories.income || []).forEach(cat => {
+          const items = (bg.items || []).filter(i => i.type === 'income' && i.categoryId === cat.id);
+          if (!items.length) return;
+          let catSum = 0;
+          items.forEach(it => {
+            const c = calcBudgetItem(it);
+            const st = getIncomeAllocationStats(it.id);
+            const alloc = st ? st.allocated : 0;
+            const rem = st ? st.remaining : c.total;
+            catSum += c.total;
+            incGrandNet += c.net;
+            incGrandTotal += c.total;
+            incGrandAlloc += alloc;
+            s2.push([
+              { v: cat.name, s: 0 },
+              { v: it.name, s: 0 },
+              { v: it.costNature === 'variable' ? 'Μεταβλητό' : 'Πάγιο', s: 0 },
+              { v: c.formulaText, s: 0 },
+              { v: Number(c.net.toFixed(2)), s: 8 },
+              { v: Number(c.vatRate), s: 10 },
+              { v: Number(c.total.toFixed(2)), s: 8 },
+              { v: Number(alloc.toFixed(2)), s: 8 },
+              { v: Number(rem.toFixed(2)), s: 8 },
+              { v: getBudgetStatusLabel('income', it.status), s: 0 },
+              { v: it.notes || '', s: 0 },
+            ]);
+          });
+          s2.push([{ v: `Υποσύνολο: ${cat.name}`, s: 11 }, { v: '', s: 11 }, { v: '', s: 11 }, { v: '', s: 11 }, { v: '', s: 11 }, { v: '', s: 11 }, { v: Number(catSum.toFixed(2)), s: 9 }, { v: '', s: 11 }, { v: '', s: 11 }, { v: '', s: 11 }, { v: '', s: 11 }]);
+        });
+        s2.push([
+          { v: 'ΓΕΝΙΚΟ ΣΥΝΟΛΟ ΕΣΟΔΩΝ', s: 12 }, { v: '', s: 12 }, { v: '', s: 12 }, { v: '', s: 12 },
+          { v: Number(incGrandNet.toFixed(2)), s: 13 }, { v: '', s: 12 },
+          { v: Number(incGrandTotal.toFixed(2)), s: 13 },
+          { v: Number(incGrandAlloc.toFixed(2)), s: 13 },
+          { v: Number((incGrandTotal - incGrandAlloc).toFixed(2)), s: 13 },
+          { v: '', s: 12 }, { v: '', s: 12 },
+        ]);
+
+        // Helper for Expense Sheets (Indoor / Outdoor)
+        function buildExpenseSheetRows(venueKey, sheetTitle, headerStyle) {
+          const rows = [];
+          rows.push([{ v: `${title} — ${sheetTitle}`, s: 1 }, ...Array(12).fill({ v: '', s: 1 })]);
+          rows.push(['Κατηγορία', 'Κονδύλι / Περιγραφή', 'Χαρακτήρας', 'Υπολογισμός', 'Καθαρό (€)', 'ΦΠΑ (%)', 'Σύνολο (€)', 'Κάλυψη Χορηγίας', 'Κάλυψη %', 'Ποσό Κάλυψης (€)', 'Ίδια Επιβάρυνση (€)', 'Κατάσταση', 'Σημειώσεις'].map(v => ({ v, s: headerStyle })));
+          let gNet = 0, gTotal = 0, gCov = 0, gSelf = 0;
+          const allVenueItems = (bg.items || []).filter(i => i.type === 'expense' && ((i.venue === 'outdoor' ? 'outdoor' : 'indoor') === venueKey));
+          const usedIds = new Set();
+          const renderCatGroup = (catName, catItems) => {
+            if (!catItems.length) return;
+            let cTotal = 0, cCov = 0, cSelf = 0;
+            catItems.forEach(it => {
+              usedIds.add(it.id);
+              const c = calcBudgetItem(it);
+              const fInfo = getExpenseFundingInfo(it);
+              const cov = fInfo ? fInfo.coveredAmount : 0;
+              const self = fInfo ? fInfo.selfCost : c.total;
+              cTotal += c.total; cCov += cov; cSelf += self;
+              gNet += c.net; gTotal += c.total; gCov += cov; gSelf += self;
+              rows.push([
+                { v: catName, s: 0 },
+                { v: it.name, s: 0 },
+                { v: it.costNature === 'variable' ? 'Μεταβλητό' : 'Πάγιο', s: 0 },
+                { v: c.formulaText, s: 0 },
+                { v: Number(c.net.toFixed(2)), s: 8 },
+                { v: Number(c.vatRate), s: 10 },
+                { v: Number(c.total.toFixed(2)), s: 8 },
+                { v: fInfo ? fInfo.incName : '—', s: 0 },
+                { v: fInfo ? Number(fInfo.pct) : 0, s: 10 },
+                { v: Number(cov.toFixed(2)), s: 8 },
+                { v: Number(self.toFixed(2)), s: 8 },
+                { v: getBudgetStatusLabel('expense', it.status), s: 0 },
+                { v: it.notes || '', s: 0 },
+              ]);
+            });
+            rows.push([
+              { v: `Υποσύνολο: ${catName}`, s: 11 }, { v: '', s: 11 }, { v: '', s: 11 }, { v: '', s: 11 }, { v: '', s: 11 }, { v: '', s: 11 },
+              { v: Number(cTotal.toFixed(2)), s: 9 }, { v: '', s: 11 }, { v: '', s: 11 },
+              { v: Number(cCov.toFixed(2)), s: 9 }, { v: Number(cSelf.toFixed(2)), s: 9 },
+              { v: '', s: 11 }, { v: '', s: 11 },
+            ]);
+          };
+
+          (bg.categories.expense || []).forEach(cat => {
+            renderCatGroup(cat.name, allVenueItems.filter(i => i.categoryId === cat.id));
+          });
+          renderCatGroup('Λοιπά', allVenueItems.filter(i => !usedIds.has(i.id)));
+
+          rows.push([
+            { v: `ΓΕΝΙΚΟ ΣΥΝΟΛΟ — ${sheetTitle.toUpperCase()}`, s: 12 }, { v: '', s: 12 }, { v: '', s: 12 }, { v: '', s: 12 },
+            { v: Number(gNet.toFixed(2)), s: 13 }, { v: '', s: 12 },
+            { v: Number(gTotal.toFixed(2)), s: 13 }, { v: '', s: 12 }, { v: '', s: 12 },
+            { v: Number(gCov.toFixed(2)), s: 13 }, { v: Number(gSelf.toFixed(2)), s: 13 },
+            { v: '', s: 12 }, { v: '', s: 12 },
+          ]);
+          return rows;
+        }
+
+        const s3 = buildExpenseSheetRows('indoor', 'Έξοδα Κλειστού Στίβου', 5);
+        const s4 = buildExpenseSheetRows('outdoor', 'Έξοδα Ανοικτού Στίβου (Ρίψεις)', 6);
+
+        const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/worksheets/sheet3.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/worksheets/sheet4.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+</Types>`;
+
+        const rootRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+
+        const workbookXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets>
+    <sheet name="Σύνοψη" sheetId="1" r:id="rId1"/>
+    <sheet name="Έσοδα" sheetId="2" r:id="rId2"/>
+    <sheet name="Έξοδα Κλειστού" sheetId="3" r:id="rId3"/>
+    <sheet name="Έξοδα Ρίψεων" sheetId="4" r:id="rId4"/>
+  </sheets>
+</workbook>`;
+
+        const wbRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>
+  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet3.xml"/>
+  <Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet4.xml"/>
+  <Relationship Id="rId5" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+
+        const zipBytes = buildStoreZip([
+          { name: '[Content_Types].xml', data: contentTypes },
+          { name: '_rels/.rels', data: rootRels },
+          { name: 'xl/workbook.xml', data: workbookXml },
+          { name: 'xl/_rels/workbook.xml.rels', data: wbRels },
+          { name: 'xl/styles.xml', data: buildXlsxStylesXml() },
+          { name: 'xl/worksheets/sheet1.xml', data: buildXlsxWorksheetXml(s1, [42, 20, 44, 20, 15], ['A1:E1']) },
+          { name: 'xl/worksheets/sheet2.xml', data: buildXlsxWorksheetXml(s2, [24, 34, 13, 30, 14, 10, 15, 15, 15, 15, 30], ['A1:K1']) },
+          { name: 'xl/worksheets/sheet3.xml', data: buildXlsxWorksheetXml(s3, [26, 34, 12, 30, 14, 10, 15, 24, 11, 15, 16, 14, 28], ['A1:M1']) },
+          { name: 'xl/worksheets/sheet4.xml', data: buildXlsxWorksheetXml(s4, [26, 34, 12, 30, 14, 10, 15, 24, 11, 15, 16, 14, 28], ['A1:M1']) },
+        ]);
+
+        const blob = new Blob([zipBytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        const safeName = (state.meetTitle || 'bamaci2027').replace(/[^\p{L}\p{N}_-]+/gu, '_');
+        a.download = `${safeName}_Budget_Report.xlsx`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Εξήχθη το Excel (.xlsx) με 4 μορφοποιημένα φύλλα');
+      }
+
+      // ---- Executive PDF Report Modal & Renderer ----
+      function openBudgetReportModal() {
+        if (firebaseEnabled && !canViewModule('budget')) return;
+        const scopeSel = document.getElementById('brpScopeSelect');
+        if (scopeSel) scopeSel.value = budgetVenueScope;
+        renderBudgetReportSheet();
+        document.getElementById('budgetReportModal').classList.add('open');
+      }
+
+      function renderBudgetReportSheet() {
+        const sheet = document.getElementById('budgetReportSheet');
+        if (!sheet) return;
+        const bg = getBudget();
+        const summary = computeBudgetSummary();
+        const scope = document.getElementById('brpScopeSelect')?.value || 'all';
+        const incDrivers = document.getElementById('brpIncDrivers')?.checked !== false;
+        const incFunding = document.getElementById('brpIncFunding')?.checked !== false;
+        const incNotes = document.getElementById('brpIncNotes')?.checked !== false;
+
+        const title = state.meetTitle || 'BAMACI 2027 · Οικονομικός Προϋπολογισμός';
+        const scopeLabel = scope === 'indoor'
+          ? 'Ανάλυση Κλειστού Στίβου (Κεντρικός Αγώνας)'
+          : (scope === 'outdoor' ? 'Ανάλυση Εξόδων Ανοικτού Στίβου (Ρίψεις)' : 'Συνολική Οικονομική Αναφορά (Κλειστός + Ανοικτός Ρίψεων)');
+        const nowStr = new Date().toLocaleString('el-GR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        const authorStr = currentUser ? (currentUser.displayName || currentUser.email || '') : '';
+
+        let html = `
+          <div class="brp-banner">
+            <div>
+              <h1>${escapeHtml(title)}</h1>
+              <div class="brp-banner-sub">Οικονομικός Προϋπολογισμός · ${scopeLabel}</div>
+            </div>
+            <div class="brp-banner-meta">
+              <div><strong>Ημερομηνία:</strong> ${escapeHtml(nowStr)}</div>
+              ${authorStr ? `<div><strong>Σύνταξη:</strong> ${escapeHtml(authorStr)}</div>` : ''}
+            </div>
+          </div>
+        `;
+
+        // KPI Row
+        if (scope === 'outdoor') {
+          const outSelf = Math.max(0, summary.outdoorExpense - summary.outdoorFundedExpense);
+          html += `
+            <div class="brp-kpi-row">
+              <div class="brp-kpi k-amber">
+                <div class="brp-kpi-lbl">Σύνολο Εξόδων Ρίψεων</div>
+                <div class="brp-kpi-val">${formatEuro(summary.outdoorExpense)}</div>
+                <div class="brp-kpi-sub">Πάγια: ${formatEuro(summary.outdoorFixedExpense)} · Μεταβλ.: ${formatEuro(summary.outdoorVariableExpense)}</div>
+              </div>
+              <div class="brp-kpi k-green">
+                <div class="brp-kpi-lbl">Κάλυψη από Χορηγίες</div>
+                <div class="brp-kpi-val">${formatEuro(summary.outdoorFundedExpense)}</div>
+                <div class="brp-kpi-sub">Ίδια επιβάρυνση: <strong>${formatEuro(outSelf)}</strong></div>
+              </div>
+              <div class="brp-kpi">
+                <div class="brp-kpi-lbl">Κόστος / Αθλητή Ρίψεων</div>
+                <div class="brp-kpi-val">${formatEuro(summary.outdoorCostPerAthlete)}</div>
+                <div class="brp-kpi-sub">${formatNumGr(summary.outdoorAthletes)} αθλητές · ${summary.outdoorCount} κονδύλια</div>
+              </div>
+              <div class="brp-kpi k-purple">
+                <div class="brp-kpi-lbl">Μερίδιο Εξόδων</div>
+                <div class="brp-kpi-val">${summary.outdoorShareOfExpenses.toFixed(1)}%</div>
+                <div class="brp-kpi-sub">Επί συνόλου (${formatEuro(summary.totalExpense)})</div>
+              </div>
+            </div>
+          `;
+        } else {
+          const isIn = scope === 'indoor';
+          const expTotal = isIn ? summary.indoorExpense : summary.totalExpense;
+          const funded = isIn ? summary.indoorFundedExpense : summary.totalFundedExpense;
+          const net = isIn ? summary.indoorNet : summary.net;
+          const margin = isIn ? summary.indoorMarginPct : summary.marginPct;
+          const cpa = isIn ? summary.indoorCostPerAthlete : summary.costPerAthlete;
+          const beText = summary.breakEvenCovered
+            ? 'Καλύπτεται'
+            : (summary.breakEvenAthletes !== null ? `${formatNumGr(summary.breakEvenAthletes)} αθλ.` : '—');
+          html += `
+            <div class="brp-kpi-row">
+              <div class="brp-kpi k-green">
+                <div class="brp-kpi-lbl">Σύνολο Εσόδων</div>
+                <div class="brp-kpi-val">${formatEuro(summary.totalIncome)}</div>
+                <div class="brp-kpi-sub">Επιβεβ.: ${formatEuro(summary.confirmedIncome)} · Εισπρ.: ${formatEuro(summary.paidIncome)}</div>
+              </div>
+              <div class="brp-kpi k-red">
+                <div class="brp-kpi-lbl">${isIn ? 'Έξοδα Κλειστού' : 'Σύνολο Εξόδων'}</div>
+                <div class="brp-kpi-val">${formatEuro(expTotal)}</div>
+                <div class="brp-kpi-sub">${isIn
+                  ? `Χορηγίες: ${formatEuro(funded)} · Ίδιο: ${formatEuro(Math.max(0, expTotal - funded))}`
+                  : `Κλειστός: ${formatEuro(summary.indoorExpense)} · Ρίψεις: ${formatEuro(summary.outdoorExpense)}`}</div>
+              </div>
+              <div class="brp-kpi ${net >= 0 ? '' : 'k-red'}">
+                <div class="brp-kpi-lbl">Καθαρό Αποτέλεσμα</div>
+                <div class="brp-kpi-val">${net > 0 ? '+' : ''}${formatEuro(net)}</div>
+                <div class="brp-kpi-sub">Περιθώριο: ${margin >= 0 ? '+' : ''}${margin.toFixed(1)}% · Πληρωμένα: ${formatEuro(isIn ? summary.indoorPaidExpense : summary.paidExpense)}</div>
+              </div>
+              <div class="brp-kpi k-purple">
+                <div class="brp-kpi-lbl">Νεκρό Σημείο / Κόστος</div>
+                <div class="brp-kpi-val">${beText}</div>
+                <div class="brp-kpi-sub">Κόστος/αθλ.: ${formatEuro(cpa)} · Χορηγίες: ${formatEuro(funded)}</div>
+              </div>
+            </div>
+          `;
+        }
+
+        // Parameters Block
+        if (incDrivers && (bg.drivers || []).length) {
+          html += `
+            <div class="brp-block">
+              <div class="brp-section-h"><span>⚙️ Παράμετροι Υπολογισμού Αγώνα</span><span>${bg.drivers.length} παράμετροι</span></div>
+              <div class="brp-drivers-grid">
+                ${bg.drivers.map(d => `<div class="brp-driver-box"><span>${escapeHtml(d.label)}</span><strong>${formatNumGr(d.value)} ${escapeHtml(d.unit || '')}</strong></div>`).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        // Category Distribution Visual Bars
+        function buildBrpDistCard(cardTitle, cats, map, total) {
+          const entries = cats.map(c => ({ ...c, amt: map.get(c.id) || 0 })).filter(e => e.amt > 0).sort((a, b) => b.amt - a.amt);
+          const bar = total > 0 ? entries.map(e => `<div style="width:${((e.amt / total) * 100).toFixed(2)}%;background:${e.color}"></div>`).join('') : '';
+          const rows = entries.length
+            ? entries.map(e => `<div class="brp-dist-row"><span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${e.color};margin-right:5px"></span>${escapeHtml(e.name)}</span><strong>${formatEuro(e.amt)} (${((e.amt / total) * 100).toFixed(1)}%)</strong></div>`).join('')
+            : '<div style="color:#94a3b8">Δεν υπάρχουν καταχωρημένα ποσά</div>';
+          return `<div class="brp-dist-card"><div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;color:#0f172a"><span>${cardTitle}</span><span>${formatEuro(total)}</span></div><div class="brp-dist-bar">${bar}</div><div class="brp-dist-legend">${rows}</div></div>`;
+        }
+
+        if (scope === 'outdoor') {
+          const vMap = new Map([['in', summary.indoorExpense], ['out', summary.outdoorExpense]]);
+          const vCats = [{ id: 'in', name: 'Κλειστός Στίβος', color: '#007AFF' }, { id: 'out', name: 'Ανοικτός (Ρίψεις)', color: '#FF9500' }];
+          html += `<div class="brp-block"><div class="brp-dist-grid">${buildBrpDistCard('Κατανομή Εξόδων Ρίψεων', bg.categories.expense, summary.outdoorExpenseByCat, summary.outdoorExpense)}${buildBrpDistCard('Σύγκριση Κλειστός vs Ανοικτός', vCats, vMap, summary.totalExpense)}</div></div>`;
+        } else {
+          const expMap = scope === 'indoor' ? summary.indoorExpenseByCat : summary.expenseByCat;
+          const expTot = scope === 'indoor' ? summary.indoorExpense : summary.totalExpense;
+          html += `<div class="brp-block"><div class="brp-dist-grid">${buildBrpDistCard('Κατανομή Εσόδων', bg.categories.income, summary.incomeByCat, summary.totalIncome)}${buildBrpDistCard(scope === 'indoor' ? 'Κατανομή Εξόδων Κλειστού' : 'Κατανομή Συνολικών Εξόδων', bg.categories.expense, expMap, expTot)}</div></div>`;
+        }
+
+        // Sponsorship & Grant Allocation Table
+        if (incFunding) {
+          const fundRows = (bg.items || [])
+            .filter(i => i.type === 'income')
+            .map(i => getIncomeAllocationStats(i.id))
+            .filter(st => st && (st.expenseCount > 0 || st.inc.categoryId === 'bcat_inc_sponsors' || st.inc.categoryId === 'bcat_inc_grants'));
+          if (fundRows.length) {
+            let fTot = 0, fAlloc = 0;
+            const body = fundRows.map(st => {
+              fTot += st.incTotal; fAlloc += st.allocated;
+              const pct = st.incTotal > 0 ? Math.round((st.allocated / st.incTotal) * 100) : 0;
+              return `<tr>
+                <td><strong>${escapeHtml(st.inc.name)}</strong></td>
+                <td class="num">${formatEuro(st.incTotal)}</td>
+                <td class="num">${formatEuro(st.allocated)} (${st.expenseCount})</td>
+                <td class="num">${pct}%</td>
+                <td class="num" style="font-weight:700;color:${st.overAllocated ? '#b91c1c' : '#15803d'}">${formatEuro(st.remaining)}</td>
+              </tr>`;
+            }).join('');
+            html += `
+              <div class="brp-block">
+                <div class="brp-section-h"><span>🤝 Ανάλυση Κάλυψης από Χορηγίες &amp; Επιχορηγήσεις</span><span>Κάλυψη: ${formatEuro(fAlloc)}</span></div>
+                <table class="brp-table">
+                  <thead><tr><th>Πηγή Χρηματοδότησης</th><th class="num">Ποσό Πηγής</th><th class="num">Δεσμευμένο σε Έξοδα</th><th class="num">Αξιοποίηση</th><th class="num">Διαθέσιμο Υπόλοιπο</th></tr></thead>
+                  <tbody>
+                    ${body}
+                    <tr class="brp-sub-tr"><td>Σύνολο Χορηγιών &amp; Επιχορηγήσεων</td><td class="num">${formatEuro(fTot)}</td><td class="num">${formatEuro(fAlloc)}</td><td class="num">${fTot > 0 ? Math.round((fAlloc / fTot) * 100) : 0}%</td><td class="num">${formatEuro(fTot - fAlloc)}</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            `;
+          }
+        }
+
+        // Income Table
+        if (scope !== 'outdoor') {
+          let incRowsHtml = '';
+          let incNet = 0, incTot = 0;
+          (bg.categories.income || []).forEach(cat => {
+            const items = (bg.items || []).filter(i => i.type === 'income' && i.categoryId === cat.id);
+            if (!items.length) return;
+            const cSum = items.reduce((a, it) => a + calcBudgetItem(it).total, 0);
+            incRowsHtml += `<tr class="brp-cat-tr"><td colspan="4">${escapeHtml(cat.name)} (${items.length})</td><td class="num">${formatEuro(cSum)}</td></tr>`;
+            items.forEach(it => {
+              const c = calcBudgetItem(it);
+              incNet += c.net; incTot += c.total;
+              incRowsHtml += `<tr>
+                <td><strong>${escapeHtml(it.name)}</strong>${incNotes && it.notes ? `<div class="brp-note">${escapeHtml(it.notes)}</div>` : ''}</td>
+                <td>${it.costNature === 'variable' ? 'Μεταβλ.' : 'Πάγιο'}</td>
+                <td>${escapeHtml(c.formulaText)}${c.vatRate > 0 ? ` · +${c.vatRate}% ΦΠΑ` : ''}</td>
+                <td>${getBudgetStatusLabel('income', it.status)}</td>
+                <td class="num"><strong>${formatEuro(c.total)}</strong></td>
+              </tr>`;
+            });
+          });
+          html += `
+            <div class="brp-block">
+              <div class="brp-section-h is-inc"><span>📈 Αναλυτικός Πίνακας Εσόδων</span><span>${formatEuro(incTot)}</span></div>
+              <table class="brp-table">
+                <thead><tr><th style="width:36%">Κονδύλι / Περιγραφή</th><th style="width:10%">Τύπος</th><th style="width:28%">Υπολογισμός</th><th style="width:12%">Κατάσταση</th><th class="num" style="width:14%">Σύνολο (€)</th></tr></thead>
+                <tbody>
+                  ${incRowsHtml || '<tr><td colspan="5" style="text-align:center;color:#94a3b8">Δεν υπάρχουν καταχωρημένα έσοδα.</td></tr>'}
+                  <tr class="brp-total-tr"><td colspan="4">ΓΕΝΙΚΟ ΣΥΝΟΛΟ ΕΣΟΔΩΝ (Καθαρό: ${formatEuro(incNet)})</td><td class="num">${formatEuro(incTot)}</td></tr>
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+
+        // Expense Table Builder (Indoor / Outdoor)
+        function buildBrpExpenseSection(venueKey, headingText, headerCls) {
+          const vItems = (bg.items || []).filter(i => i.type === 'expense' && ((i.venue === 'outdoor' ? 'outdoor' : 'indoor') === venueKey));
+          let rowsHtml = '';
+          let gNet = 0, gTot = 0, gCov = 0, gSelf = 0;
+          const used = new Set();
+
+          const appendGroup = (catName, items) => {
+            if (!items.length) return;
+            let cTot = 0, cSelf = 0;
+            items.forEach(it => {
+              const c = calcBudgetItem(it);
+              const fInfo = getExpenseFundingInfo(it);
+              cTot += c.total;
+              cSelf += fInfo ? fInfo.selfCost : c.total;
+            });
+            rowsHtml += `<tr class="brp-cat-tr"><td colspan="3">${escapeHtml(catName)} (${items.length})</td><td class="num">${formatEuro(cTot)}</td><td class="num">${formatEuro(cSelf)}</td></tr>`;
+            items.forEach(it => {
+              used.add(it.id);
+              const c = calcBudgetItem(it);
+              const fInfo = getExpenseFundingInfo(it);
+              const cov = fInfo ? fInfo.coveredAmount : 0;
+              const self = fInfo ? fInfo.selfCost : c.total;
+              gNet += c.net; gTot += c.total; gCov += cov; gSelf += self;
+              const fTag = fInfo
+                ? `<div><span class="brp-tag ${fInfo.exceeds ? 'is-warn' : ''}">🤝 ${formatNumGr(fInfo.pct)}% από «${escapeHtml(fInfo.incName)}» (${formatEuro(cov)})</span></div>`
+                : '';
+              rowsHtml += `<tr>
+                <td><strong>${escapeHtml(it.name)}</strong>${fTag}${incNotes && it.notes ? `<div class="brp-note">${escapeHtml(it.notes)}</div>` : ''}</td>
+                <td>${it.costNature === 'variable' ? 'Μεταβλ.' : 'Πάγιο'} · ${getBudgetStatusLabel('expense', it.status)}</td>
+                <td>${escapeHtml(c.formulaText)}${c.vatRate > 0 ? ` · +${c.vatRate}% ΦΠΑ` : ''}</td>
+                <td class="num"><strong>${formatEuro(c.total)}</strong></td>
+                <td class="num" style="color:${fInfo ? '#15803d' : '#1e293b'};font-weight:${fInfo ? '700' : '500'}">${formatEuro(self)}</td>
+              </tr>`;
+            });
+          };
+
+          (bg.categories.expense || []).forEach(cat => appendGroup(cat.name, vItems.filter(i => i.categoryId === cat.id)));
+          appendGroup('Λοιπά', vItems.filter(i => !used.has(i.id)));
+
+          return `
+            <div class="brp-block">
+              <div class="brp-section-h ${headerCls}"><span>${headingText}</span><span>${formatEuro(gTot)}</span></div>
+              <table class="brp-table">
+                <thead><tr><th style="width:36%">Κονδύλι / Περιγραφή</th><th style="width:15%">Τύπος / Κατάστ.</th><th style="width:23%">Υπολογισμός</th><th class="num" style="width:13%">Σύνολο (€)</th><th class="num" style="width:13%">Ίδιο Κόστος</th></tr></thead>
+                <tbody>
+                  ${rowsHtml || '<tr><td colspan="5" style="text-align:center;color:#94a3b8">Δεν υπάρχουν καταχωρημένα έξοδα.</td></tr>'}
+                  <tr class="brp-total-tr"><td colspan="3">ΣΥΝΟΛΟ (Καθαρό: ${formatEuro(gNet)} · Χορηγίες: ${formatEuro(gCov)})</td><td class="num">${formatEuro(gTot)}</td><td class="num">${formatEuro(gSelf)}</td></tr>
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+
+        if (scope !== 'outdoor') {
+          html += buildBrpExpenseSection('indoor', '📉 Έξοδα — 🏟️ Κλειστός Στίβος (Κεντρικός Αγώνας)', 'is-exp');
+        }
+        if (scope !== 'indoor') {
+          html += buildBrpExpenseSection('outdoor', '📉 Έξοδα — 🥏 Ανοικτός Στίβος (Ρίψεις)', 'is-out');
+        }
+
+        html += `
+          <div class="brp-footer">
+            <span>${escapeHtml(title)} · Οικονομική Αναφορά Προϋπολογισμού</span>
+            <span>Εκτυπώθηκε: ${escapeHtml(nowStr)}</span>
+          </div>
+        `;
+
+        sheet.innerHTML = html;
+      }
+
+      function printBudgetReportPDF() {
+        document.body.classList.add('printing-budget-report');
+        els.app.classList.remove('printing-table');
+        const cleanup = () => {
+          document.body.classList.remove('printing-budget-report');
+          window.removeEventListener('afterprint', cleanup);
+        };
+        window.addEventListener('afterprint', cleanup);
+        window.print();
+        setTimeout(cleanup, 1200);
+      }
+
       // ---- Budget Event Listeners ----
       function setBudgetVenueScope(scope) {
         budgetVenueScope = (scope === 'indoor' || scope === 'outdoor') ? scope : 'all';
@@ -14992,10 +16067,18 @@
       document.getElementById('btnAddIncomeInline')?.addEventListener('click', () => openBudgetItemModal('income'));
       document.getElementById('btnAddExpenseInline')?.addEventListener('click', () => openBudgetItemModal('expense', null, 'indoor'));
       document.getElementById('btnAddOutdoorExpenseInline')?.addEventListener('click', () => openBudgetItemModal('expense', null, 'outdoor'));
-      document.getElementById('btnExportBudgetCsv')?.addEventListener('click', exportBudgetCSV);
-      document.getElementById('btnPrintBudget')?.addEventListener('click', () => {
-        els.app.classList.remove('printing-table');
-        window.print();
+      document.getElementById('btnExportBudgetCsv')?.addEventListener('click', exportBudgetXLSX);
+      document.getElementById('btnPrintBudget')?.addEventListener('click', openBudgetReportModal);
+
+      // Budget PDF Report Modal Listeners
+      document.getElementById('btnCloseBudgetReportModal')?.addEventListener('click', () => document.getElementById('budgetReportModal').classList.remove('open'));
+      document.getElementById('budgetReportModal')?.addEventListener('click', e => {
+        if (e.target.id === 'budgetReportModal') e.target.classList.remove('open');
+      });
+      document.getElementById('btnBrpPrintPdf')?.addEventListener('click', printBudgetReportPDF);
+      document.getElementById('btnBrpExportXlsx')?.addEventListener('click', exportBudgetXLSX);
+      ['brpScopeSelect', 'brpIncDrivers', 'brpIncFunding', 'brpIncNotes'].forEach(id => {
+        document.getElementById(id)?.addEventListener('change', renderBudgetReportSheet);
       });
 
       // Budget Filter Buttons
