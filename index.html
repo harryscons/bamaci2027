@@ -3044,12 +3044,12 @@
         <input type="text" class="meet-title-input" id="meetTitleInput" value="Πρόγραμμα Κλειστού Στίβου" title="Κλικ για αλλαγή τίτλου διοργάνωσης" />
 
         <div class="view-switcher" role="tablist" aria-label="Επιλογή Προβολής">
-          <button type="button" class="view-switch-btn active" id="btnViewCalendar" role="tab" aria-selected="true">🏟️ Πρόγραμμα Αγώνα</button>
-          <button type="button" class="view-switch-btn" id="btnViewTasks" role="tab" aria-selected="false">
+          <button type="button" class="view-switch-btn active" id="btnViewTasks" role="tab" aria-selected="true">
             ✅ Εργασίες
             <span class="view-badge is-zero" id="tasksMyBadge">0</span>
           </button>
           <button type="button" class="view-switch-btn" id="btnViewTasksCalendar" role="tab" aria-selected="false">🗓️ Ημερολόγιο Εργασιών</button>
+          <button type="button" class="view-switch-btn" id="btnViewCalendar" role="tab" aria-selected="false">🏟️ Πρόγραμμα Αγώνα</button>
         </div>
       </div>
 
@@ -9976,6 +9976,7 @@
       initHourSelects();
       renderPresets();
       renderAll();
+      setActiveView('tasks');
       updateTasksBadge();
       initFirebaseAndAuth();
     })();
