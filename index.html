@@ -1573,6 +1573,29 @@
     }
 
     /* Print Styles */
+    .program-subbar {
+      min-height: 44px;
+      background: var(--bg-sidebar);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+      z-index: 38;
+      flex-shrink: 0;
+    }
+    .program-subbar-left, .program-subbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .program-subbar-left {
+      min-width: 0;
+    }
+
     @media print {
       body, html {
         overflow: visible !important;
@@ -1580,7 +1603,7 @@
         background: #fff !important;
         color: #000 !important;
       }
-      .toolbar, .sidebar, .statusbar, .popover, .toast, .drag-tooltip, .auth-overlay, #usersModal, .config-banner {
+      .toolbar, .program-subbar, .sidebar, .statusbar, .popover, .toast, .drag-tooltip, .auth-overlay, #usersModal, .config-banner {
         display: none !important;
       }
       .app.printing-table .workspace {
@@ -3246,9 +3269,6 @@
     <!-- Top Toolbar -->
     <header class="toolbar">
       <div class="toolbar-left">
-        <button class="btn btn-ghost btn-icon calendar-only" id="btnToggleSidebar" title="Εμφάνιση/Απόκρυψη Πλευρικής Μπάρας">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
-        </button>
         <input type="text" class="meet-title-input" id="meetTitleInput" value="Πρόγραμμα Κλειστού Στίβου" title="Κλικ για αλλαγή τίτλου διοργάνωσης" />
 
         <div class="view-switcher" role="tablist" aria-label="Επιλογή Προβολής">
@@ -3261,48 +3281,7 @@
         </div>
       </div>
 
-      <div class="toolbar-center calendar-only">
-        <div class="day-tabs" id="dayTabs"></div>
-      </div>
-
       <div class="toolbar-right">
-        <button class="btn btn-ghost btn-icon edit-only calendar-only" id="btnUndo" title="Αναίρεση (⌘Z / Ctrl+Z)" disabled>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
-        </button>
-        <button class="btn btn-ghost btn-icon edit-only calendar-only" id="btnRedo" title="Επανάληψη (⌘⇧Z)" disabled>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>
-        </button>
-
-        <div class="toolbar-divider edit-only calendar-only"></div>
-
-        <select class="toolbar-select edit-only calendar-only" id="snapSelect" title="Βήμα προσαρμογής χρόνου (Snap)">
-          <option value="5">Βήμα: 5 λεπτά</option>
-          <option value="10">Βήμα: 10 λεπτά</option>
-          <option value="15">Βήμα: 15 λεπτά</option>
-        </select>
-
-        <select class="toolbar-select calendar-only" id="zoomSelect" title="Κλίμακα ύψους ώρας">
-          <option value="64">Ζουμ: Συμπαγές</option>
-          <option value="96" selected>Ζουμ: Κανονικό</option>
-          <option value="144">Ζουμ: Αναλυτικό</option>
-          <option value="210">Ζουμ: Πολύ Αναλυτικό</option>
-        </select>
-
-        <button class="btn edit-only calendar-only" id="btnSaveModal" title="Αποθήκευση Ημερολογίου (⌘S / Ctrl+S)">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-          Αποθήκευση
-        </button>
-
-        <button class="btn edit-only calendar-only" id="btnLoadModal" title="Φόρτωση Αποθηκευμένου Ημερολογίου (⌘O / Ctrl+O)">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-          Φόρτωση
-        </button>
-
-        <button class="btn calendar-only" id="btnTimetable" title="Χρονολογικός Πίνακας & Εκτύπωση">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-          Πίνακας / PDF
-        </button>
-
         <!-- Tasklist Toolbar Controls -->
         <button class="btn tasks-only admin-only" id="btnManageTaskGroups" title="Διαχείριση Ομάδων Εργασιών">📁 Ομάδες</button>
         <button class="btn tasks-only admin-only" id="btnManagePartners" title="Διαχείριση Εξωτερικών Συνεργατών">🤝 Συνεργάτες</button>
@@ -3316,29 +3295,6 @@
         <button class="btn admin-only" id="btnUsersModal" title="Διαχείριση Χρηστών & Δικαιωμάτων">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           Χρήστες
-        </button>
-
-        <div class="dropdown calendar-only">
-          <button class="btn btn-icon" id="btnMoreMenu" title="Αρχείο / Εξαγωγή / Ρυθμίσεις">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
-          </button>
-          <div class="dropdown-menu" id="moreMenu">
-            <button class="dropdown-item" id="menuExportJson">💾 Αποθήκευση Αρχείου (.json)</button>
-            <button class="dropdown-item edit-only" id="menuImportJson">📂 Άνοιγμα Αρχείου (.json)</button>
-            <button class="dropdown-item" id="menuExportCsv">📊 Εξαγωγή σε Excel (.csv)</button>
-            <button class="dropdown-item" id="menuPrintGrid">🖨️ Εκτύπωση Ημερολογίου</button>
-            <div class="dropdown-sep"></div>
-            <button class="dropdown-item" id="menuToggleTheme">🌙 Εναλλαγή Σκούρου Θέματος</button>
-            <button class="dropdown-item edit-only" id="menuLoadSample">🏟️ Φόρτωση Παραδείγματος</button>
-            <div class="dropdown-sep edit-only"></div>
-            <button class="dropdown-item danger edit-only" id="menuClearDay">🗑️ Καθαρισμός Τρέχουσας Ημέρας</button>
-            <button class="dropdown-item danger edit-only" id="menuClearAll">⚠️ Καθαρισμός Όλων των Αγωνισμάτων</button>
-          </div>
-        </div>
-
-        <button class="btn btn-primary edit-only calendar-only" id="btnNewEvent">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          Νέο Αγώνισμα
         </button>
 
         <!-- User Account Chip -->
@@ -3360,6 +3316,78 @@
         </div>
       </div>
     </header>
+
+    <!-- Competition Program Sub-bar (Days + Calendar Controls) -->
+    <div class="program-subbar calendar-only">
+      <div class="program-subbar-left">
+        <button class="btn btn-ghost btn-icon" id="btnToggleSidebar" title="Εμφάνιση/Απόκρυψη Πλευρικής Μπάρας">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+        </button>
+        <div class="day-tabs" id="dayTabs"></div>
+      </div>
+
+      <div class="program-subbar-right">
+        <button class="btn btn-ghost btn-icon edit-only" id="btnUndo" title="Αναίρεση (⌘Z / Ctrl+Z)" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+        </button>
+        <button class="btn btn-ghost btn-icon edit-only" id="btnRedo" title="Επανάληψη (⌘⇧Z)" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>
+        </button>
+
+        <div class="toolbar-divider edit-only"></div>
+
+        <select class="toolbar-select edit-only" id="snapSelect" title="Βήμα προσαρμογής χρόνου (Snap)">
+          <option value="5">Βήμα: 5 λεπτά</option>
+          <option value="10">Βήμα: 10 λεπτά</option>
+          <option value="15">Βήμα: 15 λεπτά</option>
+        </select>
+
+        <select class="toolbar-select" id="zoomSelect" title="Κλίμακα ύψους ώρας">
+          <option value="64">Ζουμ: Συμπαγές</option>
+          <option value="96" selected>Ζουμ: Κανονικό</option>
+          <option value="144">Ζουμ: Αναλυτικό</option>
+          <option value="210">Ζουμ: Πολύ Αναλυτικό</option>
+        </select>
+
+        <button class="btn edit-only" id="btnSaveModal" title="Αποθήκευση Ημερολογίου (⌘S / Ctrl+S)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          Αποθήκευση
+        </button>
+
+        <button class="btn edit-only" id="btnLoadModal" title="Φόρτωση Αποθηκευμένου Ημερολογίου (⌘O / Ctrl+O)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          Φόρτωση
+        </button>
+
+        <button class="btn" id="btnTimetable" title="Χρονολογικός Πίνακας & Εκτύπωση">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Πίνακας / PDF
+        </button>
+
+        <div class="dropdown">
+          <button class="btn btn-icon" id="btnMoreMenu" title="Αρχείο / Εξαγωγή / Ρυθμίσεις">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+          </button>
+          <div class="dropdown-menu" id="moreMenu">
+            <button class="dropdown-item" id="menuExportJson">💾 Αποθήκευση Αρχείου (.json)</button>
+            <button class="dropdown-item edit-only" id="menuImportJson">📂 Άνοιγμα Αρχείου (.json)</button>
+            <button class="dropdown-item" id="menuExportCsv">📊 Εξαγωγή σε Excel (.csv)</button>
+            <button class="dropdown-item" id="menuPrintGrid">🖨️ Εκτύπωση Ημερολογίου</button>
+            <div class="dropdown-sep"></div>
+            <button class="dropdown-item" id="menuToggleTheme">🌙 Εναλλαγή Σκούρου Θέματος</button>
+            <button class="dropdown-item edit-only" id="menuLoadSample">🏟️ Φόρτωση Παραδείγματος</button>
+            <div class="dropdown-sep edit-only"></div>
+            <button class="dropdown-item danger edit-only" id="menuClearDay">🗑️ Καθαρισμός Τρέχουσας Ημέρας</button>
+            <button class="dropdown-item danger edit-only" id="menuClearAll">⚠️ Καθαρισμός Όλων των Αγωνισμάτων</button>
+          </div>
+        </div>
+
+        <button class="btn btn-primary edit-only" id="btnNewEvent">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Νέο Αγώνισμα
+        </button>
+      </div>
+    </div>
 
     <!-- Main Workspace (Calendar) -->
     <div class="workspace" id="calendarWorkspace">
