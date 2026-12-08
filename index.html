@@ -3454,7 +3454,8 @@
       body.view-tasks .task-actions-cell,
       body.view-tasks .tasks-table th:last-child,
       body.view-tasks .progress-inline-range,
-      body.view-tasks #btnAddMyTaskQuick {
+      body.view-tasks #btnAddMyTaskQuick,
+      body.view-tasks #myTasksHideDoneWrap {
         display: none !important;
       }
       body.view-budget .budget-workspace {
@@ -4986,7 +4987,14 @@
               <span class="task-group-title">📌 Οι Εργασίες μου</span>
               <span class="task-group-count" id="myTasksCount">0</span>
             </div>
-            <button type="button" class="btn btn-primary edit-only" id="btnAddMyTaskQuick">+ Νέα Εργασία σε εμένα</button>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <label class="hide-done-toggle" id="myTasksHideDoneWrap" title="Απόκρυψη δικών σας ολοκληρωμένων εργασιών (100%)">
+                <input type="checkbox" id="chkMyTasksHideDone" />
+                <span>Απόκρυψη ολοκληρωμένων</span>
+                <span class="hide-done-count" id="myTasksHideDoneCount">0</span>
+              </label>
+              <button type="button" class="btn btn-primary edit-only" id="btnAddMyTaskQuick">+ Νέα Εργασία σε εμένα</button>
+            </div>
           </div>
           <div class="tasks-table-wrap" id="myTasksContainer"></div>
         </div>
@@ -12442,6 +12450,7 @@
       }
 
       const TASKS_HIDE_DONE_KEY = 'bamaci2027_tasks_hide_done_v1';
+      const MY_TASKS_HIDE_DONE_KEY = 'bamaci2027_my_tasks_hide_done_v1';
       let hideCompletedTasks = (() => {
         try {
           return localStorage.getItem(TASKS_HIDE_DONE_KEY) === 'true';
@@ -12449,18 +12458,32 @@
           return false;
         }
       })();
+      let hideMyCompletedTasks = (() => {
+        try {
+          const saved = localStorage.getItem(MY_TASKS_HIDE_DONE_KEY);
+          return saved === null ? hideCompletedTasks : saved === 'true';
+        } catch (_) {
+          return false;
+        }
+      })();
 
-      function syncHideCompletedUI(doneCount = null) {
+      function syncHideCompletedUI(doneCount = null, myDoneCount = null) {
         const chk1 = document.getElementById('chkTasksHideDone');
         const wrap1 = document.getElementById('tasksHideDoneWrap');
         const cnt1 = document.getElementById('tasksHideDoneCount');
         const chk2 = document.getElementById('chkTcalHideDone');
         const wrap2 = document.getElementById('tcalHideDoneWrap');
+        const chkMy = document.getElementById('chkMyTasksHideDone');
+        const wrapMy = document.getElementById('myTasksHideDoneWrap');
+        const cntMy = document.getElementById('myTasksHideDoneCount');
         if (chk1) chk1.checked = hideCompletedTasks;
         if (wrap1) wrap1.classList.toggle('is-active', hideCompletedTasks);
         if (chk2) chk2.checked = hideCompletedTasks;
         if (wrap2) wrap2.classList.toggle('is-active', hideCompletedTasks);
         if (cnt1 && doneCount !== null) cnt1.textContent = String(doneCount);
+        if (chkMy) chkMy.checked = hideMyCompletedTasks;
+        if (wrapMy) wrapMy.classList.toggle('is-active', hideMyCompletedTasks);
+        if (cntMy && myDoneCount !== null) cntMy.textContent = String(myDoneCount);
       }
 
       function setHideCompletedTasks(val) {
@@ -12473,6 +12496,15 @@
         else if (activeView === 'tasks_calendar') renderTasksCalendarView();
       }
 
+      function setHideMyCompletedTasks(val) {
+        hideMyCompletedTasks = Boolean(val);
+        try {
+          localStorage.setItem(MY_TASKS_HIDE_DONE_KEY, String(hideMyCompletedTasks));
+        } catch (_) {}
+        syncHideCompletedUI();
+        if (activeView === 'tasks') renderTasksView();
+      }
+
       function renderTasksView() {
         if (firebaseEnabled && !canViewModule('tasks')) return;
         const myEmail = getUserEmail(currentUser);
@@ -12480,8 +12512,9 @@
 
         const myTasksAll = tasks.filter(t => isMyTaskOrSupervised(t, myEmail));
         const myPendingCount = myTasksAll.filter(t => (Number(t.progress) || 0) < 100).length;
+        const myDoneCount = myTasksAll.length - myPendingCount;
         const doneCount = tasks.filter(t => (Number(t.progress) || 0) >= 100).length;
-        syncHideCompletedUI(doneCount);
+        syncHideCompletedUI(doneCount, myDoneCount);
         const overdueCount = tasks.filter(t => (Number(t.progress) || 0) < 100 && t.dueDate && t.dueDate < today).length;
         const avgProgress = tasks.length
           ? Math.round(tasks.reduce((s, t) => s + (Number(t.progress) || 0), 0) / tasks.length)
@@ -12549,12 +12582,12 @@
         }
 
         // Group 1: My Assigned & Supervised Tasks
-        const myVisibleTasks = hideCompletedTasks
+        const myVisibleTasks = hideMyCompletedTasks
           ? myTasksAll.filter(t => (Number(t.progress) || 0) < 100)
           : myTasksAll;
         const mySorted = sortTasksList(myVisibleTasks, 'due_asc');
         document.getElementById('myTasksCount').textContent =
-          (hideCompletedTasks && myVisibleTasks.length !== myTasksAll.length)
+          (hideMyCompletedTasks && myVisibleTasks.length !== myTasksAll.length)
             ? `${mySorted.length} / ${myTasksAll.length}`
             : `${mySorted.length}`;
         const myContainer = document.getElementById('myTasksContainer');
@@ -12562,7 +12595,7 @@
         myContainer.appendChild(
           buildTasksTableElement(
             mySorted,
-            hideCompletedTasks && myTasksAll.length > 0
+            hideMyCompletedTasks && myTasksAll.length > 0
               ? 'Όλες οι δικές σας εργασίες είναι ολοκληρωμένες (100%) και έχουν αποκρυφτεί.'
               : 'Δεν σας έχει ανατεθεί κάποια εργασία ακόμη.'
           )
@@ -13634,6 +13667,7 @@
       ['tcalDateMode', 'tcalFilterGroup', 'tcalFilterPriority', 'tcalFilterAssignee'].forEach(id => {
         document.getElementById(id).addEventListener('change', renderTasksCalendarView);
       });
+      document.getElementById('chkMyTasksHideDone')?.addEventListener('change', e => setHideMyCompletedTasks(e.target.checked));
       document.getElementById('chkTasksHideDone')?.addEventListener('change', e => setHideCompletedTasks(e.target.checked));
       document.getElementById('chkTcalHideDone')?.addEventListener('change', e => setHideCompletedTasks(e.target.checked));
       document.getElementById('tasksFilterStatus')?.addEventListener('change', e => {
