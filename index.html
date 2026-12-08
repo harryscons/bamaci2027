@@ -2656,7 +2656,7 @@
         <div class="view-switcher" role="tablist" aria-label="Επιλογή Προβολής">
           <button type="button" class="view-switch-btn active" id="btnViewCalendar" role="tab" aria-selected="true">📅 Πρόγραμμα</button>
           <button type="button" class="view-switch-btn" id="btnViewTasks" role="tab" aria-selected="false">
-            ✅ Έργα
+            ✅ Εργασίες
             <span class="view-badge is-zero" id="tasksMyBadge">0</span>
           </button>
         </div>
@@ -2705,12 +2705,12 @@
         </button>
 
         <!-- Tasklist Toolbar Controls -->
-        <button class="btn tasks-only edit-only" id="btnManageTaskGroups" title="Διαχείριση Ομάδων Έργων">📁 Ομάδες</button>
-        <button class="btn tasks-only" id="btnExportTasksCsv" title="Εξαγωγή λίστας έργων σε Excel (.csv)">📊 Excel</button>
-        <button class="btn tasks-only" id="btnPrintTasks" title="Εκτύπωση λίστας έργων">🖨️ Εκτύπωση</button>
+        <button class="btn tasks-only edit-only" id="btnManageTaskGroups" title="Διαχείριση Ομάδων Εργασιών">📁 Ομάδες</button>
+        <button class="btn tasks-only" id="btnExportTasksCsv" title="Εξαγωγή λίστας εργασιών σε Excel (.csv)">📊 Excel</button>
+        <button class="btn tasks-only" id="btnPrintTasks" title="Εκτύπωση λίστας εργασιών">🖨️ Εκτύπωση</button>
         <button class="btn btn-primary tasks-only edit-only" id="btnNewTask">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          Νέο Έργο
+          Νέα Εργασία
         </button>
 
         <button class="btn admin-only" id="btnUsersModal" title="Διαχείριση Χρηστών & Δικαιωμάτων">
@@ -2854,7 +2854,7 @@
     </div>
 
     <!-- Tasklist Workspace -->
-    <section class="tasks-workspace" id="tasksWorkspace" aria-label="Λίστα Έργων">
+    <section class="tasks-workspace" id="tasksWorkspace" aria-label="Λίστα Εργασιών">
       <div class="tasks-inner">
         <!-- Summary KPIs -->
         <div class="tasks-kpi-row" id="tasksKpiRow"></div>
@@ -2863,10 +2863,10 @@
         <div class="task-group-card my-tasks-card" id="myTasksSection">
           <div class="task-group-header">
             <div class="task-group-title-wrap">
-              <span class="task-group-title">📌 Τα Έργα μου</span>
+              <span class="task-group-title">📌 Οι Εργασίες μου</span>
               <span class="task-group-count" id="myTasksCount">0</span>
             </div>
-            <button type="button" class="btn btn-primary edit-only" id="btnAddMyTaskQuick">+ Νέο Έργο σε εμένα</button>
+            <button type="button" class="btn btn-primary edit-only" id="btnAddMyTaskQuick">+ Νέα Εργασία σε εμένα</button>
           </div>
           <div class="tasks-table-wrap" id="myTasksContainer"></div>
         </div>
@@ -2875,23 +2875,23 @@
         <div class="task-group-card" id="allTasksSection">
           <div class="task-group-header">
             <div class="task-group-title-wrap">
-              <span class="task-group-title">📋 Όλα τα Έργα</span>
+              <span class="task-group-title">📋 Όλες οι Εργασίες</span>
               <span class="task-group-count" id="allTasksCount">0</span>
-              <div class="tasks-mode-toggle" role="tablist" aria-label="Τρόπος εμφάνισης έργων">
+              <div class="tasks-mode-toggle" role="tablist" aria-label="Τρόπος εμφάνισης εργασιών">
                 <button type="button" class="tasks-mode-btn active" id="btnTasksModeList">📋 Λίστα</button>
                 <button type="button" class="tasks-mode-btn" id="btnTasksModeGrouped">📁 Ανά Ομάδα</button>
               </div>
             </div>
             <div class="tasks-filters-bar">
-              <input type="search" class="tasks-search-input" id="tasksSearchInput" placeholder="🔍 Αναζήτηση έργου, ομάδας ή σημειώσεων..." />
-              <select class="toolbar-select" id="tasksFilterGroup" title="Φίλτρο ομάδας έργων">
+              <input type="search" class="tasks-search-input" id="tasksSearchInput" placeholder="🔍 Αναζήτηση εργασίας, ομάδας ή σημειώσεων..." />
+              <select class="toolbar-select" id="tasksFilterGroup" title="Φίλτρο ομάδας εργασιών">
                 <option value="all">Όλες οι ομάδες</option>
               </select>
               <select class="toolbar-select" id="tasksFilterStatus" title="Φίλτρο κατάστασης">
                 <option value="all">Όλες οι καταστάσεις</option>
                 <option value="active">Σε εξέλιξη (&lt;100%)</option>
-                <option value="done">Ολοκληρωμένα (100%)</option>
-                <option value="overdue">Εκπρόθεσμα</option>
+                <option value="done">Ολοκληρωμένες (100%)</option>
+                <option value="overdue">Εκπρόθεσμες</option>
               </select>
               <select class="toolbar-select" id="tasksFilterAssignee" title="Φίλτρο χρήστη">
                 <option value="all">Όλοι οι χρήστες</option>
@@ -2900,7 +2900,7 @@
                 <option value="due_asc">Λήξη (Πιο κοντινή)</option>
                 <option value="progress_asc">Πρόοδος (Χαμηλότερη)</option>
                 <option value="progress_desc">Πρόοδος (Υψηλότερη)</option>
-                <option value="assigned_desc">Ανάθεση (Νεότερα)</option>
+                <option value="assigned_desc">Ανάθεση (Νεότερες)</option>
               </select>
             </div>
           </div>
@@ -3112,23 +3112,23 @@
   <div class="modal-backdrop" id="taskModal">
     <div class="modal modal-sm" style="max-width:540px">
       <div class="modal-header">
-        <h2 id="taskModalTitle">Νέο Έργο</h2>
+        <h2 id="taskModalTitle">Νέα Εργασία</h2>
         <button class="btn btn-ghost btn-icon" id="btnCloseTaskModal" type="button">✕</button>
       </div>
       <form id="taskForm">
         <div class="modal-body">
           <div class="form-grid">
             <div class="form-field full">
-              <label for="taskTitleInput">Έργο *</label>
+              <label for="taskTitleInput">Εργασία *</label>
               <input type="text" class="form-input" id="taskTitleInput" placeholder="π.χ. Έκδοση διαπιστεύσεων, Προμήθεια μεταλλίων..." required />
             </div>
 
             <div class="form-field full">
-              <label for="taskGroupSelect">Ομάδα Έργων</label>
+              <label for="taskGroupSelect">Ομάδα Εργασιών</label>
               <div class="task-group-row-inline">
                 <select class="form-select" id="taskGroupSelect"></select>
-                <button type="button" class="btn edit-only" id="btnQuickAddGroup" style="height:34px" title="Δημιουργία νέας ομάδας έργων">+ Νέα</button>
-                <button type="button" class="btn btn-icon edit-only" id="btnEditGroupsFromTask" style="height:34px;width:34px" title="Επεξεργασία ομάδων έργων">✏️</button>
+                <button type="button" class="btn edit-only" id="btnQuickAddGroup" style="height:34px" title="Δημιουργία νέας ομάδας εργασιών">+ Νέα</button>
+                <button type="button" class="btn btn-icon edit-only" id="btnEditGroupsFromTask" style="height:34px;width:34px" title="Επεξεργασία ομάδων εργασιών">✏️</button>
               </div>
               <div class="quick-group-box" id="quickAddGroupBox">
                 <input type="text" class="form-input" id="quickGroupNameInput" placeholder="Όνομα νέας ομάδας (π.χ. Τεχνικά, Μεταφορές)..." style="height:30px;flex:1" />
@@ -3191,12 +3191,12 @@
   <div class="modal-backdrop" id="taskGroupsModal">
     <div class="modal modal-sm" style="max-width:520px">
       <div class="modal-header">
-        <h2>📁 Διαχείριση Ομάδων Έργων</h2>
+        <h2>📁 Διαχείριση Ομάδων Εργασιών</h2>
         <button class="btn btn-ghost btn-icon" id="btnCloseTaskGroupsModal" type="button">✕</button>
       </div>
       <div class="modal-body">
         <div class="storage-box">
-          <div class="storage-box-title">Νέα Ομάδα Έργων</div>
+          <div class="storage-box-title">Νέα Ομάδα Εργασιών</div>
           <form class="group-manage-form" id="addTaskGroupForm">
             <input type="text" class="form-input" id="newTaskGroupName" placeholder="π.χ. Τελετές, Μεταφορές, Τεχνική Υποστήριξη..." required />
             <select class="group-color-select" id="newTaskGroupColor" title="Χρώμα ομάδας">
@@ -5924,7 +5924,7 @@
           const avg = tasks.length
             ? Math.round(tasks.reduce((sum, t) => sum + (Number(t.progress) || 0), 0) / tasks.length)
             : 0;
-          els.statusLeft.textContent = `Λίστα Έργων • ${myPending} εκκρεμή δικά σας (${myTasks.length} σύνολο) • ${tasks.length} συνολικά έργα • Μέση πρόοδος: ${avg}%`;
+          els.statusLeft.textContent = `Λίστα Εργασιών • ${myPending} εκκρεμείς δικές σας (${myTasks.length} σύνολο) • ${tasks.length} συνολικές εργασίες • Μέση πρόοδος: ${avg}%`;
         } else {
           const activeDay = state.days.find(d => d.id === state.activeDayId);
           const dayEvs = state.events.filter(e => e.dayId === state.activeDayId);
@@ -7155,7 +7155,7 @@
           return fbDb.ref(`program/taskGroups/${group.id}`).set(group)
             .catch(err => {
               console.error('Task group save failed:', err);
-              showToast('Σφάλμα αποθήκευσης ομάδας έργων');
+              showToast('Σφάλμα αποθήκευσης ομάδας εργασιών');
               throw err;
             });
         }
@@ -7190,8 +7190,8 @@
         if (!grp) return;
         const linked = tasks.filter(t => t.groupId === groupId);
         const msg = linked.length
-          ? `Η ομάδα «${grp.name}» έχει ${linked.length} ${linked.length === 1 ? 'έργο' : 'έργα'}. Τα έργα θα παραμείνουν «Χωρίς ομάδα». Να διαγραφεί η ομάδα;`
-          : `Να διαγραφεί η ομάδα έργων «${grp.name}»;`;
+          ? `Η ομάδα «${grp.name}» έχει ${linked.length} ${linked.length === 1 ? 'εργασία' : 'εργασίες'}. Οι εργασίες θα παραμείνουν «Χωρίς ομάδα». Να διαγραφεί η ομάδα;`
+          : `Να διαγραφεί η ομάδα εργασιών «${grp.name}»;`;
         if (!confirm(msg)) return;
 
         // Clear group reference on linked tasks so they stay cleanly ungrouped
@@ -7275,7 +7275,7 @@
         container.innerHTML = '';
 
         if (!allGroups.length) {
-          container.innerHTML = `<div class="saved-empty">Δεν έχετε δημιουργήσει ακόμη ομάδες έργων.<br/>Προσθέστε μία παραπάνω (π.χ. Οργάνωση, Τεχνικά, Φιλοξενία).</div>`;
+          container.innerHTML = `<div class="saved-empty">Δεν έχετε δημιουργήσει ακόμη ομάδες εργασιών.<br/>Προσθέστε μία παραπάνω (π.χ. Οργάνωση, Τεχνικά, Φιλοξενία).</div>`;
           return;
         }
 
@@ -7313,7 +7313,7 @@
 
           const meta = document.createElement('div');
           meta.className = 'group-edit-meta';
-          meta.textContent = `${grpTasks.length} ${grpTasks.length === 1 ? 'έργο' : 'έργα'} · ${done} ολοκληρωμένα`;
+          meta.textContent = `${grpTasks.length} ${grpTasks.length === 1 ? 'εργασία' : 'εργασίες'} · ${done} ολοκληρωμένες`;
 
           main.append(nameInput, meta);
 
@@ -7420,7 +7420,7 @@
         if (prog >= 100) return { kind: 'completed', label: '✓ Ολοκληρώθηκε' };
         if (!task.dueDate) return null;
         const today = getTodayIso();
-        if (task.dueDate < today) return { kind: 'overdue', label: '⚠️ Εκπρόθεσμο' };
+        if (task.dueDate < today) return { kind: 'overdue', label: '⚠️ Εκπρόθεσμη' };
         const diffMs = new Date(task.dueDate + 'T00:00:00') - new Date(today + 'T00:00:00');
         const diffDays = Math.round(diffMs / 86400000);
         if (diffDays === 0) return { kind: 'soon', label: '⏳ Λήγει σήμερα' };
@@ -7524,7 +7524,7 @@
           return fbDb.ref(`program/tasks/${task.id}`).set(task)
             .catch(err => {
               console.error('Task save failed:', err);
-              showToast('Σφάλμα αποθήκευσης έργου στο Firebase');
+              showToast('Σφάλμα αποθήκευσης εργασίας στο Firebase');
               throw err;
             });
         }
@@ -7542,13 +7542,13 @@
         if (!canEdit()) return;
         const t = tasks.find(x => x.id === taskId);
         if (!t) return;
-        if (!confirm(`Να διαγραφεί το έργο «${t.title}»;`)) return;
+        if (!confirm(`Να διαγραφεί η εργασία «${t.title}»;`)) return;
         if (firebaseEnabled && fbDb) {
           fbDb.ref(`program/tasks/${taskId}`).remove()
-            .then(() => showToast('Το έργο διαγράφηκε'))
+            .then(() => showToast('Η εργασία διαγράφηκε'))
             .catch(err => {
               console.error('Task delete failed:', err);
-              showToast('Σφάλμα διαγραφής έργου');
+              showToast('Σφάλμα διαγραφής εργασίας');
             });
         } else {
           tasks = tasks.filter(x => x.id !== taskId);
@@ -7556,7 +7556,7 @@
           updateTasksBadge();
           renderTasksView();
           renderStatus();
-          showToast('Το έργο διαγράφηκε');
+          showToast('Η εργασία διαγράφηκε');
         }
       }
 
@@ -7618,7 +7618,7 @@
         table.innerHTML = `
           <thead>
             <tr>
-              <th>Έργο &amp; Σημειώσεις</th>
+              <th>Εργασία &amp; Σημειώσεις</th>
               <th>Ανάθεση σε</th>
               <th>Ημ/νία Ανάθεσης</th>
               <th>Ημ/νία Λήξης</th>
@@ -7649,7 +7649,7 @@
           // 1. Title, Group Badge & Notes
           const tdTitle = document.createElement('td');
           tdTitle.className = 'task-title-cell';
-          tdTitle.title = editable ? 'Κλικ για επεξεργασία έργου' : 'Κλικ για λεπτομέρειες';
+          tdTitle.title = editable ? 'Κλικ για επεξεργασία εργασίας' : 'Κλικ για λεπτομέρειες';
           tdTitle.innerHTML = `
             <div class="task-title-text">
               <span>${isDone ? '✅' : '📌'}</span>
@@ -7692,7 +7692,7 @@
           tdProg.innerHTML = `
             <div class="progress-top">
               <span style="color:${pColor}">${prog}%</span>
-              <span style="font-weight:500;color:var(--text-tertiary);font-size:10.5px">${isDone ? 'Ολοκληρωμένο' : (prog > 0 ? 'Σε εξέλιξη' : 'Εκκρεμεί')}</span>
+              <span style="font-weight:500;color:var(--text-tertiary);font-size:10.5px">${isDone ? 'Ολοκληρωμένη' : (prog > 0 ? 'Σε εξέλιξη' : 'Εκκρεμεί')}</span>
             </div>
             <div class="progress-track">
               <div class="progress-fill" style="width:${prog}%;background:${pColor}"></div>
@@ -7732,7 +7732,7 @@
             const btnDone = document.createElement('button');
             btnDone.type = 'button';
             btnDone.className = 'btn btn-ghost btn-icon';
-            btnDone.title = isDone ? 'Επαναφορά σε εξέλιξη (50%)' : 'Σήμανση ως 100% ολοκληρωμένο';
+            btnDone.title = isDone ? 'Επαναφορά σε εξέλιξη (50%)' : 'Σήμανση ως 100% ολοκληρωμένη';
             btnDone.textContent = isDone ? '↩️' : '✓';
             btnDone.addEventListener('click', () => updateTaskProgressInline(task.id, isDone ? 50 : 100));
             wrap.appendChild(btnDone);
@@ -7750,7 +7750,7 @@
             const btnDel = document.createElement('button');
             btnDel.type = 'button';
             btnDel.className = 'btn btn-danger btn-icon';
-            btnDel.title = 'Διαγραφή έργου';
+            btnDel.title = 'Διαγραφή εργασίας';
             btnDel.textContent = '✕';
             btnDel.addEventListener('click', () => deleteTaskById(task.id));
             wrap.appendChild(btnDel);
@@ -7780,24 +7780,24 @@
         const kpiRow = document.getElementById('tasksKpiRow');
         kpiRow.innerHTML = `
           <div class="kpi-card">
-            <div class="kpi-label">📌 Τα Έργα μου</div>
+            <div class="kpi-label">📌 Οι Εργασίες μου</div>
             <div class="kpi-value" style="color:var(--accent)">${myTasksAll.length}</div>
             <div class="kpi-sub">${myPendingCount} σε εξέλιξη</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">📋 Σύνολο Έργων</div>
+            <div class="kpi-label">📋 Σύνολο Εργασιών</div>
             <div class="kpi-value">${tasks.length}</div>
-            <div class="kpi-sub">${tasks.length - doneCount} ανοιχτά</div>
+            <div class="kpi-sub">${tasks.length - doneCount} ανοιχτές</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">✅ Ολοκληρωμένα</div>
+            <div class="kpi-label">✅ Ολοκληρωμένες</div>
             <div class="kpi-value" style="color:#34C759">${doneCount}</div>
             <div class="kpi-sub">${tasks.length ? Math.round((doneCount / tasks.length) * 100) : 0}% του συνόλου</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">⚠️ Εκπρόθεσμα</div>
+            <div class="kpi-label">⚠️ Εκπρόθεσμες</div>
             <div class="kpi-value" style="color:${overdueCount > 0 ? 'var(--danger)' : 'var(--text-primary)'}">${overdueCount}</div>
-            <div class="kpi-sub">${overdueCount > 0 ? 'Χρειάζονται προσοχή' : 'Όλα εντός χρόνου'}</div>
+            <div class="kpi-sub">${overdueCount > 0 ? 'Χρειάζονται προσοχή' : 'Όλες εντός χρόνου'}</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-label">📊 Μέση Πρόοδος</div>
@@ -7832,7 +7832,7 @@
         const myContainer = document.getElementById('myTasksContainer');
         myContainer.innerHTML = '';
         myContainer.appendChild(
-          buildTasksTableElement(mySorted, 'Δεν σας έχει ανατεθεί κάποιο έργο ακόμη.')
+          buildTasksTableElement(mySorted, 'Δεν σας έχει ανατεθεί κάποια εργασία ακόμη.')
         );
 
         // Group 2: All Tasks (with filters, sort & list/grouped display)
@@ -7888,7 +7888,7 @@
           }
 
           if (!groupsToRender.length) {
-            allContainer.innerHTML = `<div class="tasks-empty">Δεν βρέθηκαν έργα με αυτά τα κριτήρια.</div>`;
+            allContainer.innerHTML = `<div class="tasks-empty">Δεν βρέθηκαν εργασίες με αυτά τα κριτήρια.</div>`;
           } else {
             groupsToRender.forEach(bucket => {
               const card = document.createElement('div');
@@ -7907,7 +7907,7 @@
                 <div class="task-subgroup-left">
                   <span class="task-subgroup-dot" style="background:${bucket.color}"></span>
                   <span class="task-subgroup-name">${escapeHtml(bucket.name)}</span>
-                  <span class="task-group-count">${totalCount} ${totalCount === 1 ? 'έργο' : 'έργα'}</span>
+                  <span class="task-group-count">${totalCount} ${totalCount === 1 ? 'εργασία' : 'εργασίες'}</span>
                 </div>
                 <div class="task-subgroup-right">
                   <div class="task-subgroup-progress">
@@ -7935,8 +7935,8 @@
                 addBtn.className = 'btn';
                 addBtn.style.height = '26px';
                 addBtn.style.fontSize = '11.5px';
-                addBtn.textContent = '+ Έργο';
-                addBtn.title = `Προσθήκη έργου στην ομάδα «${bucket.name}»`;
+                addBtn.textContent = '+ Εργασία';
+                addBtn.title = `Προσθήκη εργασίας στην ομάδα «${bucket.name}»`;
                 addBtn.addEventListener('click', () => openTaskModal(null, '', bucket.id));
                 header.querySelector('.task-subgroup-right').appendChild(addBtn);
               }
@@ -7944,7 +7944,7 @@
               const bodyWrap = document.createElement('div');
               bodyWrap.className = 'tasks-table-wrap';
               bodyWrap.appendChild(
-                buildTasksTableElement(bucket.items, 'Δεν υπάρχουν ακόμη έργα σε αυτή την ομάδα.', true)
+                buildTasksTableElement(bucket.items, 'Δεν υπάρχουν ακόμη εργασίες σε αυτή την ομάδα.', true)
               );
 
               card.append(header, bodyWrap);
@@ -7957,8 +7957,8 @@
             buildTasksTableElement(
               allSorted,
               tasks.length
-                ? 'Δεν βρέθηκαν έργα με αυτά τα κριτήρια αναζήτησης.'
-                : 'Δεν έχουν καταχωρηθεί ακόμη έργα. Πατήστε «+ Νέο Έργο» για να ξεκινήσετε.'
+                ? 'Δεν βρέθηκαν εργασίες με αυτά τα κριτήρια αναζήτησης.'
+                : 'Δεν έχουν καταχωρηθεί ακόμη εργασίες. Πατήστε «+ Νέα Εργασία» για να ξεκινήσετε.'
             )
           );
         }
@@ -7971,8 +7971,8 @@
 
         editingTaskId = existing ? existing.id : null;
         document.getElementById('taskModalTitle').textContent = existing
-          ? (editable ? 'Επεξεργασία Έργου' : 'Λεπτομέρειες Έργου')
-          : 'Νέο Έργο';
+          ? (editable ? 'Επεξεργασία Εργασίας' : 'Λεπτομέρειες Εργασίας')
+          : 'Νέα Εργασία';
 
         // Populate group select & assignee select
         populateTaskGroupSelect(existing ? (existing.groupId || '') : (defaultGroupId || ''));
@@ -8035,7 +8035,7 @@
       }
 
       function exportTasksCSV() {
-        const rows = [['Έργο', 'Ομάδα Έργων', 'Ανάθεση σε', 'Email', 'Ημερομηνία Ανάθεσης', 'Ημερομηνία Λήξης', 'Πρόοδος (%)', 'Γενικές Σημειώσεις']];
+        const rows = [['Εργασία', 'Ομάδα Εργασιών', 'Ανάθεση σε', 'Email', 'Ημερομηνία Ανάθεσης', 'Ημερομηνία Λήξης', 'Πρόοδος (%)', 'Γενικές Σημειώσεις']];
         sortTasksList(tasks, 'due_asc').forEach(t => {
           const em = normalizeEmail(t.assigneeEmail);
           const grp = resolveTaskGroup(t);
@@ -8056,10 +8056,10 @@
         const a = document.createElement('a');
         a.href = url;
         const safeName = (state.meetTitle || 'bamaci2027').replace(/[^\p{L}\p{N}_-]+/gu, '_');
-        a.download = `${safeName}_erga.csv`;
+        a.download = `${safeName}_ergasies.csv`;
         a.click();
         URL.revokeObjectURL(url);
-        showToast('Εξήχθη η λίστα έργων σε CSV για Excel');
+        showToast('Εξήχθη η λίστα εργασιών σε CSV για Excel');
       }
 
       // Tasklist Event Listeners
@@ -8184,7 +8184,7 @@
         if (!canEdit()) return;
         const title = document.getElementById('taskTitleInput').value.trim();
         if (!title) {
-          showToast('Συμπληρώστε τον τίτλο του έργου');
+          showToast('Συμπληρώστε τον τίτλο της εργασίας');
           return;
         }
         const groupId = document.getElementById('taskGroupSelect').value || '';
@@ -8220,7 +8220,7 @@
 
         document.getElementById('taskModal').classList.remove('open');
         persistTaskToCloudOrLocal(taskObj)
-          .then(() => showToast(existing ? 'Το έργο ενημερώθηκε' : 'Προστέθηκε νέο έργο'))
+          .then(() => showToast(existing ? 'Η εργασία ενημερώθηκε' : 'Προστέθηκε νέα εργασία'))
           .catch(() => {});
       });
 
