@@ -3937,6 +3937,26 @@
       background: rgba(0, 122, 255, 0.18);
       color: var(--accent);
     }
+    .hide-done-toggle.is-warn-active {
+      border-color: #d97706;
+      background: rgba(255, 149, 0, 0.14);
+      color: #b45309;
+      font-weight: 600;
+    }
+    .hide-done-toggle.is-warn-active input {
+      accent-color: #d97706;
+    }
+    .hide-done-toggle.is-warn-active .hide-done-count {
+      background: rgba(217, 119, 6, 0.2);
+      color: #b45309;
+    }
+    [data-theme="dark"] .hide-done-toggle.is-warn-active {
+      border-color: #ffb340;
+      color: #ffb340;
+    }
+    [data-theme="dark"] .hide-done-toggle.is-warn-active .hide-done-count {
+      color: #ffb340;
+    }
 
     /* Budget Sponsorship / Grant Funding Coverage */
     .budget-funding-box {
@@ -5139,6 +5159,11 @@
               <span class="budget-venue-sum" id="budgetScopeOutdoorSum">€0</span>
             </button>
           </div>
+          <label class="hide-done-toggle" id="budgetExcludeUncertainWrap" title="Εξαίρεση αμφίβολων εξόδων από τα σύνολα, τους πίνακες, το PDF Report και το Excel">
+            <input type="checkbox" id="chkBudgetExcludeUncertain" />
+            <span>⚠️ Εξαίρεση αμφίβολων εξόδων</span>
+            <span class="hide-done-count" id="budgetUncertainCount" style="display:none">0</span>
+          </label>
         </div>
 
         <!-- Top KPI Summary Cards -->
@@ -6012,7 +6037,6 @@
             <option value="indoor">🏟️ Μόνο Κλειστός Στίβος</option>
             <option value="outdoor">🥏 Μόνο Ανοικτός (Ρίψεις)</option>
           </select>
-          <label class="brp-check"><input type="checkbox" id="brpExcludeUncertain" /><span>Εξαίρεση αμφίβολων εξόδων <strong id="brpUncertainCount"></strong></span></label>
           <label class="brp-check"><input type="checkbox" id="brpIncFunding" checked /><span>Ανάλυση Χορηγιών</span></label>
           <label class="brp-check"><input type="checkbox" id="brpIncNotes" checked /><span>Σημειώσεις</span></label>
         </div>
@@ -9528,13 +9552,16 @@
           const doneInMonth = inMonth.filter(t => (Number(t.progress) || 0) >= 100).length;
           els.statusLeft.textContent = `Ημερολόγιο Εργασιών • ${monthNames[tcalMonth]} ${tcalYear} • ${inMonth.length} εργασίες αυτόν τον μήνα (${doneInMonth} ολοκληρωμένες)`;
         } else if (activeView === 'budget') {
-          const totals = typeof computeBudgetSummary === 'function' ? computeBudgetSummary() : { totalIncome: 0, totalExpense: 0, indoorExpense: 0, outdoorExpense: 0, net: 0, itemCount: 0, outdoorCount: 0 };
+          const totals = typeof computeBudgetSummary === 'function' ? computeBudgetSummary() : { totalIncome: 0, totalExpense: 0, indoorExpense: 0, outdoorExpense: 0, net: 0, itemCount: 0, outdoorCount: 0, excludedUncertainCount: 0 };
           const fmt = typeof formatEuro === 'function' ? formatEuro : (v => `€${v}`);
           const sign = totals.net >= 0 ? '+' : '';
+          const exclTag = (typeof budgetExcludeUncertain !== 'undefined' && budgetExcludeUncertain)
+            ? ` • Χωρίς αμφίβολα${totals.excludedUncertainCount > 0 ? ` (${totals.excludedUncertainCount})` : ''}`
+            : '';
           if (typeof budgetVenueScope !== 'undefined' && budgetVenueScope === 'outdoor') {
-            els.statusLeft.textContent = `Προϋπολογισμός Ανοικτού (Ρίψεις) • Έξοδα Ρίψεων: ${fmt(totals.outdoorExpense)} (${totals.outdoorCount} κονδύλια) • Σύνολο Αγώνα: ${fmt(totals.totalExpense)}`;
+            els.statusLeft.textContent = `Προϋπολογισμός Ανοικτού (Ρίψεις) • Έξοδα Ρίψεων: ${fmt(totals.outdoorExpense)} (${totals.outdoorCount} κονδύλια) • Σύνολο Αγώνα: ${fmt(totals.totalExpense)}${exclTag}`;
           } else {
-            els.statusLeft.textContent = `Προϋπολογισμός Αγώνα • Έσοδα: ${fmt(totals.totalIncome)} • Έξοδα Κλειστού: ${fmt(totals.indoorExpense)} • Έξοδα Ρίψεων: ${fmt(totals.outdoorExpense)} • Ισοζύγιο: ${sign}${fmt(totals.net)}`;
+            els.statusLeft.textContent = `Προϋπολογισμός Αγώνα • Έσοδα: ${fmt(totals.totalIncome)} • Έξοδα Κλειστού: ${fmt(totals.indoorExpense)} • Έξοδα Ρίψεων: ${fmt(totals.outdoorExpense)} • Ισοζύγιο: ${sign}${fmt(totals.net)}${exclTag}`;
           }
         } else {
           const venueLabel = activeVenue === 'outdoor'
@@ -14002,6 +14029,26 @@
       let budgetCategoryFilter = 'all';
       let budgetStatusFilter = 'all';
       let budgetSearchQuery = '';
+      const BUDGET_EXCLUDE_UNCERTAIN_KEY = 'bamaci2027_budget_exclude_uncertain';
+      let budgetExcludeUncertain = (() => {
+        try { return localStorage.getItem(BUDGET_EXCLUDE_UNCERTAIN_KEY) === 'true'; } catch { return false; }
+      })();
+
+      function getBudgetCalcOpts() {
+        return { excludeUncertainExpenses: Boolean(budgetExcludeUncertain) };
+      }
+
+      function setBudgetExcludeUncertain(val) {
+        budgetExcludeUncertain = Boolean(val);
+        try { localStorage.setItem(BUDGET_EXCLUDE_UNCERTAIN_KEY, String(budgetExcludeUncertain)); } catch {}
+        if (budgetExcludeUncertain && budgetStatusFilter === 'uncertain') {
+          budgetStatusFilter = 'all';
+          const statusSel = document.getElementById('budgetFilterStatus');
+          if (statusSel) statusSel.value = 'all';
+        }
+        renderBudgetView();
+        renderStatus();
+      }
 
       function getBudget() {
         if (!state.budget) state.budget = createDefaultBudget(state.days ? state.days.length : 2);
@@ -14253,7 +14300,10 @@
 
       function computeBudgetSummary(opts = {}) {
         const bg = getBudget();
-        const skipUncertainExp = Boolean(opts && opts.excludeUncertainExpenses);
+        const skipUncertainExp = (opts && typeof opts.excludeUncertainExpenses === 'boolean')
+          ? opts.excludeUncertainExpenses
+          : Boolean(budgetExcludeUncertain);
+        const calcOpts = { excludeUncertainExpenses: skipUncertainExp };
         let excludedUncertainCount = 0;
         let totalIncome = 0, confirmedIncome = 0, paidIncome = 0;
         let totalExpense = 0, fixedExpense = 0, variableExpense = 0, confirmedExpense = 0, paidExpense = 0;
@@ -14286,7 +14336,7 @@
             }
           } else {
             const isOut = item.venue === 'outdoor';
-            const fInfo = getExpenseFundingInfo(item, opts);
+            const fInfo = getExpenseFundingInfo(item, calcOpts);
             const covered = fInfo ? Math.min(c.total, fInfo.coveredAmount) : 0;
             totalFundedExpense += covered;
             if (isOut) outdoorFundedExpense += covered;
@@ -14375,8 +14425,20 @@
       function renderBudgetView() {
         if (firebaseEnabled && !canViewModule('budget')) return;
         const bg = getBudget();
-        const summary = computeBudgetSummary();
+        const summary = computeBudgetSummary(getBudgetCalcOpts());
         const editable = canEditBudget();
+
+        // Sync Exclude Uncertain Expenses toggle & counter
+        const uncExpCount = (bg.items || []).filter(i => i.type === 'expense' && i.status === 'uncertain').length;
+        const uncChk = document.getElementById('chkBudgetExcludeUncertain');
+        const uncWrap = document.getElementById('budgetExcludeUncertainWrap');
+        const uncBadge = document.getElementById('budgetUncertainCount');
+        if (uncChk) uncChk.checked = budgetExcludeUncertain;
+        if (uncWrap) uncWrap.classList.toggle('is-warn-active', budgetExcludeUncertain);
+        if (uncBadge) {
+          uncBadge.textContent = String(uncExpCount);
+          uncBadge.style.display = uncExpCount > 0 ? '' : 'none';
+        }
 
         // Update Venue Scope Switcher Pills & Totals
         const inSumEl = document.getElementById('budgetScopeIndoorSum');
@@ -14683,6 +14745,7 @@
 
         const filtered = (bg.items || []).filter(item => {
           if (item.type !== type) return false;
+          if (budgetExcludeUncertain && type === 'expense' && item.status === 'uncertain') return false;
           if (type === 'expense' && venueFilter) {
             const itemVenue = item.venue === 'outdoor' ? 'outdoor' : 'indoor';
             if (itemVenue !== venueFilter) return false;
@@ -14753,8 +14816,9 @@
 
             let fundingHtml = '';
             let selfCostHtml = '';
+            const calcOpts = getBudgetCalcOpts();
             if (type === 'expense') {
-              const fInfo = getExpenseFundingInfo(item);
+              const fInfo = getExpenseFundingInfo(item, calcOpts);
               if (fInfo) {
                 const cls = fInfo.exceeds ? 'is-over' : (fInfo.pct < 100 ? 'is-partial' : '');
                 const labelText = fInfo.exceeds
@@ -14764,7 +14828,7 @@
                 selfCostHtml = `<span class="budget-self-cost">Ίδιο: ${formatEuro(fInfo.selfCost)}</span>`;
               }
             } else {
-              const alloc = getIncomeAllocationStats(item.id);
+              const alloc = getIncomeAllocationStats(item.id, null, calcOpts);
               if (alloc && alloc.expenseCount > 0) {
                 const pctUsed = alloc.incTotal > 0 ? Math.min(100, (alloc.allocated / alloc.incTotal) * 100) : 100;
                 const fillCls = alloc.overAllocated ? 'is-over' : (pctUsed >= 99.9 ? 'is-full' : '');
@@ -15612,7 +15676,9 @@
       function exportBudgetXLSX(opts = {}) {
         if (firebaseEnabled && !canViewModule('budget')) return;
         const bg = getBudget();
-        const skipUncertain = Boolean(opts && opts.excludeUncertainExpenses);
+        const skipUncertain = (opts && typeof opts.excludeUncertainExpenses === 'boolean')
+          ? opts.excludeUncertainExpenses
+          : Boolean(budgetExcludeUncertain);
         const calcOpts = { excludeUncertainExpenses: skipUncertain };
         const summary = computeBudgetSummary(calcOpts);
         const title = state.meetTitle || 'BAMACI 2027 · Προϋπολογισμός Αγώνα';
@@ -15840,15 +15906,11 @@
         if (!sheet) return;
         const bg = getBudget();
         const scope = document.getElementById('brpScopeSelect')?.value || 'all';
-        const excludeUncertain = Boolean(document.getElementById('brpExcludeUncertain')?.checked);
+        const excludeUncertain = Boolean(budgetExcludeUncertain);
         const calcOpts = { excludeUncertainExpenses: excludeUncertain };
         const summary = computeBudgetSummary(calcOpts);
         const incFunding = document.getElementById('brpIncFunding')?.checked !== false;
         const incNotes = document.getElementById('brpIncNotes')?.checked !== false;
-
-        const uncertainExpCount = (bg.items || []).filter(i => i.type === 'expense' && i.status === 'uncertain').length;
-        const uncCountEl = document.getElementById('brpUncertainCount');
-        if (uncCountEl) uncCountEl.textContent = uncertainExpCount > 0 ? `(${uncertainExpCount})` : '';
 
         const title = state.meetTitle || 'BAMACI 2027 · Οικονομικός Προϋπολογισμός';
         const scopeLabel = scope === 'indoor'
@@ -16138,11 +16200,12 @@
         if (e.target.id === 'budgetReportModal') e.target.classList.remove('open');
       });
       document.getElementById('btnBrpPrintPdf')?.addEventListener('click', printBudgetReportPDF);
-      document.getElementById('btnBrpExportXlsx')?.addEventListener('click', () => {
-        exportBudgetXLSX({ excludeUncertainExpenses: Boolean(document.getElementById('brpExcludeUncertain')?.checked) });
-      });
-      ['brpScopeSelect', 'brpExcludeUncertain', 'brpIncFunding', 'brpIncNotes'].forEach(id => {
+      document.getElementById('btnBrpExportXlsx')?.addEventListener('click', () => exportBudgetXLSX());
+      ['brpScopeSelect', 'brpIncFunding', 'brpIncNotes'].forEach(id => {
         document.getElementById(id)?.addEventListener('change', renderBudgetReportSheet);
+      });
+      document.getElementById('chkBudgetExcludeUncertain')?.addEventListener('change', e => {
+        setBudgetExcludeUncertain(e.target.checked);
       });
 
       // Budget Filter Buttons
@@ -16166,7 +16229,12 @@
       });
       document.getElementById('budgetFilterStatus')?.addEventListener('change', e => {
         budgetStatusFilter = e.target.value;
+        if (budgetStatusFilter === 'uncertain' && budgetExcludeUncertain) {
+          budgetExcludeUncertain = false;
+          try { localStorage.setItem(BUDGET_EXCLUDE_UNCERTAIN_KEY, 'false'); } catch {}
+        }
         renderBudgetView();
+        renderStatus();
       });
       document.getElementById('budgetSearchInput')?.addEventListener('input', e => {
         budgetSearchQuery = e.target.value;
