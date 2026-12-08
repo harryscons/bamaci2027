@@ -3813,6 +3813,82 @@
     .budget-section-header.is-expense {
       border-left: 4px solid #FF3B30;
     }
+    .budget-section-header.is-outdoor-expense {
+      border-left: 4px solid #FF9500;
+    }
+    .budget-venue-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .budget-venue-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 10px;
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border);
+    }
+    .budget-venue-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+    }
+    .budget-venue-btn:hover {
+      color: var(--text-primary);
+    }
+    .budget-venue-btn.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+    }
+    .budget-venue-btn.is-outdoor.active {
+      color: #c26500;
+      box-shadow: 0 1px 4px rgba(255, 149, 0, 0.22);
+    }
+    [data-theme="dark"] .budget-venue-btn.is-outdoor.active {
+      color: #ff9f0a;
+    }
+    .budget-venue-sum {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: rgba(120, 120, 128, 0.14);
+      font-variant-numeric: tabular-nums;
+    }
+    .budget-venue-btn.is-outdoor .budget-venue-sum {
+      background: rgba(255, 149, 0, 0.16);
+      color: #b45309;
+    }
+    [data-theme="dark"] .budget-venue-btn.is-outdoor .budget-venue-sum {
+      color: #ffb340;
+    }
+    .budget-btn-outdoor {
+      background: #ff9500;
+      color: #fff;
+      border-color: #ff9500;
+    }
+    .budget-btn-outdoor:hover {
+      background: #e08600;
+      border-color: #e08600;
+    }
+    .budget-kpi-card.is-outdoor { --kpi-accent: #FF9500; }
+    .budget-kpi-card.is-outdoor .budget-kpi-value { color: #b45309; }
+    [data-theme="dark"] .budget-kpi-card.is-outdoor .budget-kpi-value { color: #ff9f0a; }
     .budget-section-title {
       font-size: 14px;
       font-weight: 700;
@@ -4492,6 +4568,23 @@
     <!-- Competition Budget Workspace -->
     <section class="budget-workspace" id="budgetWorkspace" aria-label="Προϋπολογισμός Αγώνα">
       <div class="budget-container">
+        <!-- Budget Venue Scope Switcher (Total / Indoor / Outdoor Throws) -->
+        <div class="budget-venue-bar">
+          <div class="budget-venue-switcher" role="tablist" aria-label="Επιλογή Σκέλους Προϋπολογισμού">
+            <button type="button" class="budget-venue-btn active" id="btnBudgetScopeAll" role="tab" aria-selected="true">
+              📊 Συνολικός Προϋπολογισμός
+            </button>
+            <button type="button" class="budget-venue-btn" id="btnBudgetScopeIndoor" role="tab" aria-selected="false">
+              🏟️ Κλειστός Στίβος
+              <span class="budget-venue-sum" id="budgetScopeIndoorSum">€0</span>
+            </button>
+            <button type="button" class="budget-venue-btn is-outdoor" id="btnBudgetScopeOutdoor" role="tab" aria-selected="false">
+              🥏 Ανοικτός (Ρίψεις)
+              <span class="budget-venue-sum" id="budgetScopeOutdoorSum">€0</span>
+            </button>
+          </div>
+        </div>
+
         <!-- Top KPI Summary Cards -->
         <div class="budget-kpi-grid" id="budgetKpiGrid"></div>
 
@@ -4573,16 +4666,16 @@
           </div>
         </div>
 
-        <!-- Expense Ledger Section -->
+        <!-- Indoor Expense Ledger Section -->
         <div class="budget-section" id="budgetExpenseSection">
           <div class="budget-section-header is-expense">
             <div class="budget-section-title">
-              📉 Έξοδα Αγώνα
+              📉 Έξοδα — 🏟️ Κλειστός Στίβος (Κεντρικός Αγώνας)
               <span class="badge-field" id="budgetExpenseCount" style="background:rgba(255,59,48,0.14);color:#c92a22;">0</span>
             </div>
             <div style="display:flex;align-items:center;gap:12px;">
               <span class="budget-section-total" id="budgetExpenseTotal" style="color:#c92a22;">€0</span>
-              <button type="button" class="btn btn-primary budget-section-add edit-only" id="btnAddExpenseInline">+ Έξοδο</button>
+              <button type="button" class="btn btn-primary budget-section-add edit-only" id="btnAddExpenseInline">+ Έξοδο Κλειστού</button>
             </div>
           </div>
           <div class="budget-table-wrap">
@@ -4598,6 +4691,35 @@
                 </tr>
               </thead>
               <tbody id="budgetExpenseTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Outdoor Throws Expense Ledger Section -->
+        <div class="budget-section" id="budgetOutdoorExpenseSection">
+          <div class="budget-section-header is-outdoor-expense">
+            <div class="budget-section-title">
+              📉 Έξοδα — 🥏 Ανοικτός Στίβος (Ρίψεις)
+              <span class="badge-field" id="budgetOutdoorExpenseCount" style="background:rgba(255,149,0,0.18);color:#b45309;">0</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span class="budget-section-total" id="budgetOutdoorExpenseTotal" style="color:#b45309;">€0</span>
+              <button type="button" class="btn budget-btn-outdoor budget-section-add edit-only" id="btnAddOutdoorExpenseInline">+ Έξοδο Ρίψεων</button>
+            </div>
+          </div>
+          <div class="budget-table-wrap">
+            <table class="budget-table">
+              <thead>
+                <tr>
+                  <th style="min-width:210px">Κονδύλι / Περιγραφή</th>
+                  <th>Τύπος</th>
+                  <th>Υπολογισμός / Τύπος Ποσού</th>
+                  <th>Κατάσταση</th>
+                  <th class="num">Ποσό (€)</th>
+                  <th style="width:86px;text-align:right">Ενέργειες</th>
+                </tr>
+              </thead>
+              <tbody id="budgetOutdoorExpenseTbody"></tbody>
             </table>
           </div>
         </div>
@@ -5081,10 +5203,18 @@
               <option value="expense">📉 Έξοδο</option>
             </select>
           </div>
-          <div class="form-field">
-            <label for="budgetItemCategory">Κατηγορία</label>
-            <select class="form-select" id="budgetItemCategory"></select>
+          <div class="form-field" id="budgetItemVenueWrap">
+            <label for="budgetItemVenue">Σκέλος / Γήπεδο</label>
+            <select class="form-select" id="budgetItemVenue">
+              <option value="indoor">🏟️ Κλειστός Στίβος (Κεντρικός)</option>
+              <option value="outdoor">🥏 Ανοικτός Στίβος (Ρίψεις)</option>
+            </select>
           </div>
+        </div>
+
+        <div class="form-field">
+          <label for="budgetItemCategory">Κατηγορία</label>
+          <select class="form-select" id="budgetItemCategory"></select>
         </div>
 
         <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px;">
@@ -5166,8 +5296,9 @@
           <div class="form-field bmode-field" data-modes="per_day">
             <label for="biDaySource">Βάση Υπολογισμού</label>
             <select class="form-select" id="biDaySource">
-              <option value="days">Ημέρες Σταδίου (Παράμετρος)</option>
+              <option value="days">Ημέρες Κλειστού Σταδίου (Παράμετρος)</option>
               <option value="stadiumUses">Χρήσεις / Βάρδιες Σταδίου (Παράμετρος)</option>
+              <option value="outdoorDays">Ημέρες Ανοικτού — Ρίψεις (Παράμετρος)</option>
               <option value="custom">Προσαρμοσμένος αριθμός ημερών/χρήσεων</option>
             </select>
           </div>
@@ -5677,7 +5808,10 @@
             { key: 'athletes', label: 'Αθλητές / Συμμετέχοντες', value: 450, unit: 'αθλητές', step: 10, builtin: true },
             { key: 'days', label: 'Ημέρες Αγώνα / Σταδίου', value: dCount, unit: 'ημέρες', step: 1, builtin: true },
             { key: 'stadiumUses', label: 'Χρήσεις / Βάρδιες Σταδίου', value: dCount * 2, unit: 'χρήσεις', step: 1, builtin: true },
-            { key: 'judges', label: 'Αριθμός Κριτών', value: 45, unit: 'κριτές', step: 1, builtin: true },
+            { key: 'judges', label: 'Αριθμός Κριτών (Κλειστός)', value: 45, unit: 'κριτές', step: 1, builtin: true },
+            { key: 'outdoorAthletes', label: 'Αθλητές Ρίψεων (Ανοικτός)', value: 120, unit: 'αθλητές', step: 10, builtin: true },
+            { key: 'outdoorDays', label: 'Ημέρες Ανοικτού (Ρίψεις)', value: 1, unit: 'ημέρες', step: 1, builtin: true },
+            { key: 'outdoorJudges', label: 'Κριτές Ανοικτού (Ρίψεις)', value: 16, unit: 'κριτές', step: 1, builtin: true },
           ],
           categories: {
             income: [
@@ -5789,6 +5923,27 @@
               unitPrice: 250, vatRate: 0, status: 'planned',
               notes: 'Εμβάσματα, έξοδα κίνησης λογαριασμού & τραπεζικές προμήθειες',
             },
+            {
+              id: 'bitem_out_venue', type: 'expense', venue: 'outdoor', costNature: 'variable', categoryId: 'bcat_exp_venue',
+              name: 'Χρήση & Προετοιμασία Ανοικτού Γηπέδου Ρίψεων', calcMode: 'per_day',
+              daySource: 'outdoorDays', customQty: 1, unitPrice: 800,
+              vatRate: 24, status: 'planned',
+              notes: 'Κλωβός ρίψεων, σήμανση τομέων & συντήρηση χλοοτάπητα',
+            },
+            {
+              id: 'bitem_out_judges', type: 'expense', venue: 'outdoor', costNature: 'variable', categoryId: 'bcat_exp_judges',
+              name: 'Αμοιβές Κριτών Ρίψεων (Ανοικτός)', calcMode: 'per_unit',
+              driverKey: 'outdoorJudges', customQty: 16, unitLabel: 'κριτές', unitPrice: 60, multiplyDays: true,
+              vatRate: 0, status: 'planned',
+              notes: 'Κριτές ανοικτού × ημερήσια αμοιβή × ημέρες ρίψεων',
+            },
+            {
+              id: 'bitem_out_medical', type: 'expense', venue: 'outdoor', costNature: 'variable', categoryId: 'bcat_exp_venue',
+              name: 'Ιατρική Κάλυψη & Μεταφορά Αθλητών (Ανοικτός)', calcMode: 'per_day',
+              daySource: 'outdoorDays', customQty: 1, unitPrice: 450,
+              vatRate: 0, status: 'planned',
+              notes: 'Ασθενοφόρο / ιατρός & shuttle για το γήπεδο ρίψεων',
+            },
           ],
         };
       }
@@ -5836,13 +5991,14 @@
           ? normalizeArray(rawBudget.items).map(it => ({
               id: String(it.id || ('bitem_' + uid())),
               type: it.type === 'income' ? 'income' : 'expense',
+              venue: it.venue === 'outdoor' ? 'outdoor' : 'indoor',
               costNature: it.costNature === 'variable' ? 'variable' : 'fixed',
               categoryId: String(it.categoryId || (it.type === 'income' ? incomeCats[0].id : expenseCats[0].id)),
               name: String(it.name || ''),
               calcMode: ['fixed', 'per_athlete', 'per_unit', 'per_day', 'hourly', 'per_driver', 'pct_of_income'].includes(it.calcMode) ? it.calcMode : 'fixed',
               linkAthletes: it.linkAthletes !== false,
               driverKey: String(it.driverKey || ''),
-              daySource: ['days', 'stadiumUses', 'custom'].includes(it.daySource) ? it.daySource : 'days',
+              daySource: ['days', 'stadiumUses', 'outdoorDays', 'custom'].includes(it.daySource) ? it.daySource : 'days',
               customQty: Number.isFinite(Number(it.customQty)) ? Number(it.customQty) : 1,
               unitLabel: String(it.unitLabel || 'μονάδες'),
               unitPrice: Number.isFinite(Number(it.unitPrice)) ? Number(it.unitPrice) : 0,
@@ -8754,10 +8910,14 @@
           const doneInMonth = inMonth.filter(t => (Number(t.progress) || 0) >= 100).length;
           els.statusLeft.textContent = `Ημερολόγιο Εργασιών • ${monthNames[tcalMonth]} ${tcalYear} • ${inMonth.length} εργασίες αυτόν τον μήνα (${doneInMonth} ολοκληρωμένες)`;
         } else if (activeView === 'budget') {
-          const totals = typeof computeBudgetSummary === 'function' ? computeBudgetSummary() : { totalIncome: 0, totalExpense: 0, net: 0, itemCount: 0 };
+          const totals = typeof computeBudgetSummary === 'function' ? computeBudgetSummary() : { totalIncome: 0, totalExpense: 0, indoorExpense: 0, outdoorExpense: 0, net: 0, itemCount: 0, outdoorCount: 0 };
           const fmt = typeof formatEuro === 'function' ? formatEuro : (v => `€${v}`);
           const sign = totals.net >= 0 ? '+' : '';
-          els.statusLeft.textContent = `Προϋπολογισμός Αγώνα • Έσοδα: ${fmt(totals.totalIncome)} • Έξοδα: ${fmt(totals.totalExpense)} • Ισοζύγιο: ${sign}${fmt(totals.net)} • ${totals.itemCount} κονδύλια`;
+          if (typeof budgetVenueScope !== 'undefined' && budgetVenueScope === 'outdoor') {
+            els.statusLeft.textContent = `Προϋπολογισμός Ανοικτού (Ρίψεις) • Έξοδα Ρίψεων: ${fmt(totals.outdoorExpense)} (${totals.outdoorCount} κονδύλια) • Σύνολο Αγώνα: ${fmt(totals.totalExpense)}`;
+          } else {
+            els.statusLeft.textContent = `Προϋπολογισμός Αγώνα • Έσοδα: ${fmt(totals.totalIncome)} • Έξοδα Κλειστού: ${fmt(totals.indoorExpense)} • Έξοδα Ρίψεων: ${fmt(totals.outdoorExpense)} • Ισοζύγιο: ${sign}${fmt(totals.net)}`;
+          }
         } else {
           const venueLabel = activeVenue === 'outdoor'
             ? `🥏 ${state.outdoorThrows?.venueName || 'Ρίψεις (Ανοικτός)'}`
@@ -13135,6 +13295,7 @@
       // COMPETITION BUDGET MODULE
       // =====================================================
 
+      let budgetVenueScope = 'all'; // 'all' | 'indoor' | 'outdoor'
       let budgetTypeFilter = 'all'; // 'all' | 'income' | 'expense'
       let budgetNatureFilter = 'all'; // 'all' | 'fixed' | 'variable'
       let budgetCategoryFilter = 'all';
@@ -13239,7 +13400,9 @@
       function calcBudgetItem(item, depth = 0) {
         const vatRate = Math.max(0, Number(item.vatRate) || 0);
         const vatMul = 1 + vatRate / 100;
-        const daysVal = getBudgetDriverValue('days');
+        const isOutdoor = item.type === 'expense' && item.venue === 'outdoor';
+        const daysVal = isOutdoor ? getBudgetDriverValue('outdoorDays') : getBudgetDriverValue('days');
+        const daysUnit = isOutdoor ? 'ημ. αν.' : 'ημ.';
         let net = 0;
         let formulaText = '';
         let isLinked = false;
@@ -13251,12 +13414,14 @@
           formulaText = 'Σταθερό ποσό';
         } else if (item.calcMode === 'per_athlete') {
           const linked = item.linkAthletes !== false;
-          const qty = linked ? getBudgetDriverValue('athletes') : Math.max(0, Number(item.customQty) || 0);
+          const qty = linked
+            ? (isOutdoor ? getBudgetDriverValue('outdoorAthletes') : getBudgetDriverValue('athletes'))
+            : Math.max(0, Number(item.customQty) || 0);
           const price = Math.max(0, Number(item.unitPrice) || 0);
           net = qty * price;
           isLinked = linked;
-          formulaText = `${formatNumGr(qty)} αθλ. × ${formatEuro(price)}`;
-          if (linked) athleteUnitGross = price * vatMul;
+          formulaText = `${formatNumGr(qty)} ${isOutdoor ? 'αθλ. ρίψ.' : 'αθλ.'} × ${formatEuro(price)}`;
+          if (linked && !isOutdoor) athleteUnitGross = price * vatMul;
         } else if (item.calcMode === 'per_unit') {
           const drv = item.driverKey && item.driverKey !== 'custom' ? getBudgetDriver(item.driverKey) : null;
           const qty = drv ? (Number(drv.value) || 0) : Math.max(0, Number(item.customQty) || 0);
@@ -13265,15 +13430,19 @@
           const dMul = item.multiplyDays ? daysVal : 1;
           net = qty * price * dMul;
           isLinked = Boolean(drv) || Boolean(item.multiplyDays);
-          formulaText = `${formatNumGr(qty)} ${label} × ${formatEuro(price)}` + (item.multiplyDays ? ` × ${formatNumGr(daysVal)} ημ.` : '');
+          formulaText = `${formatNumGr(qty)} ${label} × ${formatEuro(price)}` + (item.multiplyDays ? ` × ${formatNumGr(daysVal)} ${daysUnit}` : '');
           if (drv && drv.key === 'athletes') athleteUnitGross = price * dMul * vatMul;
         } else if (item.calcMode === 'per_day') {
-          const src = item.daySource || 'days';
+          const src = item.daySource || (isOutdoor ? 'outdoorDays' : 'days');
           let qty = 0;
           let label = 'ημ.';
           if (src === 'days') {
-            qty = daysVal;
+            qty = getBudgetDriverValue('days');
             label = 'ημ.';
+            isLinked = true;
+          } else if (src === 'outdoorDays') {
+            qty = getBudgetDriverValue('outdoorDays');
+            label = 'ημ. αν.';
             isLinked = true;
           } else if (src === 'stadiumUses') {
             qty = getBudgetDriverValue('stadiumUses');
@@ -13293,7 +13462,7 @@
           const dMul = item.multiplyDays ? daysVal : 1;
           net = people * hours * rate * dMul;
           isLinked = Boolean(item.multiplyDays);
-          formulaText = `${formatNumGr(people)} άτ. × ${formatNumGr(hours)} ώρ. × ${formatEuro(rate)}/ώρ.` + (item.multiplyDays ? ` × ${formatNumGr(daysVal)} ημ.` : '');
+          formulaText = `${formatNumGr(people)} άτ. × ${formatNumGr(hours)} ώρ. × ${formatEuro(rate)}/ώρ.` + (item.multiplyDays ? ` × ${formatNumGr(daysVal)} ${daysUnit}` : '');
         } else if (item.calcMode === 'per_driver') {
           const drv = getBudgetDriver(item.driverKey);
           const qty = drv ? (Number(drv.value) || 0) : 0;
@@ -13302,12 +13471,12 @@
           const dMul = item.multiplyDays ? daysVal : 1;
           net = qty * price * dMul;
           isLinked = Boolean(drv);
-          formulaText = `${formatNumGr(qty)} ${label} × ${formatEuro(price)}` + (item.multiplyDays ? ` × ${formatNumGr(daysVal)} ημ.` : '');
+          formulaText = `${formatNumGr(qty)} ${label} × ${formatEuro(price)}` + (item.multiplyDays ? ` × ${formatNumGr(daysVal)} ${daysUnit}` : '');
           if (drv && drv.key === 'athletes') athleteUnitGross = price * dMul * vatMul;
         } else if (item.calcMode === 'pct_of_income') {
           const pct = Math.max(0, Number(item.percentRate) || 0);
           const perTx = Math.max(0, Number(item.perTxFee) || 0);
-          const athletesQty = getBudgetDriverValue('athletes');
+          const athletesQty = isOutdoor ? getBudgetDriverValue('outdoorAthletes') : getBudgetDriverValue('athletes');
           const base = depth < 2
             ? resolveIncomeBaseForPercent(item.incomeSource, item.id, depth)
             : { baseTotal: 0, baseAthleteUnitGross: 0, baseNonAthleteTotal: 0, label: 'Έσοδο' };
@@ -13316,9 +13485,9 @@
           net = pctPart + txPart;
           isLinked = true;
           formulaText = `${formatNumGr(pct)}% × ${formatEuro(base.baseTotal)} (${base.label})` +
-            (perTx > 0 ? ` + ${formatNumGr(athletesQty)} αθλ. × ${formatEuro(perTx)}` : '');
-          athleteUnitGross = (base.baseAthleteUnitGross * (pct / 100) + perTx) * vatMul;
-          nonAthleteGross = (base.baseNonAthleteTotal * (pct / 100)) * vatMul;
+            (perTx > 0 ? ` + ${formatNumGr(athletesQty)} ${isOutdoor ? 'αθλ. ρίψ.' : 'αθλ.'} × ${formatEuro(perTx)}` : '');
+          athleteUnitGross = (base.baseAthleteUnitGross * (pct / 100) + (!isOutdoor ? perTx : 0)) * vatMul;
+          nonAthleteGross = (base.baseNonAthleteTotal * (pct / 100) + (isOutdoor ? txPart : 0)) * vatMul;
         }
 
         const vat = net * (vatRate / 100);
@@ -13330,11 +13499,15 @@
         const bg = getBudget();
         let totalIncome = 0, confirmedIncome = 0, paidIncome = 0;
         let totalExpense = 0, fixedExpense = 0, variableExpense = 0, confirmedExpense = 0, paidExpense = 0;
-        let revPerAthleteLinked = 0, expPerAthleteLinked = 0;
-        let nonAthleteIncome = 0, nonAthleteExpense = 0;
+        let indoorExpense = 0, indoorFixedExpense = 0, indoorVariableExpense = 0, indoorConfirmedExpense = 0, indoorPaidExpense = 0, indoorCount = 0;
+        let outdoorExpense = 0, outdoorFixedExpense = 0, outdoorVariableExpense = 0, outdoorConfirmedExpense = 0, outdoorPaidExpense = 0, outdoorCount = 0;
+        let revPerAthleteLinked = 0, expPerAthleteLinked = 0, indoorExpPerAthleteLinked = 0;
+        let nonAthleteIncome = 0, nonAthleteExpense = 0, indoorNonAthleteExpense = 0;
 
         const incomeByCat = new Map();
         const expenseByCat = new Map();
+        const indoorExpenseByCat = new Map();
+        const outdoorExpenseByCat = new Map();
 
         (bg.items || []).forEach(item => {
           const c = calcBudgetItem(item);
@@ -13349,28 +13522,60 @@
               nonAthleteIncome += c.total;
             }
           } else {
+            const isOut = item.venue === 'outdoor';
             totalExpense += c.total;
             if (item.costNature === 'fixed') fixedExpense += c.total;
             else variableExpense += c.total;
             if (item.status === 'confirmed' || item.status === 'paid') confirmedExpense += c.total;
             if (item.status === 'paid') paidExpense += c.total;
             expenseByCat.set(item.categoryId, (expenseByCat.get(item.categoryId) || 0) + c.total);
+
+            if (isOut) {
+              outdoorCount += 1;
+              outdoorExpense += c.total;
+              if (item.costNature === 'fixed') outdoorFixedExpense += c.total;
+              else outdoorVariableExpense += c.total;
+              if (item.status === 'confirmed' || item.status === 'paid') outdoorConfirmedExpense += c.total;
+              if (item.status === 'paid') outdoorPaidExpense += c.total;
+              outdoorExpenseByCat.set(item.categoryId, (outdoorExpenseByCat.get(item.categoryId) || 0) + c.total);
+            } else {
+              indoorCount += 1;
+              indoorExpense += c.total;
+              if (item.costNature === 'fixed') indoorFixedExpense += c.total;
+              else indoorVariableExpense += c.total;
+              if (item.status === 'confirmed' || item.status === 'paid') indoorConfirmedExpense += c.total;
+              if (item.status === 'paid') indoorPaidExpense += c.total;
+              indoorExpenseByCat.set(item.categoryId, (indoorExpenseByCat.get(item.categoryId) || 0) + c.total);
+            }
+
             if (c.athleteUnitGross > 0) {
               expPerAthleteLinked += c.athleteUnitGross;
               if (c.nonAthleteGross > 0) nonAthleteExpense += c.nonAthleteGross;
+              if (!isOut) {
+                indoorExpPerAthleteLinked += c.athleteUnitGross;
+                if (c.nonAthleteGross > 0) indoorNonAthleteExpense += c.nonAthleteGross;
+              }
             } else {
               nonAthleteExpense += c.total;
+              if (!isOut) indoorNonAthleteExpense += c.total;
             }
           }
         });
 
         const net = totalIncome - totalExpense;
         const marginPct = totalIncome > 0 ? (net / totalIncome) * 100 : 0;
+        const indoorNet = totalIncome - indoorExpense;
+        const indoorMarginPct = totalIncome > 0 ? (indoorNet / totalIncome) * 100 : 0;
         const athletes = getBudgetDriverValue('athletes');
+        const outdoorAthletes = getBudgetDriverValue('outdoorAthletes');
         const costPerAthlete = athletes > 0 ? totalExpense / athletes : 0;
+        const indoorCostPerAthlete = athletes > 0 ? indoorExpense / athletes : 0;
+        const outdoorCostPerAthlete = outdoorAthletes > 0 ? outdoorExpense / outdoorAthletes : 0;
         const revPerAthlete = athletes > 0 ? totalIncome / athletes : 0;
+        const outdoorShareOfExpenses = totalExpense > 0 ? (outdoorExpense / totalExpense) * 100 : 0;
+        const outdoorShareOfIncome = totalIncome > 0 ? (outdoorExpense / totalIncome) * 100 : 0;
 
-        // Break-even athletes calculation
+        // Break-even athletes calculation (combined)
         const cmPerAthlete = revPerAthleteLinked - expPerAthleteLinked;
         const baseToCover = nonAthleteExpense - nonAthleteIncome;
         let breakEvenAthletes = null;
@@ -13385,9 +13590,13 @@
         return {
           totalIncome, confirmedIncome, paidIncome,
           totalExpense, fixedExpense, variableExpense, confirmedExpense, paidExpense,
-          net, marginPct, athletes, costPerAthlete, revPerAthlete,
+          indoorExpense, indoorFixedExpense, indoorVariableExpense, indoorConfirmedExpense, indoorPaidExpense, indoorCount,
+          outdoorExpense, outdoorFixedExpense, outdoorVariableExpense, outdoorConfirmedExpense, outdoorPaidExpense, outdoorCount,
+          net, marginPct, indoorNet, indoorMarginPct,
+          athletes, outdoorAthletes, costPerAthlete, indoorCostPerAthlete, outdoorCostPerAthlete, revPerAthlete,
+          outdoorShareOfExpenses, outdoorShareOfIncome,
           breakEvenAthletes, breakEvenCovered, cmPerAthlete,
-          incomeByCat, expenseByCat,
+          incomeByCat, expenseByCat, indoorExpenseByCat, outdoorExpenseByCat,
           itemCount: (bg.items || []).length,
         };
       }
@@ -13398,62 +13607,121 @@
         const summary = computeBudgetSummary();
         const editable = canEditBudget();
 
-        // 1. KPI Summary Cards
+        // Update Venue Scope Switcher Pills & Totals
+        const inSumEl = document.getElementById('budgetScopeIndoorSum');
+        const outSumEl = document.getElementById('budgetScopeOutdoorSum');
+        if (inSumEl) inSumEl.textContent = formatEuro(summary.indoorExpense);
+        if (outSumEl) outSumEl.textContent = formatEuro(summary.outdoorExpense);
+        document.getElementById('btnBudgetScopeAll')?.classList.toggle('active', budgetVenueScope === 'all');
+        document.getElementById('btnBudgetScopeIndoor')?.classList.toggle('active', budgetVenueScope === 'indoor');
+        document.getElementById('btnBudgetScopeOutdoor')?.classList.toggle('active', budgetVenueScope === 'outdoor');
+
+        // 1. KPI Summary Cards (tailored to active venue scope)
         const kpiGrid = document.getElementById('budgetKpiGrid');
         if (kpiGrid) {
-          const netSign = summary.net > 0 ? '+' : '';
-          const netCls = summary.net >= 0 ? 'is-positive' : 'is-negative';
-          const fixedPct = summary.totalExpense > 0 ? Math.round((summary.fixedExpense / summary.totalExpense) * 100) : 0;
-          const varPct = summary.totalExpense > 0 ? 100 - fixedPct : 0;
-
-          let beMain = '—';
-          let beSub = `Κόστος/αθλητή: <strong>${formatEuro(summary.costPerAthlete)}</strong>`;
-          if (summary.breakEvenCovered) {
-            beMain = 'Καλύπτεται';
-            beSub = `Πάγια έσοδα καλύπτουν τα έξοδα · Κόστος/αθλ.: <strong>${formatEuro(summary.costPerAthlete)}</strong>`;
-          } else if (summary.breakEvenAthletes !== null) {
-            const diff = summary.athletes - summary.breakEvenAthletes;
-            const diffStr = diff >= 0
-              ? `<span style="color:#1b8a3a;font-weight:600">+${formatNumGr(diff)} περιθώριο</span>`
-              : `<span style="color:#c92a22;font-weight:600">${formatNumGr(diff)} αθλ.</span>`;
-            beMain = `${formatNumGr(summary.breakEvenAthletes)} αθλ.`;
-            beSub = `${diffStr} · Κόστος/αθλ.: <strong>${formatEuro(summary.costPerAthlete)}</strong>`;
+          if (budgetVenueScope === 'outdoor') {
+            const outFixedPct = summary.outdoorExpense > 0 ? Math.round((summary.outdoorFixedExpense / summary.outdoorExpense) * 100) : 0;
+            const outVarPct = summary.outdoorExpense > 0 ? 100 - outFixedPct : 0;
+            kpiGrid.innerHTML = `
+              <div class="budget-kpi-card is-outdoor">
+                <div class="budget-kpi-label"><span>Σύνολο Εξόδων Ρίψεων (Ανοικτός)</span><span>🥏</span></div>
+                <div class="budget-kpi-value">${formatEuro(summary.outdoorExpense)}</div>
+                <div class="budget-kpi-sub">
+                  <span>Εγκεκριμένα: <strong>${formatEuro(summary.outdoorConfirmedExpense)}</strong></span>
+                  <span>Πληρωμένα: <strong>${formatEuro(summary.outdoorPaidExpense)}</strong></span>
+                </div>
+              </div>
+              <div class="budget-kpi-card is-expense">
+                <div class="budget-kpi-label"><span>Πάγια vs Μεταβλητά (Ρίψεις)</span><span>📐</span></div>
+                <div class="budget-kpi-value">${outFixedPct}% / ${outVarPct}%</div>
+                <div class="budget-kpi-sub">
+                  <span>Πάγια: <strong>${formatEuro(summary.outdoorFixedExpense)}</strong></span>
+                  <span>Μεταβλητά: <strong>${formatEuro(summary.outdoorVariableExpense)}</strong></span>
+                </div>
+              </div>
+              <div class="budget-kpi-card is-positive">
+                <div class="budget-kpi-label"><span>Κόστος ανά Αθλητή Ρίψεων</span><span>🏃</span></div>
+                <div class="budget-kpi-value">${formatEuro(summary.outdoorCostPerAthlete)}</div>
+                <div class="budget-kpi-sub">
+                  <span>Βάσει <strong>${formatNumGr(summary.outdoorAthletes)}</strong> αθλητών ρίψεων</span>
+                  <span>Κονδύλια: <strong>${summary.outdoorCount}</strong></span>
+                </div>
+              </div>
+              <div class="budget-kpi-card is-breakeven">
+                <div class="budget-kpi-label"><span>Συμμετοχή στον Συνολικό Προϋπ.</span><span>⚖️</span></div>
+                <div class="budget-kpi-value">${summary.outdoorShareOfExpenses.toFixed(1)}%</div>
+                <div class="budget-kpi-sub">
+                  <span>Επί συνόλου εξόδων (${formatEuro(summary.totalExpense)})</span>
+                  <span>Επί εσόδων: <strong>${summary.outdoorShareOfIncome.toFixed(1)}%</strong></span>
+                </div>
+              </div>
+            `;
           } else {
-            beMain = formatEuro(summary.costPerAthlete) + '/αθλ.';
-            beSub = `Έσοδο/αθλητή: <strong>${formatEuro(summary.revPerAthlete)}</strong>`;
-          }
+            const isIndoorOnly = budgetVenueScope === 'indoor';
+            const expTotal = isIndoorOnly ? summary.indoorExpense : summary.totalExpense;
+            const expFixed = isIndoorOnly ? summary.indoorFixedExpense : summary.fixedExpense;
+            const expVar = isIndoorOnly ? summary.indoorVariableExpense : summary.variableExpense;
+            const expPaid = isIndoorOnly ? summary.indoorPaidExpense : summary.paidExpense;
+            const netVal = isIndoorOnly ? summary.indoorNet : summary.net;
+            const marginVal = isIndoorOnly ? summary.indoorMarginPct : summary.marginPct;
+            const cpa = isIndoorOnly ? summary.indoorCostPerAthlete : summary.costPerAthlete;
 
-          kpiGrid.innerHTML = `
-            <div class="budget-kpi-card is-income">
-              <div class="budget-kpi-label"><span>Σύνολο Εσόδων</span><span>📈</span></div>
-              <div class="budget-kpi-value">${formatEuro(summary.totalIncome)}</div>
-              <div class="budget-kpi-sub">
-                <span>Επιβεβαιωμένα: <strong>${formatEuro(summary.confirmedIncome)}</strong></span>
-                <span>Εισπραγμένα: <strong>${formatEuro(summary.paidIncome)}</strong></span>
+            const netSign = netVal > 0 ? '+' : '';
+            const netCls = netVal >= 0 ? 'is-positive' : 'is-negative';
+            const fixedPct = expTotal > 0 ? Math.round((expFixed / expTotal) * 100) : 0;
+            const varPct = expTotal > 0 ? 100 - fixedPct : 0;
+
+            let beMain = '—';
+            let beSub = `Κόστος/αθλητή: <strong>${formatEuro(cpa)}</strong>`;
+            if (summary.breakEvenCovered) {
+              beMain = 'Καλύπτεται';
+              beSub = `Πάγια έσοδα καλύπτουν τα έξοδα · Κόστος/αθλ.: <strong>${formatEuro(cpa)}</strong>`;
+            } else if (summary.breakEvenAthletes !== null) {
+              const diff = summary.athletes - summary.breakEvenAthletes;
+              const diffStr = diff >= 0
+                ? `<span style="color:#1b8a3a;font-weight:600">+${formatNumGr(diff)} περιθώριο</span>`
+                : `<span style="color:#c92a22;font-weight:600">${formatNumGr(diff)} αθλ.</span>`;
+              beMain = `${formatNumGr(summary.breakEvenAthletes)} αθλ.`;
+              beSub = `${diffStr} · Κόστος/αθλ.: <strong>${formatEuro(cpa)}</strong>`;
+            } else {
+              beMain = formatEuro(cpa) + '/αθλ.';
+              beSub = `Έσοδο/αθλητή: <strong>${formatEuro(summary.revPerAthlete)}</strong>`;
+            }
+
+            const expTitle = isIndoorOnly ? 'Έξοδα Κλειστού Στίβου' : 'Σύνολο Εξόδων (Κλειστός + Ρίψεις)';
+            const expSub = isIndoorOnly
+              ? `<span>Πάγια: <strong>${formatEuro(expFixed)}</strong> (${fixedPct}%)</span><span>Μεταβλητά: <strong>${formatEuro(expVar)}</strong> (${varPct}%)</span>`
+              : `<span>🏟️ Κλειστός: <strong>${formatEuro(summary.indoorExpense)}</strong></span><span>🥏 Ρίψεις: <strong>${formatEuro(summary.outdoorExpense)}</strong></span>`;
+
+            kpiGrid.innerHTML = `
+              <div class="budget-kpi-card is-income">
+                <div class="budget-kpi-label"><span>Σύνολο Εσόδων</span><span>📈</span></div>
+                <div class="budget-kpi-value">${formatEuro(summary.totalIncome)}</div>
+                <div class="budget-kpi-sub">
+                  <span>Επιβεβαιωμένα: <strong>${formatEuro(summary.confirmedIncome)}</strong></span>
+                  <span>Εισπραγμένα: <strong>${formatEuro(summary.paidIncome)}</strong></span>
+                </div>
               </div>
-            </div>
-            <div class="budget-kpi-card is-expense">
-              <div class="budget-kpi-label"><span>Σύνολο Εξόδων</span><span>📉</span></div>
-              <div class="budget-kpi-value">${formatEuro(summary.totalExpense)}</div>
-              <div class="budget-kpi-sub">
-                <span>Πάγια: <strong>${formatEuro(summary.fixedExpense)}</strong> (${fixedPct}%)</span>
-                <span>Μεταβλητά: <strong>${formatEuro(summary.variableExpense)}</strong> (${varPct}%)</span>
+              <div class="budget-kpi-card is-expense">
+                <div class="budget-kpi-label"><span>${expTitle}</span><span>📉</span></div>
+                <div class="budget-kpi-value">${formatEuro(expTotal)}</div>
+                <div class="budget-kpi-sub">${expSub}</div>
               </div>
-            </div>
-            <div class="budget-kpi-card ${netCls}">
-              <div class="budget-kpi-label"><span>Καθαρό Αποτέλεσμα</span><span>${summary.net >= 0 ? '✅' : '⚠️'}</span></div>
-              <div class="budget-kpi-value">${netSign}${formatEuro(summary.net)}</div>
-              <div class="budget-kpi-sub">
-                <span>Περιθώριο: <strong>${summary.marginPct >= 0 ? '+' : ''}${summary.marginPct.toFixed(1)}%</strong></span>
-                <span>Πληρωμένα έξοδα: <strong>${formatEuro(summary.paidExpense)}</strong></span>
+              <div class="budget-kpi-card ${netCls}">
+                <div class="budget-kpi-label"><span>${isIndoorOnly ? 'Υπόλοιπο (Κλειστός)' : 'Καθαρό Αποτέλεσμα'}</span><span>${netVal >= 0 ? '✅' : '⚠️'}</span></div>
+                <div class="budget-kpi-value">${netSign}${formatEuro(netVal)}</div>
+                <div class="budget-kpi-sub">
+                  <span>Περιθώριο: <strong>${marginVal >= 0 ? '+' : ''}${marginVal.toFixed(1)}%</strong></span>
+                  <span>Πληρωμένα έξοδα: <strong>${formatEuro(expPaid)}</strong></span>
+                </div>
               </div>
-            </div>
-            <div class="budget-kpi-card is-breakeven">
-              <div class="budget-kpi-label"><span>Νεκρό Σημείο (Break-Even)</span><span>⚖️</span></div>
-              <div class="budget-kpi-value">${beMain}</div>
-              <div class="budget-kpi-sub">${beSub}</div>
-            </div>
-          `;
+              <div class="budget-kpi-card is-breakeven">
+                <div class="budget-kpi-label"><span>Νεκρό Σημείο (Break-Even)</span><span>⚖️</span></div>
+                <div class="budget-kpi-value">${beMain}</div>
+                <div class="budget-kpi-sub">${beSub}</div>
+              </div>
+            `;
+          }
         }
 
         // 2. Global Drivers / What-If Parameters (Collapsible)
@@ -13573,9 +13841,27 @@
               </div>
             `;
           }
-          breakdownGrid.innerHTML =
-            buildDistCard('📈 Κατανομή Εσόδων ανά Κατηγορία', bg.categories.income, summary.incomeByCat, summary.totalIncome) +
-            buildDistCard('📉 Κατανομή Εξόδων ανά Κατηγορία', bg.categories.expense, summary.expenseByCat, summary.totalExpense);
+          if (budgetVenueScope === 'outdoor') {
+            const venueMap = new Map([
+              ['indoor', summary.indoorExpense],
+              ['outdoor', summary.outdoorExpense],
+            ]);
+            const venueCats = [
+              { id: 'indoor', name: '🏟️ Κλειστός Στίβος', color: '#007AFF' },
+              { id: 'outdoor', name: '🥏 Ανοικτός (Ρίψεις)', color: '#FF9500' },
+            ];
+            breakdownGrid.innerHTML =
+              buildDistCard('🥏 Κατανομή Εξόδων Ανοικτού (Ρίψεις)', bg.categories.expense, summary.outdoorExpenseByCat, summary.outdoorExpense) +
+              buildDistCard('🏟️ vs 🥏 Κατανομή Εξόδων ανά Σκέλος', venueCats, venueMap, summary.totalExpense);
+          } else if (budgetVenueScope === 'indoor') {
+            breakdownGrid.innerHTML =
+              buildDistCard('📈 Κατανομή Εσόδων ανά Κατηγορία', bg.categories.income, summary.incomeByCat, summary.totalIncome) +
+              buildDistCard('🏟️ Κατανομή Εξόδων Κλειστού Στίβου', bg.categories.expense, summary.indoorExpenseByCat, summary.indoorExpense);
+          } else {
+            breakdownGrid.innerHTML =
+              buildDistCard('📈 Κατανομή Εσόδων ανά Κατηγορία', bg.categories.income, summary.incomeByCat, summary.totalIncome) +
+              buildDistCard('📉 Κατανομή Συνολικών Εξόδων ανά Κατηγορία', bg.categories.expense, summary.expenseByCat, summary.totalExpense);
+          }
         }
 
         // 4. Refresh category filter dropdown
@@ -13583,7 +13869,7 @@
         if (catFilterEl) {
           const prev = budgetCategoryFilter;
           let opts = `<option value="all">Όλες οι κατηγορίες</option>`;
-          if (budgetTypeFilter !== 'expense') {
+          if (budgetTypeFilter !== 'expense' && budgetVenueScope !== 'outdoor') {
             opts += `<optgroup label="📈 Έσοδα">` +
               bg.categories.income.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('') +
               `</optgroup>`;
@@ -13599,17 +13885,20 @@
           budgetCategoryFilter = catFilterEl.value;
         }
 
-        // 5. Render Income & Expense Sections
+        // 5. Render Income, Indoor Expense & Outdoor Throws Expense Sections
         const incSection = document.getElementById('budgetIncomeSection');
         const expSection = document.getElementById('budgetExpenseSection');
-        if (incSection) incSection.style.display = budgetTypeFilter === 'expense' ? 'none' : '';
-        if (expSection) expSection.style.display = budgetTypeFilter === 'income' ? 'none' : '';
+        const outExpSection = document.getElementById('budgetOutdoorExpenseSection');
+        if (incSection) incSection.style.display = (budgetVenueScope === 'outdoor' || budgetTypeFilter === 'expense') ? 'none' : '';
+        if (expSection) expSection.style.display = (budgetVenueScope === 'outdoor' || budgetTypeFilter === 'income') ? 'none' : '';
+        if (outExpSection) outExpSection.style.display = (budgetVenueScope === 'indoor' || budgetTypeFilter === 'income') ? 'none' : '';
 
-        renderBudgetLedger('income', document.getElementById('budgetIncomeTbody'), document.getElementById('budgetIncomeCount'), document.getElementById('budgetIncomeTotal'));
-        renderBudgetLedger('expense', document.getElementById('budgetExpenseTbody'), document.getElementById('budgetExpenseCount'), document.getElementById('budgetExpenseTotal'));
+        renderBudgetLedger('income', document.getElementById('budgetIncomeTbody'), document.getElementById('budgetIncomeCount'), document.getElementById('budgetIncomeTotal'), null);
+        renderBudgetLedger('expense', document.getElementById('budgetExpenseTbody'), document.getElementById('budgetExpenseCount'), document.getElementById('budgetExpenseTotal'), 'indoor');
+        renderBudgetLedger('expense', document.getElementById('budgetOutdoorExpenseTbody'), document.getElementById('budgetOutdoorExpenseCount'), document.getElementById('budgetOutdoorExpenseTotal'), 'outdoor');
       }
 
-      function renderBudgetLedger(type, tbody, countEl, totalEl) {
+      function renderBudgetLedger(type, tbody, countEl, totalEl, venueFilter = null) {
         if (!tbody) return;
         const bg = getBudget();
         const cats = type === 'income' ? bg.categories.income : bg.categories.expense;
@@ -13618,6 +13907,10 @@
 
         const filtered = (bg.items || []).filter(item => {
           if (item.type !== type) return false;
+          if (type === 'expense' && venueFilter) {
+            const itemVenue = item.venue === 'outdoor' ? 'outdoor' : 'indoor';
+            if (itemVenue !== venueFilter) return false;
+          }
           if (budgetNatureFilter !== 'all' && item.costNature !== budgetNatureFilter) return false;
           if (budgetCategoryFilter !== 'all' && item.categoryId !== budgetCategoryFilter) return false;
           if (budgetStatusFilter !== 'all' && item.status !== budgetStatusFilter) return false;
@@ -13637,7 +13930,10 @@
 
         tbody.innerHTML = '';
         if (!filtered.length) {
-          tbody.innerHTML = `<tr class="budget-empty-row"><td colspan="6">Δεν βρέθηκαν κονδύλια ${type === 'income' ? 'εσόδων' : 'εξόδων'} με τα τρέχοντα φίλτρα.</td></tr>`;
+          const emptyMsg = venueFilter === 'outdoor'
+            ? 'Δεν έχουν καταχωρηθεί ακόμη έξοδα για τον Ανοικτό Στίβο (Ρίψεις). Πατήστε «+ Έξοδο Ρίψεων» για να προσθέσετε.'
+            : `Δεν βρέθηκαν κονδύλια ${type === 'income' ? 'εσόδων' : 'εξόδων'} με τα τρέχοντα φίλτρα.`;
+          tbody.innerHTML = `<tr class="budget-empty-row"><td colspan="6">${emptyMsg}</td></tr>`;
           return;
         }
 
@@ -13857,6 +14153,24 @@
         updateBudgetItemLivePreview();
       }
 
+      function updateBudgetModalVenueHints() {
+        const isOut = document.getElementById('budgetItemType')?.value === 'expense' &&
+          document.getElementById('budgetItemVenue')?.value === 'outdoor';
+        const venueWrap = document.getElementById('budgetItemVenueWrap');
+        if (venueWrap) {
+          venueWrap.style.display = document.getElementById('budgetItemType')?.value === 'expense' ? '' : 'none';
+        }
+        const athHint = document.getElementById('biAthletesHint');
+        if (athHint) athHint.textContent = formatNumGr(getBudgetDriverValue(isOut ? 'outdoorAthletes' : 'athletes'));
+        const daysStr = formatNumGr(getBudgetDriverValue(isOut ? 'outdoorDays' : 'days'));
+        const uHint = document.getElementById('biUnitDaysHint');
+        const hHint = document.getElementById('biHourlyDaysHint');
+        const dHint = document.getElementById('biDriverDaysHint');
+        if (uHint) uHint.textContent = daysStr;
+        if (hHint) hHint.textContent = daysStr;
+        if (dHint) dHint.textContent = daysStr;
+      }
+
       function readBudgetItemDraftFromModal() {
         const calcMode = document.getElementById('budgetItemCalcMode').value;
         let unitPrice = 0;
@@ -13880,9 +14194,13 @@
         else if (calcMode === 'hourly') multiplyDays = document.getElementById('biHourlyMultiplyDays').checked;
         else if (calcMode === 'per_driver') multiplyDays = document.getElementById('biDriverMultiplyDays').checked;
 
+        const itemType = document.getElementById('budgetItemType').value === 'income' ? 'income' : 'expense';
+        const itemVenue = itemType === 'expense' && document.getElementById('budgetItemVenue')?.value === 'outdoor' ? 'outdoor' : 'indoor';
+
         return {
           id: document.getElementById('budgetItemId').value || ('bitem_' + uid()),
-          type: document.getElementById('budgetItemType').value === 'income' ? 'income' : 'expense',
+          type: itemType,
+          venue: itemVenue,
           costNature: document.getElementById('budgetItemNature').value === 'variable' ? 'variable' : 'fixed',
           categoryId: document.getElementById('budgetItemCategory').value,
           name: document.getElementById('budgetItemName').value.trim(),
@@ -13916,38 +14234,46 @@
           : '';
       }
 
-      function openBudgetItemModal(defaultType = 'expense', itemId = null) {
+      function openBudgetItemModal(defaultType = 'expense', itemId = null, defaultVenue = null) {
         if (firebaseEnabled && !canViewModule('budget')) return;
         const bg = getBudget();
         const existing = itemId ? (bg.items || []).find(i => i.id === itemId) : null;
         const editable = canEditBudget();
         const type = existing ? existing.type : defaultType;
+        const venue = existing
+          ? (existing.venue === 'outdoor' ? 'outdoor' : 'indoor')
+          : (defaultVenue || (budgetVenueScope === 'outdoor' ? 'outdoor' : 'indoor'));
 
         document.getElementById('budgetItemModalTitle').textContent = existing
           ? (editable ? 'Επεξεργασία Κονδυλίου' : 'Προβολή Κονδυλίου')
-          : (type === 'income' ? '📈 Νέο Έσοδο Αγώνα' : '📉 Νέο Έξοδο Αγώνα');
+          : (type === 'income'
+              ? '📈 Νέο Έσοδο Αγώνα'
+              : (venue === 'outdoor' ? '🥏 Νέο Έξοδο Ανοικτού (Ρίψεις)' : '🏟️ Νέο Έξοδο Κλειστού Στίβου'));
 
         document.getElementById('budgetItemId').value = existing ? existing.id : '';
         document.getElementById('budgetItemType').value = type;
+        const venueSel = document.getElementById('budgetItemVenue');
+        if (venueSel) venueSel.value = venue;
         populateBudgetModalCategories(type, existing ? existing.categoryId : null);
         document.getElementById('budgetItemName').value = existing ? existing.name : '';
         document.getElementById('budgetItemNature').value = existing ? existing.costNature : (type === 'income' ? 'variable' : 'fixed');
 
-        const mode = existing ? existing.calcMode : (type === 'income' ? 'fixed' : 'fixed');
+        const mode = existing ? existing.calcMode : 'fixed';
         document.getElementById('budgetItemCalcMode').value = mode;
 
         populateBudgetModalDrivers(
-          existing && existing.calcMode === 'per_unit' ? existing.driverKey : 'custom',
-          existing && existing.calcMode === 'per_driver' ? existing.driverKey : 'athletes'
+          existing && existing.calcMode === 'per_unit' ? existing.driverKey : (venue === 'outdoor' ? 'outdoorJudges' : 'custom'),
+          existing && existing.calcMode === 'per_driver' ? existing.driverKey : (venue === 'outdoor' ? 'outdoorAthletes' : 'athletes')
         );
         populateBudgetModalIncomeSources(
           existing ? existing.incomeSource : 'cat:bcat_inc_fees',
           existing ? existing.id : null
         );
+        updateBudgetModalVenueHints();
 
         document.getElementById('biFixedAmount').value = existing && existing.calcMode === 'fixed' ? existing.unitPrice : 0;
         document.getElementById('biLinkAthletes').checked = existing ? existing.linkAthletes !== false : true;
-        document.getElementById('biCustomAthletes').value = existing ? existing.customQty : getBudgetDriverValue('athletes');
+        document.getElementById('biCustomAthletes').value = existing ? existing.customQty : getBudgetDriverValue(venue === 'outdoor' ? 'outdoorAthletes' : 'athletes');
         document.getElementById('biPerAthletePrice').value = existing && existing.calcMode === 'per_athlete' ? existing.unitPrice : 35;
 
         document.getElementById('biUnitQty').value = existing && existing.calcMode === 'per_unit' ? existing.customQty : 10;
@@ -13955,8 +14281,8 @@
         document.getElementById('biUnitPrice').value = existing && existing.calcMode === 'per_unit' ? existing.unitPrice : 60;
         document.getElementById('biUnitMultiplyDays').checked = existing ? Boolean(existing.multiplyDays) : false;
 
-        document.getElementById('biDaySource').value = existing ? (existing.daySource || 'days') : 'days';
-        document.getElementById('biCustomDays').value = existing && existing.calcMode === 'per_day' ? existing.customQty : getBudgetDriverValue('days');
+        document.getElementById('biDaySource').value = existing ? (existing.daySource || (venue === 'outdoor' ? 'outdoorDays' : 'days')) : (venue === 'outdoor' ? 'outdoorDays' : 'days');
+        document.getElementById('biCustomDays').value = existing && existing.calcMode === 'per_day' ? existing.customQty : getBudgetDriverValue(venue === 'outdoor' ? 'outdoorDays' : 'days');
         document.getElementById('biDayPrice').value = existing && existing.calcMode === 'per_day' ? existing.unitPrice : 500;
 
         document.getElementById('biHourlyPeople').value = existing ? (existing.people ?? 1) : 2;
@@ -14064,15 +14390,24 @@
         rows.push(['ΠΑΡΑΜΕΤΡΟΙ ΑΓΩΝΑ', 'Τιμή', 'Μονάδα']);
         (bg.drivers || []).forEach(d => rows.push([d.label, String(d.value), d.unit || '']));
         rows.push([]);
-        rows.push(['Είδος', 'Κατηγορία', 'Κονδύλι', 'Χαρακτήρας', 'Υπολογισμός', 'Καθαρό (€)', 'ΦΠΑ (%)', 'ΦΠΑ (€)', 'Σύνολο (€)', 'Κατάσταση', 'Σημειώσεις']);
+        rows.push(['Είδος', 'Σκέλος / Γήπεδο', 'Κατηγορία', 'Κονδύλι', 'Χαρακτήρας', 'Υπολογισμός', 'Καθαρό (€)', 'ΦΠΑ (%)', 'ΦΠΑ (€)', 'Σύνολο (€)', 'Κατάσταση', 'Σημειώσεις']);
 
         const allCats = [...bg.categories.income, ...bg.categories.expense];
-        const sorted = [...(bg.items || [])].sort((a, b) => (a.type === b.type ? 0 : a.type === 'income' ? -1 : 1));
+        const sorted = [...(bg.items || [])].sort((a, b) => {
+          if (a.type !== b.type) return a.type === 'income' ? -1 : 1;
+          const va = a.venue === 'outdoor' ? 1 : 0;
+          const vb = b.venue === 'outdoor' ? 1 : 0;
+          return va - vb;
+        });
         sorted.forEach(item => {
           const c = calcBudgetItem(item);
           const cat = allCats.find(x => x.id === item.categoryId);
+          const venueLabel = item.type === 'income'
+            ? 'Κοινό (Όλος ο Αγώνας)'
+            : (item.venue === 'outdoor' ? 'Ανοικτός Στίβος (Ρίψεις)' : 'Κλειστός Στίβος');
           rows.push([
             item.type === 'income' ? 'Έσοδο' : 'Έξοδο',
+            venueLabel,
             cat ? cat.name : '',
             item.name,
             item.costNature === 'variable' ? 'Μεταβλητό' : 'Πάγιο',
@@ -14086,12 +14421,14 @@
           ]);
         });
         rows.push([]);
-        rows.push(['ΣΥΝΟΨΗ', '', '', '', '', '', '', '', '', '', '']);
-        rows.push(['Σύνολο Εσόδων', '', '', '', '', '', '', '', summary.totalIncome.toFixed(2), '', '']);
-        rows.push(['Σύνολο Εξόδων (Πάγια)', '', '', '', '', '', '', '', summary.fixedExpense.toFixed(2), '', '']);
-        rows.push(['Σύνολο Εξόδων (Μεταβλητά)', '', '', '', '', '', '', '', summary.variableExpense.toFixed(2), '', '']);
-        rows.push(['Σύνολο Εξόδων', '', '', '', '', '', '', '', summary.totalExpense.toFixed(2), '', '']);
-        rows.push(['Καθαρό Αποτέλεσμα (Ισοζύγιο)', '', '', '', '', '', '', '', summary.net.toFixed(2), '', '']);
+        rows.push(['ΣΥΝΟΨΗ', '', '', '', '', '', '', '', '', '', '', '']);
+        rows.push(['Σύνολο Εσόδων', '', '', '', '', '', '', '', '', summary.totalIncome.toFixed(2), '', '']);
+        rows.push(['Έξοδα Κλειστού Στίβου', '', '', '', '', '', '', '', '', summary.indoorExpense.toFixed(2), '', '']);
+        rows.push(['Έξοδα Ανοικτού Στίβου (Ρίψεις)', '', '', '', '', '', '', '', '', summary.outdoorExpense.toFixed(2), '', '']);
+        rows.push(['Σύνολο Εξόδων (Πάγια)', '', '', '', '', '', '', '', '', summary.fixedExpense.toFixed(2), '', '']);
+        rows.push(['Σύνολο Εξόδων (Μεταβλητά)', '', '', '', '', '', '', '', '', summary.variableExpense.toFixed(2), '', '']);
+        rows.push(['Σύνολο Εξόδων', '', '', '', '', '', '', '', '', summary.totalExpense.toFixed(2), '', '']);
+        rows.push(['Καθαρό Αποτέλεσμα (Ισοζύγιο)', '', '', '', '', '', '', '', '', summary.net.toFixed(2), '', '']);
 
         const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -14106,10 +14443,20 @@
       }
 
       // ---- Budget Event Listeners ----
+      function setBudgetVenueScope(scope) {
+        budgetVenueScope = (scope === 'indoor' || scope === 'outdoor') ? scope : 'all';
+        renderBudgetView();
+        renderStatus();
+      }
+      document.getElementById('btnBudgetScopeAll')?.addEventListener('click', () => setBudgetVenueScope('all'));
+      document.getElementById('btnBudgetScopeIndoor')?.addEventListener('click', () => setBudgetVenueScope('indoor'));
+      document.getElementById('btnBudgetScopeOutdoor')?.addEventListener('click', () => setBudgetVenueScope('outdoor'));
+
       document.getElementById('btnNewIncome')?.addEventListener('click', () => openBudgetItemModal('income'));
-      document.getElementById('btnNewExpense')?.addEventListener('click', () => openBudgetItemModal('expense'));
+      document.getElementById('btnNewExpense')?.addEventListener('click', () => openBudgetItemModal('expense', null, budgetVenueScope === 'outdoor' ? 'outdoor' : 'indoor'));
       document.getElementById('btnAddIncomeInline')?.addEventListener('click', () => openBudgetItemModal('income'));
-      document.getElementById('btnAddExpenseInline')?.addEventListener('click', () => openBudgetItemModal('expense'));
+      document.getElementById('btnAddExpenseInline')?.addEventListener('click', () => openBudgetItemModal('expense', null, 'indoor'));
+      document.getElementById('btnAddOutdoorExpenseInline')?.addEventListener('click', () => openBudgetItemModal('expense', null, 'outdoor'));
       document.getElementById('btnExportBudgetCsv')?.addEventListener('click', exportBudgetCSV);
       document.getElementById('btnPrintBudget')?.addEventListener('click', () => {
         els.app.classList.remove('printing-table');
@@ -14152,6 +14499,11 @@
       });
       document.getElementById('budgetItemType')?.addEventListener('change', e => {
         populateBudgetModalCategories(e.target.value, null);
+        updateBudgetModalVenueHints();
+        updateBudgetItemLivePreview();
+      });
+      document.getElementById('budgetItemVenue')?.addEventListener('change', () => {
+        updateBudgetModalVenueHints();
         updateBudgetItemLivePreview();
       });
       document.getElementById('budgetItemCalcMode')?.addEventListener('change', e => {
