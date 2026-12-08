@@ -2653,6 +2653,214 @@
       border-color: rgba(142, 142, 147, 0.28);
       color: var(--text-secondary);
     }
+
+    /* Task Dependencies & Tree View */
+    .task-badges-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 4px;
+    }
+    .task-badges-row .task-group-badge {
+      margin-top: 0;
+    }
+    .dep-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 99px;
+      white-space: nowrap;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dep-pill.is-blocked {
+      background: rgba(255, 59, 48, 0.12);
+      color: var(--danger);
+      border: 1px solid rgba(255, 59, 48, 0.28);
+    }
+    .dep-pill.is-ready {
+      background: rgba(52, 199, 89, 0.12);
+      color: #1f8a3d;
+      border: 1px solid rgba(52, 199, 89, 0.28);
+    }
+    [data-theme="dark"] .dep-pill.is-ready {
+      color: #5ee07e;
+    }
+    .dep-pill.has-children {
+      background: rgba(120, 120, 128, 0.12);
+      color: var(--text-secondary);
+    }
+    .dep-lock-banner {
+      display: none;
+      margin-top: 6px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(255, 149, 0, 0.13);
+      border: 1px solid rgba(255, 149, 0, 0.35);
+      color: var(--text-primary);
+      font-size: 11.5px;
+      line-height: 1.4;
+    }
+    .dep-lock-banner.show {
+      display: block;
+    }
+
+    .tree-view-wrap {
+      padding: 14px 16px 20px;
+      background: var(--bg-sidebar);
+    }
+    .tree-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+    .tree-toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tree-root-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .tree-branch {
+      position: relative;
+    }
+    .tree-children {
+      margin-left: 24px;
+      padding-left: 18px;
+      margin-top: 8px;
+      border-left: 2px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .tree-children.collapsed {
+      display: none;
+    }
+    .tree-children > .tree-branch::before {
+      content: "";
+      position: absolute;
+      left: -18px;
+      top: 22px;
+      width: 18px;
+      height: 2px;
+      background: var(--border-strong);
+    }
+    .tree-node-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 12px 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      transition: border-color 0.12s ease, box-shadow 0.12s ease;
+    }
+    .tree-node-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.07);
+    }
+    .tree-node-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--tree-accent, var(--accent));
+    }
+    .tree-node-card.is-blocked {
+      border-style: dashed;
+      border-color: rgba(255, 59, 48, 0.42);
+    }
+    .tree-node-card.is-done {
+      opacity: 0.78;
+    }
+    .tree-node-card.is-done .tree-node-title {
+      text-decoration: line-through;
+    }
+    .tree-node-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      flex: 1;
+      min-width: 240px;
+    }
+    .tree-toggle-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-sidebar);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .tree-toggle-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+    .tree-toggle-spacer {
+      width: 22px;
+      flex-shrink: 0;
+    }
+    .tree-node-main {
+      min-width: 0;
+      flex: 1;
+      cursor: pointer;
+    }
+    .tree-node-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tree-node-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .tree-node-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .tree-node-progress {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 115px;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .tree-node-progress .progress-track {
+      width: 72px;
+      height: 6px;
+    }
     .assignee-initials {
       width: 20px;
       height: 20px;
@@ -3273,6 +3481,7 @@
                 <button type="button" class="tasks-mode-btn active" id="btnTasksModeList">📋 Λίστα</button>
                 <button type="button" class="tasks-mode-btn" id="btnTasksModeGrouped">📁 Ανά Ομάδα</button>
                 <button type="button" class="tasks-mode-btn" id="btnTasksModeByUser">👤 Ανά Χρήστη</button>
+                <button type="button" class="tasks-mode-btn" id="btnTasksModeTree">🌳 Δέντρο</button>
               </div>
             </div>
             <div class="tasks-filters-bar">
@@ -3594,6 +3803,12 @@
             </div>
 
             <div class="form-field full">
+              <label for="taskDependsOnSelect">🔗 Εξαρτάται από (Προαπαιτούμενη Εργασία)</label>
+              <select class="form-select" id="taskDependsOnSelect"></select>
+              <div class="dep-lock-banner" id="taskDepWarning"></div>
+            </div>
+
+            <div class="form-field full">
               <label for="taskAssigneeSelect">Ανάθεση σε (Χρήστης ή Εξωτερικός Συνεργάτης)</label>
               <div class="task-group-row-inline">
                 <select class="form-select" id="taskAssigneeSelect"></select>
@@ -3816,7 +4031,8 @@
       let tasks = []; // [{ id, title, groupId, groupName, assigneeEmail, assigneeName, assignedDate, dueDate, progress, notes, ... }]
       let taskGroups = []; // [{ id, name, color }]
       let externalPartners = []; // [{ id, name, role, contact }]
-      let tasksDisplayMode = 'list'; // 'list' | 'grouped' | 'by_user'
+      let tasksDisplayMode = 'list'; // 'list' | 'grouped' | 'by_user' | 'tree'
+      let treeCollapsedIds = new Set();
       let activeView = 'calendar'; // 'calendar' | 'tasks' | 'tasks_calendar'
       let tcalYear = new Date().getFullYear();
       let tcalMonth = new Date().getMonth(); // 0..11
@@ -8055,7 +8271,7 @@
       function loadTasksDisplayMode() {
         try {
           const val = localStorage.getItem(TASKS_DISPLAY_MODE_KEY);
-          if (val === 'grouped' || val === 'by_user') return val;
+          if (val === 'grouped' || val === 'by_user' || val === 'tree') return val;
           return 'list';
         } catch (_) {
           return 'list';
@@ -8063,14 +8279,102 @@
       }
 
       function setTasksDisplayMode(mode) {
-        tasksDisplayMode = (mode === 'grouped' || mode === 'by_user') ? mode : 'list';
+        tasksDisplayMode = (mode === 'grouped' || mode === 'by_user' || mode === 'tree') ? mode : 'list';
         try {
           localStorage.setItem(TASKS_DISPLAY_MODE_KEY, tasksDisplayMode);
         } catch (_) {}
         document.getElementById('btnTasksModeList')?.classList.toggle('active', tasksDisplayMode === 'list');
         document.getElementById('btnTasksModeGrouped')?.classList.toggle('active', tasksDisplayMode === 'grouped');
         document.getElementById('btnTasksModeByUser')?.classList.toggle('active', tasksDisplayMode === 'by_user');
+        document.getElementById('btnTasksModeTree')?.classList.toggle('active', tasksDisplayMode === 'tree');
         if (activeView === 'tasks') renderTasksView();
+      }
+
+      // =====================================================
+      // TASK DEPENDENCIES HELPERS (LOCK & CYCLE PREVENTION)
+      // =====================================================
+
+      function getPrerequisiteTask(task) {
+        if (!task || !task.dependsOn) return null;
+        return tasks.find(t => t.id === task.dependsOn) || null;
+      }
+
+      function getBlockingPrerequisiteById(dependsOnId) {
+        if (!dependsOnId) return null;
+        const visited = new Set();
+        let curId = dependsOnId;
+        while (curId && !visited.has(curId)) {
+          visited.add(curId);
+          const parent = tasks.find(t => t.id === curId);
+          if (!parent) return null;
+          if ((Number(parent.progress) || 0) < 100) return parent;
+          curId = parent.dependsOn || '';
+        }
+        return null;
+      }
+
+      function getBlockingPrerequisite(task) {
+        if (!task || !task.dependsOn) return null;
+        return getBlockingPrerequisiteById(task.dependsOn);
+      }
+
+      function wouldCreateDependencyCycle(taskId, candidateParentId) {
+        if (!taskId || !candidateParentId) return false;
+        if (taskId === candidateParentId) return true;
+        const visited = new Set([taskId]);
+        let curId = candidateParentId;
+        while (curId) {
+          if (visited.has(curId)) return true;
+          visited.add(curId);
+          const p = tasks.find(t => t.id === curId);
+          curId = p ? (p.dependsOn || '') : '';
+        }
+        return false;
+      }
+
+      function getDependentChildren(taskId) {
+        return tasks.filter(t => t.dependsOn === taskId);
+      }
+
+      function populateTaskDependsOnSelect(currentTaskId = null, selectedParentId = '') {
+        const sel = document.getElementById('taskDependsOnSelect');
+        if (!sel) return;
+        const candidates = sortTasksList(tasks, 'due_asc').filter(t =>
+          !wouldCreateDependencyCycle(currentTaskId, t.id)
+        );
+        sel.innerHTML = `<option value="">— Καμία εξάρτηση (Ανεξάρτητη) —</option>` +
+          candidates.map(t => {
+            const grp = resolveTaskGroup(t);
+            const prog = Math.max(0, Math.min(100, Number(t.progress) || 0));
+            const grpPrefix = grp ? `[${grp.name}] ` : '';
+            const statusSuffix = prog >= 100 ? ' ✓ 100%' : ` (${prog}%)`;
+            return `<option value="${escapeHtml(t.id)}">${escapeHtml(grpPrefix + (t.title || '(Χωρίς τίτλο)') + statusSuffix)}</option>`;
+          }).join('');
+        sel.value = selectedParentId || '';
+      }
+
+      function syncTaskDependencyUI() {
+        const depId = document.getElementById('taskDependsOnSelect')?.value || '';
+        const warnEl = document.getElementById('taskDepWarning');
+        const pill100 = document.querySelector('#taskProgressPills .quick-pill[data-progress="100"]');
+        const blocking = getBlockingPrerequisiteById(depId);
+
+        if (warnEl) {
+          if (blocking) {
+            const bProg = Math.max(0, Math.min(100, Number(blocking.progress) || 0));
+            warnEl.innerHTML = `🔒 Η προαπαιτούμενη εργασία <strong>«${escapeHtml(blocking.title || '(Χωρίς τίτλο)')}»</strong> είναι στο <strong>${bProg}%</strong>. Αυτή η εργασία δεν μπορεί να ολοκληρωθεί (100%) μέχρι να ολοκληρωθεί η προηγούμενη.`;
+            warnEl.classList.add('show');
+          } else {
+            warnEl.textContent = '';
+            warnEl.classList.remove('show');
+          }
+        }
+        if (pill100) {
+          pill100.disabled = Boolean(blocking);
+          pill100.style.opacity = blocking ? '0.4' : '';
+          pill100.style.cursor = blocking ? 'not-allowed' : '';
+          pill100.title = blocking ? `Κλειδωμένο μέχρι να ολοκληρωθεί η «${blocking.title}»` : '100%';
+        }
       }
 
       function getAllTaskGroups() {
@@ -8512,7 +8816,22 @@
           showToast('Μπορείτε να διαγράψετε μόνο τις δικές σας εργασίες');
           return;
         }
-        if (!confirm(`Να διαγραφεί η εργασία «${t.title}»;`)) return;
+        const dependents = getDependentChildren(taskId);
+        const msg = dependents.length
+          ? `Η εργασία «${t.title}» έχει ${dependents.length} ${dependents.length === 1 ? 'εξαρτώμενη εργασία' : 'εξαρτώμενες εργασίες'}. Αν διαγραφεί, θα αποσυνδεθούν από αυτήν. Να διαγραφεί;`
+          : `Να διαγραφεί η εργασία «${t.title}»;`;
+        if (!confirm(msg)) return;
+
+        // Cleanly clear dependsOn on any child tasks
+        dependents.forEach(child => {
+          persistTaskToCloudOrLocal({
+            ...child,
+            dependsOn: '',
+            updatedAt: new Date().toISOString(),
+            updatedBy: getUserEmail(currentUser) || 'local',
+          }).catch(() => {});
+        });
+
         if (firebaseEnabled && fbDb) {
           fbDb.ref(`program/tasks/${taskId}`).remove()
             .then(() => showToast('Η εργασία διαγράφηκε'))
@@ -8535,7 +8854,13 @@
           showToast('Μπορείτε να αλλάξετε μόνο τις δικές σας εργασίες');
           return;
         }
-        const clamped = Math.max(0, Math.min(100, Math.round(Number(newProgress) || 0)));
+        let clamped = Math.max(0, Math.min(100, Math.round(Number(newProgress) || 0)));
+        const blocking = getBlockingPrerequisite(orig);
+        if (blocking && clamped >= 100) {
+          showToast(`🔒 Πρέπει πρώτα να ολοκληρωθεί η «${blocking.title || 'προαπαιτούμενη εργασία'}» (${Number(blocking.progress) || 0}%)`);
+          refreshActiveTaskViews();
+          return;
+        }
         const updated = {
           ...orig,
           progress: clamped,
@@ -8665,20 +8990,37 @@
           const dueStatus = getDueStatus(task);
           const pColor = getProgressColor(prog);
           const grp = resolveTaskGroup(task);
-          const grpBadgeHtml = (!hideGroupBadge && grp)
-            ? `<div><span class="task-group-badge" style="background:${hexToRgba(grp.color || '#007AFF', 0.14)};color:${grp.color || '#007AFF'}">● ${escapeHtml(grp.name)}</span></div>`
-            : '';
+          const prereq = getPrerequisiteTask(task);
+          const blocking = getBlockingPrerequisite(task);
+          const childCount = getDependentChildren(task.id).length;
 
-          // 1. Title, Group Badge & Notes
+          const badgesParts = [];
+          if (!hideGroupBadge && grp) {
+            badgesParts.push(`<span class="task-group-badge" style="background:${hexToRgba(grp.color || '#007AFF', 0.14)};color:${grp.color || '#007AFF'}">● ${escapeHtml(grp.name)}</span>`);
+          }
+          if (prereq) {
+            const pProg = Math.max(0, Math.min(100, Number(prereq.progress) || 0));
+            if (blocking) {
+              badgesParts.push(`<span class="dep-pill is-blocked" title="Κλειδωμένη ολοκλήρωση — περιμένει: ${escapeHtml(blocking.title)} (${Number(blocking.progress) || 0}%)">🔒 Περιμένει: ${escapeHtml(prereq.title || '')} (${pProg}%)</span>`);
+            } else {
+              badgesParts.push(`<span class="dep-pill is-ready" title="Προαπαιτούμενη εργασία ολοκληρώθηκε">🔗 Μετά από: ${escapeHtml(prereq.title || '')} ✓</span>`);
+            }
+          }
+          if (childCount > 0) {
+            badgesParts.push(`<span class="dep-pill has-children">↳ ${childCount} ${childCount === 1 ? 'εξαρτώμενη' : 'εξαρτώμενες'}</span>`);
+          }
+          const badgesRowHtml = badgesParts.length ? `<div class="task-badges-row">${badgesParts.join('')}</div>` : '';
+
+          // 1. Title, Group & Dependency Badges, Notes
           const tdTitle = document.createElement('td');
           tdTitle.className = 'task-title-cell';
           tdTitle.title = rowEditable ? 'Κλικ για επεξεργασία εργασίας' : 'Κλικ για λεπτομέρειες';
           tdTitle.innerHTML = `
             <div class="task-title-text">
-              <span>${isDone ? '✅' : '📌'}</span>
+              <span>${isDone ? '✅' : (blocking ? '🔒' : '📌')}</span>
               <span>${escapeHtml(task.title || '(Χωρίς τίτλο)')}</span>
             </div>
-            ${grpBadgeHtml}
+            ${badgesRowHtml}
             ${task.notes ? `<div class="task-notes-preview">${escapeHtml(task.notes)}</div>` : ''}
           `;
           tdTitle.addEventListener('click', () => openTaskModal(task.id));
@@ -8772,7 +9114,11 @@
             slider.value = String(prog);
             slider.title = 'Σύρε για άμεση αλλαγή ποσοστού προόδου';
             slider.addEventListener('input', () => {
-              const v = Number(slider.value);
+              let v = Number(slider.value);
+              if (blocking && v >= 100) {
+                v = 95;
+                slider.value = '95';
+              }
               const c = getProgressColor(v);
               tdProg.querySelector('.progress-top span').textContent = `${v}%`;
               tdProg.querySelector('.progress-top span').style.color = c;
@@ -8781,7 +9127,14 @@
               fill.style.background = c;
             });
             slider.addEventListener('change', () => {
-              updateTaskProgressInline(task.id, Number(slider.value));
+              const v = Number(slider.value);
+              if (blocking && v >= 100) {
+                slider.value = '95';
+                showToast(`🔒 Πρέπει πρώτα να ολοκληρωθεί η «${blocking.title || 'προαπαιτούμενη'}»`);
+                updateTaskProgressInline(task.id, 95);
+                return;
+              }
+              updateTaskProgressInline(task.id, v);
             });
             tdProg.appendChild(slider);
           }
@@ -8796,9 +9149,15 @@
             const btnDone = document.createElement('button');
             btnDone.type = 'button';
             btnDone.className = 'btn btn-ghost btn-icon';
-            btnDone.title = isDone ? 'Επαναφορά σε εξέλιξη (50%)' : 'Σήμανση ως 100% ολοκληρωμένη';
-            btnDone.textContent = isDone ? '↩️' : '✓';
-            btnDone.addEventListener('click', () => updateTaskProgressInline(task.id, isDone ? 50 : 100));
+            if (!isDone && blocking) {
+              btnDone.disabled = true;
+              btnDone.textContent = '🔒';
+              btnDone.title = `Κλειδωμένο: περιμένει την ολοκλήρωση της «${blocking.title || ''}»`;
+            } else {
+              btnDone.title = isDone ? 'Επαναφορά σε εξέλιξη (50%)' : 'Σήμανση ως 100% ολοκληρωμένη';
+              btnDone.textContent = isDone ? '↩️' : '✓';
+              btnDone.addEventListener('click', () => updateTaskProgressInline(task.id, isDone ? 50 : 100));
+            }
             wrap.appendChild(btnDone);
           }
 
@@ -9181,6 +9540,8 @@
             });
             allContainer.appendChild(stack);
           }
+        } else if (tasksDisplayMode === 'tree') {
+          renderTasksTreeView(allContainer, allSorted);
         } else {
           allContainer.appendChild(
             buildTasksTableElement(
@@ -9191,6 +9552,290 @@
             )
           );
         }
+      }
+
+      // =====================================================
+      // TASK TREE VIEW (Hierarchical Dependencies View)
+      // =====================================================
+
+      function renderTasksTreeView(container, sortedList) {
+        if (!sortedList.length) {
+          container.innerHTML = `<div class="tasks-empty">${
+            tasks.length
+              ? 'Δεν βρέθηκαν εργασίες με αυτά τα κριτήρια.'
+              : 'Δεν έχουν καταχωρηθεί ακόμη εργασίες. Πατήστε «+ Νέα Εργασία» για να ξεκινήσετε.'
+          }</div>`;
+          return;
+        }
+
+        const myEmail = getUserEmail(currentUser);
+        const visibleIds = new Set(sortedList.map(t => t.id));
+        const childrenMap = new Map();
+        const roots = [];
+
+        sortedList.forEach(t => {
+          const parentId = t.dependsOn || '';
+          if (parentId && visibleIds.has(parentId) && parentId !== t.id) {
+            if (!childrenMap.has(parentId)) childrenMap.set(parentId, []);
+            childrenMap.get(parentId).push(t);
+          } else {
+            roots.push(t);
+          }
+        });
+
+        const wrap = document.createElement('div');
+        wrap.className = 'tree-view-wrap';
+
+        // Tree Toolbar (Legend + Expand/Collapse All)
+        const hasAnyBranches = childrenMap.size > 0;
+        const toolbar = document.createElement('div');
+        toolbar.className = 'tree-toolbar';
+        toolbar.innerHTML = `
+          <div>
+            <strong>🌳 Δέντρο Εξαρτήσεων</strong> ·
+            <span>✅ Ολοκληρωμένη</span> ·
+            <span>📌 Ενεργή</span> ·
+            <span>🔒 Αναμένει προηγούμενη</span>
+          </div>
+        `;
+        if (hasAnyBranches) {
+          const acts = document.createElement('div');
+          acts.className = 'tree-toolbar-actions';
+
+          const btnExpand = document.createElement('button');
+          btnExpand.type = 'button';
+          btnExpand.className = 'btn';
+          btnExpand.style.height = '26px';
+          btnExpand.style.fontSize = '11.5px';
+          btnExpand.textContent = 'Επέκταση όλων';
+          btnExpand.addEventListener('click', () => {
+            treeCollapsedIds.clear();
+            renderTasksView();
+          });
+
+          const btnCollapse = document.createElement('button');
+          btnCollapse.type = 'button';
+          btnCollapse.className = 'btn';
+          btnCollapse.style.height = '26px';
+          btnCollapse.style.fontSize = '11.5px';
+          btnCollapse.textContent = 'Σύμπτυξη όλων';
+          btnCollapse.addEventListener('click', () => {
+            childrenMap.forEach((_, pid) => treeCollapsedIds.add(pid));
+            renderTasksView();
+          });
+
+          acts.append(btnExpand, btnCollapse);
+          toolbar.appendChild(acts);
+        }
+        wrap.appendChild(toolbar);
+
+        const rootListEl = document.createElement('div');
+        rootListEl.className = 'tree-root-list';
+
+        const renderedSet = new Set();
+
+        function renderBranch(task, depth) {
+          if (renderedSet.has(task.id) || depth > 25) return null;
+          renderedSet.add(task.id);
+
+          const branch = document.createElement('div');
+          branch.className = 'tree-branch';
+
+          const kids = childrenMap.get(task.id) || [];
+          const isCollapsed = treeCollapsedIds.has(task.id);
+          const prog = Math.max(0, Math.min(100, Number(task.progress) || 0));
+          const isDone = prog >= 100;
+          const blocking = getBlockingPrerequisite(task);
+          const prereq = getPrerequisiteTask(task);
+          const rowEditable = canModifyTask(task);
+          const prioMeta = getPriorityMeta(task.priority);
+          const grp = resolveTaskGroup(task);
+          const pColor = getProgressColor(prog);
+          const accentColor = (grp && grp.color) ? grp.color : getTaskCalendarColor(task);
+          const dueStatus = getDueStatus(task);
+
+          const isExt = isExternalTask(task);
+          const assigneeEmail = isExt ? '' : normalizeEmail(task.assigneeEmail);
+          const extPartner = isExt ? resolveExternalPartner(task.assigneeExternalId, task.assigneeName) : null;
+          const assigneeName = isExt
+            ? ((extPartner && extPartner.name) || task.assigneeName || 'Εξωτερικός Συνεργάτης')
+            : getDisplayNameForEmail(assigneeEmail, task.assigneeName);
+          const isMine = Boolean(!isExt && assigneeEmail && myEmail && assigneeEmail === myEmail);
+          const supEmail = normalizeEmail(task.supervisorEmail);
+          const supName = supEmail ? getDisplayNameForEmail(supEmail, task.supervisorName) : '';
+
+          const card = document.createElement('div');
+          card.className = 'tree-node-card';
+          if (isDone) card.classList.add('is-done');
+          if (!isDone && blocking) card.classList.add('is-blocked');
+          card.style.setProperty('--tree-accent', accentColor);
+
+          // Left side: toggle + icon + title + badges
+          const left = document.createElement('div');
+          left.className = 'tree-node-left';
+
+          if (kids.length) {
+            const tog = document.createElement('button');
+            tog.type = 'button';
+            tog.className = 'tree-toggle-btn';
+            tog.textContent = isCollapsed ? '▸' : '▾';
+            tog.title = isCollapsed ? 'Ανάπτυξη εξαρτώμενων εργασιών' : 'Σύμπτυξη';
+            tog.addEventListener('click', e => {
+              e.stopPropagation();
+              if (treeCollapsedIds.has(task.id)) treeCollapsedIds.delete(task.id);
+              else treeCollapsedIds.add(task.id);
+              renderTasksView();
+            });
+            left.appendChild(tog);
+          } else {
+            const sp = document.createElement('span');
+            sp.className = 'tree-toggle-spacer';
+            left.appendChild(sp);
+          }
+
+          const main = document.createElement('div');
+          main.className = 'tree-node-main';
+          main.title = rowEditable ? 'Κλικ για επεξεργασία εργασίας' : 'Κλικ για λεπτομέρειες';
+          main.addEventListener('click', () => openTaskModal(task.id));
+
+          const badges = [];
+          badges.push(`<span class="priority-pill priority-${prioMeta.key}">${prioMeta.icon} ${escapeHtml(prioMeta.label)}</span>`);
+          if (grp) {
+            badges.push(`<span class="task-group-badge" style="background:${hexToRgba(grp.color || '#007AFF', 0.14)};color:${grp.color || '#007AFF'}">● ${escapeHtml(grp.name)}</span>`);
+          }
+          if (isExt) {
+            badges.push(`<span class="assignee-pill is-external" style="padding:1px 7px 1px 4px;font-size:10.5px"><span class="assignee-initials" style="width:16px;height:16px;font-size:9px">🤝</span>${escapeHtml(assigneeName)}</span>`);
+          } else if (assigneeEmail) {
+            badges.push(`<span class="assignee-pill${isMine ? ' is-me' : ''}" style="padding:1px 7px 1px 4px;font-size:10.5px"><span class="assignee-initials" style="width:16px;height:16px;font-size:9px">${escapeHtml(getInitials(assigneeName))}</span>${escapeHtml(assigneeName)}${isMine ? ' (Εσείς)' : ''}</span>`);
+          }
+          if (supEmail) {
+            badges.push(`<span class="dep-pill has-children">🛡️ ${escapeHtml(supName)}</span>`);
+          }
+          if (prereq && !visibleIds.has(prereq.id)) {
+            badges.push(blocking
+              ? `<span class="dep-pill is-blocked">🔒 Περιμένει: ${escapeHtml(prereq.title || '')} (${Number(prereq.progress) || 0}%)</span>`
+              : `<span class="dep-pill is-ready">🔗 Μετά από: ${escapeHtml(prereq.title || '')} ✓</span>`
+            );
+          }
+          if (kids.length) {
+            badges.push(`<span class="dep-pill has-children">↳ ${kids.length} ${kids.length === 1 ? 'εξαρτώμενη' : 'εξαρτώμενες'}</span>`);
+          }
+
+          main.innerHTML = `
+            <div class="tree-node-title-row">
+              <span>${isDone ? '✅' : (blocking ? '🔒' : '📌')}</span>
+              <span class="tree-node-title">${escapeHtml(task.title || '(Χωρίς τίτλο)')}</span>
+            </div>
+            <div class="task-badges-row">${badges.join('')}</div>
+          `;
+          left.appendChild(main);
+
+          // Right side: due date + progress + quick actions
+          const right = document.createElement('div');
+          right.className = 'tree-node-right';
+
+          if (task.dueDate) {
+            const dueWrap = document.createElement('div');
+            dueWrap.style.textAlign = 'right';
+            dueWrap.style.fontSize = '11.5px';
+            dueWrap.innerHTML = `
+              <div class="date-cell">${escapeHtml(formatDateFullGreek(task.dueDate))}</div>
+              ${dueStatus ? `<span class="due-badge ${dueStatus.kind}">${escapeHtml(dueStatus.label)}</span>` : ''}
+            `;
+            right.appendChild(dueWrap);
+          }
+
+          const progEl = document.createElement('div');
+          progEl.className = 'tree-node-progress';
+          progEl.innerHTML = `
+            <div class="progress-track"><div class="progress-fill" style="width:${prog}%;background:${pColor}"></div></div>
+            <span style="color:${pColor}">${prog}%</span>
+          `;
+          right.appendChild(progEl);
+
+          const acts = document.createElement('div');
+          acts.className = 'task-actions-wrap';
+
+          if (rowEditable) {
+            const btnDone = document.createElement('button');
+            btnDone.type = 'button';
+            btnDone.className = 'btn btn-ghost btn-icon';
+            if (!isDone && blocking) {
+              btnDone.disabled = true;
+              btnDone.textContent = '🔒';
+              btnDone.title = `Κλειδωμένο: περιμένει την ολοκλήρωση της «${blocking.title || ''}»`;
+            } else {
+              btnDone.textContent = isDone ? '↩️' : '✓';
+              btnDone.title = isDone ? 'Επαναφορά σε εξέλιξη (50%)' : 'Σήμανση ως 100% ολοκληρωμένη';
+              btnDone.addEventListener('click', e => {
+                e.stopPropagation();
+                updateTaskProgressInline(task.id, isDone ? 50 : 100);
+              });
+            }
+            acts.appendChild(btnDone);
+          }
+
+          if (canEdit()) {
+            const btnAddChild = document.createElement('button');
+            btnAddChild.type = 'button';
+            btnAddChild.className = 'btn';
+            btnAddChild.style.height = '26px';
+            btnAddChild.style.padding = '0 8px';
+            btnAddChild.style.fontSize = '11px';
+            btnAddChild.textContent = '+ Εξαρτώμενη';
+            btnAddChild.title = `Προσθήκη εργασίας που εξαρτάται από «${task.title || ''}»`;
+            btnAddChild.addEventListener('click', e => {
+              e.stopPropagation();
+              const defAssignee = isAdmin() ? '' : getUserEmail(currentUser);
+              openTaskModal(null, defAssignee, task.groupId || '', '', task.id);
+            });
+            acts.appendChild(btnAddChild);
+          }
+
+          if (rowEditable) {
+            const btnDel = document.createElement('button');
+            btnDel.type = 'button';
+            btnDel.className = 'btn btn-danger btn-icon';
+            btnDel.textContent = '✕';
+            btnDel.title = 'Διαγραφή εργασίας';
+            btnDel.addEventListener('click', e => {
+              e.stopPropagation();
+              deleteTaskById(task.id);
+            });
+            acts.appendChild(btnDel);
+          }
+
+          right.appendChild(acts);
+          card.append(left, right);
+          branch.appendChild(card);
+
+          if (kids.length) {
+            const kidsEl = document.createElement('div');
+            kidsEl.className = 'tree-children' + (isCollapsed ? ' collapsed' : '');
+            kids.forEach(k => {
+              const childBranch = renderBranch(k, depth + 1);
+              if (childBranch) kidsEl.appendChild(childBranch);
+            });
+            branch.appendChild(kidsEl);
+          }
+
+          return branch;
+        }
+
+        roots.forEach(r => {
+          const b = renderBranch(r, 0);
+          if (b) rootListEl.appendChild(b);
+        });
+        // Render any remaining nodes (e.g., if a cycle existed in imported data)
+        sortedList.forEach(t => {
+          if (!renderedSet.has(t.id)) {
+            const b = renderBranch(t, 0);
+            if (b) rootListEl.appendChild(b);
+          }
+        });
+
+        wrap.appendChild(rootListEl);
+        container.appendChild(wrap);
       }
 
       // =====================================================
@@ -9251,10 +9896,12 @@
           ? `🤝 ${(resolveExternalPartner(task.assigneeExternalId, task.assigneeName)?.name || task.assigneeName || 'Εξωτ. Συνεργάτης')}`
           : (task.assigneeEmail ? getDisplayNameForEmail(task.assigneeEmail, task.assigneeName) : 'Χωρίς ανάθεση');
         const supText = task.supervisorEmail ? `\nΕπόπτης: ${getDisplayNameForEmail(task.supervisorEmail, task.supervisorName)}` : '';
-        pill.title = `${task.title || '(Χωρίς τίτλο)'}\nΠροτεραιότητα: ${prioMeta.icon} ${prioMeta.label}${grp ? `\nΟμάδα: ${grp.name}` : ''}\nΑνάθεση: ${assigneeText}${supText}\nΑνάθεση: ${formatDateFullGreek(task.assignedDate)} · Λήξη: ${formatDateFullGreek(task.dueDate)}\nΠρόοδος: ${prog}%${canDrag ? '\n(Σύρε σε άλλη ημέρα για αλλαγή ημερομηνίας)' : ''}`;
+        const blocking = getBlockingPrerequisite(task);
+        const lockNote = blocking ? `\n🔒 Περιμένει: ${blocking.title} (${Number(blocking.progress) || 0}%)` : '';
+        pill.title = `${task.title || '(Χωρίς τίτλο)'}\nΠροτεραιότητα: ${prioMeta.icon} ${prioMeta.label}${grp ? `\nΟμάδα: ${grp.name}` : ''}\nΑνάθεση: ${assigneeText}${supText}${lockNote}\nΑνάθεση: ${formatDateFullGreek(task.assignedDate)} · Λήξη: ${formatDateFullGreek(task.dueDate)}\nΠρόοδος: ${prog}%${canDrag ? '\n(Σύρε σε άλλη ημέρα για αλλαγή ημερομηνίας)' : ''}`;
 
         pill.innerHTML = `
-          <span>${isDone ? '✅' : prioMeta.icon}</span>
+          <span>${isDone ? '✅' : (blocking ? '🔒' : prioMeta.icon)}</span>
           <span class="tcal-event-title">${escapeHtml(task.title || '(Χωρίς τίτλο)')}</span>
           <span class="tcal-event-pct">${prog}%</span>
         `;
@@ -9504,7 +10151,7 @@
         }
       }
 
-      function openTaskModal(taskId = null, defaultAssigneeEmail = '', defaultGroupId = '', defaultDueDate = '') {
+      function openTaskModal(taskId = null, defaultAssigneeEmail = '', defaultGroupId = '', defaultDueDate = '', defaultDependsOnId = '') {
         const existing = taskId ? tasks.find(t => t.id === taskId) : null;
         const editable = existing ? canModifyTask(existing) : canEdit();
         if (!existing && !editable) return;
@@ -9515,8 +10162,9 @@
           ? (editable ? 'Επεξεργασία Εργασίας' : 'Λεπτομέρειες Εργασίας')
           : 'Νέα Εργασία';
 
-        // Populate group, assignee & supervisor selects
+        // Populate group, dependency, assignee & supervisor selects
         populateTaskGroupSelect(existing ? (existing.groupId || '') : (defaultGroupId || ''));
+        populateTaskDependsOnSelect(existing ? existing.id : null, existing ? (existing.dependsOn || '') : (defaultDependsOnId || ''));
 
         let initialAssigneeVal = '';
         if (existing) {
@@ -9573,11 +10221,13 @@
         }
 
         syncSupervisorRequirement();
+        syncTaskDependencyUI();
 
         [titleInput, assignedInput, dueInput, progNum, notesInput].forEach(el => {
           el.readOnly = !editable;
         });
         groupSelect.disabled = !editable;
+        document.getElementById('taskDependsOnSelect').disabled = !editable;
         assigneeSelect.disabled = !editable;
         supervisorSelect.disabled = !editable;
         prioritySelect.disabled = !editable;
@@ -9604,7 +10254,7 @@
       }
 
       function exportTasksCSV() {
-        const rows = [['Εργασία', 'Ομάδα Εργασιών', 'Προτεραιότητα', 'Τύπος Ανάθεσης', 'Ανάθεση σε', 'Επικοινωνία', 'Επόπτης (Supervisor)', 'Ημερομηνία Ανάθεσης', 'Ημερομηνία Λήξης', 'Πρόοδος (%)', 'Γενικές Σημειώσεις']];
+        const rows = [['Εργασία', 'Ομάδα Εργασιών', 'Εξαρτάται από', 'Προτεραιότητα', 'Τύπος Ανάθεσης', 'Ανάθεση σε', 'Επικοινωνία', 'Επόπτης (Supervisor)', 'Ημερομηνία Ανάθεσης', 'Ημερομηνία Λήξης', 'Πρόοδος (%)', 'Γενικές Σημειώσεις']];
         sortTasksList(tasks, 'due_asc').forEach(t => {
           const isExt = isExternalTask(t);
           const em = isExt ? '' : normalizeEmail(t.assigneeEmail);
@@ -9612,10 +10262,12 @@
           const supEm = normalizeEmail(t.supervisorEmail);
           const supLabel = supEm ? `${getDisplayNameForEmail(supEm, t.supervisorName)} (${supEm})` : '';
           const grp = resolveTaskGroup(t);
+          const prereq = getPrerequisiteTask(t);
           const prioMeta = getPriorityMeta(t.priority);
           rows.push([
             t.title || '',
             grp ? grp.name : 'Χωρίς ομάδα',
+            prereq ? (prereq.title || '') : '',
             prioMeta.label,
             isExt ? 'Εξωτερικός Συνεργάτης' : (em ? 'Χρήστης' : 'Χωρίς ανάθεση'),
             isExt ? ((extObj && extObj.name) || t.assigneeName || '') : (em ? getDisplayNameForEmail(em, t.assigneeName) : 'Χωρίς ανάθεση'),
@@ -9682,6 +10334,8 @@
       document.getElementById('btnTasksModeList').addEventListener('click', () => setTasksDisplayMode('list'));
       document.getElementById('btnTasksModeGrouped').addEventListener('click', () => setTasksDisplayMode('grouped'));
       document.getElementById('btnTasksModeByUser').addEventListener('click', () => setTasksDisplayMode('by_user'));
+      document.getElementById('btnTasksModeTree').addEventListener('click', () => setTasksDisplayMode('tree'));
+      document.getElementById('taskDependsOnSelect').addEventListener('change', syncTaskDependencyUI);
       document.getElementById('btnNewTask').addEventListener('click', () => openTaskModal(null, isAdmin() ? '' : getUserEmail(currentUser), ''));
       document.getElementById('btnAddMyTaskQuick').addEventListener('click', () => openTaskModal(null, getUserEmail(currentUser), ''));
       document.getElementById('btnExportTasksCsv').addEventListener('click', exportTasksCSV);
@@ -9897,6 +10551,12 @@
         const grpObj = groupId ? getAllTaskGroups().find(g => g.id === groupId) : null;
         const groupName = grpObj ? grpObj.name : '';
 
+        const dependsOn = document.getElementById('taskDependsOnSelect').value || '';
+        if (dependsOn && existing && wouldCreateDependencyCycle(existing.id, dependsOn)) {
+          showToast('Δεν επιτρέπεται κυκλική εξάρτηση μεταξύ εργασιών');
+          return;
+        }
+
         const assigneeRaw = String(document.getElementById('taskAssigneeSelect').value || '');
         let assigneeType = '';
         let assigneeEmail = '';
@@ -9938,6 +10598,13 @@
         const progress = Math.max(0, Math.min(100, Math.round(Number(taskProgNum.value) || 0)));
         const notes = document.getElementById('taskNotesInput').value.trim();
 
+        const blockingPrereq = getBlockingPrerequisiteById(dependsOn);
+        if (blockingPrereq && progress >= 100) {
+          showToast(`🔒 Δεν μπορεί να ολοκληρωθεί (100%) πριν ολοκληρωθεί η «${blockingPrereq.title || 'προαπαιτούμενη εργασία'}»`);
+          taskProgNum.focus();
+          return;
+        }
+
         const nowIso = new Date().toISOString();
 
         const taskObj = {
@@ -9945,6 +10612,7 @@
           title,
           groupId,
           groupName,
+          dependsOn,
           priority,
           assigneeType,
           assigneeEmail,
