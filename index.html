@@ -2042,29 +2042,311 @@
     .tasks-only {
       display: none !important;
     }
-    body.view-tasks .calendar-only {
+    body.view-tasks .calendar-only,
+    body.view-tasks-calendar .calendar-only {
       display: none !important;
     }
-    body.view-tasks .tasks-only {
+    body.view-tasks .tasks-only,
+    body.view-tasks-calendar .tasks-only {
       display: inline-flex !important;
     }
-    body.view-tasks .tasks-only.edit-only {
+    body.view-tasks .tasks-only.edit-only,
+    body.view-tasks-calendar .tasks-only.edit-only {
       display: inline-flex !important;
     }
-    body:not(.view-tasks) .tasks-only {
+    body:not(.view-tasks):not(.view-tasks-calendar) .tasks-only {
       display: none !important;
     }
     body:not(.role-is-admin) .admin-only {
       display: none !important;
     }
-    body.view-tasks.role-is-viewer .edit-only {
+    body.view-tasks.role-is-viewer .edit-only,
+    body.view-tasks-calendar.role-is-viewer .edit-only {
       display: none !important;
     }
-    body.view-tasks #calendarWorkspace {
+    body.view-tasks #calendarWorkspace,
+    body.view-tasks-calendar #calendarWorkspace {
       display: none !important;
     }
     body.view-tasks #tasksWorkspace {
       display: block !important;
+    }
+    body.view-tasks-calendar #tasksCalendarWorkspace {
+      display: flex !important;
+    }
+
+    /* =====================================================
+       TASK CALENDAR WORKSPACE (macOS Calendar Month Style)
+       ===================================================== */
+    .tcal-workspace {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--bg-app);
+    }
+    .tcal-topbar {
+      padding: 10px 18px;
+      background: var(--bg-sidebar);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    .tcal-nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tcal-month-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      min-width: 175px;
+      letter-spacing: -0.01em;
+    }
+    .tcal-nav-pills {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .tcal-nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: var(--font);
+      font-size: 12.5px;
+      font-weight: 500;
+      height: 28px;
+      padding: 0 10px;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    .tcal-nav-btn:hover {
+      background: var(--bg-hover);
+    }
+    .tcal-nav-btn + .tcal-nav-btn {
+      border-left: 1px solid var(--border);
+    }
+    .tcal-filters {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tcal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      background: var(--bg-sidebar);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .tcal-weekday {
+      padding: 7px 10px;
+      text-align: right;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      border-right: 1px solid var(--border);
+    }
+    .tcal-weekday:last-child {
+      border-right: none;
+    }
+    .tcal-weekday.is-weekend {
+      color: var(--text-tertiary);
+    }
+    .tcal-scroll {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    .tcal-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      grid-auto-rows: minmax(118px, 1fr);
+    }
+    .tcal-cell {
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 5px 6px 6px;
+      background: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      position: relative;
+      transition: background 0.12s ease;
+    }
+    .tcal-cell:nth-child(7n) {
+      border-right: none;
+    }
+    .tcal-cell.is-weekend {
+      background: rgba(120, 120, 128, 0.035);
+    }
+    [data-theme="dark"] .tcal-cell.is-weekend {
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .tcal-cell.is-other-month {
+      opacity: 0.5;
+    }
+    .tcal-cell.is-today {
+      background: rgba(0, 122, 255, 0.04);
+    }
+    .tcal-cell.drag-over-day {
+      background: rgba(0, 122, 255, 0.12) !important;
+      box-shadow: inset 0 0 0 2px var(--accent);
+    }
+    .tcal-cell-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2px;
+      min-height: 22px;
+    }
+    .tcal-day-add {
+      opacity: 0;
+      border: none;
+      background: var(--bg-hover);
+      color: var(--accent);
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.12s ease, background 0.12s ease;
+    }
+    .tcal-cell:hover .tcal-day-add {
+      opacity: 1;
+    }
+    .tcal-day-add:hover {
+      background: var(--bg-active);
+    }
+    .tcal-day-num {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+      margin-left: auto;
+    }
+    .tcal-cell.is-today .tcal-day-num {
+      background: var(--danger);
+      color: #fff;
+      font-weight: 700;
+    }
+    .tcal-events {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .tcal-event {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 6px 3px 8px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      overflow: hidden;
+      border: 1px solid transparent;
+      transition: transform 0.1s ease, box-shadow 0.12s ease;
+    }
+    .tcal-event::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: var(--tcal-ev-color, var(--accent));
+    }
+    .tcal-event:hover {
+      box-shadow: var(--shadow-sm);
+      transform: translateY(-0.5px);
+    }
+    .tcal-event.is-draggable {
+      cursor: grab;
+    }
+    .tcal-event.is-draggable:active {
+      cursor: grabbing;
+    }
+    .tcal-event.is-done {
+      opacity: 0.62;
+    }
+    .tcal-event.is-done .tcal-event-title {
+      text-decoration: line-through;
+    }
+    .tcal-event.is-overdue {
+      border-color: rgba(255, 59, 48, 0.55) !important;
+    }
+    .tcal-event-title {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tcal-event-pct {
+      font-size: 9.5px;
+      font-weight: 700;
+      opacity: 0.8;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+    .tcal-unscheduled {
+      border-top: 1px solid var(--border);
+      background: var(--bg-sidebar);
+      padding: 8px 16px;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    .tcal-unscheduled.show {
+      display: flex;
+    }
+    .tcal-unscheduled-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    @media print {
+      body.view-tasks-calendar .tcal-topbar .tcal-filters,
+      body.view-tasks-calendar .tcal-nav-pills,
+      body.view-tasks-calendar .tcal-day-add {
+        display: none !important;
+      }
+      body.view-tasks-calendar .tcal-scroll {
+        overflow: visible !important;
+      }
+      body.view-tasks-calendar .tcal-grid {
+        grid-auto-rows: minmax(95px, auto);
+      }
     }
 
     .tasks-workspace {
@@ -2762,11 +3044,12 @@
         <input type="text" class="meet-title-input" id="meetTitleInput" value="Πρόγραμμα Κλειστού Στίβου" title="Κλικ για αλλαγή τίτλου διοργάνωσης" />
 
         <div class="view-switcher" role="tablist" aria-label="Επιλογή Προβολής">
-          <button type="button" class="view-switch-btn active" id="btnViewCalendar" role="tab" aria-selected="true">📅 Πρόγραμμα</button>
+          <button type="button" class="view-switch-btn active" id="btnViewCalendar" role="tab" aria-selected="true">🏟️ Πρόγραμμα Αγώνα</button>
           <button type="button" class="view-switch-btn" id="btnViewTasks" role="tab" aria-selected="false">
             ✅ Εργασίες
             <span class="view-badge is-zero" id="tasksMyBadge">0</span>
           </button>
+          <button type="button" class="view-switch-btn" id="btnViewTasksCalendar" role="tab" aria-selected="false">🗓️ Ημερολόγιο Εργασιών</button>
         </div>
       </div>
 
@@ -3025,6 +3308,61 @@
           <div class="tasks-table-wrap" id="allTasksContainer"></div>
         </div>
       </div>
+    </section>
+
+    <!-- Task Calendar Workspace (macOS Calendar Style) -->
+    <section class="tcal-workspace" id="tasksCalendarWorkspace" aria-label="Ημερολόγιο Εργασιών">
+      <div class="tcal-topbar">
+        <div class="tcal-nav-group">
+          <div class="tcal-month-title" id="tcalMonthTitle">Δεκέμβριος 2026</div>
+          <div class="tcal-nav-pills">
+            <button type="button" class="tcal-nav-btn" id="btnTcalPrev" title="Προηγούμενος μήνας">‹</button>
+            <button type="button" class="tcal-nav-btn" id="btnTcalToday" title="Μετάβαση στον τρέχοντα μήνα">Σήμερα</button>
+            <button type="button" class="tcal-nav-btn" id="btnTcalNext" title="Επόμενος μήνας">›</button>
+          </div>
+        </div>
+
+        <div class="tcal-filters">
+          <div class="tasks-mode-toggle" role="tablist" aria-label="Εύρος Εργασιών">
+            <button type="button" class="tasks-mode-btn active" id="btnTcalScopeAll">📋 Όλες</button>
+            <button type="button" class="tasks-mode-btn" id="btnTcalScopeMine">📌 Οι Εργασίες μου</button>
+          </div>
+          <select class="toolbar-select" id="tcalDateMode" title="Ποιες ημερομηνίες εμφανίζονται στο ημερολόγιο">
+            <option value="due">Βάσει Ημ/νίας Λήξης</option>
+            <option value="span">Διάρκεια (Ανάθεση → Λήξη)</option>
+            <option value="assigned">Βάσει Ημ/νίας Ανάθεσης</option>
+          </select>
+          <select class="toolbar-select" id="tcalFilterGroup" title="Φίλτρο ομάδας εργασιών">
+            <option value="all">Όλες οι ομάδες</option>
+          </select>
+          <select class="toolbar-select" id="tcalFilterPriority" title="Φίλτρο προτεραιότητας">
+            <option value="all">Όλες οι προτεραιότητες</option>
+            <option value="urgent">🔴 Επείγουσα</option>
+            <option value="high">🟠 Υψηλή</option>
+            <option value="medium">🔵 Μεσαία</option>
+            <option value="low">⚪ Χαμηλή</option>
+          </select>
+          <select class="toolbar-select" id="tcalFilterAssignee" title="Φίλτρο χρήστη / συνεργάτη">
+            <option value="all">Όλοι οι χρήστες</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="tcal-weekdays">
+        <div class="tcal-weekday">Δευ</div>
+        <div class="tcal-weekday">Τρί</div>
+        <div class="tcal-weekday">Τετ</div>
+        <div class="tcal-weekday">Πέμ</div>
+        <div class="tcal-weekday">Παρ</div>
+        <div class="tcal-weekday is-weekend">Σάβ</div>
+        <div class="tcal-weekday is-weekend">Κυρ</div>
+      </div>
+
+      <div class="tcal-scroll">
+        <div class="tcal-grid" id="tcalGrid"></div>
+      </div>
+
+      <div class="tcal-unscheduled" id="tcalUnscheduled"></div>
     </section>
 
     <!-- Status Footer -->
@@ -3478,8 +3816,11 @@
       let tasks = []; // [{ id, title, groupId, groupName, assigneeEmail, assigneeName, assignedDate, dueDate, progress, notes, ... }]
       let taskGroups = []; // [{ id, name, color }]
       let externalPartners = []; // [{ id, name, role, contact }]
-      let tasksDisplayMode = 'list'; // 'list' | 'grouped'
-      let activeView = 'calendar'; // 'calendar' | 'tasks'
+      let tasksDisplayMode = 'list'; // 'list' | 'grouped' | 'by_user'
+      let activeView = 'calendar'; // 'calendar' | 'tasks' | 'tasks_calendar'
+      let tcalYear = new Date().getFullYear();
+      let tcalMonth = new Date().getMonth(); // 0..11
+      let tcalScope = 'all'; // 'all' | 'mine'
       let editingTaskId = null;
       let programRef = null;
       let savedLibRef = null;
@@ -6116,6 +6457,12 @@
             ? Math.round(tasks.reduce((sum, t) => sum + (Number(t.progress) || 0), 0) / tasks.length)
             : 0;
           els.statusLeft.textContent = `Λίστα Εργασιών • ${myPending} εκκρεμείς δικές σας (${myTasks.length} σύνολο) • ${tasks.length} συνολικές εργασίες • Μέση πρόοδος: ${avg}%`;
+        } else if (activeView === 'tasks_calendar') {
+          const monthNames = ['Ιανουάριος', 'Φεβρουάριος', 'Μάρτιος', 'Απρίλιος', 'Μάιος', 'Ιούνιος', 'Ιούλιος', 'Αύγουστος', 'Σεπτέμβριος', 'Οκτώβριος', 'Νοέμβριος', 'Δεκέμβριος'];
+          const prefix = `${tcalYear}-${String(tcalMonth + 1).padStart(2, '0')}-`;
+          const inMonth = tasks.filter(t => String(t.dueDate || '').startsWith(prefix));
+          const doneInMonth = inMonth.filter(t => (Number(t.progress) || 0) >= 100).length;
+          els.statusLeft.textContent = `Ημερολόγιο Εργασιών • ${monthNames[tcalMonth]} ${tcalYear} • ${inMonth.length} εργασίες αυτόν τον μήνα (${doneInMonth} ολοκληρωμένες)`;
         } else {
           const activeDay = state.days.find(d => d.id === state.activeDayId);
           const dayEvs = state.events.filter(e => e.dayId === state.activeDayId);
@@ -6444,7 +6791,7 @@
           return;
         }
 
-        if (activeView === 'tasks') return;
+        if (activeView === 'tasks' || activeView === 'tasks_calendar') return;
 
         if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
           e.preventDefault();
@@ -6597,6 +6944,7 @@
         renderAll();
         updateTasksBadge();
         if (activeView === 'tasks') renderTasksView();
+        else if (activeView === 'tasks_calendar') renderTasksCalendarView();
       }
 
       function detachUsersListener() {
@@ -6748,6 +7096,9 @@
           if (activeView === 'tasks') {
             renderTasksView();
             renderStatus();
+          } else if (activeView === 'tasks_calendar') {
+            renderTasksCalendarView();
+            renderStatus();
           }
         }, err => {
           console.warn('Tasks read error:', err);
@@ -6763,9 +7114,8 @@
           if (document.getElementById('taskGroupsModal').classList.contains('open')) {
             renderTaskGroupsList();
           }
-          if (activeView === 'tasks') {
-            renderTasksView();
-          }
+          if (activeView === 'tasks') renderTasksView();
+          else if (activeView === 'tasks_calendar') renderTasksCalendarView();
         }, err => {
           console.warn('Task groups read error:', err);
         });
@@ -6780,9 +7130,8 @@
           if (document.getElementById('partnersModal').classList.contains('open')) {
             renderPartnersList();
           }
-          if (activeView === 'tasks') {
-            renderTasksView();
-          }
+          if (activeView === 'tasks') renderTasksView();
+          else if (activeView === 'tasks_calendar') renderTasksCalendarView();
         }, err => {
           console.warn('External partners read error:', err);
         });
@@ -6792,9 +7141,8 @@
         userDirRef.on('value', snap => {
           const val = snap.val();
           userDirectory = normalizeArray(val).filter(u => u && u.email);
-          if (activeView === 'tasks') {
-            renderTasksView();
-          }
+          if (activeView === 'tasks') renderTasksView();
+          else if (activeView === 'tasks_calendar') renderTasksCalendarView();
         }, err => {
           console.warn('User directory read error:', err);
         });
@@ -8095,26 +8443,48 @@
       }
 
       function setActiveView(view) {
-        activeView = view === 'tasks' ? 'tasks' : 'calendar';
+        activeView = (view === 'tasks' || view === 'tasks_calendar') ? view : 'calendar';
         const isTasks = activeView === 'tasks';
+        const isTcal = activeView === 'tasks_calendar';
+        const isCal = activeView === 'calendar';
+
         document.body.classList.toggle('view-tasks', isTasks);
+        document.body.classList.toggle('view-tasks-calendar', isTcal);
+
         const btnCal = document.getElementById('btnViewCalendar');
         const btnTasks = document.getElementById('btnViewTasks');
+        const btnTcal = document.getElementById('btnViewTasksCalendar');
         if (btnCal) {
-          btnCal.classList.toggle('active', !isTasks);
-          btnCal.setAttribute('aria-selected', String(!isTasks));
+          btnCal.classList.toggle('active', isCal);
+          btnCal.setAttribute('aria-selected', String(isCal));
         }
         if (btnTasks) {
           btnTasks.classList.toggle('active', isTasks);
           btnTasks.setAttribute('aria-selected', String(isTasks));
         }
+        if (btnTcal) {
+          btnTcal.classList.toggle('active', isTcal);
+          btnTcal.setAttribute('aria-selected', String(isTcal));
+        }
+
         if (isTasks) {
           closePopover();
           document.getElementById('moreMenu')?.classList.remove('open');
           renderTasksView();
+        } else if (isTcal) {
+          closePopover();
+          document.getElementById('moreMenu')?.classList.remove('open');
+          renderTasksCalendarView();
         } else {
           renderAll();
         }
+        renderStatus();
+      }
+
+      function refreshActiveTaskViews() {
+        updateTasksBadge();
+        if (activeView === 'tasks') renderTasksView();
+        else if (activeView === 'tasks_calendar') renderTasksCalendarView();
         renderStatus();
       }
 
@@ -8131,9 +8501,7 @@
         if (idx >= 0) tasks[idx] = task;
         else tasks.push(task);
         saveLocalTasks();
-        updateTasksBadge();
-        renderTasksView();
-        renderStatus();
+        refreshActiveTaskViews();
         return Promise.resolve();
       }
 
@@ -8155,9 +8523,7 @@
         } else {
           tasks = tasks.filter(x => x.id !== taskId);
           saveLocalTasks();
-          updateTasksBadge();
-          renderTasksView();
-          renderStatus();
+          refreshActiveTaskViews();
           showToast('Η εργασία διαγράφηκε');
         }
       }
@@ -8827,7 +9193,318 @@
         }
       }
 
-      function openTaskModal(taskId = null, defaultAssigneeEmail = '', defaultGroupId = '') {
+      // =====================================================
+      // TASK CALENDAR (macOS Month View for Tasks)
+      // =====================================================
+
+      const GREEK_MONTHS = [
+        'Ιανουάριος', 'Φεβρουάριος', 'Μάρτιος', 'Απρίλιος', 'Μάιος', 'Ιούνιος',
+        'Ιούλιος', 'Αύγουστος', 'Σεπτέμβριος', 'Οκτώβριος', 'Νοέμβριος', 'Δεκέμβριος'
+      ];
+
+      function toIsoDate(y, mZeroBased, d) {
+        return `${y}-${String(mZeroBased + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      }
+
+      function getTaskCalendarColor(task) {
+        const grp = resolveTaskGroup(task);
+        if (grp && grp.color) return grp.color;
+        const prio = normalizePriority(task.priority);
+        if (prio === 'urgent') return '#FF3B30';
+        if (prio === 'high') return '#FF9500';
+        if (prio === 'low') return '#8E8E93';
+        return '#007AFF';
+      }
+
+      function buildTaskCalendarPill(task, dateMode) {
+        const prog = Math.max(0, Math.min(100, Number(task.progress) || 0));
+        const isDone = prog >= 100;
+        const today = getTodayIso();
+        const isOverdue = !isDone && task.dueDate && task.dueDate < today;
+        const prioMeta = getPriorityMeta(task.priority);
+        const color = getTaskCalendarColor(task);
+        const isDark = state.theme === 'dark';
+        const editable = canModifyTask(task);
+        const canDrag = editable && dateMode !== 'span';
+
+        const pill = document.createElement('div');
+        pill.className = 'tcal-event';
+        if (isDone) pill.classList.add('is-done');
+        if (isOverdue) pill.classList.add('is-overdue');
+        if (canDrag) {
+          pill.classList.add('is-draggable');
+          pill.draggable = true;
+          pill.addEventListener('dragstart', e => {
+            e.dataTransfer.setData('text/plain', task.id);
+            e.dataTransfer.effectAllowed = 'move';
+          });
+        }
+
+        pill.style.setProperty('--tcal-ev-color', color);
+        pill.style.background = hexToRgba(color, isDark ? 0.28 : 0.14);
+        pill.style.borderColor = hexToRgba(color, isDark ? 0.45 : 0.24);
+        pill.style.color = isDark ? '#f5f5f7' : darkenColorText(color);
+
+        const grp = resolveTaskGroup(task);
+        const isExt = isExternalTask(task);
+        const assigneeText = isExt
+          ? `🤝 ${(resolveExternalPartner(task.assigneeExternalId, task.assigneeName)?.name || task.assigneeName || 'Εξωτ. Συνεργάτης')}`
+          : (task.assigneeEmail ? getDisplayNameForEmail(task.assigneeEmail, task.assigneeName) : 'Χωρίς ανάθεση');
+        const supText = task.supervisorEmail ? `\nΕπόπτης: ${getDisplayNameForEmail(task.supervisorEmail, task.supervisorName)}` : '';
+        pill.title = `${task.title || '(Χωρίς τίτλο)'}\nΠροτεραιότητα: ${prioMeta.icon} ${prioMeta.label}${grp ? `\nΟμάδα: ${grp.name}` : ''}\nΑνάθεση: ${assigneeText}${supText}\nΑνάθεση: ${formatDateFullGreek(task.assignedDate)} · Λήξη: ${formatDateFullGreek(task.dueDate)}\nΠρόοδος: ${prog}%${canDrag ? '\n(Σύρε σε άλλη ημέρα για αλλαγή ημερομηνίας)' : ''}`;
+
+        pill.innerHTML = `
+          <span>${isDone ? '✅' : prioMeta.icon}</span>
+          <span class="tcal-event-title">${escapeHtml(task.title || '(Χωρίς τίτλο)')}</span>
+          <span class="tcal-event-pct">${prog}%</span>
+        `;
+
+        pill.addEventListener('click', e => {
+          e.stopPropagation();
+          openTaskModal(task.id);
+        });
+
+        return pill;
+      }
+
+      function rescheduleTaskToDate(taskId, isoDate, dateMode) {
+        const orig = tasks.find(t => t.id === taskId);
+        if (!orig) return;
+        if (!canModifyTask(orig)) {
+          showToast('Μπορείτε να μετακινήσετε μόνο τις δικές σας εργασίες');
+          return;
+        }
+        const field = dateMode === 'assigned' ? 'assignedDate' : 'dueDate';
+        if (orig[field] === isoDate) return;
+        const updated = {
+          ...orig,
+          [field]: isoDate,
+          updatedAt: new Date().toISOString(),
+          updatedBy: getUserEmail(currentUser) || 'local',
+        };
+        persistTaskToCloudOrLocal(updated)
+          .then(() => showToast(`Η εργασία μεταφέρθηκε στις ${formatDateFullGreek(isoDate)}`))
+          .catch(() => {});
+      }
+
+      function renderTasksCalendarView() {
+        const titleEl = document.getElementById('tcalMonthTitle');
+        const gridEl = document.getElementById('tcalGrid');
+        const unschedEl = document.getElementById('tcalUnscheduled');
+        if (!titleEl || !gridEl) return;
+
+        titleEl.textContent = `${GREEK_MONTHS[tcalMonth]} ${tcalYear}`;
+
+        const myEmail = getUserEmail(currentUser);
+        const todayIso = getTodayIso();
+        const allGroups = getAllTaskGroups();
+        const users = getAssignableUsers();
+        const partners = getAllExternalPartners();
+
+        // Populate filters preserving current values
+        const grpSelEl = document.getElementById('tcalFilterGroup');
+        const prevGrp = grpSelEl.value || 'all';
+        grpSelEl.innerHTML = `<option value="all">Όλες οι ομάδες</option><option value="__nogroup__">Χωρίς ομάδα</option>` +
+          allGroups.map(g => `<option value="${escapeHtml(g.id)}">● ${escapeHtml(g.name)}</option>`).join('');
+        if (Array.from(grpSelEl.options).some(o => o.value === prevGrp)) grpSelEl.value = prevGrp;
+
+        const assSelEl = document.getElementById('tcalFilterAssignee');
+        const prevAss = assSelEl.value || 'all';
+        let assHtml = `<option value="all">Όλοι (Χρήστες &amp; Συνεργάτες)</option>` +
+          `<option value="__all_external__">🤝 Όλοι οι Εξωτερικοί Συνεργάτες</option>` +
+          `<option value="__unassigned__">Χωρίς ανάθεση</option>`;
+        assHtml += `<optgroup label="👤 Χρήστες (Ανάθεση ή Επόπτης)">` +
+          users.map(u => `<option value="user:${escapeHtml(u.email)}">${escapeHtml(u.name)}${u.email === myEmail ? ' (Εσείς)' : ''}</option>`).join('') +
+          `</optgroup>`;
+        if (partners.length) {
+          assHtml += `<optgroup label="🤝 Εξωτερικοί Συνεργάτες">` +
+            partners.map(p => `<option value="ext:${escapeHtml(p.id)}">🤝 ${escapeHtml(p.name)}</option>`).join('') +
+            `</optgroup>`;
+        }
+        assSelEl.innerHTML = assHtml;
+        if (Array.from(assSelEl.options).some(o => o.value === prevAss)) assSelEl.value = prevAss;
+
+        const dateMode = document.getElementById('tcalDateMode').value || 'due';
+        const grpVal = grpSelEl.value || 'all';
+        const prioVal = document.getElementById('tcalFilterPriority').value || 'all';
+        const assVal = assSelEl.value || 'all';
+
+        const filtered = tasks.filter(t => {
+          if (tcalScope === 'mine' && !isMyTaskOrSupervised(t, myEmail)) return false;
+          if (grpVal === '__nogroup__' && t.groupId) return false;
+          if (grpVal !== 'all' && grpVal !== '__nogroup__' && t.groupId !== grpVal) return false;
+          if (prioVal !== 'all' && normalizePriority(t.priority) !== prioVal) return false;
+          const isExt = isExternalTask(t);
+          const em = isExt ? '' : normalizeEmail(t.assigneeEmail);
+          const supEm = normalizeEmail(t.supervisorEmail);
+          if (assVal === '__all_external__' && !isExt) return false;
+          if (assVal === '__unassigned__' && (em || isExt)) return false;
+          if (assVal.startsWith('user:')) {
+            const targetEm = assVal.slice(5);
+            if (em !== targetEm && supEm !== targetEm) return false;
+          } else if (assVal.startsWith('ext:')) {
+            if (!isExt || t.assigneeExternalId !== assVal.slice(4)) return false;
+          }
+          return true;
+        });
+
+        // Compute Monday-first month grid dates (35 or 42 cells)
+        const firstOfMonth = new Date(tcalYear, tcalMonth, 1);
+        const daysInMonth = new Date(tcalYear, tcalMonth + 1, 0).getDate();
+        const mondayOffset = (firstOfMonth.getDay() + 6) % 7; // Mon=0 .. Sun=6
+        const totalCells = Math.ceil((mondayOffset + daysInMonth) / 7) * 7;
+        const gridStart = new Date(tcalYear, tcalMonth, 1 - mondayOffset);
+        const gridDates = [];
+        for (let i = 0; i < totalCells; i++) {
+          const dt = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
+          gridDates.push({
+            date: dt,
+            iso: toIsoDate(dt.getFullYear(), dt.getMonth(), dt.getDate()),
+            inMonth: dt.getMonth() === tcalMonth,
+            isWeekend: dt.getDay() === 0 || dt.getDay() === 6,
+          });
+        }
+        const firstIso = gridDates[0].iso;
+        const lastIso = gridDates[gridDates.length - 1].iso;
+
+        // Map tasks to day buckets
+        const byDay = new Map();
+        const unscheduled = [];
+        const sortedFiltered = sortTasksList(filtered, 'priority_desc');
+
+        sortedFiltered.forEach(t => {
+          if (dateMode === 'due') {
+            if (!t.dueDate) {
+              unscheduled.push(t);
+              return;
+            }
+            if (t.dueDate >= firstIso && t.dueDate <= lastIso) {
+              if (!byDay.has(t.dueDate)) byDay.set(t.dueDate, []);
+              byDay.get(t.dueDate).push(t);
+            }
+          } else if (dateMode === 'assigned') {
+            if (!t.assignedDate) {
+              unscheduled.push(t);
+              return;
+            }
+            if (t.assignedDate >= firstIso && t.assignedDate <= lastIso) {
+              if (!byDay.has(t.assignedDate)) byDay.set(t.assignedDate, []);
+              byDay.get(t.assignedDate).push(t);
+            }
+          } else {
+            // 'span' mode: assignedDate -> dueDate
+            const start = t.assignedDate || t.dueDate;
+            const end = t.dueDate || t.assignedDate;
+            if (!start || !end) {
+              unscheduled.push(t);
+              return;
+            }
+            const s = start <= end ? start : end;
+            const e = start <= end ? end : start;
+            if (e < firstIso || s > lastIso) return;
+            gridDates.forEach(gd => {
+              if (gd.iso >= s && gd.iso <= e) {
+                if (!byDay.has(gd.iso)) byDay.set(gd.iso, []);
+                byDay.get(gd.iso).push(t);
+              }
+            });
+          }
+        });
+
+        // Render Grid Cells
+        gridEl.innerHTML = '';
+        const editableAny = canEdit();
+
+        gridDates.forEach(gd => {
+          const cell = document.createElement('div');
+          cell.className = 'tcal-cell';
+          if (!gd.inMonth) cell.classList.add('is-other-month');
+          if (gd.isWeekend) cell.classList.add('is-weekend');
+          if (gd.iso === todayIso) cell.classList.add('is-today');
+          cell.dataset.iso = gd.iso;
+
+          // Drag-drop target for rescheduling
+          if (editableAny && dateMode !== 'span') {
+            cell.addEventListener('dragover', e => {
+              e.preventDefault();
+              e.dataTransfer.dropEffect = 'move';
+              cell.classList.add('drag-over-day');
+            });
+            cell.addEventListener('dragleave', () => cell.classList.remove('drag-over-day'));
+            cell.addEventListener('drop', e => {
+              e.preventDefault();
+              cell.classList.remove('drag-over-day');
+              const draggedTaskId = e.dataTransfer.getData('text/plain');
+              if (draggedTaskId) rescheduleTaskToDate(draggedTaskId, gd.iso, dateMode);
+            });
+          }
+
+          // Double-click empty cell to create task on that due date
+          if (editableAny) {
+            cell.addEventListener('dblclick', e => {
+              if (e.target.closest('.tcal-event')) return;
+              const defAssignee = isAdmin() ? '' : getUserEmail(currentUser);
+              const defGroup = (grpVal !== 'all' && grpVal !== '__nogroup__') ? grpVal : '';
+              openTaskModal(null, defAssignee, defGroup, gd.iso);
+            });
+          }
+
+          const head = document.createElement('div');
+          head.className = 'tcal-cell-head';
+
+          if (editableAny) {
+            const addBtn = document.createElement('button');
+            addBtn.type = 'button';
+            addBtn.className = 'tcal-day-add';
+            addBtn.textContent = '+';
+            addBtn.title = `Νέα εργασία με λήξη ${formatDateFullGreek(gd.iso)}`;
+            addBtn.addEventListener('click', e => {
+              e.stopPropagation();
+              const defAssignee = isAdmin() ? '' : getUserEmail(currentUser);
+              const defGroup = (grpVal !== 'all' && grpVal !== '__nogroup__') ? grpVal : '';
+              openTaskModal(null, defAssignee, defGroup, gd.iso);
+            });
+            head.appendChild(addBtn);
+          }
+
+          const numEl = document.createElement('span');
+          numEl.className = 'tcal-day-num';
+          const dayNum = gd.date.getDate();
+          numEl.textContent = dayNum === 1 && !gd.inMonth
+            ? `${dayNum} ${GREEK_MONTHS[gd.date.getMonth()].slice(0, 3)}`
+            : String(dayNum);
+          head.appendChild(numEl);
+
+          const evWrap = document.createElement('div');
+          evWrap.className = 'tcal-events';
+          const dayTasks = byDay.get(gd.iso) || [];
+          dayTasks.forEach(t => {
+            evWrap.appendChild(buildTaskCalendarPill(t, dateMode));
+          });
+
+          cell.append(head, evWrap);
+          gridEl.appendChild(cell);
+        });
+
+        // Unscheduled tasks bar
+        unschedEl.innerHTML = '';
+        if (unscheduled.length) {
+          unschedEl.classList.add('show');
+          const lbl = document.createElement('span');
+          lbl.className = 'tcal-unscheduled-label';
+          lbl.textContent = `📌 Χωρίς ημερομηνία (${unscheduled.length}):`;
+          unschedEl.appendChild(lbl);
+          unscheduled.forEach(t => {
+            const pill = buildTaskCalendarPill(t, dateMode);
+            pill.style.maxWidth = '210px';
+            unschedEl.appendChild(pill);
+          });
+        } else {
+          unschedEl.classList.remove('show');
+        }
+      }
+
+      function openTaskModal(taskId = null, defaultAssigneeEmail = '', defaultGroupId = '', defaultDueDate = '') {
         const existing = taskId ? tasks.find(t => t.id === taskId) : null;
         const editable = existing ? canModifyTask(existing) : canEdit();
         if (!existing && !editable) return;
@@ -8889,7 +9566,7 @@
           supervisorSelect.value = '';
           prioritySelect.value = 'medium';
           assignedInput.value = today;
-          dueInput.value = today;
+          dueInput.value = defaultDueDate || today;
           progRange.value = '0';
           progNum.value = '0';
           notesInput.value = '';
@@ -8965,6 +9642,43 @@
       // Tasklist Event Listeners
       document.getElementById('btnViewCalendar').addEventListener('click', () => setActiveView('calendar'));
       document.getElementById('btnViewTasks').addEventListener('click', () => setActiveView('tasks'));
+      document.getElementById('btnViewTasksCalendar').addEventListener('click', () => setActiveView('tasks_calendar'));
+
+      // Task Calendar Navigation & Filters
+      document.getElementById('btnTcalPrev').addEventListener('click', () => {
+        tcalMonth -= 1;
+        if (tcalMonth < 0) { tcalMonth = 11; tcalYear -= 1; }
+        renderTasksCalendarView();
+        renderStatus();
+      });
+      document.getElementById('btnTcalNext').addEventListener('click', () => {
+        tcalMonth += 1;
+        if (tcalMonth > 11) { tcalMonth = 0; tcalYear += 1; }
+        renderTasksCalendarView();
+        renderStatus();
+      });
+      document.getElementById('btnTcalToday').addEventListener('click', () => {
+        const now = new Date();
+        tcalYear = now.getFullYear();
+        tcalMonth = now.getMonth();
+        renderTasksCalendarView();
+        renderStatus();
+      });
+      document.getElementById('btnTcalScopeAll').addEventListener('click', () => {
+        tcalScope = 'all';
+        document.getElementById('btnTcalScopeAll').classList.add('active');
+        document.getElementById('btnTcalScopeMine').classList.remove('active');
+        renderTasksCalendarView();
+      });
+      document.getElementById('btnTcalScopeMine').addEventListener('click', () => {
+        tcalScope = 'mine';
+        document.getElementById('btnTcalScopeMine').classList.add('active');
+        document.getElementById('btnTcalScopeAll').classList.remove('active');
+        renderTasksCalendarView();
+      });
+      ['tcalDateMode', 'tcalFilterGroup', 'tcalFilterPriority', 'tcalFilterAssignee'].forEach(id => {
+        document.getElementById(id).addEventListener('change', renderTasksCalendarView);
+      });
       document.getElementById('btnTasksModeList').addEventListener('click', () => setTasksDisplayMode('list'));
       document.getElementById('btnTasksModeGrouped').addEventListener('click', () => setTasksDisplayMode('grouped'));
       document.getElementById('btnTasksModeByUser').addEventListener('click', () => setTasksDisplayMode('by_user'));
@@ -9042,6 +9756,7 @@
         state.theme = state.theme === 'dark' ? 'light' : 'dark';
         saveLocalPrefs();
         renderAll();
+        if (activeView === 'tasks_calendar') renderTasksCalendarView();
       });
 
       ['tasksSearchInput', 'tasksFilterGroup', 'tasksFilterPriority', 'tasksFilterStatus', 'tasksFilterAssignee', 'tasksSortBy'].forEach(id => {
