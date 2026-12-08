@@ -3584,6 +3584,43 @@
       flex-wrap: wrap;
       margin-bottom: 12px;
     }
+    .budget-drivers-card.is-collapsed .budget-card-header {
+      margin-bottom: 0;
+    }
+    .budget-drivers-card.is-collapsed .budget-drivers-grid {
+      display: none;
+    }
+    .budget-drivers-card .budget-card-header {
+      cursor: pointer;
+    }
+    .budget-drivers-summary {
+      display: none;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .budget-drivers-card.is-collapsed .budget-drivers-summary {
+      display: flex;
+    }
+    .budget-driver-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+    .budget-driver-pill strong {
+      color: var(--text-primary);
+    }
+    .budget-drivers-card.is-collapsed #btnBudgetAddDriver {
+      display: none !important;
+    }
     .budget-card-title {
       font-size: 13.5px;
       font-weight: 700;
@@ -4459,16 +4496,18 @@
         <div class="budget-kpi-grid" id="budgetKpiGrid"></div>
 
         <!-- Global Competition Parameters / What-If Drivers -->
-        <div class="budget-card">
-          <div class="budget-card-header">
+        <div class="budget-card budget-drivers-card is-collapsed" id="budgetDriversCard">
+          <div class="budget-card-header" id="budgetDriversHeader">
             <div>
               <div class="budget-card-title">
                 ⚙️ Παράμετροι Αγώνα (Δυναμικός Υπολογισμός)
                 <span class="budget-card-subtitle">— Αλλάξτε οποιαδήποτε τιμή για άμεσο επανυπολογισμό εσόδων &amp; εξόδων</span>
               </div>
+              <div class="budget-drivers-summary" id="budgetDriversSummary"></div>
             </div>
             <div style="display:flex;gap:8px;align-items:center;">
               <button type="button" class="btn edit-only" id="btnBudgetAddDriver">+ Νέα Παράμετρος</button>
+              <button type="button" class="btn" id="btnToggleBudgetDrivers" title="Εμφάνιση / Απόκρυψη παραμέτρων αγώνα">▸ Εμφάνιση</button>
             </div>
           </div>
           <div class="budget-drivers-grid" id="budgetDriversGrid"></div>
@@ -5071,6 +5110,7 @@
             <option value="per_day">🏟️ Ανά Ημέρα ή Χρήση Σταδίου (π.χ. Ρεύμα / Ενοίκιο)</option>
             <option value="hourly">⏱️ Ωριαία Αμοιβή (Άτομα × Ώρες × Ωρομίσθιο €)</option>
             <option value="per_driver">⚙️ Βάσει Παραμέτρου Αγώνα (Παράμετρος × Τιμή €)</option>
+            <option value="pct_of_income">💳 Ποσοστό επί Παραβόλου / Εσόδου (%)</option>
           </select>
         </div>
 
@@ -5174,6 +5214,20 @@
               <input type="checkbox" id="biDriverMultiplyDays" />
               <span>Πολλαπλασιασμός × Ημέρες Αγώνα (<strong id="biDriverDaysHint">2</strong> ημέρες)</span>
             </label>
+          </div>
+
+          <!-- Mode: pct_of_income -->
+          <div class="form-field bmode-field" data-modes="pct_of_income" style="grid-column:1/-1;">
+            <label for="biIncomeSource">Βάση Υπολογισμού (Παράβολο / Έσοδο)</label>
+            <select class="form-select" id="biIncomeSource"></select>
+          </div>
+          <div class="form-field bmode-field" data-modes="pct_of_income">
+            <label for="biPercentRate">Ποσοστό (%)</label>
+            <input type="number" class="form-input" id="biPercentRate" min="0" max="100" step="0.05" value="2.5" />
+          </div>
+          <div class="form-field bmode-field" data-modes="pct_of_income">
+            <label for="biPerTxFee">Επιπλέον πάγιο ανά αθλητή (€, προαιρ.)</label>
+            <input type="number" class="form-input" id="biPerTxFee" min="0" step="0.05" value="0" />
           </div>
         </div>
 
@@ -5638,6 +5692,7 @@
               { id: 'bcat_exp_venue', name: 'Στάδιο, Ρεύμα & Εγκαταστάσεις', color: '#FF3B30' },
               { id: 'bcat_exp_tech', name: 'Τεχνικό Προσωπικό (Εργάτες / Ηλεκτρ. / Υδραυλ.)', color: '#FF2D55' },
               { id: 'bcat_exp_athletes', name: 'Αθλητές & Διοργάνωση', color: '#30B0C7' },
+              { id: 'bcat_exp_financial', name: 'Χρηματοοικονομικά', color: '#0F766E' },
               { id: 'bcat_exp_other', name: 'Άλλα Έξοδα', color: '#8E8E93' },
             ],
           },
@@ -5721,6 +5776,19 @@
               vatRate: 24, status: 'planned',
               notes: 'Έλεγχος & υποστήριξη αποδυτηρίων',
             },
+            {
+              id: 'bitem_payment_fee', type: 'expense', costNature: 'variable', categoryId: 'bcat_exp_financial',
+              name: 'Προμήθεια Πληρωμών / POS (% επί παραβόλου)', calcMode: 'pct_of_income',
+              incomeSource: 'cat:bcat_inc_fees', percentRate: 2.5, perTxFee: 0,
+              vatRate: 0, status: 'planned',
+              notes: 'Υπολογίζεται αυτόματα ως ποσοστό επί των παραβόλων συμμετοχής',
+            },
+            {
+              id: 'bitem_bank_other', type: 'expense', costNature: 'fixed', categoryId: 'bcat_exp_financial',
+              name: 'Λοιπά Τραπεζικά Έξοδα', calcMode: 'fixed',
+              unitPrice: 250, vatRate: 0, status: 'planned',
+              notes: 'Εμβάσματα, έξοδα κίνησης λογαριασμού & τραπεζικές προμήθειες',
+            },
           ],
         };
       }
@@ -5750,7 +5818,18 @@
         const rawIncCats = rawBudget.categories ? normalizeArray(rawBudget.categories.income) : [];
         const rawExpCats = rawBudget.categories ? normalizeArray(rawBudget.categories.expense) : [];
         const incomeCats = rawIncCats.length ? rawIncCats : def.categories.income;
-        const expenseCats = rawExpCats.length ? rawExpCats : def.categories.expense;
+        const expenseCats = rawExpCats.length ? [...rawExpCats] : [...def.categories.expense];
+
+        // Ensure "Χρηματοοικονομικά" expense category always exists even in existing saved budgets
+        const hasFinancialCat = expenseCats.some(c =>
+          c && (c.id === 'bcat_exp_financial' || String(c.name || '').trim().toLowerCase() === 'χρηματοοικονομικά')
+        );
+        if (!hasFinancialCat) {
+          const finCat = { id: 'bcat_exp_financial', name: 'Χρηματοοικονομικά', color: '#0F766E' };
+          const otherIdx = expenseCats.findIndex(c => c && c.id === 'bcat_exp_other');
+          if (otherIdx >= 0) expenseCats.splice(otherIdx, 0, finCat);
+          else expenseCats.push(finCat);
+        }
 
         const hasItemsProp = Object.prototype.hasOwnProperty.call(rawBudget, 'items');
         const items = hasItemsProp
@@ -5760,7 +5839,7 @@
               costNature: it.costNature === 'variable' ? 'variable' : 'fixed',
               categoryId: String(it.categoryId || (it.type === 'income' ? incomeCats[0].id : expenseCats[0].id)),
               name: String(it.name || ''),
-              calcMode: ['fixed', 'per_athlete', 'per_unit', 'per_day', 'hourly', 'per_driver'].includes(it.calcMode) ? it.calcMode : 'fixed',
+              calcMode: ['fixed', 'per_athlete', 'per_unit', 'per_day', 'hourly', 'per_driver', 'pct_of_income'].includes(it.calcMode) ? it.calcMode : 'fixed',
               linkAthletes: it.linkAthletes !== false,
               driverKey: String(it.driverKey || ''),
               daySource: ['days', 'stadiumUses', 'custom'].includes(it.daySource) ? it.daySource : 'days',
@@ -5771,6 +5850,9 @@
               hours: Number.isFinite(Number(it.hours)) ? Number(it.hours) : 1,
               hourlyRate: Number.isFinite(Number(it.hourlyRate)) ? Number(it.hourlyRate) : 0,
               multiplyDays: Boolean(it.multiplyDays),
+              incomeSource: String(it.incomeSource || 'cat:bcat_inc_fees'),
+              percentRate: Number.isFinite(Number(it.percentRate)) ? Math.max(0, Number(it.percentRate)) : 0,
+              perTxFee: Number.isFinite(Number(it.perTxFee)) ? Math.max(0, Number(it.perTxFee)) : 0,
               vatRate: Number.isFinite(Number(it.vatRate)) ? Math.max(0, Number(it.vatRate)) : 0,
               status: ['planned', 'confirmed', 'paid'].includes(it.status) ? it.status : 'planned',
               notes: String(it.notes || ''),
@@ -13105,7 +13187,56 @@
         return 'Εκτίμηση';
       }
 
-      function calcBudgetItem(item) {
+      function resolveIncomeBaseForPercent(sourceKey, excludeId = null, depth = 0) {
+        const bg = getBudget();
+        const incItems = (bg.items || []).filter(i => i.type === 'income' && i.id !== excludeId);
+        const key = String(sourceKey || 'cat:bcat_inc_fees');
+
+        let matched = [];
+        let label = 'Παράβολα';
+
+        if (key === '__all_income__') {
+          matched = incItems;
+          label = 'Σύνολο Εσόδων';
+        } else if (key.startsWith('cat:')) {
+          const catId = key.slice(4);
+          matched = incItems.filter(i => i.categoryId === catId);
+          const catObj = (bg.categories?.income || []).find(c => c.id === catId);
+          label = catObj ? catObj.name : 'Κατηγορία Εσόδων';
+        } else if (key.startsWith('item:')) {
+          const itemId = key.slice(5);
+          const found = incItems.find(i => i.id === itemId);
+          if (found) {
+            matched = [found];
+            label = found.name || 'Έσοδο';
+          } else {
+            // Fallback to entry fees category if referenced item was deleted
+            matched = incItems.filter(i => i.categoryId === 'bcat_inc_fees');
+            label = 'Παράβολα Συμμετοχής';
+          }
+        } else {
+          matched = incItems.filter(i => i.categoryId === 'bcat_inc_fees');
+          label = 'Παράβολα Συμμετοχής';
+        }
+
+        let baseTotal = 0;
+        let baseAthleteUnitGross = 0;
+        let baseNonAthleteTotal = 0;
+        matched.forEach(it => {
+          const c = calcBudgetItem(it, depth + 1);
+          baseTotal += c.total;
+          if (c.athleteUnitGross > 0) {
+            baseAthleteUnitGross += c.athleteUnitGross;
+            baseNonAthleteTotal += (c.nonAthleteGross || 0);
+          } else {
+            baseNonAthleteTotal += c.total;
+          }
+        });
+
+        return { baseTotal, baseAthleteUnitGross, baseNonAthleteTotal, label };
+      }
+
+      function calcBudgetItem(item, depth = 0) {
         const vatRate = Math.max(0, Number(item.vatRate) || 0);
         const vatMul = 1 + vatRate / 100;
         const daysVal = getBudgetDriverValue('days');
@@ -13113,6 +13244,7 @@
         let formulaText = '';
         let isLinked = false;
         let athleteUnitGross = 0;
+        let nonAthleteGross = 0;
 
         if (item.calcMode === 'fixed') {
           net = Math.max(0, Number(item.unitPrice) || 0);
@@ -13172,11 +13304,26 @@
           isLinked = Boolean(drv);
           formulaText = `${formatNumGr(qty)} ${label} × ${formatEuro(price)}` + (item.multiplyDays ? ` × ${formatNumGr(daysVal)} ημ.` : '');
           if (drv && drv.key === 'athletes') athleteUnitGross = price * dMul * vatMul;
+        } else if (item.calcMode === 'pct_of_income') {
+          const pct = Math.max(0, Number(item.percentRate) || 0);
+          const perTx = Math.max(0, Number(item.perTxFee) || 0);
+          const athletesQty = getBudgetDriverValue('athletes');
+          const base = depth < 2
+            ? resolveIncomeBaseForPercent(item.incomeSource, item.id, depth)
+            : { baseTotal: 0, baseAthleteUnitGross: 0, baseNonAthleteTotal: 0, label: 'Έσοδο' };
+          const pctPart = base.baseTotal * (pct / 100);
+          const txPart = perTx > 0 ? athletesQty * perTx : 0;
+          net = pctPart + txPart;
+          isLinked = true;
+          formulaText = `${formatNumGr(pct)}% × ${formatEuro(base.baseTotal)} (${base.label})` +
+            (perTx > 0 ? ` + ${formatNumGr(athletesQty)} αθλ. × ${formatEuro(perTx)}` : '');
+          athleteUnitGross = (base.baseAthleteUnitGross * (pct / 100) + perTx) * vatMul;
+          nonAthleteGross = (base.baseNonAthleteTotal * (pct / 100)) * vatMul;
         }
 
         const vat = net * (vatRate / 100);
         const total = net + vat;
-        return { net, vat, total, vatRate, formulaText, isLinked, athleteUnitGross };
+        return { net, vat, total, vatRate, formulaText, isLinked, athleteUnitGross, nonAthleteGross };
       }
 
       function computeBudgetSummary() {
@@ -13210,6 +13357,7 @@
             expenseByCat.set(item.categoryId, (expenseByCat.get(item.categoryId) || 0) + c.total);
             if (c.athleteUnitGross > 0) {
               expPerAthleteLinked += c.athleteUnitGross;
+              if (c.nonAthleteGross > 0) nonAthleteExpense += c.nonAthleteGross;
             } else {
               nonAthleteExpense += c.total;
             }
@@ -13308,7 +13456,15 @@
           `;
         }
 
-        // 2. Global Drivers / What-If Parameters
+        // 2. Global Drivers / What-If Parameters (Collapsible)
+        const driversSummary = document.getElementById('budgetDriversSummary');
+        if (driversSummary) {
+          driversSummary.innerHTML = (bg.drivers || []).map(drv =>
+            `<span class="budget-driver-pill">${escapeHtml(drv.label)}: <strong>${formatNumGr(drv.value)}</strong>${drv.unit ? ' ' + escapeHtml(drv.unit) : ''}</span>`
+          ).join('');
+        }
+        applyBudgetDriversCollapseUI();
+
         const driversGrid = document.getElementById('budgetDriversGrid');
         if (driversGrid) {
           driversGrid.innerHTML = '';
@@ -13594,6 +13750,69 @@
         }
       }
 
+      const BUDGET_DRIVERS_COLLAPSED_KEY = 'bamaci2027_budget_drivers_collapsed_v1';
+      let budgetDriversCollapsed = (() => {
+        try {
+          const saved = localStorage.getItem(BUDGET_DRIVERS_COLLAPSED_KEY);
+          return saved === null ? true : saved === 'true';
+        } catch (_) {
+          return true;
+        }
+      })();
+
+      function applyBudgetDriversCollapseUI() {
+        const card = document.getElementById('budgetDriversCard');
+        const btn = document.getElementById('btnToggleBudgetDrivers');
+        if (card) card.classList.toggle('is-collapsed', budgetDriversCollapsed);
+        if (btn) btn.textContent = budgetDriversCollapsed ? '▸ Εμφάνιση' : '▾ Απόκρυψη';
+      }
+
+      function toggleBudgetDriversCollapsed() {
+        budgetDriversCollapsed = !budgetDriversCollapsed;
+        try {
+          localStorage.setItem(BUDGET_DRIVERS_COLLAPSED_KEY, String(budgetDriversCollapsed));
+        } catch (_) {}
+        applyBudgetDriversCollapseUI();
+      }
+
+      function populateBudgetModalIncomeSources(selectedSource, excludeId = null) {
+        const bg = getBudget();
+        const sel = document.getElementById('biIncomeSource');
+        if (!sel) return;
+        const incCats = bg.categories?.income || [];
+        const incItems = (bg.items || []).filter(i => i.type === 'income' && i.id !== excludeId);
+
+        let html = '<optgroup label="Κατηγορίες Εσόδων">';
+        incCats.forEach(c => {
+          const sum = incItems
+            .filter(i => i.categoryId === c.id)
+            .reduce((acc, i) => acc + calcBudgetItem(i).total, 0);
+          html += `<option value="cat:${escapeHtml(c.id)}">${escapeHtml(c.name)} (${formatEuro(sum)})</option>`;
+        });
+        const allSum = incItems.reduce((acc, i) => acc + calcBudgetItem(i).total, 0);
+        html += `<option value="__all_income__">Όλα τα Έσοδα Αγώνα (${formatEuro(allSum)})</option>`;
+        html += '</optgroup>';
+
+        if (incItems.length) {
+          html += '<optgroup label="Συγκεκριμένο Κονδύλι Εσόδου">';
+          incItems.forEach(it => {
+            const val = calcBudgetItem(it).total;
+            html += `<option value="item:${escapeHtml(it.id)}">${escapeHtml(it.name)} (${formatEuro(val)})</option>`;
+          });
+          html += '</optgroup>';
+        }
+
+        sel.innerHTML = html;
+        const validOpts = Array.from(sel.options).map(o => o.value);
+        if (selectedSource && validOpts.includes(selectedSource)) {
+          sel.value = selectedSource;
+        } else if (validOpts.includes('cat:bcat_inc_fees')) {
+          sel.value = 'cat:bcat_inc_fees';
+        } else if (validOpts.length) {
+          sel.value = validOpts[0];
+        }
+      }
+
       function populateBudgetModalDrivers(selectedUnitDrv, selectedDrvKey) {
         const bg = getBudget();
         const unitSel = document.getElementById('biUnitDriver');
@@ -13678,6 +13897,9 @@
           hours: Number(document.getElementById('biHourlyHours').value) || 0,
           hourlyRate: Number(document.getElementById('biHourlyRate').value) || 0,
           multiplyDays,
+          incomeSource: document.getElementById('biIncomeSource')?.value || 'cat:bcat_inc_fees',
+          percentRate: Math.max(0, Number(document.getElementById('biPercentRate')?.value) || 0),
+          perTxFee: Math.max(0, Number(document.getElementById('biPerTxFee')?.value) || 0),
           vatRate: Number(document.getElementById('budgetItemVat').value) || 0,
           status: document.getElementById('budgetItemStatus').value,
           notes: document.getElementById('budgetItemNotes').value.trim(),
@@ -13718,6 +13940,10 @@
           existing && existing.calcMode === 'per_unit' ? existing.driverKey : 'custom',
           existing && existing.calcMode === 'per_driver' ? existing.driverKey : 'athletes'
         );
+        populateBudgetModalIncomeSources(
+          existing ? existing.incomeSource : 'cat:bcat_inc_fees',
+          existing ? existing.id : null
+        );
 
         document.getElementById('biFixedAmount').value = existing && existing.calcMode === 'fixed' ? existing.unitPrice : 0;
         document.getElementById('biLinkAthletes').checked = existing ? existing.linkAthletes !== false : true;
@@ -13740,6 +13966,9 @@
 
         document.getElementById('biDriverPrice').value = existing && existing.calcMode === 'per_driver' ? existing.unitPrice : 10;
         document.getElementById('biDriverMultiplyDays').checked = existing ? Boolean(existing.multiplyDays) : false;
+
+        document.getElementById('biPercentRate').value = existing && existing.calcMode === 'pct_of_income' ? (existing.percentRate ?? 2.5) : 2.5;
+        document.getElementById('biPerTxFee').value = existing && existing.calcMode === 'pct_of_income' ? (existing.perTxFee ?? 0) : 0;
 
         document.getElementById('budgetItemVat').value = String(existing ? (existing.vatRate || 0) : 0);
         document.getElementById('budgetItemStatus').value = existing ? existing.status : 'planned';
@@ -13934,12 +14163,18 @@
       ['biLinkAthletes', 'biUnitDriver', 'biDaySource'].forEach(id => {
         document.getElementById(id)?.addEventListener('change', syncBudgetCalcModeUI);
       });
+      document.getElementById('budgetDriversHeader')?.addEventListener('click', e => {
+        if (e.target.closest('#btnBudgetAddDriver')) return;
+        toggleBudgetDriversCollapsed();
+      });
+
       [
         'biFixedAmount', 'biCustomAthletes', 'biPerAthletePrice',
         'biUnitQty', 'biUnitLabel', 'biUnitPrice', 'biUnitMultiplyDays',
         'biCustomDays', 'biDayPrice',
         'biHourlyPeople', 'biHourlyHours', 'biHourlyRate', 'biHourlyMultiplyDays',
-        'biDriverKey', 'biDriverPrice', 'biDriverMultiplyDays', 'budgetItemVat',
+        'biDriverKey', 'biDriverPrice', 'biDriverMultiplyDays',
+        'biIncomeSource', 'biPercentRate', 'biPerTxFee', 'budgetItemVat',
       ].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
