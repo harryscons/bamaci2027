@@ -10,7 +10,26 @@
     },
     "program": {
       ".read": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'cha.kons@gmail.com' || root.child('users').child(auth.token.email.toLowerCase().replace('.', ',')).exists())",
-      ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'cha.kons@gmail.com' || root.child('users').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('users').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'editor')"
+      "current": {
+        ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'cha.kons@gmail.com' || root.child('users').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('users').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'editor')"
+      },
+      "savedLibrary": {
+        ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'cha.kons@gmail.com' || root.child('users').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('users').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'editor')"
+      },
+      "userDirectory": {
+        ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'cha.kons@gmail.com' || root.child('users').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('users').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'editor')"
+      },
+      "taskGroups": {
+        ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'cha.kons@gmail.com' || root.child('users').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin')"
+      },
+      "externalPartners": {
+        ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'cha.kons@gmail.com' || root.child('users').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin')"
+      },
+      "tasks": {
+        "$taskId": {
+          ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'cha.kons@gmail.com' || root.child('users').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || (root.child('users').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'editor' && ((!data.exists() && (newData.child('assigneeEmail').val() == auth.token.email.toLowerCase() || newData.child('supervisorEmail').val() == auth.token.email.toLowerCase())) || (data.exists() && (data.child('assigneeEmail').val() == auth.token.email.toLowerCase() || data.child('supervisorEmail').val() == auth.token.email.toLowerCase()) && (!newData.exists() || newData.child('assigneeEmail').val() == auth.token.email.toLowerCase() || newData.child('supervisorEmail').val() == auth.token.email.toLowerCase())))))"
+        }
+      }
     }
   }
 }

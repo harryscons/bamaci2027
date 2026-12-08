@@ -2051,6 +2051,12 @@
     body.view-tasks .tasks-only.edit-only {
       display: inline-flex !important;
     }
+    body:not(.view-tasks) .tasks-only {
+      display: none !important;
+    }
+    body:not(.role-is-admin) .admin-only {
+      display: none !important;
+    }
     body.view-tasks.role-is-viewer .edit-only {
       display: none !important;
     }
@@ -2807,8 +2813,8 @@
         </button>
 
         <!-- Tasklist Toolbar Controls -->
-        <button class="btn tasks-only edit-only" id="btnManageTaskGroups" title="Διαχείριση Ομάδων Εργασιών">📁 Ομάδες</button>
-        <button class="btn tasks-only edit-only" id="btnManagePartners" title="Διαχείριση Εξωτερικών Συνεργατών">🤝 Συνεργάτες</button>
+        <button class="btn tasks-only admin-only" id="btnManageTaskGroups" title="Διαχείριση Ομάδων Εργασιών">📁 Ομάδες</button>
+        <button class="btn tasks-only admin-only" id="btnManagePartners" title="Διαχείριση Εξωτερικών Συνεργατών">🤝 Συνεργάτες</button>
         <button class="btn tasks-only" id="btnExportTasksCsv" title="Εξαγωγή λίστας εργασιών σε Excel (.csv)">📊 Excel</button>
         <button class="btn tasks-only" id="btnPrintTasks" title="Εκτύπωση λίστας εργασιών">🖨️ Εκτύπωση</button>
         <button class="btn btn-primary tasks-only edit-only" id="btnNewTask">
@@ -7346,6 +7352,12 @@
         return assignedToMe || supervisedByMe;
       }
 
+      function canModifyTask(task) {
+        if (!task || !canEdit()) return false;
+        if (isAdmin()) return true;
+        return isMyTaskOrSupervised(task, getUserEmail(currentUser));
+      }
+
       function getAllExternalPartners() {
         const map = new Map();
         externalPartners.forEach(p => {
@@ -7389,6 +7401,7 @@
       }
 
       function createOrFindPartner(rawName, rawRole = '', rawContact = '') {
+        if (!isAdmin()) return null;
         const name = String(rawName || '').trim();
         if (!name) return null;
         const existing = externalPartners.find(p => p.name.toLowerCase() === name.toLowerCase());
@@ -7407,7 +7420,7 @@
       }
 
       function updatePartner(partner, newName, newRole, newContact) {
-        if (!canEdit() || !partner) return Promise.resolve();
+        if (!isAdmin() || !partner) return Promise.resolve();
         const trimmed = String(newName || '').trim();
         if (!trimmed) {
           showToast('Το όνομα του συνεργάτη δεν μπορεί να είναι κενό');
@@ -7441,7 +7454,7 @@
       }
 
       function deletePartnerById(partnerId) {
-        if (!canEdit()) return;
+        if (!isAdmin()) return;
         const partner = externalPartners.find(p => p.id === partnerId);
         if (!partner) return;
         const linked = tasks.filter(t => t.assigneeExternalId === partnerId);
@@ -7482,7 +7495,7 @@
       }
 
       function openPartnersModal(focusPartnerId = '') {
-        if (!canEdit()) return;
+        if (!isAdmin()) return;
         renderPartnersList();
         document.getElementById('partnersModal').classList.add('open');
         if (focusPartnerId) {
@@ -7616,11 +7629,18 @@
         const users = getAssignableUsers();
         const partners = getAllExternalPartners();
         const myEmail = getUserEmail(currentUser);
+        const adminMode = isAdmin();
 
-        let html = `<option value="">— Χωρίς ανάθεση —</option>`;
-        html += `<optgroup label="👤 Χρήστες Εφαρμογής">` +
-          users.map(u => `<option value="user:${escapeHtml(u.email)}">${escapeHtml(u.name)} (${escapeHtml(u.email)})${u.email === myEmail ? ' · Εσείς' : ''}</option>`).join('') +
-          `</optgroup>`;
+        let html = adminMode ? `<option value="">— Χωρίς ανάθεση —</option>` : '';
+        const allowedUsers = adminMode
+          ? users
+          : users.filter(u => u.email === myEmail);
+
+        if (allowedUsers.length) {
+          html += `<optgroup label="👤 Χρήστες Εφαρμογής">` +
+            allowedUsers.map(u => `<option value="user:${escapeHtml(u.email)}">${escapeHtml(u.name)} (${escapeHtml(u.email)})${u.email === myEmail ? ' · Εσείς' : ''}</option>`).join('') +
+            `</optgroup>`;
+        }
         if (partners.length) {
           html += `<optgroup label="🤝 Εξωτερικοί Συνεργάτες">` +
             partners.map(p => {
@@ -7629,8 +7649,16 @@
             }).join('') +
             `</optgroup>`;
         }
+        // If viewing someone else's task read-only, ensure their option still renders accurately
+        if (!adminMode && selectedVal && selectedVal.startsWith('user:')) {
+          const selEmail = normalizeEmail(selectedVal.slice(5));
+          if (selEmail && selEmail !== myEmail) {
+            const found = users.find(u => u.email === selEmail);
+            html += `<option value="user:${escapeHtml(selEmail)}">${escapeHtml(found ? found.name : selEmail)} (${escapeHtml(selEmail)})</option>`;
+          }
+        }
         assigneeSelect.innerHTML = html;
-        assigneeSelect.value = selectedVal || '';
+        assigneeSelect.value = selectedVal || (adminMode ? '' : (myEmail ? `user:${myEmail}` : ''));
       }
 
       function populateTaskSupervisorSelect(selectedEmail = '') {
@@ -7638,11 +7666,20 @@
         if (!supSelect) return;
         const users = getAssignableUsers();
         const myEmail = getUserEmail(currentUser);
+        const adminMode = isAdmin();
         const isExt = String(document.getElementById('taskAssigneeSelect')?.value || '').startsWith('ext:');
         const emptyLabel = isExt ? '— Επιλέξτε Επόπτη (Χρήστη) * —' : '— Χωρίς επόπτη —';
-        supSelect.innerHTML = `<option value="">${emptyLabel}</option>` +
-          users.map(u => `<option value="${escapeHtml(u.email)}">${escapeHtml(u.name)} (${escapeHtml(u.email)})${u.email === myEmail ? ' · Εσείς' : ''}</option>`).join('');
-        supSelect.value = normalizeEmail(selectedEmail);
+        const allowedUsers = adminMode ? users : users.filter(u => u.email === myEmail);
+        let html = (adminMode || !isExt) ? `<option value="">${emptyLabel}</option>` : '';
+        html += allowedUsers.map(u => `<option value="${escapeHtml(u.email)}">${escapeHtml(u.name)} (${escapeHtml(u.email)})${u.email === myEmail ? ' · Εσείς' : ''}</option>`).join('');
+
+        const normSel = normalizeEmail(selectedEmail);
+        if (!adminMode && normSel && normSel !== myEmail) {
+          const found = users.find(u => u.email === normSel);
+          html += `<option value="${escapeHtml(normSel)}">${escapeHtml(found ? found.name : normSel)} (${escapeHtml(normSel)})</option>`;
+        }
+        supSelect.innerHTML = html;
+        supSelect.value = normSel || (!adminMode && isExt ? myEmail : '');
       }
 
       function syncSupervisorRequirement() {
@@ -7726,6 +7763,7 @@
       }
 
       function createOrFindTaskGroup(rawName, color) {
+        if (!isAdmin()) return null;
         const name = String(rawName || '').trim();
         if (!name) return null;
         const existing = taskGroups.find(g => g.name.toLowerCase() === name.toLowerCase());
@@ -7741,7 +7779,7 @@
       }
 
       function deleteTaskGroupById(groupId) {
-        if (!canEdit()) return;
+        if (!isAdmin()) return;
         const grp = taskGroups.find(g => g.id === groupId);
         if (!grp) return;
         const linked = tasks.filter(t => t.groupId === groupId);
@@ -7773,7 +7811,7 @@
       }
 
       function updateTaskGroup(grp, newName, newColor) {
-        if (!canEdit() || !grp) return Promise.resolve();
+        if (!isAdmin() || !grp) return Promise.resolve();
         const trimmed = String(newName || '').trim();
         if (!trimmed) {
           showToast('Το όνομα ομάδας δεν μπορεί να είναι κενό');
@@ -7807,7 +7845,7 @@
       }
 
       function openTaskGroupsModal(focusGroupId = '') {
-        if (!canEdit()) return;
+        if (!isAdmin()) return;
         renderTaskGroupsList(focusGroupId);
         document.getElementById('taskGroupsModal').classList.add('open');
         if (focusGroupId) {
@@ -8096,9 +8134,12 @@
       }
 
       function deleteTaskById(taskId) {
-        if (!canEdit()) return;
         const t = tasks.find(x => x.id === taskId);
         if (!t) return;
+        if (!canModifyTask(t)) {
+          showToast('Μπορείτε να διαγράψετε μόνο τις δικές σας εργασίες');
+          return;
+        }
         if (!confirm(`Να διαγραφεί η εργασία «${t.title}»;`)) return;
         if (firebaseEnabled && fbDb) {
           fbDb.ref(`program/tasks/${taskId}`).remove()
@@ -8118,9 +8159,12 @@
       }
 
       function updateTaskProgressInline(taskId, newProgress) {
-        if (!canEdit()) return;
         const orig = tasks.find(x => x.id === taskId);
         if (!orig) return;
+        if (!canModifyTask(orig)) {
+          showToast('Μπορείτε να αλλάξετε μόνο τις δικές σας εργασίες');
+          return;
+        }
         const clamped = Math.max(0, Math.min(100, Math.round(Number(newProgress) || 0)));
         const updated = {
           ...orig,
@@ -8149,9 +8193,12 @@
       }
 
       function updateTaskPriorityInline(taskId, newPriority) {
-        if (!canEdit()) return;
         const orig = tasks.find(x => x.id === taskId);
         if (!orig) return;
+        if (!canModifyTask(orig)) {
+          showToast('Μπορείτε να αλλάξετε μόνο τις δικές σας εργασίες');
+          return;
+        }
         const prio = normalizePriority(newPriority);
         const updated = {
           ...orig,
@@ -8210,7 +8257,6 @@
         }
 
         const myEmail = getUserEmail(currentUser);
-        const editable = canEdit();
         const table = document.createElement('table');
         table.className = 'tasks-table';
         table.innerHTML = `
@@ -8230,6 +8276,7 @@
         const tbody = table.querySelector('tbody');
 
         list.forEach(task => {
+          const rowEditable = canModifyTask(task);
           const prog = Math.max(0, Math.min(100, Number(task.progress) || 0));
           const isDone = prog >= 100;
           const tr = document.createElement('tr');
@@ -8255,7 +8302,7 @@
           // 1. Title, Group Badge & Notes
           const tdTitle = document.createElement('td');
           tdTitle.className = 'task-title-cell';
-          tdTitle.title = editable ? 'Κλικ για επεξεργασία εργασίας' : 'Κλικ για λεπτομέρειες';
+          tdTitle.title = rowEditable ? 'Κλικ για επεξεργασία εργασίας' : 'Κλικ για λεπτομέρειες';
           tdTitle.innerHTML = `
             <div class="task-title-text">
               <span>${isDone ? '✅' : '📌'}</span>
@@ -8270,7 +8317,7 @@
           const prioMeta = getPriorityMeta(task.priority);
           const tdPrio = document.createElement('td');
           tdPrio.style.whiteSpace = 'nowrap';
-          if (editable) {
+          if (rowEditable) {
             const pSel = document.createElement('select');
             pSel.className = `priority-select-inline priority-${prioMeta.key}`;
             pSel.title = 'Αλλαγή επιπέδου προτεραιότητας';
@@ -8345,7 +8392,7 @@
               <div class="progress-fill" style="width:${prog}%;background:${pColor}"></div>
             </div>
           `;
-          if (editable) {
+          if (rowEditable) {
             const slider = document.createElement('input');
             slider.type = 'range';
             slider.className = 'progress-inline-range';
@@ -8375,7 +8422,7 @@
           const wrap = document.createElement('div');
           wrap.className = 'task-actions-wrap';
 
-          if (editable) {
+          if (rowEditable) {
             const btnDone = document.createElement('button');
             btnDone.type = 'button';
             btnDone.className = 'btn btn-ghost btn-icon';
@@ -8388,12 +8435,12 @@
           const btnEdit = document.createElement('button');
           btnEdit.type = 'button';
           btnEdit.className = 'btn btn-ghost btn-icon';
-          btnEdit.title = editable ? 'Επεξεργασία' : 'Προβολή λεπτομερειών';
-          btnEdit.textContent = editable ? '✏️' : '👁️';
+          btnEdit.title = rowEditable ? 'Επεξεργασία' : 'Προβολή λεπτομερειών';
+          btnEdit.textContent = rowEditable ? '✏️' : '👁️';
           btnEdit.addEventListener('click', () => openTaskModal(task.id));
           wrap.appendChild(btnEdit);
 
-          if (editable) {
+          if (rowEditable) {
             const btnDel = document.createElement('button');
             btnDel.type = 'button';
             btnDel.className = 'btn btn-danger btn-icon';
@@ -8591,7 +8638,7 @@
               `;
 
               if (canEdit()) {
-                if (bucket.id) {
+                if (bucket.id && isAdmin()) {
                   const editGrpBtn = document.createElement('button');
                   editGrpBtn.type = 'button';
                   editGrpBtn.className = 'btn btn-ghost btn-icon';
@@ -8609,7 +8656,7 @@
                 addBtn.style.fontSize = '11.5px';
                 addBtn.textContent = '+ Εργασία';
                 addBtn.title = `Προσθήκη εργασίας στην ομάδα «${bucket.name}»`;
-                addBtn.addEventListener('click', () => openTaskModal(null, '', bucket.id));
+                addBtn.addEventListener('click', () => openTaskModal(null, isAdmin() ? '' : getUserEmail(currentUser), bucket.id));
                 header.querySelector('.task-subgroup-right').appendChild(addBtn);
               }
 
@@ -8637,9 +8684,10 @@
       }
 
       function openTaskModal(taskId = null, defaultAssigneeEmail = '', defaultGroupId = '') {
-        const editable = canEdit();
         const existing = taskId ? tasks.find(t => t.id === taskId) : null;
+        const editable = existing ? canModifyTask(existing) : canEdit();
         if (!existing && !editable) return;
+        const adminEditable = editable && isAdmin();
 
         editingTaskId = existing ? existing.id : null;
         document.getElementById('taskModalTitle').textContent = existing
@@ -8709,12 +8757,12 @@
         supervisorSelect.disabled = !editable;
         prioritySelect.disabled = !editable;
         progRange.disabled = !editable;
-        document.getElementById('btnQuickAddGroup').style.display = editable ? '' : 'none';
-        document.getElementById('btnEditGroupsFromTask').style.display = editable ? '' : 'none';
+        document.getElementById('btnQuickAddGroup').style.display = adminEditable ? '' : 'none';
+        document.getElementById('btnEditGroupsFromTask').style.display = adminEditable ? '' : 'none';
         document.getElementById('quickAddGroupBox').classList.remove('open');
         document.getElementById('quickGroupNameInput').value = '';
-        document.getElementById('btnQuickAddPartner').style.display = editable ? '' : 'none';
-        document.getElementById('btnEditPartnersFromTask').style.display = editable ? '' : 'none';
+        document.getElementById('btnQuickAddPartner').style.display = adminEditable ? '' : 'none';
+        document.getElementById('btnEditPartnersFromTask').style.display = adminEditable ? '' : 'none';
         document.getElementById('quickAddPartnerBox').classList.remove('open');
         document.getElementById('quickPartnerNameInput').value = '';
         document.getElementById('quickPartnerRoleInput').value = '';
@@ -8771,7 +8819,7 @@
       document.getElementById('btnViewTasks').addEventListener('click', () => setActiveView('tasks'));
       document.getElementById('btnTasksModeList').addEventListener('click', () => setTasksDisplayMode('list'));
       document.getElementById('btnTasksModeGrouped').addEventListener('click', () => setTasksDisplayMode('grouped'));
-      document.getElementById('btnNewTask').addEventListener('click', () => openTaskModal(null, '', ''));
+      document.getElementById('btnNewTask').addEventListener('click', () => openTaskModal(null, isAdmin() ? '' : getUserEmail(currentUser), ''));
       document.getElementById('btnAddMyTaskQuick').addEventListener('click', () => openTaskModal(null, getUserEmail(currentUser), ''));
       document.getElementById('btnExportTasksCsv').addEventListener('click', exportTasksCSV);
       document.getElementById('btnPrintTasks').addEventListener('click', () => window.print());
@@ -8971,6 +9019,11 @@
       document.getElementById('taskForm').addEventListener('submit', e => {
         e.preventDefault();
         if (!canEdit()) return;
+        const existing = editingTaskId ? tasks.find(t => t.id === editingTaskId) : null;
+        if (existing && !canModifyTask(existing)) {
+          showToast('Μπορείτε να επεξεργαστείτε μόνο τις δικές σας εργασίες');
+          return;
+        }
         const title = document.getElementById('taskTitleInput').value.trim();
         if (!title) {
           showToast('Συμπληρώστε τον τίτλο της εργασίας');
@@ -9006,15 +9059,22 @@
           return;
         }
 
+        const myEmail = getUserEmail(currentUser) || 'local';
+        if (!isAdmin()) {
+          const belongsToMe = (assigneeType === 'user' && assigneeEmail === myEmail) || (supervisorEmail === myEmail);
+          if (!belongsToMe) {
+            showToast('Μπορείτε να καταχωρείτε ή να τροποποιείτε μόνο δικές σας εργασίες');
+            return;
+          }
+        }
+
         const priority = normalizePriority(document.getElementById('taskPrioritySelect').value);
         const assignedDate = document.getElementById('taskAssignedDateInput').value || '';
         const dueDate = document.getElementById('taskDueDateInput').value || '';
         const progress = Math.max(0, Math.min(100, Math.round(Number(taskProgNum.value) || 0)));
         const notes = document.getElementById('taskNotesInput').value.trim();
 
-        const existing = editingTaskId ? tasks.find(t => t.id === editingTaskId) : null;
         const nowIso = new Date().toISOString();
-        const myEmail = getUserEmail(currentUser) || 'local';
 
         const taskObj = {
           id: existing ? existing.id : ('task_' + uid()),
