@@ -2373,6 +2373,135 @@
       text-align: center;
     }
 
+    /* Task Groups Styling */
+    .task-group-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 99px;
+      white-space: nowrap;
+      margin-top: 4px;
+    }
+    .task-group-row-inline {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .task-group-row-inline select {
+      flex: 1;
+    }
+    .tasks-mode-toggle {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(120, 120, 128, 0.12);
+      padding: 2px;
+      border-radius: 8px;
+      gap: 2px;
+    }
+    .tasks-mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 4px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.12s ease;
+    }
+    .tasks-mode-btn:hover {
+      color: var(--text-primary);
+    }
+    .tasks-mode-btn.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    }
+    .grouped-tasks-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 14px;
+      background: var(--bg-sidebar);
+    }
+    .task-subgroup-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .task-subgroup-header {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--bg-card);
+    }
+    .task-subgroup-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .task-subgroup-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .task-subgroup-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .task-subgroup-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .task-subgroup-progress {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 170px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+    .task-subgroup-progress .progress-track {
+      width: 90px;
+      height: 6px;
+    }
+    .group-manage-form {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .group-manage-form .form-input {
+      flex: 1;
+    }
+    .group-color-select {
+      height: 34px;
+      padding: 0 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-family: var(--font);
+      font-size: 12px;
+    }
+
     @media print {
       body.view-tasks .tasks-workspace {
         overflow: visible !important;
@@ -2519,6 +2648,7 @@
         </button>
 
         <!-- Tasklist Toolbar Controls -->
+        <button class="btn tasks-only edit-only" id="btnManageTaskGroups" title="Διαχείριση Ομάδων Έργων">📁 Ομάδες</button>
         <button class="btn tasks-only" id="btnExportTasksCsv" title="Εξαγωγή λίστας έργων σε Excel (.csv)">📊 Excel</button>
         <button class="btn tasks-only" id="btnPrintTasks" title="Εκτύπωση λίστας έργων">🖨️ Εκτύπωση</button>
         <button class="btn btn-primary tasks-only edit-only" id="btnNewTask">
@@ -2690,9 +2820,16 @@
             <div class="task-group-title-wrap">
               <span class="task-group-title">📋 Όλα τα Έργα</span>
               <span class="task-group-count" id="allTasksCount">0</span>
+              <div class="tasks-mode-toggle" role="tablist" aria-label="Τρόπος εμφάνισης έργων">
+                <button type="button" class="tasks-mode-btn active" id="btnTasksModeList">📋 Λίστα</button>
+                <button type="button" class="tasks-mode-btn" id="btnTasksModeGrouped">📁 Ανά Ομάδα</button>
+              </div>
             </div>
             <div class="tasks-filters-bar">
-              <input type="search" class="tasks-search-input" id="tasksSearchInput" placeholder="🔍 Αναζήτηση έργου ή σημειώσεων..." />
+              <input type="search" class="tasks-search-input" id="tasksSearchInput" placeholder="🔍 Αναζήτηση έργου, ομάδας ή σημειώσεων..." />
+              <select class="toolbar-select" id="tasksFilterGroup" title="Φίλτρο ομάδας έργων">
+                <option value="all">Όλες οι ομάδες</option>
+              </select>
               <select class="toolbar-select" id="tasksFilterStatus" title="Φίλτρο κατάστασης">
                 <option value="all">Όλες οι καταστάσεις</option>
                 <option value="active">Σε εξέλιξη (&lt;100%)</option>
@@ -2930,6 +3067,14 @@
             </div>
 
             <div class="form-field full">
+              <label for="taskGroupSelect">Ομάδα Έργων</label>
+              <div class="task-group-row-inline">
+                <select class="form-select" id="taskGroupSelect"></select>
+                <button type="button" class="btn edit-only" id="btnQuickAddGroup" style="height:34px" title="Δημιουργία νέας ομάδας έργων">+ Νέα</button>
+              </div>
+            </div>
+
+            <div class="form-field full">
               <label for="taskAssigneeSelect">Ανάθεση σε Χρήστη</label>
               <select class="form-select" id="taskAssigneeSelect"></select>
             </div>
@@ -2979,6 +3124,43 @@
     </div>
   </div>
 
+  <!-- Task Groups Management Modal -->
+  <div class="modal-backdrop" id="taskGroupsModal">
+    <div class="modal modal-sm" style="max-width:520px">
+      <div class="modal-header">
+        <h2>📁 Διαχείριση Ομάδων Έργων</h2>
+        <button class="btn btn-ghost btn-icon" id="btnCloseTaskGroupsModal" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="storage-box">
+          <div class="storage-box-title">Νέα Ομάδα Έργων</div>
+          <form class="group-manage-form" id="addTaskGroupForm">
+            <input type="text" class="form-input" id="newTaskGroupName" placeholder="π.χ. Τελετές, Μεταφορές, Τεχνική Υποστήριξη..." required />
+            <select class="group-color-select" id="newTaskGroupColor" title="Χρώμα ομάδας">
+              <option value="#007AFF">🔵 Μπλε</option>
+              <option value="#34C759">🟢 Πράσινο</option>
+              <option value="#AF52DE">🟣 Μωβ</option>
+              <option value="#FF9500">🟠 Πορτοκαλί</option>
+              <option value="#FF3B30">🔴 Κόκκινο</option>
+              <option value="#30B0C7">🩵 Τιρκουάζ</option>
+              <option value="#FF2D55">🩷 Ροζ</option>
+              <option value="#8E8E93">⚪ Γκρι</option>
+            </select>
+            <button type="submit" class="btn btn-primary" style="height:34px">Προσθήκη</button>
+          </form>
+        </div>
+
+        <div class="storage-box" style="margin-bottom:0">
+          <div class="storage-box-title" style="display:flex;justify-content:space-between;align-items:center;">
+            <span>Υπάρχουσες Ομάδες</span>
+            <span id="taskGroupsCount" style="font-weight:500">0 ομάδες</span>
+          </div>
+          <div class="users-list" id="taskGroupsList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Hidden File Input for JSON Import -->
   <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none" />
 
@@ -3020,6 +3202,8 @@
       const SAVED_LIST_KEY = 'indoor_track_calendar_saved_v1';
       const UI_PREFS_KEY = 'bamaci2027_ui_prefs_v1';
       const TASKS_STORAGE_KEY = 'bamaci2027_tasks_v1';
+      const TASK_GROUPS_STORAGE_KEY = 'bamaci2027_task_groups_v1';
+      const TASKS_DISPLAY_MODE_KEY = 'bamaci2027_tasks_mode_v1';
       const ALL_FIELDS_ID = '__all__';
       const SUPER_ADMIN_EMAIL = String(window.BAMACI_SUPER_ADMIN_EMAIL || 'cha.kons@gmail.com').trim().toLowerCase();
       const CLIENT_SESSION_ID = 'sess_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
@@ -3039,12 +3223,15 @@
       let cloudSavedLibrary = [];
       let cloudUsers = []; // [{ email, name, role, addedAt, addedBy }]
       let userDirectory = []; // Mirror of users under program/userDirectory for Editors/Viewers
-      let tasks = []; // [{ id, title, assigneeEmail, assigneeName, assignedDate, dueDate, progress, notes, ... }]
+      let tasks = []; // [{ id, title, groupId, groupName, assigneeEmail, assigneeName, assignedDate, dueDate, progress, notes, ... }]
+      let taskGroups = []; // [{ id, name, color }]
+      let tasksDisplayMode = 'list'; // 'list' | 'grouped'
       let activeView = 'calendar'; // 'calendar' | 'tasks'
       let editingTaskId = null;
       let programRef = null;
       let savedLibRef = null;
       let tasksRef = null;
+      let taskGroupsRef = null;
       let userDirRef = null;
       let usersListRef = null;
       let myUserRoleRef = null;
@@ -5990,6 +6177,7 @@
           document.getElementById('storageModal').classList.remove('open');
           document.getElementById('usersModal').classList.remove('open');
           document.getElementById('taskModal').classList.remove('open');
+          document.getElementById('taskGroupsModal').classList.remove('open');
           document.getElementById('moreMenu').classList.remove('open');
           document.getElementById('userMenu')?.classList.remove('open');
           return;
@@ -6173,6 +6361,10 @@
           tasksRef.off();
           tasksRef = null;
         }
+        if (taskGroupsRef) {
+          taskGroupsRef.off();
+          taskGroupsRef = null;
+        }
         if (userDirRef) {
           userDirRef.off();
           userDirRef = null;
@@ -6294,6 +6486,23 @@
           }
         }, err => {
           console.warn('Tasks read error:', err);
+        });
+
+        // Listen for Task Groups (under program/taskGroups)
+        taskGroupsRef = fbDb.ref('program/taskGroups');
+        taskGroupsRef.on('value', snap => {
+          const val = snap.val();
+          taskGroups = normalizeArray(val).filter(g => g && g.id && g.name);
+          taskGroups.sort((a, b) => String(a.name).localeCompare(String(b.name), 'el'));
+          saveLocalTaskGroups();
+          if (document.getElementById('taskGroupsModal').classList.contains('open')) {
+            renderTaskGroupsList();
+          }
+          if (activeView === 'tasks') {
+            renderTasksView();
+          }
+        }, err => {
+          console.warn('Task groups read error:', err);
         });
 
         // Listen for User Directory (names + emails for task assignment dropdown)
@@ -6819,6 +7028,212 @@
         } catch (_) {}
       }
 
+      function loadLocalTaskGroups() {
+        try {
+          const raw = localStorage.getItem(TASK_GROUPS_STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveLocalTaskGroups() {
+        try {
+          localStorage.setItem(TASK_GROUPS_STORAGE_KEY, JSON.stringify(taskGroups));
+        } catch (_) {}
+      }
+
+      function loadTasksDisplayMode() {
+        try {
+          return localStorage.getItem(TASKS_DISPLAY_MODE_KEY) === 'grouped' ? 'grouped' : 'list';
+        } catch (_) {
+          return 'list';
+        }
+      }
+
+      function setTasksDisplayMode(mode) {
+        tasksDisplayMode = mode === 'grouped' ? 'grouped' : 'list';
+        try {
+          localStorage.setItem(TASKS_DISPLAY_MODE_KEY, tasksDisplayMode);
+        } catch (_) {}
+        document.getElementById('btnTasksModeList')?.classList.toggle('active', tasksDisplayMode === 'list');
+        document.getElementById('btnTasksModeGrouped')?.classList.toggle('active', tasksDisplayMode === 'grouped');
+        if (activeView === 'tasks') renderTasksView();
+      }
+
+      function getAllTaskGroups() {
+        const map = new Map();
+        taskGroups.forEach(g => {
+          if (g && g.id && g.name) map.set(g.id, { id: g.id, name: g.name, color: g.color || '#007AFF' });
+        });
+        // Preserve any group referenced by a task even if deleted/imported
+        tasks.forEach(t => {
+          if (t.groupId && t.groupName && !map.has(t.groupId)) {
+            map.set(t.groupId, { id: t.groupId, name: t.groupName, color: '#8E8E93' });
+          }
+        });
+        return Array.from(map.values()).sort((a, b) => String(a.name).localeCompare(String(b.name), 'el'));
+      }
+
+      function resolveTaskGroup(task) {
+        if (!task || !task.groupId) return null;
+        const found = taskGroups.find(g => g.id === task.groupId);
+        if (found) return found;
+        if (task.groupName) return { id: task.groupId, name: task.groupName, color: '#8E8E93' };
+        return null;
+      }
+
+      function persistTaskGroup(group) {
+        if (firebaseEnabled && fbDb) {
+          return fbDb.ref(`program/taskGroups/${group.id}`).set(group)
+            .catch(err => {
+              console.error('Task group save failed:', err);
+              showToast('Σφάλμα αποθήκευσης ομάδας έργων');
+              throw err;
+            });
+        }
+        const idx = taskGroups.findIndex(g => g.id === group.id);
+        if (idx >= 0) taskGroups[idx] = group;
+        else taskGroups.push(group);
+        taskGroups.sort((a, b) => String(a.name).localeCompare(String(b.name), 'el'));
+        saveLocalTaskGroups();
+        if (document.getElementById('taskGroupsModal').classList.contains('open')) renderTaskGroupsList();
+        if (activeView === 'tasks') renderTasksView();
+        return Promise.resolve();
+      }
+
+      function createOrFindTaskGroup(rawName, color) {
+        const name = String(rawName || '').trim();
+        if (!name) return null;
+        const existing = taskGroups.find(g => g.name.toLowerCase() === name.toLowerCase());
+        if (existing) return existing;
+        const nextColor = color || COLOR_PALETTE[taskGroups.length % COLOR_PALETTE.length].hex;
+        const grp = { id: 'grp_' + uid(), name, color: nextColor };
+        // Optimistically add locally so dropdowns select it immediately
+        taskGroups.push(grp);
+        taskGroups.sort((a, b) => String(a.name).localeCompare(String(b.name), 'el'));
+        saveLocalTaskGroups();
+        persistTaskGroup(grp);
+        return grp;
+      }
+
+      function deleteTaskGroupById(groupId) {
+        if (!canEdit()) return;
+        const grp = taskGroups.find(g => g.id === groupId);
+        if (!grp) return;
+        const linked = tasks.filter(t => t.groupId === groupId);
+        const msg = linked.length
+          ? `Η ομάδα «${grp.name}» έχει ${linked.length} ${linked.length === 1 ? 'έργο' : 'έργα'}. Τα έργα θα παραμείνουν «Χωρίς ομάδα». Να διαγραφεί η ομάδα;`
+          : `Να διαγραφεί η ομάδα έργων «${grp.name}»;`;
+        if (!confirm(msg)) return;
+
+        // Clear group reference on linked tasks so they stay cleanly ungrouped
+        linked.forEach(t => {
+          const updated = { ...t, groupId: '', groupName: '', updatedAt: new Date().toISOString() };
+          persistTaskToCloudOrLocal(updated).catch(() => {});
+        });
+
+        if (firebaseEnabled && fbDb) {
+          fbDb.ref(`program/taskGroups/${groupId}`).remove()
+            .then(() => showToast(`Διαγράφηκε η ομάδα «${grp.name}»`))
+            .catch(err => {
+              console.error(err);
+              showToast('Σφάλμα διαγραφής ομάδας');
+            });
+        } else {
+          taskGroups = taskGroups.filter(g => g.id !== groupId);
+          saveLocalTaskGroups();
+          renderTaskGroupsList();
+          if (activeView === 'tasks') renderTasksView();
+          showToast(`Διαγράφηκε η ομάδα «${grp.name}»`);
+        }
+      }
+
+      function renderTaskGroupsList() {
+        const container = document.getElementById('taskGroupsList');
+        const countEl = document.getElementById('taskGroupsCount');
+        countEl.textContent = `${taskGroups.length} ${taskGroups.length === 1 ? 'ομάδα' : 'ομάδες'}`;
+        container.innerHTML = '';
+
+        if (!taskGroups.length) {
+          container.innerHTML = `<div class="saved-empty">Δεν έχετε δημιουργήσει ακόμη ομάδες έργων.<br/>Προσθέστε μία παραπάνω (π.χ. Οργάνωση, Τεχνικά, Φιλοξενία).</div>`;
+          return;
+        }
+
+        taskGroups.forEach(grp => {
+          const grpTasks = tasks.filter(t => t.groupId === grp.id);
+          const done = grpTasks.filter(t => (Number(t.progress) || 0) >= 100).length;
+
+          const row = document.createElement('div');
+          row.className = 'user-row';
+
+          const info = document.createElement('div');
+          info.className = 'user-row-info';
+          info.innerHTML = `
+            <div class="user-row-name">
+              <span class="task-subgroup-dot" style="background:${grp.color || '#007AFF'}"></span>
+              <span>${escapeHtml(grp.name)}</span>
+            </div>
+            <div class="user-row-email">${grpTasks.length} ${grpTasks.length === 1 ? 'έργο' : 'έργα'} · ${done} ολοκληρωμένα</div>
+          `;
+
+          const controls = document.createElement('div');
+          controls.className = 'user-row-controls';
+
+          const btnRename = document.createElement('button');
+          btnRename.type = 'button';
+          btnRename.className = 'btn btn-ghost btn-icon';
+          btnRename.title = 'Μετονομασία ομάδας';
+          btnRename.textContent = '✏️';
+          btnRename.addEventListener('click', () => {
+            const nextName = prompt('Νέο όνομα ομάδας έργων:', grp.name);
+            if (!nextName || !nextName.trim() || nextName.trim() === grp.name) return;
+            const trimmed = nextName.trim();
+            persistTaskGroup({ ...grp, name: trimmed })
+              .then(() => {
+                // Keep cached groupName in sync on linked tasks
+                tasks.filter(t => t.groupId === grp.id).forEach(t => {
+                  persistTaskToCloudOrLocal({ ...t, groupName: trimmed }).catch(() => {});
+                });
+                showToast(`Η ομάδα μετονομάστηκε σε «${trimmed}»`);
+              })
+              .catch(() => {});
+          });
+
+          const btnColor = document.createElement('button');
+          btnColor.type = 'button';
+          btnColor.className = 'color-dot-btn';
+          btnColor.style.background = grp.color || '#007AFF';
+          btnColor.title = 'Αλλαγή χρώματος';
+          btnColor.addEventListener('click', () => {
+            const idx = COLOR_PALETTE.findIndex(c => c.hex.toLowerCase() === (grp.color || '').toLowerCase());
+            const nextColor = COLOR_PALETTE[(idx + 1) % COLOR_PALETTE.length].hex;
+            persistTaskGroup({ ...grp, color: nextColor });
+          });
+
+          const btnDel = document.createElement('button');
+          btnDel.type = 'button';
+          btnDel.className = 'btn btn-danger btn-icon';
+          btnDel.title = 'Διαγραφή ομάδας';
+          btnDel.textContent = '✕';
+          btnDel.addEventListener('click', () => deleteTaskGroupById(grp.id));
+
+          controls.append(btnColor, btnRename, btnDel);
+          row.append(info, controls);
+          container.appendChild(row);
+        });
+      }
+
+      function populateTaskGroupSelect(selectedId = '') {
+        const sel = document.getElementById('taskGroupSelect');
+        if (!sel) return;
+        const groups = getAllTaskGroups();
+        sel.innerHTML = `<option value="">— Χωρίς ομάδα —</option>` +
+          groups.map(g => `<option value="${escapeHtml(g.id)}">${escapeHtml(g.name)}</option>`).join('');
+        sel.value = selectedId || '';
+      }
+
       function getTodayIso() {
         const d = new Date();
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -7019,7 +7434,7 @@
         return arr;
       }
 
-      function buildTasksTableElement(list, emptyMsg) {
+      function buildTasksTableElement(list, emptyMsg, hideGroupBadge = false) {
         if (!list.length) {
           const empty = document.createElement('div');
           empty.className = 'tasks-empty';
@@ -7057,8 +7472,12 @@
           const isMine = Boolean(assigneeEmail && myEmail && assigneeEmail === myEmail);
           const dueStatus = getDueStatus(task);
           const pColor = getProgressColor(prog);
+          const grp = resolveTaskGroup(task);
+          const grpBadgeHtml = (!hideGroupBadge && grp)
+            ? `<div><span class="task-group-badge" style="background:${hexToRgba(grp.color || '#007AFF', 0.14)};color:${grp.color || '#007AFF'}">● ${escapeHtml(grp.name)}</span></div>`
+            : '';
 
-          // 1. Title & Notes
+          // 1. Title, Group Badge & Notes
           const tdTitle = document.createElement('td');
           tdTitle.className = 'task-title-cell';
           tdTitle.title = editable ? 'Κλικ για επεξεργασία έργου' : 'Κλικ για λεπτομέρειες';
@@ -7067,6 +7486,7 @@
               <span>${isDone ? '✅' : '📌'}</span>
               <span>${escapeHtml(task.title || '(Χωρίς τίτλο)')}</span>
             </div>
+            ${grpBadgeHtml}
             ${task.notes ? `<div class="task-notes-preview">${escapeHtml(task.notes)}</div>` : ''}
           `;
           tdTitle.addEventListener('click', () => openTaskModal(task.id));
@@ -7217,6 +7637,16 @@
           </div>
         `;
 
+        // Update Group Filter dropdown preserving current value
+        const groupFilter = document.getElementById('tasksFilterGroup');
+        const prevGroupVal = groupFilter.value || 'all';
+        const allGroups = getAllTaskGroups();
+        groupFilter.innerHTML = `<option value="all">Όλες οι ομάδες</option><option value="__nogroup__">Χωρίς ομάδα</option>` +
+          allGroups.map(g => `<option value="${escapeHtml(g.id)}">● ${escapeHtml(g.name)}</option>`).join('');
+        if (Array.from(groupFilter.options).some(o => o.value === prevGroupVal)) {
+          groupFilter.value = prevGroupVal;
+        }
+
         // Update Assignee Filter dropdown preserving current value
         const assigneeFilter = document.getElementById('tasksFilterAssignee');
         const prevFilterVal = assigneeFilter.value || 'all';
@@ -7236,8 +7666,9 @@
           buildTasksTableElement(mySorted, 'Δεν σας έχει ανατεθεί κάποιο έργο ακόμη.')
         );
 
-        // Group 2: All Tasks (with filters & sort)
+        // Group 2: All Tasks (with filters, sort & list/grouped display)
         const query = (document.getElementById('tasksSearchInput').value || '').trim().toLowerCase();
+        const groupSel = groupFilter.value || 'all';
         const statusFilter = document.getElementById('tasksFilterStatus').value || 'all';
         const assigneeSel = assigneeFilter.value || 'all';
         const sortBy = document.getElementById('tasksSortBy').value || 'due_asc';
@@ -7245,13 +7676,16 @@
         const filteredAll = tasks.filter(t => {
           const prog = Number(t.progress) || 0;
           const em = normalizeEmail(t.assigneeEmail);
+          const grp = resolveTaskGroup(t);
+          if (groupSel === '__nogroup__' && t.groupId) return false;
+          if (groupSel !== 'all' && groupSel !== '__nogroup__' && t.groupId !== groupSel) return false;
           if (statusFilter === 'active' && prog >= 100) return false;
           if (statusFilter === 'done' && prog < 100) return false;
           if (statusFilter === 'overdue' && !(prog < 100 && t.dueDate && t.dueDate < today)) return false;
           if (assigneeSel === '__unassigned__' && em) return false;
           if (assigneeSel !== 'all' && assigneeSel !== '__unassigned__' && em !== assigneeSel) return false;
           if (query) {
-            const hay = `${t.title || ''} ${t.notes || ''} ${t.assigneeName || ''} ${em}`.toLowerCase();
+            const hay = `${t.title || ''} ${t.notes || ''} ${t.assigneeName || ''} ${em} ${grp ? grp.name : ''}`.toLowerCase();
             if (!hay.includes(query)) return false;
           }
           return true;
@@ -7262,17 +7696,95 @@
           filteredAll.length === tasks.length ? `${tasks.length}` : `${filteredAll.length} / ${tasks.length}`;
         const allContainer = document.getElementById('allTasksContainer');
         allContainer.innerHTML = '';
-        allContainer.appendChild(
-          buildTasksTableElement(
-            allSorted,
-            tasks.length
-              ? 'Δεν βρέθηκαν έργα με αυτά τα κριτήρια αναζήτησης.'
-              : 'Δεν έχουν καταχωρηθεί ακόμη έργα. Πατήστε «+ Νέο Έργο» για να ξεκινήσετε.'
-          )
-        );
+
+        if (tasksDisplayMode === 'grouped') {
+          const stack = document.createElement('div');
+          stack.className = 'grouped-tasks-stack';
+          const hasActiveFilter = Boolean(query || statusFilter !== 'all' || assigneeSel !== 'all');
+
+          const groupsToRender = [];
+          allGroups.forEach(g => {
+            if (groupSel !== 'all' && groupSel !== g.id) return;
+            const gTasks = allSorted.filter(t => t.groupId === g.id);
+            if (gTasks.length > 0 || !hasActiveFilter) {
+              groupsToRender.push({ id: g.id, name: g.name, color: g.color || '#007AFF', items: gTasks });
+            }
+          });
+
+          if (groupSel === 'all' || groupSel === '__nogroup__') {
+            const ungrouped = allSorted.filter(t => !t.groupId);
+            if (ungrouped.length > 0 || (!allGroups.length && !hasActiveFilter)) {
+              groupsToRender.push({ id: '', name: 'Χωρίς Ομάδα', color: '#8E8E93', items: ungrouped });
+            }
+          }
+
+          if (!groupsToRender.length) {
+            allContainer.innerHTML = `<div class="tasks-empty">Δεν βρέθηκαν έργα με αυτά τα κριτήρια.</div>`;
+          } else {
+            groupsToRender.forEach(bucket => {
+              const card = document.createElement('div');
+              card.className = 'task-subgroup-card';
+
+              const totalCount = bucket.items.length;
+              const doneInGroup = bucket.items.filter(t => (Number(t.progress) || 0) >= 100).length;
+              const avgInGroup = totalCount
+                ? Math.round(bucket.items.reduce((s, t) => s + (Number(t.progress) || 0), 0) / totalCount)
+                : 0;
+              const avgColor = getProgressColor(avgInGroup);
+
+              const header = document.createElement('div');
+              header.className = 'task-subgroup-header';
+              header.innerHTML = `
+                <div class="task-subgroup-left">
+                  <span class="task-subgroup-dot" style="background:${bucket.color}"></span>
+                  <span class="task-subgroup-name">${escapeHtml(bucket.name)}</span>
+                  <span class="task-group-count">${totalCount} ${totalCount === 1 ? 'έργο' : 'έργα'}</span>
+                </div>
+                <div class="task-subgroup-right">
+                  <div class="task-subgroup-progress">
+                    <span>${doneInGroup}/${totalCount} ολοκλ.</span>
+                    <div class="progress-track"><div class="progress-fill" style="width:${avgInGroup}%;background:${avgColor}"></div></div>
+                    <strong style="color:${avgColor}">${avgInGroup}%</strong>
+                  </div>
+                </div>
+              `;
+
+              if (canEdit()) {
+                const addBtn = document.createElement('button');
+                addBtn.type = 'button';
+                addBtn.className = 'btn';
+                addBtn.style.height = '26px';
+                addBtn.style.fontSize = '11.5px';
+                addBtn.textContent = '+ Έργο';
+                addBtn.title = `Προσθήκη έργου στην ομάδα «${bucket.name}»`;
+                addBtn.addEventListener('click', () => openTaskModal(null, '', bucket.id));
+                header.querySelector('.task-subgroup-right').appendChild(addBtn);
+              }
+
+              const bodyWrap = document.createElement('div');
+              bodyWrap.className = 'tasks-table-wrap';
+              bodyWrap.appendChild(
+                buildTasksTableElement(bucket.items, 'Δεν υπάρχουν ακόμη έργα σε αυτή την ομάδα.', true)
+              );
+
+              card.append(header, bodyWrap);
+              stack.appendChild(card);
+            });
+            allContainer.appendChild(stack);
+          }
+        } else {
+          allContainer.appendChild(
+            buildTasksTableElement(
+              allSorted,
+              tasks.length
+                ? 'Δεν βρέθηκαν έργα με αυτά τα κριτήρια αναζήτησης.'
+                : 'Δεν έχουν καταχωρηθεί ακόμη έργα. Πατήστε «+ Νέο Έργο» για να ξεκινήσετε.'
+            )
+          );
+        }
       }
 
-      function openTaskModal(taskId = null, defaultAssigneeEmail = '') {
+      function openTaskModal(taskId = null, defaultAssigneeEmail = '', defaultGroupId = '') {
         const editable = canEdit();
         const existing = taskId ? tasks.find(t => t.id === taskId) : null;
         if (!existing && !editable) return;
@@ -7282,7 +7794,9 @@
           ? (editable ? 'Επεξεργασία Έργου' : 'Λεπτομέρειες Έργου')
           : 'Νέο Έργο';
 
-        // Populate assignee select from all registered users
+        // Populate group select & assignee select
+        populateTaskGroupSelect(existing ? (existing.groupId || '') : (defaultGroupId || ''));
+
         const assigneeSelect = document.getElementById('taskAssigneeSelect');
         const users = getAssignableUsers();
         const myEmail = getUserEmail(currentUser);
@@ -7290,6 +7804,7 @@
           users.map(u => `<option value="${escapeHtml(u.email)}">${escapeHtml(u.name)} (${escapeHtml(u.email)})${u.email === myEmail ? ' · Εσείς' : ''}</option>`).join('');
 
         const titleInput = document.getElementById('taskTitleInput');
+        const groupSelect = document.getElementById('taskGroupSelect');
         const assignedInput = document.getElementById('taskAssignedDateInput');
         const dueInput = document.getElementById('taskDueDateInput');
         const progRange = document.getElementById('taskProgressRange');
@@ -7298,6 +7813,7 @@
 
         if (existing) {
           titleInput.value = existing.title || '';
+          groupSelect.value = existing.groupId || '';
           assigneeSelect.value = normalizeEmail(existing.assigneeEmail);
           assignedInput.value = existing.assignedDate || '';
           dueInput.value = existing.dueDate || '';
@@ -7306,10 +7822,12 @@
           progNum.value = String(prog);
           notesInput.value = existing.notes || '';
         } else {
+          const today = getTodayIso();
           titleInput.value = '';
+          groupSelect.value = defaultGroupId || '';
           assigneeSelect.value = normalizeEmail(defaultAssigneeEmail);
-          assignedInput.value = getTodayIso();
-          dueInput.value = '';
+          assignedInput.value = today;
+          dueInput.value = today;
           progRange.value = '0';
           progNum.value = '0';
           notesInput.value = '';
@@ -7318,8 +7836,10 @@
         [titleInput, assignedInput, dueInput, progNum, notesInput].forEach(el => {
           el.readOnly = !editable;
         });
+        groupSelect.disabled = !editable;
         assigneeSelect.disabled = !editable;
         progRange.disabled = !editable;
+        document.getElementById('btnQuickAddGroup').style.display = editable ? '' : 'none';
         document.getElementById('taskProgressPills').style.display = editable ? '' : 'none';
         document.getElementById('btnSaveTaskModal').style.display = editable ? '' : 'none';
         document.getElementById('btnDeleteTaskModal').style.display = (existing && editable) ? '' : 'none';
@@ -7332,11 +7852,13 @@
       }
 
       function exportTasksCSV() {
-        const rows = [['Έργο', 'Ανάθεση σε', 'Email', 'Ημερομηνία Ανάθεσης', 'Ημερομηνία Λήξης', 'Πρόοδος (%)', 'Γενικές Σημειώσεις']];
+        const rows = [['Έργο', 'Ομάδα Έργων', 'Ανάθεση σε', 'Email', 'Ημερομηνία Ανάθεσης', 'Ημερομηνία Λήξης', 'Πρόοδος (%)', 'Γενικές Σημειώσεις']];
         sortTasksList(tasks, 'due_asc').forEach(t => {
           const em = normalizeEmail(t.assigneeEmail);
+          const grp = resolveTaskGroup(t);
           rows.push([
             t.title || '',
+            grp ? grp.name : 'Χωρίς ομάδα',
             em ? getDisplayNameForEmail(em, t.assigneeName) : 'Χωρίς ανάθεση',
             em,
             t.assignedDate || '',
@@ -7360,10 +7882,48 @@
       // Tasklist Event Listeners
       document.getElementById('btnViewCalendar').addEventListener('click', () => setActiveView('calendar'));
       document.getElementById('btnViewTasks').addEventListener('click', () => setActiveView('tasks'));
-      document.getElementById('btnNewTask').addEventListener('click', () => openTaskModal(null, ''));
-      document.getElementById('btnAddMyTaskQuick').addEventListener('click', () => openTaskModal(null, getUserEmail(currentUser)));
+      document.getElementById('btnTasksModeList').addEventListener('click', () => setTasksDisplayMode('list'));
+      document.getElementById('btnTasksModeGrouped').addEventListener('click', () => setTasksDisplayMode('grouped'));
+      document.getElementById('btnNewTask').addEventListener('click', () => openTaskModal(null, '', ''));
+      document.getElementById('btnAddMyTaskQuick').addEventListener('click', () => openTaskModal(null, getUserEmail(currentUser), ''));
       document.getElementById('btnExportTasksCsv').addEventListener('click', exportTasksCSV);
       document.getElementById('btnPrintTasks').addEventListener('click', () => window.print());
+      document.getElementById('btnManageTaskGroups').addEventListener('click', () => {
+        if (!canEdit()) return;
+        renderTaskGroupsList();
+        document.getElementById('taskGroupsModal').classList.add('open');
+        setTimeout(() => document.getElementById('newTaskGroupName').focus(), 30);
+      });
+      document.getElementById('btnCloseTaskGroupsModal').addEventListener('click', () => {
+        document.getElementById('taskGroupsModal').classList.remove('open');
+      });
+      document.getElementById('taskGroupsModal').addEventListener('click', e => {
+        if (e.target.id === 'taskGroupsModal') e.target.classList.remove('open');
+      });
+      document.getElementById('addTaskGroupForm').addEventListener('submit', e => {
+        e.preventDefault();
+        if (!canEdit()) return;
+        const nameEl = document.getElementById('newTaskGroupName');
+        const colorEl = document.getElementById('newTaskGroupColor');
+        const name = nameEl.value.trim();
+        if (!name) return;
+        const existed = taskGroups.some(g => g.name.toLowerCase() === name.toLowerCase());
+        const grp = createOrFindTaskGroup(name, colorEl.value);
+        if (grp) {
+          nameEl.value = '';
+          showToast(existed ? `Η ομάδα «${grp.name}» υπάρχει ήδη` : `Προστέθηκε η ομάδα «${grp.name}»`);
+        }
+      });
+      document.getElementById('btnQuickAddGroup').addEventListener('click', () => {
+        if (!canEdit()) return;
+        const name = prompt('Όνομα νέας ομάδας έργων (π.χ. Τεχνικά, Μεταφορές, Τελετές):');
+        if (!name || !name.trim()) return;
+        const grp = createOrFindTaskGroup(name.trim());
+        if (grp) {
+          populateTaskGroupSelect(grp.id);
+          showToast(`Προστέθηκε η ομάδα «${grp.name}»`);
+        }
+      });
       document.getElementById('menuUserToggleTheme').addEventListener('click', () => {
         document.getElementById('userMenu').classList.remove('open');
         state.theme = state.theme === 'dark' ? 'light' : 'dark';
@@ -7371,7 +7931,7 @@
         renderAll();
       });
 
-      ['tasksSearchInput', 'tasksFilterStatus', 'tasksFilterAssignee', 'tasksSortBy'].forEach(id => {
+      ['tasksSearchInput', 'tasksFilterGroup', 'tasksFilterStatus', 'tasksFilterAssignee', 'tasksSortBy'].forEach(id => {
         const el = document.getElementById(id);
         el.addEventListener(id === 'tasksSearchInput' ? 'input' : 'change', renderTasksView);
       });
@@ -7415,6 +7975,9 @@
           showToast('Συμπληρώστε τον τίτλο του έργου');
           return;
         }
+        const groupId = document.getElementById('taskGroupSelect').value || '';
+        const grpObj = groupId ? taskGroups.find(g => g.id === groupId) : null;
+        const groupName = grpObj ? grpObj.name : '';
         const assigneeEmail = normalizeEmail(document.getElementById('taskAssigneeSelect').value);
         const assigneeName = assigneeEmail ? getDisplayNameForEmail(assigneeEmail) : '';
         const assignedDate = document.getElementById('taskAssignedDateInput').value || '';
@@ -7429,6 +7992,8 @@
         const taskObj = {
           id: existing ? existing.id : ('task_' + uid()),
           title,
+          groupId,
+          groupName,
           assigneeEmail,
           assigneeName,
           assignedDate,
@@ -7449,6 +8014,8 @@
 
       // Init
       tasks = loadLocalTasks();
+      taskGroups = loadLocalTaskGroups();
+      setTasksDisplayMode(loadTasksDisplayMode());
       initHourSelects();
       renderPresets();
       renderAll();
