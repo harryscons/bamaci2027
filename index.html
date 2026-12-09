@@ -7262,18 +7262,15 @@
       }
 
       function canModifyBudgetItem(item) {
-        return Boolean(item) && canEditItemInModule('budget', item);
+        return Boolean(item) && canEditBudget();
       }
 
       function canModifyBudgetDriver(drv) {
-        if (!drv || !canEditBudget()) return false;
-        if (!firebaseEnabled || isAdmin()) return true;
-        if (drv.builtin) return false;
-        return isCreatedByCurrentUser(drv);
+        return Boolean(drv) && canEditBudget();
       }
 
       function canModifyBudgetCategory(cat) {
-        return Boolean(cat) && canEditItemInModule('budget', cat);
+        return Boolean(cat) && canEditBudget();
       }
 
       function getCreatorTag(obj) {
