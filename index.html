@@ -5347,22 +5347,13 @@
         <button class="btn budget-btn-income budget-only edit-only" id="btnNewIncome" title="Προσθήκη νέου εσόδου">+ Έσοδο</button>
         <button class="btn btn-primary budget-only edit-only" id="btnNewExpense" title="Προσθήκη νέου εξόδου">+ Έξοδο</button>
 
-        <button class="btn admin-only" id="btnActivityLogModal" title="Αρχείο δραστηριότητας χρηστών (Log)">
-          📜 Log
-        </button>
-
-        <button class="btn admin-only" id="btnUsersModal" title="Διαχείριση Χρηστών & Δικαιωμάτων">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          Χρήστες
-        </button>
-
         <!-- User Account Chip -->
         <div class="dropdown" id="userProfileWrap" style="display:none">
           <button class="user-chip" id="btnUserChip" type="button" title="Λογαριασμός χρήστη">
             <img class="user-avatar" id="userAvatar" src="" alt="" />
             <span class="role-badge role-viewer" id="userRoleBadge">Viewer</span>
           </button>
-          <div class="dropdown-menu" id="userMenu" style="min-width:230px">
+          <div class="dropdown-menu" id="userMenu" style="min-width:240px">
             <div class="user-menu-header">
               <div class="user-menu-name" id="userMenuName">Χρήστης</div>
               <div class="user-menu-email" id="userMenuEmail"></div>
@@ -5370,8 +5361,10 @@
               <div class="user-menu-perms" id="userMenuPerms"></div>
             </div>
             <button class="dropdown-item" id="menuUserToggleTheme">🌙 Εναλλαγή Σκούρου Θέματος</button>
+            <div class="dropdown-sep admin-only"></div>
+            <button class="dropdown-item admin-only" id="menuManageUsers">👥 Χρήστες &amp; Δικαιώματα</button>
             <button class="dropdown-item admin-only" id="menuActivityLog">📜 Αρχείο Δραστηριότητας (Log)</button>
-            <button class="dropdown-item admin-only" id="menuManageUsers">👥 Διαχείριση Χρηστών</button>
+            <div class="dropdown-sep"></div>
             <button class="dropdown-item danger" id="btnSignOut">🚪 Αποσύνδεση</button>
           </div>
         </div>
@@ -12005,9 +11998,9 @@
         document.getElementById('userMenu').classList.toggle('open');
       });
 
-      document.getElementById('btnUsersModal').addEventListener('click', openUsersModal);
-      document.getElementById('menuManageUsers').addEventListener('click', () => {
+      document.getElementById('menuManageUsers')?.addEventListener('click', () => {
         document.getElementById('userMenu').classList.remove('open');
+        if (!isAdmin()) return;
         openUsersModal();
       });
       document.getElementById('btnCloseUsersModal').addEventListener('click', () => {
@@ -18485,9 +18478,9 @@
         chatInputEl.style.height = Math.min(120, chatInputEl.scrollHeight) + 'px';
       });
 
-      document.getElementById('btnActivityLogModal')?.addEventListener('click', openActivityLogModal);
       document.getElementById('menuActivityLog')?.addEventListener('click', () => {
         document.getElementById('userMenu')?.classList.remove('open');
+        if (!isFullAdminMode()) return;
         openActivityLogModal();
       });
       document.getElementById('btnCloseActivityLogModal')?.addEventListener('click', () => {
