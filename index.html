@@ -1716,7 +1716,7 @@
       color: var(--text-primary);
       flex-shrink: 0;
     }
-    body.venue-is-outdoor:not(.view-tasks):not(.view-tasks-calendar):not(.view-budget) .outdoor-venue-banner {
+    body.venue-is-outdoor:not(.view-tasks):not(.view-tasks-calendar):not(.view-budget):not(.view-chat) .outdoor-venue-banner {
       display: flex;
     }
     .timetable-venue-heading {
@@ -2301,7 +2301,8 @@
     }
     body.view-tasks .calendar-only,
     body.view-tasks-calendar .calendar-only,
-    body.view-budget .calendar-only {
+    body.view-budget .calendar-only,
+    body.view-chat .calendar-only {
       display: none !important;
     }
     body.view-tasks .tasks-only,
@@ -2349,7 +2350,8 @@
     }
     body.view-tasks #calendarWorkspace,
     body.view-tasks-calendar #calendarWorkspace,
-    body.view-budget #calendarWorkspace {
+    body.view-budget #calendarWorkspace,
+    body.view-chat #calendarWorkspace {
       display: none !important;
     }
     body.view-tasks #tasksWorkspace {
@@ -2360,6 +2362,9 @@
     }
     body.view-budget #budgetWorkspace {
       display: block !important;
+    }
+    body.view-chat #chatWorkspace {
+      display: flex !important;
     }
 
     /* =====================================================
@@ -4735,6 +4740,464 @@
       background: #218838;
       border-color: #218838;
     }
+
+    /* =====================================================
+       INSTANT MESSAGING / CHAT WORKSPACE & NOTIFICATIONS
+       ===================================================== */
+    .chat-workspace {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      background: var(--bg-canvas);
+      overflow: hidden;
+    }
+    .chat-sidebar {
+      width: 295px;
+      flex-shrink: 0;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .chat-sidebar-head {
+      padding: 12px 14px 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .chat-sidebar-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .chat-sidebar-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .chat-rooms-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .chat-section-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-tertiary);
+      padding: 8px 8px 4px;
+    }
+    .chat-room-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      transition: background 0.12s ease, border-color 0.12s ease;
+      color: var(--text-primary);
+    }
+    .chat-room-item:hover {
+      background: var(--bg-hover);
+    }
+    .chat-room-item.active {
+      background: rgba(0, 122, 255, 0.12);
+      border-color: rgba(0, 122, 255, 0.25);
+    }
+    .chat-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      background: var(--accent);
+      position: relative;
+    }
+    .chat-avatar.is-general {
+      background: linear-gradient(135deg, #007AFF, #5856D6);
+      font-size: 16px;
+    }
+    .chat-online-dot {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #34C759;
+      border: 2px solid var(--bg-sidebar);
+    }
+    .chat-room-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .chat-room-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .chat-room-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .chat-room-time {
+      font-size: 10.5px;
+      color: var(--text-tertiary);
+      flex-shrink: 0;
+    }
+    .chat-room-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .chat-room-preview {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .chat-unread-pill {
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 99px;
+      background: #ff3b30;
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .chat-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-canvas);
+    }
+    .chat-main-header {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .chat-main-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .chat-main-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .chat-main-sub {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+    .chat-messages-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .chat-date-divider {
+      text-align: center;
+      margin: 8px 0;
+      position: relative;
+    }
+    .chat-date-divider span {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 99px;
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .chat-msg-row {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      max-width: 74%;
+    }
+    .chat-msg-row.is-mine {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+    .chat-msg-meta {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+      padding: 0 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chat-msg-bubble-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chat-msg-row.is-mine .chat-msg-bubble-wrap {
+      flex-direction: row-reverse;
+    }
+    .chat-msg-bubble {
+      padding: 9px 13px;
+      border-radius: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-size: 13px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+    .chat-msg-row.is-mine .chat-msg-bubble {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .chat-msg-row:not(.is-mine) .chat-msg-bubble {
+      border-bottom-left-radius: 4px;
+    }
+    .chat-msg-del {
+      opacity: 0;
+      border: none;
+      background: transparent;
+      color: var(--text-tertiary);
+      cursor: pointer;
+      font-size: 12px;
+      padding: 3px 5px;
+      border-radius: 6px;
+      transition: opacity 0.12s ease, color 0.12s ease, background 0.12s ease;
+    }
+    .chat-msg-row:hover .chat-msg-del {
+      opacity: 1;
+    }
+    .chat-msg-del:hover {
+      color: #ff3b30;
+      background: rgba(255, 59, 48, 0.12);
+    }
+    .chat-empty {
+      margin: auto;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 13px;
+      padding: 24px;
+      max-width: 360px;
+    }
+    .chat-composer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-card);
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .chat-composer textarea {
+      flex: 1;
+      resize: none;
+      min-height: 38px;
+      max-height: 120px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13px;
+      line-height: 1.4;
+      outline: none;
+    }
+    .chat-composer textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.15);
+    }
+
+    /* Floating Real-Time Instant Message Notification Cards */
+    .chat-notify-stack {
+      position: fixed;
+      top: 62px;
+      right: 16px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 330px;
+      max-width: calc(100vw - 24px);
+      pointer-events: none;
+    }
+    .chat-notify-card {
+      pointer-events: auto;
+      background: var(--bg-card);
+      border: 1px solid rgba(0, 122, 255, 0.35);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 11px 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      animation: chatNotifyIn 0.22s ease-out;
+    }
+    .chat-notify-card:hover {
+      border-color: var(--accent);
+    }
+    @keyframes chatNotifyIn {
+      from { opacity: 0; transform: translateX(24px) scale(0.97); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    .chat-notify-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .chat-notify-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .chat-notify-room {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .chat-notify-text {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+    .chat-notify-close {
+      border: none;
+      background: transparent;
+      color: var(--text-tertiary);
+      cursor: pointer;
+      font-size: 13px;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+    .chat-notify-close:hover {
+      color: var(--text-primary);
+      background: var(--bg-hover);
+    }
+
+    /* =====================================================
+       ACTIVITY LOG MODAL (ADMIN)
+       ===================================================== */
+    .log-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-sidebar);
+    }
+    .log-table-wrap {
+      flex: 1;
+      overflow: auto;
+      max-height: 62vh;
+    }
+    .log-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .log-table th {
+      position: sticky;
+      top: 0;
+      background: var(--bg-sidebar);
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 11px;
+      text-align: left;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      z-index: 1;
+    }
+    .log-table td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      color: var(--text-primary);
+    }
+    .log-table tr:hover td {
+      background: var(--bg-hover);
+    }
+    .log-cat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .log-cat-badge.cat-auth { background: rgba(88, 86, 214, 0.14); color: #5856D6; }
+    .log-cat-badge.cat-tasks { background: rgba(52, 199, 89, 0.15); color: #15803d; }
+    .log-cat-badge.cat-program { background: rgba(0, 122, 255, 0.14); color: #0066d6; }
+    .log-cat-badge.cat-budget { background: rgba(255, 149, 0, 0.16); color: #b45309; }
+    .log-cat-badge.cat-chat { background: rgba(48, 176, 199, 0.16); color: #0e7490; }
+    .log-cat-badge.cat-users { background: rgba(255, 59, 48, 0.14); color: #c92a22; }
+    [data-theme="dark"] .log-cat-badge.cat-tasks { color: #4ade80; }
+    [data-theme="dark"] .log-cat-badge.cat-program { color: #5ac8fa; }
+    [data-theme="dark"] .log-cat-badge.cat-budget { color: #ffb340; }
+    [data-theme="dark"] .log-cat-badge.cat-chat { color: #67e8f9; }
+    [data-theme="dark"] .log-cat-badge.cat-users { color: #ff6961; }
+    @media (max-width: 760px) {
+      .chat-sidebar { width: 215px; }
+      .chat-msg-row { max-width: 88%; }
+    }
   </style>
 </head>
 <body class="auth-locked">
@@ -4820,6 +5283,10 @@
           <button type="button" class="view-switch-btn" id="btnViewTasksCalendar" role="tab" aria-selected="false">🗓️ Ημερολόγιο Εργασιών</button>
           <button type="button" class="view-switch-btn" id="btnViewCalendar" role="tab" aria-selected="false">🏟️ Πρόγραμμα Αγώνα</button>
           <button type="button" class="view-switch-btn" id="btnViewBudget" role="tab" aria-selected="false">💰 Προϋπολογισμός</button>
+          <button type="button" class="view-switch-btn" id="btnViewChat" role="tab" aria-selected="false">
+            💬 Μηνύματα
+            <span class="view-badge is-zero" id="chatUnreadBadge">0</span>
+          </button>
         </div>
       </div>
 
@@ -4841,6 +5308,10 @@
         <button class="btn budget-btn-income budget-only edit-only" id="btnNewIncome" title="Προσθήκη νέου εσόδου">+ Έσοδο</button>
         <button class="btn btn-primary budget-only edit-only" id="btnNewExpense" title="Προσθήκη νέου εξόδου">+ Έξοδο</button>
 
+        <button class="btn admin-only" id="btnActivityLogModal" title="Αρχείο δραστηριότητας χρηστών (Log)">
+          📜 Log
+        </button>
+
         <button class="btn admin-only" id="btnUsersModal" title="Διαχείριση Χρηστών & Δικαιωμάτων">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           Χρήστες
@@ -4860,6 +5331,7 @@
               <div class="user-menu-perms" id="userMenuPerms"></div>
             </div>
             <button class="dropdown-item" id="menuUserToggleTheme">🌙 Εναλλαγή Σκούρου Θέματος</button>
+            <button class="dropdown-item admin-only" id="menuActivityLog">📜 Αρχείο Δραστηριότητας (Log)</button>
             <button class="dropdown-item admin-only" id="menuManageUsers">👥 Διαχείριση Χρηστών</button>
             <button class="dropdown-item danger" id="btnSignOut">🚪 Αποσύνδεση</button>
           </div>
@@ -5378,6 +5850,46 @@
             </table>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- Instant Messaging / Chat Workspace -->
+    <section class="chat-workspace" id="chatWorkspace" aria-label="Μηνύματα Χρηστών">
+      <aside class="chat-sidebar">
+        <div class="chat-sidebar-head">
+          <div class="chat-sidebar-title-row">
+            <span class="chat-sidebar-title">💬 Μηνύματα</span>
+            <div style="display:flex;gap:4px;">
+              <button type="button" class="btn btn-ghost btn-icon" id="btnChatSoundToggle" title="Ήχος ειδοποιήσεων ενεργός">🔊</button>
+              <button type="button" class="btn btn-ghost btn-icon" id="btnChatBrowserNotify" title="Ενεργοποίηση ειδοποιήσεων browser">🔔</button>
+            </div>
+          </div>
+          <input type="search" class="form-input" id="chatContactSearch" placeholder="🔍 Αναζήτηση χρήστη..." style="height:30px;font-size:12px;" />
+        </div>
+        <div class="chat-rooms-list" id="chatRoomsList"></div>
+      </aside>
+
+      <div class="chat-main">
+        <div class="chat-main-header">
+          <div class="chat-main-title-wrap">
+            <div class="chat-avatar is-general" id="chatActiveAvatar">📢</div>
+            <div>
+              <div class="chat-main-title" id="chatActiveTitle">Γενική Συνομιλία Ομάδας</div>
+              <div class="chat-main-sub" id="chatActiveSub">Όλοι οι χρήστες της εφαρμογής</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span id="chatMsgCount" style="font-size:11.5px;color:var(--text-secondary);"></span>
+            <button type="button" class="btn btn-danger admin-only" id="btnClearChatRoom" title="Καθαρισμός μηνυμάτων τρέχουσας συνομιλίας" style="height:28px;font-size:11.5px;">🗑️ Καθαρισμός</button>
+          </div>
+        </div>
+
+        <div class="chat-messages-list" id="chatMessagesList"></div>
+
+        <form class="chat-composer" id="chatComposerForm">
+          <textarea id="chatMessageInput" rows="1" placeholder="Γράψτε ένα μήνυμα... (Enter για αποστολή, Shift+Enter για νέα γραμμή)"></textarea>
+          <button type="submit" class="btn btn-primary" id="btnSendChatMessage" style="height:38px;padding:0 16px;">Αποστολή ➤</button>
+        </form>
       </div>
     </section>
 
@@ -6198,7 +6710,53 @@
     </div>
   </div>
 
+  <!-- Activity Log Modal (Admin Only) -->
+  <div class="modal-backdrop" id="activityLogModal">
+    <div class="modal" style="max-width:940px;max-height:90vh;display:flex;flex-direction:column;">
+      <div class="modal-header">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <h2>📜 Αρχείο Δραστηριότητας Χρηστών (Log)</h2>
+          <span class="badge-field" id="activityLogCount" style="background:rgba(0,122,255,0.12);color:var(--accent);">0</span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="btn" id="btnExportActivityLogCsv" type="button" title="Εξαγωγή log σε CSV">📊 CSV</button>
+          <button class="btn btn-danger" id="btnClearActivityLog" type="button" title="Οριστική διαγραφή όλων των εγγραφών log">🗑️ Καθαρισμός Log</button>
+          <button class="btn btn-ghost btn-icon" id="btnCloseActivityLogModal" type="button">✕</button>
+        </div>
+      </div>
+      <div class="log-toolbar">
+        <input type="search" class="form-input" id="logSearchInput" placeholder="🔍 Αναζήτηση ενέργειας, χρήστη ή λεπτομέρειας..." style="flex:1;min-width:200px;height:30px;font-size:12px;" />
+        <select class="toolbar-select" id="logFilterCategory" title="Φίλτρο τμήματος">
+          <option value="all">Όλα τα τμήματα</option>
+          <option value="auth">🔐 Σύνδεση</option>
+          <option value="tasks">✅ Εργασίες</option>
+          <option value="program">🏟️ Πρόγραμμα Αγώνα</option>
+          <option value="budget">💰 Προϋπολογισμός</option>
+          <option value="chat">💬 Μηνύματα</option>
+          <option value="users">👥 Χρήστες</option>
+        </select>
+        <select class="toolbar-select" id="logFilterUser" title="Φίλτρο χρήστη">
+          <option value="all">Όλοι οι χρήστες</option>
+        </select>
+      </div>
+      <div class="log-table-wrap">
+        <table class="log-table">
+          <thead>
+            <tr>
+              <th style="width:150px">Ημερομηνία &amp; Ώρα</th>
+              <th style="width:190px">Χρήστης</th>
+              <th style="width:130px">Τμήμα</th>
+              <th>Ενέργεια &amp; Λεπτομέρειες</th>
+            </tr>
+          </thead>
+          <tbody id="activityLogTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
+  <div class="chat-notify-stack" id="chatNotifyStack" aria-live="polite"></div>
 
   <script>
     (() => {
@@ -6239,7 +6797,7 @@
       let externalPartners = []; // [{ id, name, role, contact }]
       let tasksDisplayMode = 'list'; // 'list' | 'grouped' | 'by_user' | 'tree'
       let treeCollapsedIds = new Set();
-      let activeView = 'tasks'; // 'calendar' | 'tasks' | 'tasks_calendar' | 'budget'
+      let activeView = 'tasks'; // 'calendar' | 'tasks' | 'tasks_calendar' | 'budget' | 'chat'
       let activeVenue = 'indoor'; // 'indoor' | 'outdoor' (parallel outdoor throws)
       let tcalYear = new Date().getFullYear();
       let tcalMonth = new Date().getMonth(); // 0..11
@@ -6252,7 +6810,24 @@
       let taskGroupsRef = null;
       let partnersRef = null;
       let userDirRef = null;
+      let userDirListenersAttached = false;
       let usersListRef = null;
+
+      // Instant Messaging & Activity Log State
+      const CHAT_LOCAL_KEY = 'bamaci2027_chat_messages_v1';
+      const CHAT_SOUND_KEY = 'bamaci2027_chat_sound_v1';
+      const ACTIVITY_LOG_LOCAL_KEY = 'bamaci2027_activity_log_v1';
+      let chatMessagesByRoom = {}; // { [roomId]: Array<{ id, roomId, text, senderEmail, senderName, createdAt }> }
+      let chatActiveRoomId = 'general';
+      let chatRoomRefs = {}; // { [roomId]: Firebase Query/Ref }
+      let chatInitialLoadedRooms = new Set();
+      let chatSeenMsgIds = new Set();
+      let chatHeartbeatTimer = null;
+      let chatSoundEnabled = (() => { try { return localStorage.getItem(CHAT_SOUND_KEY) !== 'false'; } catch { return true; } })();
+      let activityLogs = []; // [{ id, ts, userEmail, userName, role, category, action, details }]
+      let activityLogRef = null;
+      let activityLogListenersAttached = false;
+      let sessionLoginLogged = false;
       let myUserRoleRef = null;
       let connectedRef = null;
       let programScheduleListenersAttached = false;
@@ -6339,12 +6914,14 @@
       function getActiveModule() {
         if (activeView === 'tasks' || activeView === 'tasks_calendar') return 'tasks';
         if (activeView === 'budget') return 'budget';
+        if (activeView === 'chat') return 'chat';
         return 'program';
       }
 
       function getModuleForView(view) {
         if (view === 'tasks' || view === 'tasks_calendar') return 'tasks';
         if (view === 'budget') return 'budget';
+        if (view === 'chat') return 'chat';
         return 'program';
       }
 
@@ -6355,6 +6932,9 @@
       function getModulePermission(mod) {
         if (isAdmin()) return 'editor';
         if (!currentRole || !currentPermissions) return 'none';
+        if (mod === 'chat') {
+          return (getModulePermission('tasks') !== 'none' || getModulePermission('program') !== 'none' || getModulePermission('budget') !== 'none') ? 'editor' : 'none';
+        }
         return normalizePermValue(currentPermissions[mod], 'none');
       }
 
@@ -8435,6 +9015,7 @@
         selectedEventId = ev.id;
         saveState(true);
         renderAll();
+        logActivity('program', 'Νέο αγώνισμα', `${ev.title || '(Χωρίς τίτλο)'} (${minToTime(ev.startMin)}–${minToTime(ev.startMin + ev.durationMin)})`);
 
         if (openEditor) {
           const blockEl = els.fieldColumns.querySelector(`.event-block[data-event-id="${ev.id}"]`);
@@ -8452,12 +9033,14 @@
           showToast('Μπορείτε να διαγράψετε μόνο αγωνίσματα που έχετε δημιουργήσει εσείς');
           return;
         }
+        const delTitle = venueEvents[idx].title || '(Χωρίς τίτλο)';
         snapshotForUndo();
         venueEvents.splice(idx, 1);
         if (selectedEventId === id) selectedEventId = null;
         closePopover();
         saveState(true);
         renderAll();
+        logActivity('program', 'Διαγραφή αγωνίσματος', delTitle);
         showToast('Το αγώνισμα διαγράφηκε');
       }
 
@@ -8568,6 +9151,7 @@
         closePopover();
         saveState(true);
         renderAll();
+        logActivity('program', 'Νέα ημέρα αγώνων', newDay.name);
         showToast(`Προστέθηκε η ${newDay.name}`);
       }
 
@@ -9496,6 +10080,7 @@
         if (firebaseEnabled && fbDb && isCloudSynced) {
           fbDb.ref(`program/savedLibrary/${entry.id}`).set(entry)
             .then(() => {
+              logActivity('program', 'Αποθήκευση στη βιβλιοθήκη', name);
               showToast(`Αποθηκεύτηκε στο Cloud: "${name}"`);
             })
             .catch(err => {
@@ -9526,6 +10111,7 @@
         document.getElementById('storageModal').classList.remove('open');
         saveState(true);
         renderAll();
+        logActivity('program', 'Φόρτωση από βιβλιοθήκη', found.name);
         showToast(`Φορτώθηκε: "${found.name}"`);
       }
 
@@ -9775,6 +10361,11 @@
           } else {
             els.statusLeft.textContent = `Προϋπολογισμός Αγώνα • Έσοδα: ${fmt(totals.totalIncome)} • Έξοδα Κλειστού: ${fmt(totals.indoorExpense)} • Έξοδα Ρίψεων: ${fmt(totals.outdoorExpense)} • Ισοζύγιο: ${sign}${fmt(totals.net)}${exclTag}`;
           }
+        } else if (activeView === 'chat') {
+          const totalUnread = typeof getTotalChatUnreadCount === 'function' ? getTotalChatUnreadCount() : 0;
+          const rooms = typeof getChatRoomsList === 'function' ? getChatRoomsList() : [];
+          const activeRoom = rooms.find(r => r.id === chatActiveRoomId);
+          els.statusLeft.textContent = `Μηνύματα • ${activeRoom ? activeRoom.name : 'Γενική Συνομιλία'}${totalUnread > 0 ? ` • ${totalUnread} αδιάβαστα` : ''}`;
         } else {
           const venueLabel = activeVenue === 'outdoor'
             ? `🥏 ${state.outdoorThrows?.venueName || 'Ρίψεις (Ανοικτός)'}`
@@ -10047,6 +10638,7 @@
           closePopover();
           saveState(true);
           renderAll();
+          logActivity('program', 'Καθαρισμός ημέρας', vLabel);
           showToast('Καθαρίστηκε η τρέχουσα ημέρα');
         } else {
           const myDayEvs = curEvs.filter(e => e.dayId === state.activeDayId && canModifyProgramEvent(e));
@@ -10073,6 +10665,7 @@
         closePopover();
         saveState(true);
         renderAll();
+        logActivity('program', 'Καθαρισμός όλων των αγωνισμάτων', vLabel);
         showToast(`Καθαρίστηκαν όλα τα αγωνίσματα (${vLabel})`);
       });
 
@@ -10165,6 +10758,10 @@
             document.getElementById('budgetItemModal').classList.remove('open');
             return;
           }
+          if (document.getElementById('activityLogModal')?.classList.contains('open')) {
+            document.getElementById('activityLogModal').classList.remove('open');
+            return;
+          }
           document.getElementById('timetableModal').classList.remove('open');
           document.getElementById('storageModal').classList.remove('open');
           document.getElementById('usersModal').classList.remove('open');
@@ -10175,7 +10772,7 @@
           return;
         }
 
-        if (activeView === 'tasks' || activeView === 'tasks_calendar' || activeView === 'budget') return;
+        if (activeView === 'tasks' || activeView === 'tasks_calendar' || activeView === 'budget' || activeView === 'chat') return;
 
         if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
           e.preventDefault();
@@ -10378,6 +10975,7 @@
 
         if (!isAdmin()) {
           document.getElementById('usersModal').classList.remove('open');
+          document.getElementById('activityLogModal')?.classList.remove('open');
         }
         if (!canEditProgram()) {
           document.getElementById('storageModal').classList.remove('open');
@@ -10439,14 +11037,20 @@
           partnersRef.off();
           partnersRef = null;
         }
-        if (userDirRef) {
-          userDirRef.off();
-          userDirRef = null;
-        }
         tasksListenersAttached = false;
         tasks = [];
         taskGroups = [];
         externalPartners = [];
+      }
+
+      function detachUserDirectoryListener() {
+        clearInterval(chatHeartbeatTimer);
+        chatHeartbeatTimer = null;
+        if (userDirRef) {
+          userDirRef.off();
+          userDirRef = null;
+        }
+        userDirListenersAttached = false;
         userDirectory = [];
       }
 
@@ -10465,6 +11069,9 @@
         detachCompetitionScheduleListeners();
         detachTasksListeners();
         detachBudgetListeners();
+        detachUserDirectoryListener();
+        if (typeof detachChatListeners === 'function') detachChatListeners();
+        if (typeof detachActivityLogListener === 'function') detachActivityLogListener();
         if (connectedRef) {
           connectedRef.off();
           connectedRef = null;
@@ -10631,6 +11238,12 @@
         }, err => {
           console.warn('External partners read error:', err);
         });
+      }
+
+      function attachUserDirectoryListener() {
+        if (!fbDb || !hasAnyModuleAccess() || userDirListenersAttached) return;
+        userDirListenersAttached = true;
+        attachConnectedListener();
 
         userDirRef = fbDb.ref('program/userDirectory');
         userDirRef.on('value', snap => {
@@ -10638,20 +11251,31 @@
           userDirectory = normalizeArray(val).filter(u => u && u.email);
           if (activeView === 'tasks') renderTasksView();
           else if (activeView === 'tasks_calendar') renderTasksCalendarView();
+          if (typeof syncChatRoomListeners === 'function') syncChatRoomListeners();
+          if (activeView === 'chat' && typeof renderChatView === 'function') renderChatView();
         }, err => {
           console.warn('User directory read error:', err);
         });
 
-        if (canEditTasks() && currentUser) {
+        const publishPresence = () => {
+          if (!fbDb || !currentUser || !hasAnyModuleAccess()) return;
           const myEmail = getUserEmail(currentUser);
-          if (myEmail) {
-            fbDb.ref(`program/userDirectory/${emailToKey(myEmail)}`).update({
-              email: myEmail,
-              name: currentUser.displayName || myEmail.split('@')[0],
-              role: currentRole || 'editor',
-            }).catch(() => {});
-          }
-        }
+          if (!myEmail) return;
+          const myRef = fbDb.ref(`program/userDirectory/${emailToKey(myEmail)}`);
+          myRef.update({
+            email: myEmail,
+            name: currentUser.displayName || myEmail.split('@')[0],
+            role: currentRole || 'viewer',
+            lastSeen: Date.now(),
+            online: true,
+          }).catch(() => {});
+          try {
+            myRef.onDisconnect().update({ online: false, lastSeen: Date.now() });
+          } catch (_) {}
+        };
+        publishPresence();
+        clearInterval(chatHeartbeatTimer);
+        chatHeartbeatTimer = setInterval(publishPresence, 60000);
       }
 
       function attachBudgetListeners(retryAttempt = 0) {
@@ -10749,12 +11373,18 @@
           state.budget = null;
         }
 
-        // 4. Admin Users Management
+        // 4. Admin Users Management & Activity Log
         if (isAdmin()) {
           attachUsersListener();
+          if (typeof attachActivityLogListener === 'function') attachActivityLogListener();
         } else {
           detachUsersListener();
+          if (typeof detachActivityLogListener === 'function') detachActivityLogListener();
         }
+
+        // 5. Shared User Directory & Instant Messaging (all authorized users)
+        attachUserDirectoryListener();
+        if (typeof syncChatRoomListeners === 'function') syncChatRoomListeners();
       }
 
       function attachProgramListeners() {
@@ -11018,6 +11648,14 @@
 
       function signOutUser() {
         if (!fbAuth) return;
+        if (currentUser && hasAnyModuleAccess()) {
+          const em = getUserEmail(currentUser);
+          if (fbDb && em) {
+            fbDb.ref(`program/userDirectory/${emailToKey(em)}`).update({ online: false, lastSeen: Date.now() }).catch(() => {});
+          }
+          logActivity('auth', 'Αποσύνδεση χρήστη', em || '');
+        }
+        sessionLoginLogged = false;
         authFlowSeq += 1;
         detachAllCloudListeners();
         currentUser = null;
@@ -11099,6 +11737,11 @@
           showAuthOverlay(null);
           syncCloudListenersForPermissions();
           applyRoleUI();
+
+          if (!sessionLoginLogged) {
+            sessionLoginLogged = true;
+            logActivity('auth', 'Σύνδεση στην εφαρμογή', `Ρόλος: ${role}`);
+          }
 
           if (prevSignature && prevSignature !== nextSignature) {
             showToast('Τα δικαιώματα πρόσβασής σας ενημερώθηκαν');
@@ -11353,6 +11996,7 @@
             document.getElementById('newPermProgram').value = 'viewer';
             document.getElementById('newPermBudget').value = 'none';
             syncNewUserPermsUI();
+            logActivity('users', 'Αποθήκευση δικαιωμάτων χρήστη', `${email} (${role})`);
             showToast(`Αποθηκεύτηκαν τα δικαιώματα για ${email}`);
           })
           .catch(err => {
@@ -12300,7 +12944,7 @@
       }
 
       function setActiveView(view) {
-        let requested = (view === 'tasks' || view === 'tasks_calendar' || view === 'budget') ? view : 'calendar';
+        let requested = (view === 'tasks' || view === 'tasks_calendar' || view === 'budget' || view === 'chat') ? view : 'calendar';
         if (currentUser && currentRole) {
           if (!canViewModule(getModuleForView(requested))) {
             const fallback = getFirstAllowedView();
@@ -12312,17 +12956,20 @@
         const isTasks = activeView === 'tasks';
         const isTcal = activeView === 'tasks_calendar';
         const isBudget = activeView === 'budget';
+        const isChat = activeView === 'chat';
         const isCal = activeView === 'calendar';
 
         document.body.classList.toggle('view-tasks', isTasks);
         document.body.classList.toggle('view-tasks-calendar', isTcal);
         document.body.classList.toggle('view-budget', isBudget);
+        document.body.classList.toggle('view-chat', isChat);
         updateActiveModuleBadgeAndClasses();
 
         const btnCal = document.getElementById('btnViewCalendar');
         const btnTasks = document.getElementById('btnViewTasks');
         const btnTcal = document.getElementById('btnViewTasksCalendar');
         const btnBudget = document.getElementById('btnViewBudget');
+        const btnChat = document.getElementById('btnViewChat');
         if (btnCal) {
           btnCal.classList.toggle('active', isCal);
           btnCal.setAttribute('aria-selected', String(isCal));
@@ -12338,6 +12985,10 @@
         if (btnBudget) {
           btnBudget.classList.toggle('active', isBudget);
           btnBudget.setAttribute('aria-selected', String(isBudget));
+        }
+        if (btnChat) {
+          btnChat.classList.toggle('active', isChat);
+          btnChat.setAttribute('aria-selected', String(isChat));
         }
 
         if (isTasks) {
@@ -12355,6 +13006,14 @@
           document.getElementById('moreMenu')?.classList.remove('open');
           document.getElementById('outdoorDaysMenu')?.classList.remove('open');
           renderBudgetView();
+        } else if (isChat) {
+          closePopover();
+          document.getElementById('moreMenu')?.classList.remove('open');
+          document.getElementById('outdoorDaysMenu')?.classList.remove('open');
+          if (typeof renderChatView === 'function') {
+            markChatRoomRead(chatActiveRoomId);
+            renderChatView();
+          }
         } else {
           renderAll();
         }
@@ -12411,7 +13070,10 @@
 
         if (firebaseEnabled && fbDb) {
           fbDb.ref(`program/tasks/${taskId}`).remove()
-            .then(() => showToast('Η εργασία διαγράφηκε'))
+            .then(() => {
+              logActivity('tasks', 'Διαγραφή εργασίας', t.title || taskId);
+              showToast('Η εργασία διαγράφηκε');
+            })
             .catch(err => {
               console.error('Task delete failed:', err);
               showToast('Σφάλμα διαγραφής εργασίας');
@@ -12420,6 +13082,7 @@
           tasks = tasks.filter(x => x.id !== taskId);
           saveLocalTasks();
           refreshActiveTaskViews();
+          logActivity('tasks', 'Διαγραφή εργασίας', t.title || taskId);
           showToast('Η εργασία διαγράφηκε');
         }
       }
@@ -12448,6 +13111,7 @@
             updatedAt: nowIso,
             updatedBy: myEmail,
           }).then(() => {
+            logActivity('tasks', 'Αλλαγή κατάστασης εργασίας', `«${orig.title}» → ${stMeta.label}`);
             showToast(`${stMeta.icon} ${stMeta.label}: «${orig.title}»`);
           }).catch(err => {
             console.error('Task status update failed:', err);
@@ -12498,7 +13162,10 @@
           updatedBy: getUserEmail(currentUser) || 'local',
         };
         persistTaskToCloudOrLocal(updated)
-          .then(() => showToast(`Προτεραιότητα: ${getPriorityMeta(prio).icon} ${getPriorityMeta(prio).label}`))
+          .then(() => {
+            logActivity('tasks', 'Αλλαγή προτεραιότητας εργασίας', `«${orig.title}» → ${getPriorityMeta(prio).label}`);
+            showToast(`Προτεραιότητα: ${getPriorityMeta(prio).icon} ${getPriorityMeta(prio).label}`);
+          })
           .catch(() => {});
       }
 
@@ -13584,7 +14251,10 @@
           updatedBy: getUserEmail(currentUser) || 'local',
         };
         persistTaskToCloudOrLocal(updated)
-          .then(() => showToast(`Η εργασία μεταφέρθηκε στις ${formatDateFullGreek(isoDate)}`))
+          .then(() => {
+            logActivity('tasks', 'Αλλαγή ημερομηνίας εργασίας', `«${orig.title}» → ${formatDateFullGreek(isoDate)}`);
+            showToast(`Η εργασία μεταφέρθηκε στις ${formatDateFullGreek(isoDate)}`);
+          })
           .catch(() => {});
       }
 
@@ -13954,6 +14624,7 @@
       document.getElementById('btnViewTasks').addEventListener('click', () => setActiveView('tasks'));
       document.getElementById('btnViewTasksCalendar').addEventListener('click', () => setActiveView('tasks_calendar'));
       document.getElementById('btnViewBudget')?.addEventListener('click', () => setActiveView('budget'));
+      document.getElementById('btnViewChat')?.addEventListener('click', () => setActiveView('chat'));
 
       // Task Calendar Navigation & Filters
       document.getElementById('btnTcalPrev').addEventListener('click', () => {
@@ -14312,7 +14983,10 @@
 
         document.getElementById('taskModal').classList.remove('open');
         persistTaskToCloudOrLocal(taskObj)
-          .then(() => showToast(existing ? 'Η εργασία ενημερώθηκε' : 'Προστέθηκε νέα εργασία'))
+          .then(() => {
+            logActivity('tasks', existing ? 'Ενημέρωση εργασίας' : 'Νέα εργασία', `«${taskObj.title}» (${statusMeta.label})`);
+            showToast(existing ? 'Η εργασία ενημερώθηκε' : 'Προστέθηκε νέα εργασία');
+          })
           .catch(() => {});
       });
 
@@ -15176,6 +15850,7 @@
               saveBudgetState(true);
               renderBudgetView();
               renderStatus();
+              logActivity('budget', 'Αλλαγή κατάστασης κονδυλίου', `«${item.name}» → ${getBudgetStatusLabel(item.type, item.status)}`);
             });
             tr.querySelector('[data-action="edit"]')?.addEventListener('click', () => {
               openBudgetItemModal(item.type, item.id);
@@ -15229,6 +15904,7 @@
               saveBudgetState(true);
               renderBudgetView();
               renderStatus();
+              logActivity('budget', 'Διαγραφή κονδυλίου', `«${item.name}»`);
               showToast('Το κονδύλι διαγράφηκε');
             });
 
@@ -16684,6 +17360,7 @@
         saveBudgetState(true);
         renderBudgetView();
         renderStatus();
+        logActivity('budget', idx >= 0 ? 'Ενημέρωση κονδυλίου' : 'Νέο κονδύλι', `${draft.type === 'income' ? 'Έσοδο' : 'Έξοδο'}: «${draft.name}» (${formatEuro(calcBudgetItem(draft).total)})`);
         showToast(idx >= 0 ? 'Το κονδύλι ενημερώθηκε' : 'Προστέθηκε νέο κονδύλι');
       });
 
@@ -16750,6 +17427,7 @@
         saveBudgetState(true);
         renderBudgetCategoriesModal();
         renderBudgetView();
+        logActivity('budget', 'Νέα κατηγορία προϋπολογισμού', name);
         showToast(`Προστέθηκε η κατηγορία «${name}»`);
       });
 
@@ -16785,7 +17463,873 @@
         saveBudgetState(true);
         renderBudgetView();
         renderStatus();
+        logActivity('budget', 'Νέα παράμετρος προϋπολογισμού', `${label} = ${value} ${unit}`);
         showToast(`Προστέθηκε η παράμετρος «${label}»`);
+      });
+
+      // =====================================================
+      // INSTANT MESSAGING (REAL-TIME CHAT + NOTIFICATIONS)
+      // =====================================================
+
+      function getChatReadStorageKey() {
+        const em = getUserEmail(currentUser) || 'local';
+        return `bamaci2027_chat_read_${em}`;
+      }
+
+      function loadChatReadMap() {
+        try {
+          const raw = localStorage.getItem(getChatReadStorageKey());
+          const obj = raw ? JSON.parse(raw) : {};
+          return obj && typeof obj === 'object' ? obj : {};
+        } catch (_) {
+          return {};
+        }
+      }
+
+      function saveChatReadMap(map) {
+        try {
+          localStorage.setItem(getChatReadStorageKey(), JSON.stringify(map));
+        } catch (_) {}
+      }
+
+      function markChatRoomRead(roomId) {
+        if (!roomId) return;
+        const msgs = chatMessagesByRoom[roomId] || [];
+        const latestTs = msgs.length ? Math.max(...msgs.map(m => Number(m.createdAt) || 0)) : Date.now();
+        const map = loadChatReadMap();
+        map[roomId] = Math.max(Number(map[roomId] || 0), latestTs, Date.now());
+        saveChatReadMap(map);
+        updateChatUnreadBadge();
+      }
+
+      function getDmRoomId(emailA, emailB) {
+        const a = emailToKey(normalizeEmail(emailA));
+        const b = emailToKey(normalizeEmail(emailB));
+        return 'dm_' + [a, b].sort().join('__');
+      }
+
+      function getUserOnlineInfo(email) {
+        const em = normalizeEmail(email);
+        const entry = userDirectory.find(u => normalizeEmail(u.email) === em);
+        if (!entry) return { online: false, lastSeen: 0 };
+        const lastSeen = Number(entry.lastSeen) || 0;
+        const isRecent = lastSeen > 0 && (Date.now() - lastSeen) < 150000;
+        return { online: Boolean(entry.online && isRecent), lastSeen };
+      }
+
+      function getChatRoomsList() {
+        const myEmail = getUserEmail(currentUser);
+        const rooms = [
+          {
+            id: 'general',
+            kind: 'general',
+            name: 'Γενική Συνομιλία Ομάδας',
+            sub: 'Όλοι οι χρήστες της εφαρμογής',
+            avatarText: '📢',
+            online: true,
+          },
+        ];
+        const allUsers = getAssignableUsers();
+        allUsers.forEach(u => {
+          const em = normalizeEmail(u.email);
+          if (!em || (myEmail && em === myEmail)) return;
+          const presence = getUserOnlineInfo(em);
+          rooms.push({
+            id: myEmail ? getDmRoomId(myEmail, em) : `dm_local__${emailToKey(em)}`,
+            kind: 'dm',
+            peerEmail: em,
+            name: u.name || em.split('@')[0],
+            sub: em,
+            avatarText: getInitials(u.name || em),
+            online: presence.online,
+            lastSeen: presence.lastSeen,
+          });
+        });
+        return rooms;
+      }
+
+      function getRoomUnreadCount(roomId) {
+        const myEmail = getUserEmail(currentUser);
+        const readMap = loadChatReadMap();
+        const lastRead = Number(readMap[roomId] || 0);
+        const msgs = chatMessagesByRoom[roomId] || [];
+        return msgs.filter(m => {
+          const ts = Number(m.createdAt) || 0;
+          const sender = normalizeEmail(m.senderEmail);
+          return ts > lastRead && (!myEmail || sender !== myEmail);
+        }).length;
+      }
+
+      function getTotalChatUnreadCount() {
+        return getChatRoomsList().reduce((sum, r) => sum + getRoomUnreadCount(r.id), 0);
+      }
+
+      function updateChatUnreadBadge() {
+        const badge = document.getElementById('chatUnreadBadge');
+        const total = getTotalChatUnreadCount();
+        if (badge) {
+          badge.textContent = total > 99 ? '99+' : String(total);
+          badge.classList.toggle('is-zero', total === 0);
+        }
+        const baseTitle = state.meetTitle || 'BAMACI 2027 · Πρόγραμμα Αγώνων';
+        document.title = total > 0 ? `(${total}) ${baseTitle}` : baseTitle;
+      }
+
+      function playChatChime() {
+        if (!chatSoundEnabled) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const now = ctx.currentTime;
+          const playTone = (freq, start, dur) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.exponentialRampToValueAtTime(0.11, start + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + dur);
+          };
+          playTone(784, now, 0.14);
+          playTone(1046.5, now + 0.11, 0.2);
+          setTimeout(() => { try { ctx.close(); } catch (_) {} }, 500);
+        } catch (_) {}
+      }
+
+      function showChatInstantNotification(msg, roomMeta) {
+        playChatChime();
+        const stack = document.getElementById('chatNotifyStack');
+        if (stack) {
+          const card = document.createElement('div');
+          card.className = 'chat-notify-card';
+          const senderName = msg.senderName || getDisplayNameForEmail(msg.senderEmail);
+          const roomLabel = roomMeta && roomMeta.kind === 'general' ? '📢 Γενική Συνομιλία' : '💬 Προσωπικό μήνυμα';
+          card.innerHTML = `
+            <div class="chat-avatar ${roomMeta && roomMeta.kind === 'general' ? 'is-general' : ''}" style="width:32px;height:32px;font-size:12px;">${escapeHtml(getInitials(senderName))}</div>
+            <div class="chat-notify-body">
+              <div class="chat-notify-head">
+                <span>${escapeHtml(senderName)}</span>
+                <span class="chat-notify-room">${roomLabel}</span>
+              </div>
+              <div class="chat-notify-text">${escapeHtml(msg.text || '')}</div>
+            </div>
+            <button type="button" class="chat-notify-close" title="Κλείσιμο">✕</button>
+          `;
+          const dismiss = () => {
+            if (card.parentNode) card.remove();
+          };
+          card.querySelector('.chat-notify-close').addEventListener('click', e => {
+            e.stopPropagation();
+            dismiss();
+          });
+          card.addEventListener('click', () => {
+            dismiss();
+            chatActiveRoomId = msg.roomId || 'general';
+            setActiveView('chat');
+            markChatRoomRead(chatActiveRoomId);
+            renderChatView();
+            setTimeout(() => document.getElementById('chatMessageInput')?.focus(), 40);
+          });
+          stack.appendChild(card);
+          while (stack.children.length > 4) {
+            stack.firstElementChild.remove();
+          }
+          setTimeout(dismiss, 7500);
+        }
+
+        if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
+          try {
+            const n = new Notification(`💬 ${msg.senderName || getDisplayNameForEmail(msg.senderEmail)}`, {
+              body: msg.text || '',
+              tag: 'bamaci-chat-' + (msg.roomId || 'general'),
+            });
+            n.onclick = () => {
+              window.focus();
+              chatActiveRoomId = msg.roomId || 'general';
+              setActiveView('chat');
+              n.close();
+            };
+          } catch (_) {}
+        }
+      }
+
+      function loadLocalChatMessages() {
+        try {
+          const raw = localStorage.getItem(CHAT_LOCAL_KEY);
+          const obj = raw ? JSON.parse(raw) : {};
+          return obj && typeof obj === 'object' ? obj : {};
+        } catch (_) {
+          return {};
+        }
+      }
+
+      function saveLocalChatMessages() {
+        try {
+          localStorage.setItem(CHAT_LOCAL_KEY, JSON.stringify(chatMessagesByRoom));
+        } catch (_) {}
+      }
+
+      function handleRoomMessagesSnapshot(roomId, msgs) {
+        const sorted = msgs.sort((a, b) => (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0));
+        const wasLoaded = chatInitialLoadedRooms.has(roomId);
+        const myEmail = getUserEmail(currentUser);
+        const rooms = getChatRoomsList();
+        const roomMeta = rooms.find(r => r.id === roomId) || { id: roomId, kind: roomId === 'general' ? 'general' : 'dm' };
+
+        if (wasLoaded) {
+          sorted.forEach(m => {
+            if (!m || !m.id || chatSeenMsgIds.has(m.id)) return;
+            chatSeenMsgIds.add(m.id);
+            const isFromMe = myEmail && normalizeEmail(m.senderEmail) === myEmail;
+            if (!isFromMe) {
+              const isViewingThisRoom = activeView === 'chat' && chatActiveRoomId === roomId && !document.hidden;
+              if (isViewingThisRoom) {
+                markChatRoomRead(roomId);
+                playChatChime();
+              } else {
+                showChatInstantNotification(m, roomMeta);
+              }
+            }
+          });
+        } else {
+          sorted.forEach(m => { if (m && m.id) chatSeenMsgIds.add(m.id); });
+          chatInitialLoadedRooms.add(roomId);
+        }
+
+        chatMessagesByRoom[roomId] = sorted;
+        updateChatUnreadBadge();
+        if (activeView === 'chat') {
+          if (chatActiveRoomId === roomId) markChatRoomRead(roomId);
+          renderChatView();
+        }
+      }
+
+      function syncChatRoomListeners() {
+        if (!fbDb || !currentUser || !hasAnyModuleAccess()) return;
+        const desiredRoomIds = new Set(getChatRoomsList().map(r => r.id));
+
+        Object.keys(chatRoomRefs).forEach(rid => {
+          if (!desiredRoomIds.has(rid)) {
+            chatRoomRefs[rid].off();
+            delete chatRoomRefs[rid];
+          }
+        });
+
+        desiredRoomIds.forEach(rid => {
+          if (chatRoomRefs[rid]) return;
+          const q = fbDb.ref(`program/messages/${rid}`).orderByChild('createdAt').limitToLast(200);
+          chatRoomRefs[rid] = q;
+          q.on('value', snap => {
+            const val = snap.val();
+            const list = normalizeArray(val).filter(m => m && m.id && typeof m.text === 'string');
+            handleRoomMessagesSnapshot(rid, list);
+          }, err => {
+            console.warn(`Chat room ${rid} read error:`, err);
+          });
+        });
+      }
+
+      function detachChatListeners() {
+        Object.keys(chatRoomRefs).forEach(rid => {
+          chatRoomRefs[rid].off();
+          delete chatRoomRefs[rid];
+        });
+        chatRoomRefs = {};
+        chatMessagesByRoom = {};
+        chatInitialLoadedRooms.clear();
+        chatSeenMsgIds.clear();
+        updateChatUnreadBadge();
+      }
+
+      function formatChatTimeShort(ts) {
+        if (!ts) return '';
+        const d = new Date(Number(ts));
+        const now = new Date();
+        const sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+        if (sameDay) {
+          return d.toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit' });
+        }
+        return d.toLocaleDateString('el-GR', { day: '2-digit', month: '2-digit' });
+      }
+
+      function formatChatDateHeading(ts) {
+        const d = new Date(Number(ts));
+        const now = new Date();
+        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        const msgStart = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+        const diffDays = Math.round((todayStart - msgStart) / 86400000);
+        if (diffDays === 0) return 'Σήμερα';
+        if (diffDays === 1) return 'Χθες';
+        return d.toLocaleDateString('el-GR', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
+      }
+
+      function renderChatSidebar() {
+        const listEl = document.getElementById('chatRoomsList');
+        if (!listEl) return;
+        const q = (document.getElementById('chatContactSearch')?.value || '').trim().toLowerCase();
+        const rooms = getChatRoomsList();
+
+        const sndBtn = document.getElementById('btnChatSoundToggle');
+        if (sndBtn) {
+          sndBtn.textContent = chatSoundEnabled ? '🔊' : '🔇';
+          sndBtn.title = chatSoundEnabled ? 'Ήχος ειδοποιήσεων ενεργός (κλικ για σίγαση)' : 'Ήχος ειδοποιήσεων σε σίγαση (κλικ για ενεργοποίηση)';
+        }
+        const notifBtn = document.getElementById('btnChatBrowserNotify');
+        if (notifBtn && 'Notification' in window) {
+          notifBtn.style.opacity = Notification.permission === 'granted' ? '1' : '0.6';
+          notifBtn.title = Notification.permission === 'granted'
+            ? 'Ειδοποιήσεις browser ενεργές ✓'
+            : 'Ενεργοποίηση ειδοποιήσεων browser (όταν είστε σε άλλη καρτέλα)';
+        }
+
+        const generalRoom = rooms[0];
+        const dmRooms = rooms.slice(1).filter(r => {
+          if (!q) return true;
+          return `${r.name} ${r.peerEmail || ''}`.toLowerCase().includes(q);
+        });
+
+        dmRooms.sort((a, b) => {
+          const ua = getRoomUnreadCount(a.id);
+          const ub = getRoomUnreadCount(b.id);
+          if ((ub > 0) !== (ua > 0)) return ub > 0 ? 1 : -1;
+          const la = (chatMessagesByRoom[a.id] || []).slice(-1)[0]?.createdAt || 0;
+          const lb = (chatMessagesByRoom[b.id] || []).slice(-1)[0]?.createdAt || 0;
+          if (lb !== la) return lb - la;
+          if (b.online !== a.online) return b.online ? 1 : -1;
+          return String(a.name).localeCompare(String(b.name), 'el');
+        });
+
+        listEl.innerHTML = '';
+
+        const buildRoomBtn = room => {
+          const msgs = chatMessagesByRoom[room.id] || [];
+          const lastMsg = msgs.length ? msgs[msgs.length - 1] : null;
+          const unread = getRoomUnreadCount(room.id);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chat-room-item' + (room.id === chatActiveRoomId ? ' active' : '');
+          const previewText = lastMsg
+            ? `${room.kind === 'general' ? (lastMsg.senderName || getDisplayNameForEmail(lastMsg.senderEmail)) + ': ' : ''}${lastMsg.text}`
+            : (room.kind === 'general' ? 'Κανένα μήνυμα ακόμη' : (room.online ? '🟢 Online τώρα' : room.sub));
+          btn.innerHTML = `
+            <div class="chat-avatar ${room.kind === 'general' ? 'is-general' : ''}">
+              ${escapeHtml(room.avatarText)}
+              ${room.kind === 'dm' && room.online ? '<span class="chat-online-dot" title="Online"></span>' : ''}
+            </div>
+            <div class="chat-room-info">
+              <div class="chat-room-top">
+                <span class="chat-room-name">${escapeHtml(room.name)}</span>
+                <span class="chat-room-time">${lastMsg ? formatChatTimeShort(lastMsg.createdAt) : ''}</span>
+              </div>
+              <div class="chat-room-bottom">
+                <span class="chat-room-preview">${escapeHtml(previewText)}</span>
+                ${unread > 0 ? `<span class="chat-unread-pill">${unread > 99 ? '99+' : unread}</span>` : ''}
+              </div>
+            </div>
+          `;
+          btn.addEventListener('click', () => {
+            chatActiveRoomId = room.id;
+            markChatRoomRead(room.id);
+            renderChatView();
+            setTimeout(() => document.getElementById('chatMessageInput')?.focus(), 20);
+          });
+          return btn;
+        };
+
+        if (generalRoom && (!q || generalRoom.name.toLowerCase().includes(q))) {
+          const lbl1 = document.createElement('div');
+          lbl1.className = 'chat-section-label';
+          lbl1.textContent = 'Κανάλι Ομάδας';
+          listEl.append(lbl1, buildRoomBtn(generalRoom));
+        }
+
+        const lbl2 = document.createElement('div');
+        lbl2.className = 'chat-section-label';
+        lbl2.textContent = `Χρήστες (${dmRooms.length})`;
+        listEl.appendChild(lbl2);
+
+        if (!dmRooms.length) {
+          const empty = document.createElement('div');
+          empty.style.cssText = 'padding:12px 10px;font-size:12px;color:var(--text-tertiary);';
+          empty.textContent = q ? 'Δεν βρέθηκε χρήστης.' : 'Δεν υπάρχουν άλλοι χρήστες ακόμη.';
+          listEl.appendChild(empty);
+        } else {
+          dmRooms.forEach(r => listEl.appendChild(buildRoomBtn(r)));
+        }
+      }
+
+      function renderChatMessages() {
+        const rooms = getChatRoomsList();
+        let activeRoom = rooms.find(r => r.id === chatActiveRoomId);
+        if (!activeRoom) {
+          chatActiveRoomId = 'general';
+          activeRoom = rooms[0];
+        }
+
+        const avEl = document.getElementById('chatActiveAvatar');
+        const titleEl = document.getElementById('chatActiveTitle');
+        const subEl = document.getElementById('chatActiveSub');
+        const cntEl = document.getElementById('chatMsgCount');
+        if (avEl) {
+          avEl.className = 'chat-avatar' + (activeRoom.kind === 'general' ? ' is-general' : '');
+          avEl.textContent = activeRoom.avatarText;
+        }
+        if (titleEl) titleEl.textContent = activeRoom.name;
+        if (subEl) {
+          if (activeRoom.kind === 'general') {
+            const onlineCnt = rooms.slice(1).filter(r => r.online).length + 1;
+            subEl.textContent = `Όλοι οι χρήστες της εφαρμογής · ${onlineCnt} συνδεδεμένοι τώρα`;
+          } else if (activeRoom.online) {
+            subEl.textContent = `🟢 Online τώρα · ${activeRoom.peerEmail}`;
+          } else if (activeRoom.lastSeen) {
+            subEl.textContent = `Τελευταία δραστηριότητα ${formatSavedTimestamp(activeRoom.lastSeen)} · ${activeRoom.peerEmail}`;
+          } else {
+            subEl.textContent = activeRoom.peerEmail || '';
+          }
+        }
+
+        const listEl = document.getElementById('chatMessagesList');
+        if (!listEl) return;
+        const msgs = chatMessagesByRoom[activeRoom.id] || [];
+        if (cntEl) cntEl.textContent = msgs.length ? `${msgs.length} ${msgs.length === 1 ? 'μήνυμα' : 'μηνύματα'}` : '';
+
+        const wasAtBottom = (listEl.scrollHeight - listEl.scrollTop - listEl.clientHeight) < 80;
+        listEl.innerHTML = '';
+
+        if (!msgs.length) {
+          listEl.innerHTML = `<div class="chat-empty">💬 Δεν υπάρχουν ακόμη μηνύματα σε αυτή τη συνομιλία.<br/>Γράψτε παρακάτω για να ξεκινήσετε τη συζήτηση!</div>`;
+          return;
+        }
+
+        const myEmail = getUserEmail(currentUser);
+        let lastDayKey = '';
+
+        msgs.forEach(m => {
+          const d = new Date(Number(m.createdAt) || Date.now());
+          const dayKey = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+          if (dayKey !== lastDayKey) {
+            lastDayKey = dayKey;
+            const sep = document.createElement('div');
+            sep.className = 'chat-date-divider';
+            sep.innerHTML = `<span>${escapeHtml(formatChatDateHeading(m.createdAt))}</span>`;
+            listEl.appendChild(sep);
+          }
+
+          const isMine = Boolean(myEmail && normalizeEmail(m.senderEmail) === myEmail) || (!firebaseEnabled && m.senderEmail === 'local');
+          const canDel = isFullAdminMode() || isMine;
+          const row = document.createElement('div');
+          row.className = 'chat-msg-row' + (isMine ? ' is-mine' : '');
+
+          const senderLabel = isMine ? 'Εσείς' : (m.senderName || getDisplayNameForEmail(m.senderEmail));
+          const timeStr = d.toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit' });
+
+          row.innerHTML = `
+            <div class="chat-msg-meta">
+              <strong>${escapeHtml(senderLabel)}</strong>
+              <span>${escapeHtml(timeStr)}</span>
+            </div>
+            <div class="chat-msg-bubble-wrap">
+              <div class="chat-msg-bubble">${escapeHtml(m.text || '')}</div>
+              ${canDel ? `<button type="button" class="chat-msg-del" title="Διαγραφή μηνύματος">✕</button>` : ''}
+            </div>
+          `;
+
+          if (canDel) {
+            row.querySelector('.chat-msg-del')?.addEventListener('click', () => deleteChatMessage(activeRoom.id, m));
+          }
+          listEl.appendChild(row);
+        });
+
+        if (wasAtBottom || listEl.scrollTop === 0) {
+          listEl.scrollTop = listEl.scrollHeight;
+        }
+      }
+
+      function renderChatView() {
+        if (firebaseEnabled && !hasAnyModuleAccess()) return;
+        renderChatSidebar();
+        renderChatMessages();
+        renderStatus();
+      }
+
+      function sendChatMessage() {
+        if (firebaseEnabled && !hasAnyModuleAccess()) return;
+        const inp = document.getElementById('chatMessageInput');
+        if (!inp) return;
+        const text = inp.value.trim();
+        if (!text) return;
+
+        const rooms = getChatRoomsList();
+        const activeRoom = rooms.find(r => r.id === chatActiveRoomId) || rooms[0];
+        const roomId = activeRoom.id;
+        const myEmail = getUserEmail(currentUser) || 'local';
+        const myName = (currentUser && currentUser.displayName) ? currentUser.displayName : getDisplayNameForEmail(myEmail);
+        const msgId = 'msg_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+        const msg = {
+          id: msgId,
+          roomId,
+          text,
+          senderEmail: myEmail,
+          senderName: myName,
+          createdAt: Date.now(),
+        };
+
+        inp.value = '';
+        inp.style.height = '38px';
+        chatSeenMsgIds.add(msgId);
+
+        if (firebaseEnabled && fbDb) {
+          fbDb.ref(`program/messages/${roomId}/${msgId}`).set(msg)
+            .then(() => {
+              markChatRoomRead(roomId);
+              logActivity('chat', 'Αποστολή μηνύματος', `${activeRoom.kind === 'general' ? 'Γενική Συνομιλία' : 'Προς ' + activeRoom.name}: «${text.slice(0, 70)}${text.length > 70 ? '…' : ''}»`);
+            })
+            .catch(err => {
+              console.error('Chat send failed:', err);
+              showToast('Σφάλμα αποστολής μηνύματος (δημοσιεύστε τα νέα database-rules.json)');
+            });
+        } else {
+          if (!chatMessagesByRoom[roomId]) chatMessagesByRoom[roomId] = [];
+          chatMessagesByRoom[roomId].push(msg);
+          saveLocalChatMessages();
+          markChatRoomRead(roomId);
+          renderChatView();
+          logActivity('chat', 'Αποστολή μηνύματος', `${activeRoom.name}: «${text.slice(0, 70)}»`);
+        }
+      }
+
+      function deleteChatMessage(roomId, msg) {
+        if (!msg || !msg.id) return;
+        const myEmail = getUserEmail(currentUser) || 'local';
+        const isMine = normalizeEmail(msg.senderEmail) === myEmail;
+        if (!isFullAdminMode() && !isMine) {
+          showToast('Μπορείτε να διαγράψετε μόνο δικά σας μηνύματα');
+          return;
+        }
+        if (!confirm('Να διαγραφεί αυτό το μήνυμα;')) return;
+
+        if (firebaseEnabled && fbDb) {
+          fbDb.ref(`program/messages/${roomId}/${msg.id}`).remove()
+            .then(() => {
+              showToast('Το μήνυμα διαγράφηκε');
+              logActivity('chat', 'Διαγραφή μηνύματος', `Συνομιλία ${roomId}`);
+            })
+            .catch(err => {
+              console.error('Chat delete failed:', err);
+              showToast('Σφάλμα διαγραφής μηνύματος');
+            });
+        } else {
+          chatMessagesByRoom[roomId] = (chatMessagesByRoom[roomId] || []).filter(m => m.id !== msg.id);
+          saveLocalChatMessages();
+          renderChatView();
+          showToast('Το μήνυμα διαγράφηκε');
+          logActivity('chat', 'Διαγραφή μηνύματος', `Συνομιλία ${roomId}`);
+        }
+      }
+
+      function clearChatRoom() {
+        if (!isFullAdminMode()) return;
+        const rooms = getChatRoomsList();
+        const activeRoom = rooms.find(r => r.id === chatActiveRoomId) || rooms[0];
+        if (!confirm(`Να διαγραφούν ΟΛΑ τα μηνύματα στη συνομιλία «${activeRoom.name}»;`)) return;
+        if (firebaseEnabled && fbDb) {
+          fbDb.ref(`program/messages/${activeRoom.id}`).remove()
+            .then(() => {
+              showToast(`Καθαρίστηκε η συνομιλία «${activeRoom.name}»`);
+              logActivity('chat', 'Καθαρισμός συνομιλίας', activeRoom.name);
+            })
+            .catch(err => {
+              console.error('Chat room clear failed:', err);
+              showToast('Σφάλμα καθαρισμού συνομιλίας');
+            });
+        } else {
+          chatMessagesByRoom[activeRoom.id] = [];
+          saveLocalChatMessages();
+          renderChatView();
+          showToast(`Καθαρίστηκε η συνομιλία «${activeRoom.name}»`);
+          logActivity('chat', 'Καθαρισμός συνομιλίας', activeRoom.name);
+        }
+      }
+
+      // =====================================================
+      // APPLICATION ACTIVITY LOG (AUDIT TRAIL + CLEAR LOG)
+      // =====================================================
+
+      const LOG_CATEGORIES = {
+        auth:    { label: '🔐 Σύνδεση',        cls: 'cat-auth' },
+        tasks:   { label: '✅ Εργασίες',       cls: 'cat-tasks' },
+        program: { label: '🏟️ Πρόγραμμα',     cls: 'cat-program' },
+        budget:  { label: '💰 Προϋπολογισμός', cls: 'cat-budget' },
+        chat:    { label: '💬 Μηνύματα',       cls: 'cat-chat' },
+        users:   { label: '👥 Χρήστες',        cls: 'cat-users' },
+      };
+
+      function loadLocalActivityLogs() {
+        try {
+          const raw = localStorage.getItem(ACTIVITY_LOG_LOCAL_KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveLocalActivityLogs() {
+        try {
+          localStorage.setItem(ACTIVITY_LOG_LOCAL_KEY, JSON.stringify(activityLogs.slice(-500)));
+        } catch (_) {}
+      }
+
+      function logActivity(category, action, details = '') {
+        try {
+          const myEmail = getUserEmail(currentUser) || 'local';
+          const myName = (currentUser && currentUser.displayName) ? currentUser.displayName : (myEmail === 'local' ? 'Τοπικός Admin' : getDisplayNameForEmail(myEmail));
+          const id = 'log_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+          const entry = {
+            id,
+            ts: Date.now(),
+            userEmail: myEmail,
+            userName: myName,
+            role: currentRole || (firebaseEnabled ? 'user' : 'admin'),
+            category: LOG_CATEGORIES[category] ? category : 'program',
+            action: String(action || ''),
+            details: String(details || ''),
+          };
+          if (firebaseEnabled && fbDb && currentUser && hasAnyModuleAccess()) {
+            fbDb.ref(`program/activityLog/${id}`).set(entry).catch(() => {});
+          } else if (!firebaseEnabled) {
+            activityLogs.unshift(entry);
+            if (activityLogs.length > 500) activityLogs.length = 500;
+            saveLocalActivityLogs();
+            if (document.getElementById('activityLogModal')?.classList.contains('open')) {
+              renderActivityLogTable();
+            }
+          }
+        } catch (_) {}
+      }
+
+      function attachActivityLogListener() {
+        if (!fbDb || !isAdmin() || activityLogListenersAttached) return;
+        activityLogListenersAttached = true;
+        activityLogRef = fbDb.ref('program/activityLog').orderByChild('ts').limitToLast(1000);
+        activityLogRef.on('value', snap => {
+          const val = snap.val();
+          activityLogs = normalizeArray(val)
+            .filter(e => e && e.ts)
+            .sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+          if (document.getElementById('activityLogModal')?.classList.contains('open')) {
+            renderActivityLogTable();
+          }
+        }, err => {
+          console.warn('Activity log read error:', err);
+        });
+      }
+
+      function detachActivityLogListener() {
+        if (activityLogRef) {
+          activityLogRef.off();
+          activityLogRef = null;
+        }
+        activityLogListenersAttached = false;
+        activityLogs = [];
+      }
+
+      function formatLogTimestamp(ts) {
+        try {
+          return new Date(Number(ts)).toLocaleString('el-GR', {
+            day: '2-digit', month: '2-digit', year: 'numeric',
+            hour: '2-digit', minute: '2-digit', second: '2-digit',
+          });
+        } catch (_) {
+          return '';
+        }
+      }
+
+      function openActivityLogModal() {
+        if (!isFullAdminMode()) return;
+        if (!firebaseEnabled) activityLogs = loadLocalActivityLogs();
+        renderActivityLogTable();
+        document.getElementById('activityLogModal')?.classList.add('open');
+      }
+
+      function renderActivityLogTable() {
+        const tbody = document.getElementById('activityLogTbody');
+        const cntEl = document.getElementById('activityLogCount');
+        const userSel = document.getElementById('logFilterUser');
+        if (!tbody) return;
+
+        if (userSel) {
+          const prev = userSel.value || 'all';
+          const userMap = new Map();
+          activityLogs.forEach(e => {
+            const em = normalizeEmail(e.userEmail);
+            if (em && !userMap.has(em)) userMap.set(em, e.userName || em);
+          });
+          userSel.innerHTML = `<option value="all">Όλοι οι χρήστες</option>` +
+            Array.from(userMap.entries())
+              .sort((a, b) => String(a[1]).localeCompare(String(b[1]), 'el'))
+              .map(([em, name]) => `<option value="${escapeHtml(em)}">${escapeHtml(name)} (${escapeHtml(em)})</option>`).join('');
+          if (Array.from(userSel.options).some(o => o.value === prev)) userSel.value = prev;
+        }
+
+        const q = (document.getElementById('logSearchInput')?.value || '').trim().toLowerCase();
+        const catVal = document.getElementById('logFilterCategory')?.value || 'all';
+        const usrVal = userSel ? (userSel.value || 'all') : 'all';
+
+        const filtered = activityLogs.filter(e => {
+          if (catVal !== 'all' && e.category !== catVal) return false;
+          if (usrVal !== 'all' && normalizeEmail(e.userEmail) !== usrVal) return false;
+          if (q) {
+            const hay = `${e.userName || ''} ${e.userEmail || ''} ${e.action || ''} ${e.details || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        if (cntEl) {
+          cntEl.textContent = filtered.length === activityLogs.length
+            ? `${activityLogs.length} εγγραφές`
+            : `${filtered.length} / ${activityLogs.length}`;
+        }
+
+        if (!filtered.length) {
+          tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--text-tertiary);padding:28px;">Δεν υπάρχουν εγγραφές δραστηριότητας.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(e => {
+          const meta = LOG_CATEGORIES[e.category] || { label: e.category || 'Άλλο', cls: 'cat-program' };
+          return `
+            <tr>
+              <td style="white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--text-secondary)">${escapeHtml(formatLogTimestamp(e.ts))}</td>
+              <td>
+                <div style="font-weight:600">${escapeHtml(e.userName || e.userEmail || '—')}</div>
+                <div style="font-size:10.5px;color:var(--text-tertiary)">${escapeHtml(e.userEmail || '')}</div>
+              </td>
+              <td><span class="log-cat-badge ${meta.cls}">${meta.label}</span></td>
+              <td>
+                <div style="font-weight:600">${escapeHtml(e.action || '')}</div>
+                ${e.details ? `<div style="font-size:11.5px;color:var(--text-secondary);margin-top:2px">${escapeHtml(e.details)}</div>` : ''}
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function clearActivityLog() {
+        if (!isFullAdminMode()) return;
+        if (!activityLogs.length) {
+          showToast('Το αρχείο Log είναι ήδη κενό');
+          return;
+        }
+        if (!confirm(`Να διαγραφούν οριστικά όλες οι ${activityLogs.length} εγγραφές του αρχείου δραστηριότητας (Log);`)) return;
+
+        if (firebaseEnabled && fbDb) {
+          fbDb.ref('program/activityLog').remove()
+            .then(() => {
+              activityLogs = [];
+              renderActivityLogTable();
+              showToast('Το αρχείο Log καθαρίστηκε');
+            })
+            .catch(err => {
+              console.error('Activity log clear failed:', err);
+              showToast('Σφάλμα καθαρισμού Log');
+            });
+        } else {
+          activityLogs = [];
+          saveLocalActivityLogs();
+          renderActivityLogTable();
+          showToast('Το αρχείο Log καθαρίστηκε');
+        }
+      }
+
+      function exportActivityLogCSV() {
+        if (!isFullAdminMode()) return;
+        const rows = [['Ημερομηνία & Ώρα', 'Χρήστης', 'Email', 'Ρόλος', 'Τμήμα', 'Ενέργεια', 'Λεπτομέρειες']];
+        activityLogs.forEach(e => {
+          const meta = LOG_CATEGORIES[e.category] || { label: e.category || '' };
+          rows.push([
+            formatLogTimestamp(e.ts),
+            e.userName || '',
+            e.userEmail || '',
+            e.role || '',
+            meta.label,
+            e.action || '',
+            e.details || '',
+          ]);
+        });
+        const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `bamaci2027_activity_log.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Εξήχθη το αρχείο Log σε CSV');
+      }
+
+      // Chat & Activity Log Event Listeners
+      document.getElementById('chatContactSearch')?.addEventListener('input', renderChatSidebar);
+      document.getElementById('btnChatSoundToggle')?.addEventListener('click', () => {
+        chatSoundEnabled = !chatSoundEnabled;
+        try { localStorage.setItem(CHAT_SOUND_KEY, String(chatSoundEnabled)); } catch (_) {}
+        renderChatSidebar();
+        if (chatSoundEnabled) playChatChime();
+        showToast(chatSoundEnabled ? 'Ήχος ειδοποιήσεων ενεργοποιήθηκε' : 'Ήχος ειδοποιήσεων σε σίγαση');
+      });
+      document.getElementById('btnChatBrowserNotify')?.addEventListener('click', () => {
+        if (!('Notification' in window)) {
+          showToast('Ο browser δεν υποστηρίζει ειδοποιήσεις επιφάνειας εργασίας');
+          return;
+        }
+        if (Notification.permission === 'granted') {
+          showToast('Οι ειδοποιήσεις browser είναι ήδη ενεργές ✓');
+          return;
+        }
+        Notification.requestPermission().then(perm => {
+          renderChatSidebar();
+          showToast(perm === 'granted' ? 'Ενεργοποιήθηκαν οι ειδοποιήσεις browser ✓' : 'Δεν δόθηκε άδεια για ειδοποιήσεις browser');
+        });
+      });
+      document.getElementById('btnClearChatRoom')?.addEventListener('click', clearChatRoom);
+      document.getElementById('chatComposerForm')?.addEventListener('submit', e => {
+        e.preventDefault();
+        sendChatMessage();
+      });
+      const chatInputEl = document.getElementById('chatMessageInput');
+      chatInputEl?.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendChatMessage();
+        }
+      });
+      chatInputEl?.addEventListener('input', () => {
+        chatInputEl.style.height = '38px';
+        chatInputEl.style.height = Math.min(120, chatInputEl.scrollHeight) + 'px';
+      });
+
+      document.getElementById('btnActivityLogModal')?.addEventListener('click', openActivityLogModal);
+      document.getElementById('menuActivityLog')?.addEventListener('click', () => {
+        document.getElementById('userMenu')?.classList.remove('open');
+        openActivityLogModal();
+      });
+      document.getElementById('btnCloseActivityLogModal')?.addEventListener('click', () => {
+        document.getElementById('activityLogModal')?.classList.remove('open');
+      });
+      document.getElementById('activityLogModal')?.addEventListener('click', e => {
+        if (e.target.id === 'activityLogModal') e.target.classList.remove('open');
+      });
+      document.getElementById('btnClearActivityLog')?.addEventListener('click', clearActivityLog);
+      document.getElementById('btnExportActivityLogCsv')?.addEventListener('click', exportActivityLogCSV);
+      ['logSearchInput', 'logFilterCategory', 'logFilterUser'].forEach(id => {
+        const el = document.getElementById(id);
+        el?.addEventListener(id === 'logSearchInput' ? 'input' : 'change', renderActivityLogTable);
       });
 
       // Init
@@ -16796,9 +18340,12 @@
         tasks = loadLocalTasks();
         taskGroups = loadLocalTaskGroups();
         externalPartners = loadLocalPartners();
+        chatMessagesByRoom = loadLocalChatMessages();
+        activityLogs = loadLocalActivityLogs();
         renderAll();
         setActiveView('tasks');
         updateTasksBadge();
+        updateChatUnreadBadge();
       }
       initFirebaseAndAuth();
     })();
