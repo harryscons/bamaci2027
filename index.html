@@ -108,7 +108,7 @@
 
     /* Top macOS Toolbar */
     .toolbar {
-      height: var(--toolbar-height);
+      height: auto;
       min-height: var(--toolbar-height);
       background: var(--bg-toolbar);
       backdrop-filter: blur(20px);
@@ -117,19 +117,31 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 14px;
-      gap: 12px;
+      flex-wrap: wrap;
+      padding: 6px 14px;
+      row-gap: 6px;
+      column-gap: 12px;
       z-index: 40;
+      flex-shrink: 0;
     }
 
     .toolbar-left, .toolbar-center, .toolbar-right {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      flex-wrap: wrap;
+      min-width: 0;
+      max-width: 100%;
     }
 
     .toolbar-left {
-      min-width: 240px;
+      flex: 0 1 auto;
+    }
+
+    .toolbar-right {
+      flex: 0 1 auto;
+      margin-left: auto;
+      justify-content: flex-end;
     }
 
     .toolbar-center {
@@ -2251,7 +2263,8 @@
       padding: 3px;
       border-radius: 9px;
       gap: 2px;
-      flex-shrink: 0;
+      flex-wrap: wrap;
+      max-width: 100%;
     }
     .view-switch-btn {
       border: none;
@@ -7765,6 +7778,7 @@
         closePopover();
         saveState(true);
         renderAll();
+        logActivity('program', 'Αναίρεση ενέργειας (Undo)', '');
         showToast('Αναίρεση ενέργειας');
       }
 
@@ -7775,6 +7789,7 @@
         closePopover();
         saveState(true);
         renderAll();
+        logActivity('program', 'Επανάληψη ενέργειας (Redo)', '');
         showToast('Επανάληψη ενέργειας');
       }
 
@@ -9046,6 +9061,7 @@
         selectedEventId = ev.id;
         saveState(true);
         renderAll();
+        logActivity('program', 'Μετακίνηση / αλλαγή αγωνίσματος', `${ev.title || '(Χωρίς τίτλο)'} → ${minToTime(ev.startMin)}–${minToTime(ev.startMin + ev.durationMin)}`);
         logActivity('program', 'Νέο αγώνισμα', `${ev.title || '(Χωρίς τίτλο)'} (${minToTime(ev.startMin)}–${minToTime(ev.startMin + ev.durationMin)})`);
 
         if (openEditor) {
@@ -9161,6 +9177,7 @@
         closePopover();
         saveState(true);
         renderAll();
+        logActivity('program', 'Διαγραφή πεδίου', field.name || fieldId);
       }
 
       function addDay() {
@@ -9219,6 +9236,7 @@
         closePopover();
         saveState(true);
         renderAll();
+        logActivity('program', 'Διαγραφή ημέρας αγώνων', day.name || dayId);
       }
 
       // =====================================================
@@ -9659,6 +9677,7 @@
         selectedEventId = ev.id;
         saveState(true);
         renderAll();
+        logActivity('program', 'Μετακίνηση / αλλαγή αγωνίσματος', `${ev.title || '(Χωρίς τίτλο)'} → ${minToTime(ev.startMin)}–${minToTime(ev.startMin + ev.durationMin)}`);
       }
 
       function restorePendingConflictOrigin(pc) {
@@ -10159,7 +10178,10 @@
 
         if (firebaseEnabled && fbDb && isCloudSynced) {
           fbDb.ref(`program/savedLibrary/${id}`).remove()
-            .then(() => showToast('Διαγράφηκε από τη βιβλιοθήκη Cloud'))
+            .then(() => {
+              logActivity('program', 'Διαγραφή από βιβλιοθήκη', found.name);
+              showToast('Διαγράφηκε από τη βιβλιοθήκη Cloud');
+            })
             .catch(err => {
               console.error('Cloud library delete failed:', err);
               showToast('Σφάλμα διαγραφής');
@@ -11554,7 +11576,10 @@
               role: nextRole,
               permissions: nextPerms,
             })
-              .then(() => showToast(makeAdmin ? `Ο ${email} έγινε Admin` : `Ο ${email} έχει πλέον δικαιώματα ανά τμήμα`))
+              .then(() => {
+                logActivity('users', 'Αλλαγή ρόλου χρήστη', `${email} → ${makeAdmin ? 'Admin' : 'Ανά Τμήμα'}`);
+                showToast(makeAdmin ? `Ο ${email} έγινε Admin` : `Ο ${email} έχει πλέον δικαιώματα ανά τμήμα`);
+              })
               .catch(err => {
                 console.error(err);
                 showToast('Σφάλμα ενημέρωσης δικαιωμάτων');
@@ -11573,7 +11598,10 @@
             delBtn.addEventListener('click', () => {
               if (!confirm(`Να αφαιρεθεί πλήρως η πρόσβαση για το ${email};`)) return;
               fbDb.ref(`users/${emailToKey(email)}`).remove()
-                .then(() => showToast(`Αφαιρέθηκε ο χρήστης ${email}`))
+                .then(() => {
+                  logActivity('users', 'Αφαίρεση χρήστη', email);
+                  showToast(`Αφαιρέθηκε ο χρήστης ${email}`);
+                })
                 .catch(err => {
                   console.error(err);
                   showToast('Σφάλμα διαγραφής χρήστη');
@@ -11622,6 +11650,7 @@
                   permissions: updatedPerms,
                 })
                   .then(() => {
+                    logActivity('users', 'Αλλαγή δικαιώματος χρήστη', `${email} · ${m.label}: ${getPermLabel(newVal)}`);
                     showToast(`${email} · ${m.label}: ${getPermLabel(newVal)}`);
                   })
                   .catch(err => {
@@ -11684,20 +11713,31 @@
 
       function signOutUser() {
         if (!fbAuth) return;
+        const doSignOut = () => {
+          sessionLoginLogged = false;
+          authFlowSeq += 1;
+          detachAllCloudListeners();
+          currentUser = null;
+          currentRole = null;
+          currentPermissions = { tasks: 'none', program: 'none', budget: 'none' };
+          fbAuth.signOut().catch(err => console.error('Sign-out error:', err));
+        };
         if (currentUser && hasAnyModuleAccess()) {
           const em = getUserEmail(currentUser);
+          const tasksToFlush = [];
           if (fbDb && em) {
-            fbDb.ref(`program/userDirectory/${emailToKey(em)}`).update({ online: false, lastSeen: Date.now() }).catch(() => {});
+            tasksToFlush.push(
+              fbDb.ref(`program/userDirectory/${emailToKey(em)}`).update({ online: false, lastSeen: Date.now() }).catch(() => {})
+            );
           }
-          logActivity('auth', 'Αποσύνδεση χρήστη', em || '');
+          tasksToFlush.push(logActivity('auth', 'Αποσύνδεση χρήστη', em || ''));
+          Promise.race([
+            Promise.all(tasksToFlush),
+            new Promise(resolve => setTimeout(resolve, 750)),
+          ]).finally(doSignOut);
+          return;
         }
-        sessionLoginLogged = false;
-        authFlowSeq += 1;
-        detachAllCloudListeners();
-        currentUser = null;
-        currentRole = null;
-        currentPermissions = { tasks: 'none', program: 'none', budget: 'none' };
-        fbAuth.signOut().catch(err => console.error('Sign-out error:', err));
+        doSignOut();
       }
 
       function showDeniedScreen(user, email, customMessage = '') {
@@ -11915,6 +11955,10 @@
               showAuthOverlay(null);
               syncCloudListenersForPermissions();
               applyRoleUI();
+              if (!sessionLoginLogged) {
+                sessionLoginLogged = true;
+                logActivity('auth', 'Σύνδεση στην εφαρμογή', 'Ρόλος: Super Admin');
+              }
             });
             return;
           }
@@ -12988,7 +13032,18 @@
             requested = fallback;
           }
         }
+        const prevView = activeView;
         activeView = requested;
+        if (sessionLoginLogged && prevView !== activeView) {
+          const viewNames = {
+            tasks: 'Εργασίες',
+            tasks_calendar: 'Ημερολόγιο Εργασιών',
+            calendar: 'Πρόγραμμα Αγώνα',
+            budget: 'Προϋπολογισμός',
+            chat: 'Μηνύματα',
+          };
+          logActivity('auth', 'Μετάβαση ενότητας', viewNames[activeView] || activeView);
+        }
         const isTasks = activeView === 'tasks';
         const isTcal = activeView === 'tasks_calendar';
         const isBudget = activeView === 'budget';
@@ -14652,6 +14707,7 @@
         a.download = `${safeName}_ergasies.csv`;
         a.click();
         URL.revokeObjectURL(url);
+        logActivity('tasks', 'Εξαγωγή εργασιών σε CSV', `${tasks.length} εργασίες`);
         showToast('Εξήχθη η λίστα εργασιών σε CSV για Excel');
       }
 
@@ -16979,6 +17035,7 @@
         a.download = `${safeName}_Budget_Report.xlsx`;
         a.click();
         URL.revokeObjectURL(url);
+        logActivity('budget', 'Εξαγωγή Προϋπολογισμού σε Excel (.xlsx)', skipUncertain ? 'Χωρίς αμφίβολα έξοδα' : 'Όλα τα κονδύλια');
         showToast('Εξήχθη το Excel (.xlsx) με 4 μορφοποιημένα φύλλα');
       }
 
@@ -17255,6 +17312,7 @@
       }
 
       function printBudgetReportPDF() {
+        logActivity('budget', 'Εκτύπωση / PDF Report Προϋπολογισμού', budgetExcludeUncertain ? 'Χωρίς αμφίβολα έξοδα' : 'Πλήρης αναφορά');
         document.body.classList.add('printing-budget-report');
         els.app.classList.remove('printing-table');
         const cleanup = () => {
@@ -18211,7 +18269,9 @@
             details: String(details || ''),
           };
           if (firebaseEnabled && fbDb && currentUser && hasAnyModuleAccess()) {
-            fbDb.ref(`program/activityLog/${id}`).set(entry).catch(() => {});
+            return fbDb.ref(`program/activityLog/${id}`).set(entry).catch(err => {
+              console.warn('Activity log write failed:', err);
+            });
           } else if (!firebaseEnabled) {
             activityLogs.unshift(entry);
             if (activityLogs.length > 500) activityLogs.length = 500;
@@ -18221,6 +18281,7 @@
             }
           }
         } catch (_) {}
+        return Promise.resolve();
       }
 
       function attachActivityLogListener() {
