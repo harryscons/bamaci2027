@@ -4566,6 +4566,13 @@
     .budget-table tbody tr:hover td {
       background: var(--bg-hover);
     }
+    .budget-cat-row {
+      cursor: pointer;
+      user-select: none;
+    }
+    .budget-cat-row:hover td {
+      background: var(--bg-hover) !important;
+    }
     .budget-cat-row td {
       background: var(--bg-surface-2) !important;
       font-weight: 700;
@@ -4574,6 +4581,22 @@
       padding: 7px 12px;
       border-top: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
+      transition: background 0.12s ease;
+    }
+    .budget-cat-chevron {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      margin-right: 4px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      vertical-align: middle;
+      transition: transform 0.15s ease;
+    }
+    .budget-cat-row.is-collapsed .budget-cat-chevron {
+      transform: rotate(-90deg);
     }
     .budget-cat-dot {
       display: inline-block;
@@ -5763,6 +5786,7 @@
             </select>
           </div>
           <div class="budget-toolbar-right">
+            <button type="button" class="btn" id="btnBudgetToggleAllCats" title="Σύμπτυξη ή ανάπτυξη όλων των ομάδων" style="height:30px;font-size:12px;white-space:nowrap;">▸ Σύμπτυξη όλων</button>
             <input type="search" class="form-input" id="budgetSearchInput" placeholder="🔍 Αναζήτηση κονδυλίου..." style="width:210px;height:30px;" />
           </div>
         </div>
@@ -15013,9 +15037,34 @@
       let budgetStatusFilter = 'all';
       let budgetSearchQuery = '';
       const BUDGET_EXCLUDE_UNCERTAIN_KEY = 'bamaci2027_budget_exclude_uncertain';
+      const BUDGET_COLLAPSED_CATS_KEY = 'bamaci2027_budget_collapsed_cats_v1';
       let budgetExcludeUncertain = (() => {
         try { return localStorage.getItem(BUDGET_EXCLUDE_UNCERTAIN_KEY) === 'true'; } catch { return false; }
       })();
+      let budgetCollapsedCats = (() => {
+        try {
+          const raw = localStorage.getItem(BUDGET_COLLAPSED_CATS_KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          return new Set(Array.isArray(arr) ? arr : []);
+        } catch {
+          return new Set();
+        }
+      })();
+      let budgetVisibleCatKeys = [];
+
+      function saveBudgetCollapsedCats() {
+        try {
+          localStorage.setItem(BUDGET_COLLAPSED_CATS_KEY, JSON.stringify(Array.from(budgetCollapsedCats)));
+        } catch {}
+      }
+
+      function updateBudgetToggleAllCatsBtn() {
+        const btn = document.getElementById('btnBudgetToggleAllCats');
+        if (!btn) return;
+        const allCollapsed = budgetVisibleCatKeys.length > 0 && budgetVisibleCatKeys.every(k => budgetCollapsedCats.has(k));
+        btn.textContent = allCollapsed ? '▾ Ανάπτυξη όλων' : '▸ Σύμπτυξη όλων';
+        btn.disabled = budgetVisibleCatKeys.length === 0;
+      }
 
       function getBudgetCalcOpts() {
         return { excludeUncertainExpenses: Boolean(budgetExcludeUncertain) };
@@ -15716,9 +15765,11 @@
         if (expSection) expSection.style.display = (budgetVenueScope === 'outdoor' || budgetTypeFilter === 'income') ? 'none' : '';
         if (outExpSection) outExpSection.style.display = (budgetVenueScope === 'indoor' || budgetTypeFilter === 'income') ? 'none' : '';
 
+        budgetVisibleCatKeys = [];
         renderBudgetLedger('income', document.getElementById('budgetIncomeTbody'), document.getElementById('budgetIncomeCount'), document.getElementById('budgetIncomeTotal'), null);
         renderBudgetLedger('expense', document.getElementById('budgetExpenseTbody'), document.getElementById('budgetExpenseCount'), document.getElementById('budgetExpenseTotal'), 'indoor');
         renderBudgetLedger('expense', document.getElementById('budgetOutdoorExpenseTbody'), document.getElementById('budgetOutdoorExpenseCount'), document.getElementById('budgetOutdoorExpenseTotal'), 'outdoor');
+        updateBudgetToggleAllCatsBtn();
       }
 
       function renderBudgetLedger(type, tbody, countEl, totalEl, venueFilter = null) {
@@ -15777,19 +15828,32 @@
         }
 
         grouped.forEach(({ cat, items }) => {
+          const catKey = `${type}:${venueFilter || 'all'}:${cat.id}`;
+          budgetVisibleCatKeys.push(catKey);
+          const isCollapsed = !q && budgetCollapsedCats.has(catKey);
           const catTotal = items.reduce((sum, it) => sum + calcBudgetItem(it).total, 0);
           const catTr = document.createElement('tr');
-          catTr.className = 'budget-cat-row';
+          catTr.className = 'budget-cat-row' + (isCollapsed ? ' is-collapsed' : '');
+          catTr.title = isCollapsed ? 'Κλικ για ανάπτυξη ομάδας' : 'Κλικ για σύμπτυξη ομάδας';
           catTr.innerHTML = `
             <td colspan="4">
+              <span class="budget-cat-chevron">▾</span>
               <span class="budget-cat-dot" style="background:${cat.color || '#8E8E93'}"></span>
               ${escapeHtml(cat.name)}
               <span style="font-weight:500;color:var(--text-secondary);margin-left:6px">(${items.length})</span>
             </td>
             <td class="num">${formatEuro(catTotal)}</td>
-            <td></td>
+            <td style="text-align:right;font-size:11px;font-weight:500;color:var(--text-tertiary)">${isCollapsed ? 'Κρυμμένα' : ''}</td>
           `;
+          catTr.addEventListener('click', () => {
+            if (budgetCollapsedCats.has(catKey)) budgetCollapsedCats.delete(catKey);
+            else budgetCollapsedCats.add(catKey);
+            saveBudgetCollapsedCats();
+            renderBudgetView();
+          });
           tbody.appendChild(catTr);
+
+          if (isCollapsed) return;
 
           items.forEach(item => {
             const c = calcBudgetItem(item);
@@ -17261,6 +17325,17 @@
         }
         renderBudgetView();
         renderStatus();
+      });
+      document.getElementById('btnBudgetToggleAllCats')?.addEventListener('click', () => {
+        if (!budgetVisibleCatKeys.length) return;
+        const allCollapsed = budgetVisibleCatKeys.every(k => budgetCollapsedCats.has(k));
+        if (allCollapsed) {
+          budgetVisibleCatKeys.forEach(k => budgetCollapsedCats.delete(k));
+        } else {
+          budgetVisibleCatKeys.forEach(k => budgetCollapsedCats.add(k));
+        }
+        saveBudgetCollapsedCats();
+        renderBudgetView();
       });
       document.getElementById('budgetSearchInput')?.addEventListener('input', e => {
         budgetSearchQuery = e.target.value;
