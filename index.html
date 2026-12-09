@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Πρόγραμμα Αγώνων Κλειστού Στίβου</title>
+  <title>Race Manager</title>
   <!-- Firebase Compat SDK (Auth & Realtime Database) -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
@@ -2293,6 +2293,11 @@
     }
     .view-badge.is-zero {
       display: none;
+    }
+    .view-badge.is-chat-alert {
+      background: #ff3b30;
+      color: #fff;
+      box-shadow: 0 0 0 2px rgba(255, 59, 48, 0.22);
     }
 
     .tasks-only,
@@ -5205,7 +5210,7 @@
   <div class="auth-overlay open" id="authOverlay">
     <div class="auth-card">
       <div class="auth-logo">🏟️</div>
-      <div class="auth-title">BAMACI 2027 · Πρόγραμμα Αγώνων</div>
+      <div class="auth-title">Race Manager</div>
 
       <!-- State 1: Loading -->
       <div id="authStateLoading">
@@ -5273,8 +5278,6 @@
     <!-- Top Toolbar -->
     <header class="toolbar">
       <div class="toolbar-left">
-        <input type="text" class="meet-title-input" id="meetTitleInput" value="Πρόγραμμα Κλειστού Στίβου" title="Κλικ για αλλαγή τίτλου διοργάνωσης" />
-
         <div class="view-switcher" role="tablist" aria-label="Επιλογή Προβολής">
           <button type="button" class="view-switch-btn active" id="btnViewTasks" role="tab" aria-selected="true">
             ✅ Εργασίες
@@ -5285,7 +5288,7 @@
           <button type="button" class="view-switch-btn" id="btnViewBudget" role="tab" aria-selected="false">💰 Προϋπολογισμός</button>
           <button type="button" class="view-switch-btn" id="btnViewChat" role="tab" aria-selected="false">
             💬 Μηνύματα
-            <span class="view-badge is-zero" id="chatUnreadBadge">0</span>
+            <span class="view-badge is-chat-alert is-zero" id="chatUnreadBadge">0</span>
           </button>
         </div>
       </div>
@@ -7407,8 +7410,12 @@
         const outActiveDayIds = outDayIdsRaw.length ? outDayIdsRaw : [safeDays[0].id];
         const outEvents = rawOut ? normalizeArray(rawOut.events) : [];
 
+        const cleanMeetTitle = (raw.meetTitle && raw.meetTitle !== 'Πρόγραμμα Κλειστού Στίβου' && raw.meetTitle !== 'Πρόγραμμα Αγώνων Κλειστού Στίβου')
+          ? raw.meetTitle
+          : fallback.meetTitle;
+
         return {
-          meetTitle: raw.meetTitle || fallback.meetTitle,
+          meetTitle: cleanMeetTitle,
           startHour: Number.isFinite(Number(raw.startHour)) ? Number(raw.startHour) : fallback.startHour,
           endHour: Number.isFinite(Number(raw.endHour)) ? Number(raw.endHour) : fallback.endHour,
           snapMinutes: Number.isFinite(Number(raw.snapMinutes)) ? Number(raw.snapMinutes) : fallback.snapMinutes,
@@ -7571,7 +7578,7 @@
         const d1 = 'day_1', d2 = 'day_2';
         const f1 = 'field_1', f2 = 'field_2', f3 = 'field_3';
         return {
-          meetTitle: 'Πρόγραμμα Κλειστού Στίβου',
+          meetTitle: 'Race Manager',
           startHour: 9,
           endHour: 20,
           snapMinutes: 5,
@@ -8131,7 +8138,7 @@
         document.documentElement.setAttribute('data-theme', state.theme || 'light');
         document.documentElement.style.setProperty('--hour-height', state.hourHeight + 'px');
 
-        els.meetTitleInput.value = state.meetTitle;
+        if (els.meetTitleInput) els.meetTitleInput.value = state.meetTitle;
         els.snapSelect.value = String(state.snapMinutes);
         els.zoomSelect.value = String(state.hourHeight);
         els.startHourSelect.value = String(state.startHour);
@@ -9982,7 +9989,7 @@
             : 'Αποθήκευση στη Βιβλιοθήκη του Browser';
         }
         titleEl.textContent = mode === 'load' ? 'Φόρτωση Προγράμματος' : 'Αποθήκευση & Φόρτωση Προγράμματος';
-        nameInput.value = state.meetTitle || 'Πρόγραμμα Κλειστού Στίβου';
+        nameInput.value = state.meetTitle || 'Race Manager';
         renderSavedSlots();
         document.getElementById('storageModal').classList.add('open');
         if (mode === 'save') {
@@ -10051,7 +10058,7 @@
       function saveToLibrary() {
         if (!canEditProgram()) return;
         const nameInput = document.getElementById('saveSlotNameInput');
-        const name = (nameInput.value || '').trim() || state.meetTitle || 'Πρόγραμμα Κλειστού Στίβου';
+        const name = (nameInput.value || '').trim() || state.meetTitle || 'Race Manager';
         const list = loadSavedLibrary();
         const existing = list.find(x => (x.name || '').toLowerCase() === name.toLowerCase());
 
@@ -10408,11 +10415,12 @@
         saveUserSidebarPref(collapsed);
       });
 
-      els.meetTitleInput.addEventListener('change', () => {
+      els.meetTitleInput?.addEventListener('change', () => {
         if (!isFullAdminMode()) return;
         snapshotForUndo();
-        state.meetTitle = els.meetTitleInput.value.trim() || 'Πρόγραμμα Κλειστού Στίβου';
-        document.title = state.meetTitle;
+        state.meetTitle = els.meetTitleInput.value.trim() || 'Race Manager';
+        if (typeof updateChatUnreadBadge === 'function') updateChatUnreadBadge();
+        else document.title = state.meetTitle;
         saveState(true);
       });
 
@@ -10955,7 +10963,7 @@
 
         updateActiveModuleBadgeAndClasses();
 
-        els.meetTitleInput.readOnly = !isFullAdminMode();
+        if (els.meetTitleInput) els.meetTitleInput.readOnly = !isFullAdminMode();
         els.snapSelect.disabled = !isFullAdminMode();
         els.startHourSelect.disabled = !isFullAdminMode();
         els.endHourSelect.disabled = !isFullAdminMode();
@@ -11147,7 +11155,8 @@
           } else if (isBudgetSynced && preservedBudget) {
             state.budget = preservedBudget;
           }
-          document.title = state.meetTitle || 'Πρόγραμμα Αγώνων Κλειστού Στίβου';
+          if (typeof updateChatUnreadBadge === 'function') updateChatUnreadBadge();
+          else document.title = state.meetTitle || 'Race Manager';
           try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           } catch (_) {}
@@ -11429,6 +11438,9 @@
           if (activeView === 'tasks') {
             renderTasksView();
           }
+          if (typeof syncChatRoomListeners === 'function') syncChatRoomListeners();
+          if (typeof updateChatUnreadBadge === 'function') updateChatUnreadBadge();
+          if (activeView === 'chat' && typeof renderChatView === 'function') renderChatView();
         }, err => {
           console.error('Users listener error:', err);
         });
@@ -17561,17 +17573,37 @@
       }
 
       function getTotalChatUnreadCount() {
-        return getChatRoomsList().reduce((sum, r) => sum + getRoomUnreadCount(r.id), 0);
+        const roomIds = new Set([
+          'general',
+          ...getChatRoomsList().map(r => r.id),
+          ...Object.keys(chatMessagesByRoom || {}),
+        ]);
+        let sum = 0;
+        roomIds.forEach(rid => { sum += getRoomUnreadCount(rid); });
+        return sum;
       }
 
       function updateChatUnreadBadge() {
         const badge = document.getElementById('chatUnreadBadge');
+        const btn = document.getElementById('btnViewChat');
+        const generalUnread = getRoomUnreadCount('general');
         const total = getTotalChatUnreadCount();
+        const dmUnread = Math.max(0, total - generalUnread);
         if (badge) {
           badge.textContent = total > 99 ? '99+' : String(total);
           badge.classList.toggle('is-zero', total === 0);
         }
-        const baseTitle = state.meetTitle || 'BAMACI 2027 · Πρόγραμμα Αγώνων';
+        if (btn) {
+          if (total > 0) {
+            const parts = [];
+            if (generalUnread > 0) parts.push(`${generalUnread} Γενική Συνομιλία`);
+            if (dmUnread > 0) parts.push(`${dmUnread} Προσωπικά`);
+            btn.title = `${total} αδιάβαστα μηνύματα (${parts.join(' · ')})`;
+          } else {
+            btn.title = 'Μηνύματα χρηστών';
+          }
+        }
+        const baseTitle = state.meetTitle || 'Race Manager';
         document.title = total > 0 ? `(${total}) ${baseTitle}` : baseTitle;
       }
 
@@ -17681,6 +17713,8 @@
         const rooms = getChatRoomsList();
         const roomMeta = rooms.find(r => r.id === roomId) || { id: roomId, kind: roomId === 'general' ? 'general' : 'dm' };
 
+        chatMessagesByRoom[roomId] = sorted;
+
         if (wasLoaded) {
           sorted.forEach(m => {
             if (!m || !m.id || chatSeenMsgIds.has(m.id)) return;
@@ -17701,10 +17735,11 @@
           chatInitialLoadedRooms.add(roomId);
         }
 
-        chatMessagesByRoom[roomId] = sorted;
+        if (activeView === 'chat' && chatActiveRoomId === roomId && !document.hidden) {
+          markChatRoomRead(roomId);
+        }
         updateChatUnreadBadge();
         if (activeView === 'chat') {
-          if (chatActiveRoomId === roomId) markChatRoomRead(roomId);
           renderChatView();
         }
       }
@@ -18331,6 +18366,14 @@
         const el = document.getElementById(id);
         el?.addEventListener(id === 'logSearchInput' ? 'input' : 'change', renderActivityLogTable);
       });
+      const markActiveChatOnFocus = () => {
+        if (!document.hidden && activeView === 'chat') {
+          markChatRoomRead(chatActiveRoomId);
+          renderChatView();
+        }
+      };
+      document.addEventListener('visibilitychange', markActiveChatOnFocus);
+      window.addEventListener('focus', markActiveChatOnFocus);
 
       // Init
       initHourSelects();
