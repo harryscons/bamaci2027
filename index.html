@@ -7135,6 +7135,8 @@
       let activityLogRef = null;
       let activityLogListenersAttached = false;
       let sessionLoginLogged = false;
+      let sessionLoggedEmail = '';
+      let lastTabActiveTs = Date.now();
       let myUserRoleRef = null;
       let connectedRef = null;
       let programScheduleListenersAttached = false;
@@ -12562,6 +12564,7 @@
         if (!fbAuth) return;
         const doSignOut = () => {
           sessionLoginLogged = false;
+          sessionLoggedEmail = '';
           authFlowSeq += 1;
           detachAllCloudListeners();
           currentUser = null;
@@ -12661,8 +12664,10 @@
           syncCloudListenersForPermissions();
           applyRoleUI();
 
-          if (!sessionLoginLogged) {
+          if (!sessionLoginLogged || sessionLoggedEmail !== email) {
             sessionLoginLogged = true;
+            sessionLoggedEmail = email;
+            lastTabActiveTs = Date.now();
             logActivity('auth', 'Σύνδεση στην εφαρμογή', `Ρόλος: ${role}`);
           }
 
@@ -12764,6 +12769,8 @@
           }
 
           const seq = ++authFlowSeq;
+          sessionLoginLogged = false;
+          sessionLoggedEmail = '';
           detachAllCloudListeners();
 
           if (!user) {
@@ -12802,8 +12809,10 @@
               showAuthOverlay(null);
               syncCloudListenersForPermissions();
               applyRoleUI();
-              if (!sessionLoginLogged) {
+              if (!sessionLoginLogged || sessionLoggedEmail !== email) {
                 sessionLoginLogged = true;
+                sessionLoggedEmail = email;
+                lastTabActiveTs = Date.now();
                 logActivity('auth', 'Σύνδεση στην εφαρμογή', 'Ρόλος: Super Admin');
               }
             });
@@ -20066,7 +20075,7 @@
         } catch (_) {}
       }
 
-      function logActivity(category, action, details = '') {
+      function logActivity(category, action, details = '', retryAttempt = 0) {
         try {
           const myEmail = getUserEmail(currentUser) || 'local';
           const myName = (currentUser && currentUser.displayName) ? currentUser.displayName : (myEmail === 'local' ? 'Τοπικός Admin' : getDisplayNameForEmail(myEmail));
@@ -20083,7 +20092,23 @@
           };
           if (firebaseEnabled && fbDb && currentUser && hasAnyModuleAccess()) {
             return fbDb.ref(`program/activityLog/${id}`).set(entry).catch(err => {
-              console.warn('Activity log write failed:', err);
+              console.warn(`Activity log write failed (attempt ${retryAttempt + 1}):`, err);
+              if (retryAttempt < 2 && fbAuth && fbAuth.currentUser) {
+                const delay = retryAttempt === 0 ? 700 : 2000;
+                return new Promise(resolve => {
+                  setTimeout(() => {
+                    if (!fbAuth || !fbAuth.currentUser || !hasAnyModuleAccess()) {
+                      resolve();
+                      return;
+                    }
+                    fbAuth.currentUser.getIdToken(true)
+                      .catch(() => {})
+                      .finally(() => {
+                        logActivity(category, action, details, retryAttempt + 1).finally(resolve);
+                      });
+                  }, delay);
+                });
+              }
             });
           } else if (!firebaseEnabled) {
             activityLogs.unshift(entry);
@@ -20316,7 +20341,16 @@
         el?.addEventListener(id === 'logSearchInput' ? 'input' : 'change', renderActivityLogTable);
       });
       const markActiveChatOnFocus = () => {
-        if (!document.hidden && activeView === 'chat') {
+        if (document.hidden) {
+          lastTabActiveTs = Date.now();
+          return;
+        }
+        const now = Date.now();
+        if (sessionLoginLogged && currentUser && hasAnyModuleAccess() && (now - lastTabActiveTs >= 15 * 60 * 1000)) {
+          logActivity('auth', 'Επιστροφή στην εφαρμογή', `Ρόλος: ${currentRole || 'user'}`);
+        }
+        lastTabActiveTs = now;
+        if (activeView === 'chat') {
           markChatRoomRead(chatActiveRoomId);
           renderChatView();
         }
