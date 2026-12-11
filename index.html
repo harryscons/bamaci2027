@@ -1742,38 +1742,81 @@
     }
 
     @media print {
+      *, *::before, *::after {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
       body, html {
         overflow: visible !important;
         height: auto !important;
+        min-height: 0 !important;
+        width: auto !important;
         background: #fff !important;
-        color: #000 !important;
+        color: #111827 !important;
+      }
+      .app {
+        display: block !important;
+        height: auto !important;
+        min-height: 0 !important;
+        width: 100% !important;
+        overflow: visible !important;
+      }
+      .workspace,
+      .calendar-container,
+      .calendar-scroll,
+      .tasks-workspace,
+      .tasks-table-wrap,
+      .budget-workspace,
+      .budget-table-wrap,
+      .tcal-workspace,
+      .tcal-scroll {
+        display: block !important;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
       }
       .toolbar, .program-subbar, .sidebar, .statusbar, .popover, .toast, .drag-tooltip, .auth-overlay, #usersModal, .config-banner {
         display: none !important;
       }
-      .app.printing-table .workspace {
+      thead {
+        display: table-header-group !important;
+      }
+      tr {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      body.printing-timetable .app,
+      body.printing-timetable .modal-backdrop:not(#timetableModal) {
         display: none !important;
       }
-      .app.printing-table .modal-backdrop {
+      body.printing-timetable #timetableModal {
         position: static !important;
+        inset: auto !important;
         background: #fff !important;
         padding: 0 !important;
         display: block !important;
+        height: auto !important;
+        overflow: visible !important;
       }
-      .app.printing-table .modal {
+      body.printing-timetable #timetableModal .modal {
+        display: block !important;
         box-shadow: none !important;
         border: none !important;
+        height: auto !important;
         max-height: none !important;
         max-width: none !important;
+        width: 100% !important;
+        overflow: visible !important;
       }
-      .app.printing-table .modal-header {
+      body.printing-timetable #timetableModal .modal-header {
         display: none !important;
       }
-      .app:not(.printing-table) .calendar-scroll {
+      body.printing-timetable #timetableModal .modal-body {
+        display: block !important;
+        height: auto !important;
+        max-height: none !important;
         overflow: visible !important;
-      }
-      .app:not(.printing-table) .calendar-container {
-        overflow: visible !important;
+        padding: 0 !important;
       }
     }
 
@@ -4493,17 +4536,22 @@
       }
       body.printing-budget-report #budgetReportModal {
         position: static !important;
+        inset: auto !important;
         display: block !important;
+        height: auto !important;
         background: #ffffff !important;
         padding: 0 !important;
         overflow: visible !important;
       }
       body.printing-budget-report #budgetReportModal .modal {
+        display: block !important;
         box-shadow: none !important;
         border: none !important;
+        height: auto !important;
         max-width: none !important;
         max-height: none !important;
         width: 100% !important;
+        overflow: visible !important;
         background: #ffffff !important;
       }
       body.printing-budget-report #budgetReportModal .modal-header,
@@ -4511,6 +4559,8 @@
         display: none !important;
       }
       body.printing-budget-report .brp-paper-wrap {
+        display: block !important;
+        height: auto !important;
         background: #ffffff !important;
         padding: 0 !important;
         overflow: visible !important;
@@ -7341,6 +7391,28 @@
         } catch (_) {}
       }
 
+      const OUTDOOR_THROWS_SEED_VERSION = 'outdoor_throws_2026_12_11_v1';
+
+      function buildOutdoorThrowsScheduleEvents(dayId, cageFieldId = 'out_field_1', javelinFieldId = 'out_field_2', createdBy = '') {
+        const dId = dayId || 'day_1';
+        const author = createdBy || SUPER_ADMIN_EMAIL;
+        return [
+          // Κλωβός (Δίσκος / Σφύρα / Βαρύ) — 8 αγωνίσματα
+          { id: 'out_ev_01', dayId: dId, fieldId: cageFieldId, title: 'Δίσκος', category: 'Γυναίκες', round: '', startMin: 9 * 60, durationMin: 60, color: '#FF3B30', notes: '', createdBy: author },
+          { id: 'out_ev_02', dayId: dId, fieldId: cageFieldId, title: 'Δίσκος', category: 'Άνδρες', round: '', startMin: 10 * 60, durationMin: 60, color: '#007AFF', notes: 'M60+', createdBy: author },
+          { id: 'out_ev_03', dayId: dId, fieldId: cageFieldId, title: 'Σφύρα', category: 'Γυναίκες', round: '', startMin: 11 * 60, durationMin: 60, color: '#FF3B30', notes: '', createdBy: author },
+          { id: 'out_ev_04', dayId: dId, fieldId: cageFieldId, title: 'Βαρύ Όργανο', category: 'Άνδρες', round: '', startMin: 12 * 60, durationMin: 60, color: '#007AFF', notes: '', createdBy: author },
+          { id: 'out_ev_05', dayId: dId, fieldId: cageFieldId, title: 'Σφύρα', category: 'Άνδρες', round: '', startMin: 13 * 60, durationMin: 60, color: '#007AFF', notes: '35-59', createdBy: author },
+          { id: 'out_ev_06', dayId: dId, fieldId: cageFieldId, title: 'Σφύρα', category: 'Άνδρες', round: '', startMin: 14 * 60, durationMin: 60, color: '#007AFF', notes: '60+', createdBy: author },
+          { id: 'out_ev_07', dayId: dId, fieldId: cageFieldId, title: 'Δίσκος', category: 'Άνδρες', round: '', startMin: 15 * 60, durationMin: 60, color: '#007AFF', notes: '35-59', createdBy: author },
+          { id: 'out_ev_08', dayId: dId, fieldId: cageFieldId, title: 'Βαρύ Όργανο', category: 'Γυναίκες', round: '', startMin: 17 * 60, durationMin: 60, color: '#FF3B30', notes: '', createdBy: author },
+          // Ακόντιο — 3 αγωνίσματα
+          { id: 'out_ev_09', dayId: dId, fieldId: javelinFieldId, title: 'Ακόντιο', category: 'Γυναίκες', round: '', startMin: 12 * 60, durationMin: 60, color: '#FF3B30', notes: '', createdBy: author },
+          { id: 'out_ev_10', dayId: dId, fieldId: javelinFieldId, title: 'Ακόντιο', category: 'Άνδρες', round: '', startMin: 16 * 60, durationMin: 60, color: '#007AFF', notes: '35-59', createdBy: author },
+          { id: 'out_ev_11', dayId: dId, fieldId: javelinFieldId, title: 'Ακόντιο', category: 'Άνδρες', round: '', startMin: 17 * 60, durationMin: 60, color: '#007AFF', notes: '60+', createdBy: author },
+        ];
+      }
+
       function createDefaultOutdoorThrows(days) {
         const firstDayId = (days && days.length) ? days[0].id : 'day_1';
         return {
@@ -7350,8 +7422,52 @@
             { id: 'out_field_1', name: 'Κλωβός (Δίσκος / Σφύρα / Βαρύ)', color: '#FF9500', visible: true },
             { id: 'out_field_2', name: 'Ακόντιο', color: '#34C759', visible: true },
           ],
-          events: [],
+          events: buildOutdoorThrowsScheduleEvents(firstDayId, 'out_field_1', 'out_field_2'),
+          seedVersion: OUTDOOR_THROWS_SEED_VERSION,
         };
+      }
+
+      function applyOutdoorThrowsMigrationIfNeeded(persistToCloud = false) {
+        if (!state || !Array.isArray(state.days) || !state.days.length) return false;
+        if (!state.outdoorThrows) state.outdoorThrows = createDefaultOutdoorThrows(state.days);
+        const ot = state.outdoorThrows;
+        if (ot.seedVersion === OUTDOOR_THROWS_SEED_VERSION) return false;
+
+        if (!Array.isArray(ot.fields) || !ot.fields.length) {
+          ot.fields = [
+            { id: 'out_field_1', name: 'Κλωβός (Δίσκος / Σφύρα / Βαρύ)', color: '#FF9500', visible: true },
+            { id: 'out_field_2', name: 'Ακόντιο', color: '#34C759', visible: true },
+          ];
+        }
+        let cageField = ot.fields.find(f => f.id === 'out_field_1' || /κλωβ|δίσκ|σφύρ/i.test(f.name || ''));
+        if (!cageField) {
+          cageField = { id: 'out_field_1', name: 'Κλωβός (Δίσκος / Σφύρα / Βαρύ)', color: '#FF9500', visible: true };
+          ot.fields.unshift(cageField);
+        }
+        let javelinField = ot.fields.find(f => f.id === 'out_field_2' || /ακόντ/i.test(f.name || ''));
+        if (!javelinField) {
+          javelinField = { id: 'out_field_2', name: 'Ακόντιο', color: '#34C759', visible: true };
+          ot.fields.push(javelinField);
+        }
+
+        const targetDayId = (Array.isArray(ot.activeDayIds) && ot.activeDayIds.find(id => state.days.some(d => d.id === id))) || state.days[0].id;
+        if (!Array.isArray(ot.activeDayIds) || !ot.activeDayIds.includes(targetDayId)) {
+          ot.activeDayIds = [targetDayId];
+        }
+        const author = getUserEmail(currentUser) || SUPER_ADMIN_EMAIL;
+        ot.events = buildOutdoorThrowsScheduleEvents(targetDayId, cageField.id, javelinField.id, author);
+        ot.seedVersion = OUTDOOR_THROWS_SEED_VERSION;
+        if (state.startHour > 9) state.startHour = 9;
+        if (state.endHour < 18) state.endHour = 18;
+
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+        if (persistToCloud && isFullAdminMode()) {
+          saveState(true);
+          logActivity('program', 'Καταχώρηση προγράμματος ρίψεων (Ανοικτός)', '11 αγωνίσματα (Κλωβός & Ακόντιο)');
+        }
+        return true;
       }
 
       function getVenueDays(venue = activeVenue) {
@@ -7682,6 +7798,7 @@
             activeDayIds: outActiveDayIds,
             fields: outFields,
             events: outEvents,
+            seedVersion: (rawOut && rawOut.seedVersion) ? String(rawOut.seedVersion) : '',
           },
           budget: normalizeBudgetData(raw.budget, safeDays.length),
         };
@@ -7703,6 +7820,7 @@
             activeDayIds: ot.activeDayIds && ot.activeDayIds.length ? ot.activeDayIds : [state.days[0].id],
             fields: ot.fields.map(f => ({ id: f.id, name: f.name, color: f.color, visible: true, ...(f.createdBy ? { createdBy: f.createdBy } : {}) })),
             events: ot.events || [],
+            ...(ot.seedVersion ? { seedVersion: ot.seedVersion } : {}),
           },
           updatedAt: Date.now(),
           updatedBy: currentUser ? currentUser.email : 'local',
@@ -7862,20 +7980,10 @@
             { id: uid(), dayId: d2, fieldId: f1, title: '800μ', category: 'Γυναίκες', round: 'Τελικός', startMin: 11 * 60, durationMin: 25, color: '#FF3B30', notes: '' },
             { id: uid(), dayId: d2, fieldId: f1, title: '4x200μ Σκυταλοδρομία', category: 'Μικτό', round: 'Τελικός', startMin: 12 * 60, durationMin: 30, color: '#FF2D55', notes: '' },
           ],
-          outdoorThrows: {
-            venueName: 'Ανοικτός Στίβος (Ρίψεις)',
-            activeDayIds: [d1],
-            fields: [
-              { id: 'out_field_1', name: 'Κλωβός (Δίσκος / Σφύρα / Βαρύ)', color: '#FF9500', visible: true },
-              { id: 'out_field_2', name: 'Ακόντιο', color: '#34C759', visible: true },
-            ],
-            events: [
-              { id: uid(), dayId: d1, fieldId: 'out_field_1', title: 'Δισκοβολία', category: 'Άνδρες', round: 'Τελικός', startMin: 10 * 60, durationMin: 60, color: '#FF9500', notes: '' },
-              { id: uid(), dayId: d1, fieldId: 'out_field_2', title: 'Ακοντισμός', category: 'Γυναίκες', round: 'Τελικός', startMin: 10 * 60, durationMin: 60, color: '#34C759', notes: '' },
-              { id: uid(), dayId: d1, fieldId: 'out_field_1', title: 'Σφυροβολία', category: 'Άνδρες / Γυναίκες', round: 'Τελικός', startMin: 11 * 60 + 15, durationMin: 75, color: '#AF52DE', notes: '' },
-              { id: uid(), dayId: d1, fieldId: 'out_field_1', title: 'Βαρύ Όργανο', category: 'Άνδρες / Γυναίκες', round: 'Τελικός', startMin: 12 * 60 + 45, durationMin: 60, color: '#FF3B30', notes: '' },
-            ],
-          },
+          outdoorThrows: createDefaultOutdoorThrows([
+            { id: d1, name: '1η Ημέρα', date: '2027-03-06' },
+            { id: d2, name: '2η Ημέρα', date: '2027-03-07' },
+          ]),
           budget: createDefaultBudget(2),
         };
       }
@@ -10421,6 +10529,580 @@
       }
 
       // =====================================================
+      // CLEAN MULTI-PAGE PDF PRINTING ENGINE (NO SCREENSHOTS)
+      // =====================================================
+
+      function printCleanHtmlDocument(docTitle, bodyHtml, extraCss = '', orientation = 'portrait') {
+        const oldFrame = document.getElementById('cleanPrintFrame');
+        if (oldFrame) oldFrame.remove();
+
+        const iframe = document.createElement('iframe');
+        iframe.id = 'cleanPrintFrame';
+        iframe.setAttribute('aria-hidden', 'true');
+        const frameW = orientation === 'landscape' ? '297mm' : '210mm';
+        iframe.style.cssText = `position:fixed;left:-10000px;top:0;width:${frameW};height:297mm;border:0;visibility:hidden;pointer-events:none;`;
+        document.body.appendChild(iframe);
+
+        const safeTitle = escapeHtml(docTitle || 'Race Manager');
+        const pageSize = orientation === 'landscape' ? 'A4 landscape' : 'A4 portrait';
+        const fullHtml = `<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <title>${safeTitle}</title>
+  <style>
+    @page {
+      size: ${pageSize};
+      margin: 12mm;
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: auto !important;
+      min-height: 0 !important;
+      overflow: visible !important;
+      background: #ffffff !important;
+      color: #111827 !important;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 11px;
+      line-height: 1.42;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      border-spacing: 0;
+    }
+    thead {
+      display: table-header-group;
+    }
+    tfoot {
+      display: table-footer-group;
+    }
+    tr {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    h1, h2, h3, .doc-section-h, .timetable-venue-heading, .brp-section-h {
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    .doc-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #ffffff;
+      border-radius: 9px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 16px;
+      break-inside: avoid;
+    }
+    .doc-banner h1 {
+      margin: 0 0 3px;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+    .doc-banner-sub {
+      font-size: 11.5px;
+      opacity: 0.9;
+    }
+    .doc-banner-meta {
+      text-align: right;
+      font-size: 10.5px;
+      opacity: 0.88;
+      line-height: 1.5;
+      white-space: nowrap;
+    }
+    .doc-footer {
+      margin-top: 18px;
+      padding-top: 9px;
+      border-top: 1px solid #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      font-size: 9.5px;
+      color: #64748b;
+      break-inside: avoid;
+    }
+    .timetable-day {
+      margin-bottom: 18px;
+    }
+    .timetable-day h3 {
+      font-size: 13.5px;
+      font-weight: 750;
+      color: #0f172a;
+      margin: 0 0 8px;
+      padding: 6px 10px;
+      background: #f1f5f9;
+      border-left: 4px solid #1e3a8a;
+      border-radius: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .timetable-venue-heading {
+      font-size: 12px;
+      font-weight: 700;
+      color: #1e293b;
+      margin: 10px 0 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .timetable-venue-heading.outdoor {
+      color: #9a3412;
+    }
+    .timetable-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10.8px;
+      margin-bottom: 8px;
+    }
+    .timetable-table th {
+      background: #1e293b;
+      color: #ffffff;
+      font-size: 9.8px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 6px 8px;
+      text-align: left;
+    }
+    .timetable-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+      color: #0f172a;
+    }
+    .timetable-table tbody tr:nth-child(even) {
+      background: #f8fafc;
+    }
+    .badge-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+    ${extraCss}
+  </style>
+</head>
+<body>
+  ${bodyHtml}
+</body>
+</html>`;
+
+        const doc = iframe.contentDocument || iframe.contentWindow.document;
+        doc.open();
+        doc.write(fullHtml);
+        doc.close();
+
+        let cleaned = false;
+        const cleanup = () => {
+          if (cleaned) return;
+          cleaned = true;
+          if (iframe && iframe.parentNode) iframe.parentNode.removeChild(iframe);
+        };
+
+        const win = iframe.contentWindow;
+        if (win) {
+          win.addEventListener('afterprint', cleanup, { once: true });
+        }
+        // Fallback cleanup after 2 minutes in case afterprint doesn't fire
+        setTimeout(cleanup, 120000);
+
+        setTimeout(() => {
+          try {
+            win.focus();
+            win.print();
+          } catch (err) {
+            console.error('Clean print failed, falling back to window.print():', err);
+            cleanup();
+            window.print();
+          }
+        }, 120);
+      }
+
+      function buildTimetableHtmlFragment(filterDayId = 'all', filterVenue = 'all') {
+        const daysToShow = filterDayId === 'all' ? state.days : state.days.filter(d => d.id === filterDayId);
+        const ot = state.outdoorThrows || createDefaultOutdoorThrows(state.days);
+        const outdoorActiveIds = new Set(ot.activeDayIds || []);
+        const otVenueName = ot.venueName || 'Ανοικτός Στίβος — Ρίψεις';
+
+        function buildVenueTableHtml(evs, fields, venueKey) {
+          if (!evs.length) {
+            return `<p style="color:#64748b;font-size:11.5px;margin:4px 0 10px">Δεν έχουν προγραμματιστεί αγωνίσματα.</p>`;
+          }
+          let tbl = `<table class="timetable-table">
+            <thead>
+              <tr>
+                <th style="width:105px">Ώρα</th>
+                <th style="width:55px">Διάρκ.</th>
+                <th>Αγώνισμα</th>
+                <th>Κατηγορία / Φάση</th>
+                <th>Πεδίο / Χώρος</th>
+                <th>Σημειώσεις</th>
+              </tr>
+            </thead>
+            <tbody>`;
+          evs.forEach(ev => {
+            const allFields = isAllFieldsEvent(ev);
+            const field = allFields ? null : fields.find(f => f.id === ev.fieldId);
+            const fColor = allFields ? getEventColor(ev, venueKey) : (field ? field.color : '#007AFF');
+            const catRound = [ev.category, ev.round].filter(Boolean).join(' · ');
+            const fieldBadge = allFields
+              ? `<span class="badge-field" style="background:${hexToRgba(fColor, 0.2)};color:${fColor}">⛔ Όλα τα τμήματα</span>`
+              : `<span class="badge-field" style="background:${hexToRgba(fColor, 0.14)};color:${fColor}">● ${escapeHtml(field ? field.name : '')}</span>`;
+            const rowStyle = allFields ? ` class="timetable-row-all-fields" style="background:${hexToRgba(fColor, 0.08)}"` : '';
+            tbl += `<tr${rowStyle}>
+              <td style="font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap">${minToTime(ev.startMin)} – ${minToTime(ev.startMin + ev.durationMin)}</td>
+              <td style="color:#64748b;white-space:nowrap">${ev.durationMin}λ</td>
+              <td style="font-weight:600">${escapeHtml(ev.title || '(Χωρίς τίτλο)')}</td>
+              <td>${escapeHtml(catRound)}</td>
+              <td>${fieldBadge}</td>
+              <td style="color:#475569">${escapeHtml(ev.notes || '')}</td>
+            </tr>`;
+          });
+          tbl += `</tbody></table>`;
+          return tbl;
+        }
+
+        let html = '';
+        let totalEventsCount = 0;
+        daysToShow.forEach(day => {
+          const inEvs = state.events
+            .filter(e => e.dayId === day.id)
+            .sort((a, b) => a.startMin - b.startMin || state.fields.findIndex(f => f.id === a.fieldId) - state.fields.findIndex(f => f.id === b.fieldId));
+          const outEvs = (ot.events || [])
+            .filter(e => e.dayId === day.id)
+            .sort((a, b) => a.startMin - b.startMin || (ot.fields || []).findIndex(f => f.id === a.fieldId) - (ot.fields || []).findIndex(f => f.id === b.fieldId));
+
+          const showIndoor = filterVenue === 'all' || filterVenue === 'indoor';
+          const dayHasOutdoor = outdoorActiveIds.has(day.id);
+          const showOutdoor = (filterVenue === 'all' && (dayHasOutdoor || outEvs.length > 0)) || filterVenue === 'outdoor';
+
+          if (filterVenue === 'outdoor' && !dayHasOutdoor && outEvs.length === 0) {
+            if (filterDayId === 'all') return;
+          }
+
+          if (showIndoor) totalEventsCount += inEvs.length;
+          if (showOutdoor) totalEventsCount += outEvs.length;
+
+          const dateText = day.date ? formatDateGreek(day.date) : '';
+          html += `<div class="timetable-day">
+            <h3><span>${escapeHtml(day.name)}</span><span style="font-weight:500;color:#475569">${escapeHtml(dateText)}</span></h3>`;
+
+          if (showIndoor) {
+            if (showOutdoor || filterVenue === 'indoor') {
+              html += `<div class="timetable-venue-heading">🏟️ Κλειστός Στίβος (${inEvs.length})</div>`;
+            }
+            html += buildVenueTableHtml(inEvs, state.fields, 'indoor');
+          }
+
+          if (showOutdoor) {
+            html += `<div class="timetable-venue-heading outdoor">🥏 ${escapeHtml(otVenueName)} (${outEvs.length})${!dayHasOutdoor ? ' (ανενεργή ημέρα)' : ''}</div>`;
+            if (!dayHasOutdoor && !outEvs.length) {
+              html += `<p style="color:#64748b;font-size:11.5px;margin:4px 0 10px">Δεν διεξάγονται ρίψεις ανοικτού στίβου αυτή την ημέρα.</p>`;
+            } else {
+              html += buildVenueTableHtml(outEvs, ot.fields || [], 'outdoor');
+            }
+          }
+
+          html += `</div>`;
+        });
+        if (!html) {
+          html = `<p style="color:#64748b;font-size:12px;padding:12px 0">Δεν υπάρχουν προγραμματισμένες ημέρες για το επιλεγμένο σκέλος.</p>`;
+        }
+        return { html, totalEventsCount, daysCount: daysToShow.length };
+      }
+
+      function printTimetablePDF(filterDayId = 'all', filterVenue = 'all') {
+        const meetTitle = state.meetTitle || 'Race Manager';
+        const otName = state.outdoorThrows?.venueName || 'Ανοικτός Στίβος (Ρίψεις)';
+        const venueLabel = filterVenue === 'indoor'
+          ? 'Κλειστός Στίβος'
+          : (filterVenue === 'outdoor' ? otName : `Κλειστός Στίβος & ${otName}`);
+        const dayObj = filterDayId === 'all' ? null : state.days.find(d => d.id === filterDayId);
+        const dayLabel = dayObj ? `${dayObj.name}${dayObj.date ? ' · ' + formatDateGreek(dayObj.date) : ''}` : `Όλες οι ημέρες (${state.days.length})`;
+        const nowStr = new Date().toLocaleString('el-GR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        const { html, totalEventsCount } = buildTimetableHtmlFragment(filterDayId, filterVenue);
+
+        const bodyHtml = `
+          <div class="doc-banner">
+            <div>
+              <h1>${escapeHtml(meetTitle)} — Ωρολόγιο Πρόγραμμα</h1>
+              <div class="doc-banner-sub">${escapeHtml(venueLabel)} · ${escapeHtml(dayLabel)}</div>
+            </div>
+            <div class="doc-banner-meta">
+              <div><strong>Σύνολο αγωνισμάτων:</strong> ${totalEventsCount}</div>
+              <div>Εκτύπωση: ${escapeHtml(nowStr)}</div>
+            </div>
+          </div>
+          ${html}
+          <div class="doc-footer">
+            <span>${escapeHtml(meetTitle)} · Ωρολόγιο Πρόγραμμα</span>
+            <span>Εκτυπώθηκε: ${escapeHtml(nowStr)}</span>
+          </div>
+        `;
+        logActivity('program', 'Εκτύπωση / PDF Προγράμματος', `${venueLabel} · ${dayLabel}`);
+        printCleanHtmlDocument(`${meetTitle} - Ωρολόγιο Πρόγραμμα`, bodyHtml, '', 'portrait');
+      }
+
+      function printTasksPDF() {
+        const myEmail = getUserEmail(currentUser);
+        const today = getTodayIso();
+        const meetTitle = state.meetTitle || 'Race Manager';
+        const nowStr = new Date().toLocaleString('el-GR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+        const allStages = getAllTaskStages();
+        const allGroups = getAllTaskGroups();
+        const query = (document.getElementById('tasksSearchInput')?.value || '').trim().toLowerCase();
+        const stageSel = document.getElementById('tasksFilterStage')?.value || 'all';
+        const groupSel = document.getElementById('tasksFilterGroup')?.value || 'all';
+        const prioFilter = document.getElementById('tasksFilterPriority')?.value || 'all';
+        const statusFilter = document.getElementById('tasksFilterStatus')?.value || 'all';
+        const assigneeSel = document.getElementById('tasksFilterAssignee')?.value || 'all';
+        const sortBy = document.getElementById('tasksSortBy')?.value || 'due_asc';
+
+        const filteredAll = tasks.filter(t => {
+          const stKey = getTaskStatusKey(t);
+          const stMeta = TASK_STATUSES[stKey];
+          const prioKey = normalizePriority(t.priority);
+          const prioMeta = getPriorityMeta(prioKey);
+          const isExt = isExternalTask(t);
+          const em = isExt ? '' : normalizeEmail(t.assigneeEmail);
+          const supEm = normalizeEmail(t.supervisorEmail);
+          const extObj = isExt ? resolveExternalPartner(t.assigneeExternalId, t.assigneeName) : null;
+          const stg = resolveTaskStage(t);
+          const grp = resolveTaskGroup(t);
+          if (stageSel === 'all' && isTaskHiddenByStage(t)) return false;
+          if (stageSel === '__nostage__' && t.stageId) return false;
+          if (stageSel !== 'all' && stageSel !== '__nostage__' && t.stageId !== stageSel) return false;
+          if (groupSel === '__nogroup__' && t.groupId) return false;
+          if (groupSel !== 'all' && groupSel !== '__nogroup__' && t.groupId !== groupSel) return false;
+          if (prioFilter !== 'all' && prioKey !== prioFilter) return false;
+          if (hideCompletedTasks && statusFilter !== 'done' && stKey === 'done') return false;
+          if (statusFilter === 'active' && stKey === 'done') return false;
+          if (TASK_STATUSES[statusFilter] && stKey !== statusFilter) return false;
+          if (statusFilter === 'overdue' && !(stKey !== 'done' && t.dueDate && t.dueDate < today)) return false;
+          if (assigneeSel === '__all_external__' && !isExt) return false;
+          if (assigneeSel === '__unassigned__' && (em || isExt)) return false;
+          if (assigneeSel.startsWith('user:')) {
+            const targetEm = assigneeSel.slice(5);
+            if (em !== targetEm && supEm !== targetEm) return false;
+          } else if (assigneeSel.startsWith('ext:')) {
+            const targetExtId = assigneeSel.slice(4);
+            if (!isExt || t.assigneeExternalId !== targetExtId) return false;
+          }
+          if (query) {
+            const hay = `${t.title || ''} ${t.notes || ''} ${stMeta.label} ${prioMeta.label} ${t.assigneeName || ''} ${em} ${supEm} ${t.supervisorName || ''} ${extObj ? (extObj.name + ' ' + extObj.role + ' ' + extObj.contact) : ''} ${stg ? (stg.stepNum + '. ' + stg.name) : ''} ${grp ? grp.name : ''}`.toLowerCase();
+            if (!hay.includes(query)) return false;
+          }
+          return true;
+        });
+
+        const allSorted = sortTasksList(filteredAll, sortBy);
+        const doneCount = allSorted.filter(t => isTaskDone(t)).length;
+        const overdueCount = allSorted.filter(t => !isTaskDone(t) && t.dueDate && t.dueDate < today).length;
+        const openCount = allSorted.length - doneCount;
+
+        function buildTasksPrintTableHtml(list, hideGroup = false, hideStage = false) {
+          if (!list.length) return `<p style="color:#64748b;font-size:10.5px;margin:4px 0 8px">Καμία εργασία.</p>`;
+          let rowsHtml = '';
+          list.forEach(t => {
+            const stMeta = getTaskStatusMeta(t);
+            const prioMeta = getPriorityMeta(t.priority);
+            const stg = resolveTaskStage(t);
+            const grp = resolveTaskGroup(t);
+            const isExt = isExternalTask(t);
+            const em = isExt ? '' : normalizeEmail(t.assigneeEmail);
+            const extPartner = isExt ? resolveExternalPartner(t.assigneeExternalId, t.assigneeName) : null;
+            const assigneeStr = isExt
+              ? `🤝 ${(extPartner && extPartner.name) || t.assigneeName || 'Συνεργάτης'}`
+              : (em ? getDisplayNameForEmail(em, t.assigneeName) : '—');
+            const supEm = normalizeEmail(t.supervisorEmail);
+            const supStr = supEm ? `<div style="font-size:9px;color:#64748b">Επόπτης: ${escapeHtml(getDisplayNameForEmail(supEm, t.supervisorName))}</div>` : '';
+            const badges = [];
+            if (!hideStage && stg) {
+              badges.push(`<span class="tp-badge" style="background:${hexToRgba(stg.color || '#007AFF', 0.14)};color:${stg.color || '#007AFF'}">🏁 ${stg.stepNum}. ${escapeHtml(stg.name)}</span>`);
+            }
+            if (!hideGroup && grp) {
+              badges.push(`<span class="tp-badge" style="background:${hexToRgba(grp.color || '#007AFF', 0.14)};color:${grp.color || '#007AFF'}">● ${escapeHtml(grp.name)}</span>`);
+            }
+            const isOverdue = !isTaskDone(t) && t.dueDate && t.dueDate < today;
+            rowsHtml += `<tr${isTaskDone(t) ? ' style="opacity:0.7"' : ''}>
+              <td>
+                <div style="font-weight:600">${escapeHtml(t.title || '(Χωρίς τίτλο)')}</div>
+                ${badges.length ? `<div style="margin-top:2px;display:flex;flex-wrap:wrap;gap:4px">${badges.join('')}</div>` : ''}
+                ${t.notes ? `<div style="font-size:9.5px;color:#475569;margin-top:2px">${escapeHtml(t.notes)}</div>` : ''}
+              </td>
+              <td style="white-space:nowrap">${prioMeta.icon} ${escapeHtml(prioMeta.label)}</td>
+              <td>${escapeHtml(assigneeStr)}${supStr}</td>
+              <td style="white-space:nowrap">${escapeHtml(formatDateFullGreek(t.assignedDate))}</td>
+              <td style="white-space:nowrap;${isOverdue ? 'color:#dc2626;font-weight:700' : ''}">${escapeHtml(formatDateFullGreek(t.dueDate))}${isOverdue ? ' ⚠️' : ''}</td>
+              <td style="white-space:nowrap"><span class="tp-status" style="color:${stMeta.color}">${stMeta.icon} ${escapeHtml(stMeta.label)}</span></td>
+            </tr>`;
+          });
+          return `<table class="timetable-table">
+            <thead>
+              <tr>
+                <th>Εργασία &amp; Σημειώσεις</th>
+                <th style="width:92px">Προτερ.</th>
+                <th style="width:140px">Ανάθεση / Επόπτης</th>
+                <th style="width:88px">Ανάθεση</th>
+                <th style="width:96px">Λήξη</th>
+                <th style="width:118px">Κατάσταση</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>`;
+        }
+
+        let sectionsHtml = '';
+        if (tasksDisplayMode === 'by_stage') {
+          allStages.forEach(s => {
+            if (stageSel !== 'all' && stageSel !== s.id) return;
+            if (stageSel === 'all' && hiddenTaskStageIds.has(s.id)) return;
+            const items = allSorted.filter(t => t.stageId === s.id);
+            if (!items.length) return;
+            const dCnt = items.filter(t => isTaskDone(t)).length;
+            sectionsHtml += `<div class="tp-section">
+              <div class="doc-section-h" style="border-left-color:${s.color || '#007AFF'}">
+                <span>🏁 ${s.stepNum}. ${escapeHtml(s.name)}</span>
+                <span>${items.length} εργασίες · ✓ ${dCnt}/${items.length}</span>
+              </div>
+              ${buildTasksPrintTableHtml(items, false, true)}
+            </div>`;
+          });
+          const unstaged = allSorted.filter(t => !t.stageId);
+          if (unstaged.length && !(stageSel === 'all' && hiddenTaskStageIds.has('__nostage__'))) {
+            const dCnt = unstaged.filter(t => isTaskDone(t)).length;
+            sectionsHtml += `<div class="tp-section">
+              <div class="doc-section-h" style="border-left-color:#8E8E93">
+                <span>Χωρίς Στάδιο</span>
+                <span>${unstaged.length} εργασίες · ✓ ${dCnt}/${unstaged.length}</span>
+              </div>
+              ${buildTasksPrintTableHtml(unstaged, false, true)}
+            </div>`;
+          }
+        } else if (tasksDisplayMode === 'grouped') {
+          allGroups.forEach(g => {
+            if (groupSel !== 'all' && groupSel !== g.id) return;
+            const items = allSorted.filter(t => t.groupId === g.id);
+            if (!items.length) return;
+            const dCnt = items.filter(t => isTaskDone(t)).length;
+            sectionsHtml += `<div class="tp-section">
+              <div class="doc-section-h" style="border-left-color:${g.color || '#007AFF'}">
+                <span>● ${escapeHtml(g.name)}</span>
+                <span>${items.length} εργασίες · ✓ ${dCnt}/${items.length}</span>
+              </div>
+              ${buildTasksPrintTableHtml(items, true, false)}
+            </div>`;
+          });
+          const ungrouped = allSorted.filter(t => !t.groupId);
+          if (ungrouped.length) {
+            const dCnt = ungrouped.filter(t => isTaskDone(t)).length;
+            sectionsHtml += `<div class="tp-section">
+              <div class="doc-section-h" style="border-left-color:#8E8E93">
+                <span>Χωρίς Ομάδα</span>
+                <span>${ungrouped.length} εργασίες · ✓ ${dCnt}/${ungrouped.length}</span>
+              </div>
+              ${buildTasksPrintTableHtml(ungrouped, true, false)}
+            </div>`;
+          }
+        } else if (tasksDisplayMode === 'by_user') {
+          const users = getAssignableUsers();
+          const partners = getAllExternalPartners();
+          users.forEach(u => {
+            const items = allSorted.filter(t => !isExternalTask(t) && normalizeEmail(t.assigneeEmail) === u.email);
+            if (!items.length) return;
+            const dCnt = items.filter(t => isTaskDone(t)).length;
+            sectionsHtml += `<div class="tp-section">
+              <div class="doc-section-h" style="border-left-color:#5856D6">
+                <span>👤 ${escapeHtml(u.name)} (${escapeHtml(u.email)})</span>
+                <span>${items.length} εργασίες · ✓ ${dCnt}/${items.length}</span>
+              </div>
+              ${buildTasksPrintTableHtml(items, false, false)}
+            </div>`;
+          });
+          partners.forEach(p => {
+            const items = allSorted.filter(t => isExternalTask(t) && t.assigneeExternalId === p.id);
+            if (!items.length) return;
+            const dCnt = items.filter(t => isTaskDone(t)).length;
+            sectionsHtml += `<div class="tp-section">
+              <div class="doc-section-h" style="border-left-color:#FF9500">
+                <span>🤝 ${escapeHtml(p.name)} (Συνεργάτης)</span>
+                <span>${items.length} εργασίες · ✓ ${dCnt}/${items.length}</span>
+              </div>
+              ${buildTasksPrintTableHtml(items, false, false)}
+            </div>`;
+          });
+          const unassigned = allSorted.filter(t => !isExternalTask(t) && !normalizeEmail(t.assigneeEmail));
+          if (unassigned.length) {
+            const dCnt = unassigned.filter(t => isTaskDone(t)).length;
+            sectionsHtml += `<div class="tp-section">
+              <div class="doc-section-h" style="border-left-color:#8E8E93">
+                <span>Χωρίς Ανάθεση</span>
+                <span>${unassigned.length} εργασίες · ✓ ${dCnt}/${unassigned.length}</span>
+              </div>
+              ${buildTasksPrintTableHtml(unassigned, false, false)}
+            </div>`;
+          }
+        } else {
+          sectionsHtml = buildTasksPrintTableHtml(allSorted, false, false);
+        }
+
+        const filterNotes = [];
+        if (hideCompletedTasks) filterNotes.push('Απόκρυψη ολοκληρωμένων');
+        if (hiddenTaskStageIds.size > 0) filterNotes.push(`${hiddenTaskStageIds.size} κρυφά στάδια`);
+        const modeLabelMap = { by_stage: 'Ανά Στάδιο', grouped: 'Ανά Ομάδα', by_user: 'Ανά Χρήστη', tree: 'Δέντρο', list: 'Λίστα' };
+
+        const bodyHtml = `
+          <div class="doc-banner">
+            <div>
+              <h1>${escapeHtml(meetTitle)} — Λίστα Εργασιών</h1>
+              <div class="doc-banner-sub">Προβολή: ${modeLabelMap[tasksDisplayMode] || 'Λίστα'}${filterNotes.length ? ' · ' + filterNotes.join(' · ') : ''}</div>
+            </div>
+            <div class="doc-banner-meta">
+              <div><strong>Εμφανιζόμενες:</strong> ${allSorted.length} (${openCount} ανοιχτές · ${doneCount} ολοκλ. · ${overdueCount} εκπρόθ.)</div>
+              <div>Εκτύπωση: ${escapeHtml(nowStr)}</div>
+            </div>
+          </div>
+          ${sectionsHtml || '<p style="color:#64748b">Δεν βρέθηκαν εργασίες με τα τρέχοντα φίλτρα.</p>'}
+          <div class="doc-footer">
+            <span>${escapeHtml(meetTitle)} · Λίστα Εργασιών</span>
+            <span>Εκτυπώθηκε: ${escapeHtml(nowStr)}</span>
+          </div>
+        `;
+        const extraCss = `
+          .tp-section { margin-bottom: 14px; }
+          .doc-section-h {
+            font-size: 12px; font-weight: 700; color: #0f172a;
+            background: #f1f5f9; border-left: 4px solid #007AFF; border-radius: 5px;
+            padding: 5px 10px; margin-bottom: 6px;
+            display: flex; justify-content: space-between; align-items: center;
+          }
+          .tp-badge {
+            display: inline-block; font-size: 9px; font-weight: 700;
+            padding: 1px 6px; border-radius: 99px;
+          }
+          .tp-status { font-weight: 700; font-size: 10px; }
+        `;
+        logActivity('tasks', 'Εκτύπωση / PDF Εργασιών', `${allSorted.length} εργασίες`);
+        printCleanHtmlDocument(`${meetTitle} - Εργασίες`, bodyHtml, extraCss, 'landscape');
+      }
+
+      // =====================================================
       // TIMETABLE / PRINT / EXPORT / IMPORT
       // =====================================================
 
@@ -10440,91 +11122,7 @@
 
       function renderTimetableContent(filterDayId, filterVenue = 'all') {
         const container = document.getElementById('timetableContent');
-        const daysToShow = filterDayId === 'all' ? state.days : state.days.filter(d => d.id === filterDayId);
-        const ot = state.outdoorThrows || createDefaultOutdoorThrows(state.days);
-        const outdoorActiveIds = new Set(ot.activeDayIds || []);
-        const otVenueName = ot.venueName || 'Ανοικτός Στίβος — Ρίψεις';
-
-        function buildVenueTableHtml(evs, fields, venueKey) {
-          if (!evs.length) {
-            return `<p style="color:var(--text-secondary);font-size:12.5px">Δεν έχουν προγραμματιστεί αγωνίσματα.</p>`;
-          }
-          let tbl = `<table class="timetable-table">
-            <thead>
-              <tr>
-                <th style="width:110px">Ώρα</th>
-                <th style="width:65px">Διάρκ.</th>
-                <th>Αγώνισμα</th>
-                <th>Κατηγορία / Φάση</th>
-                <th>Πεδίο / Χώρος</th>
-                <th>Σημειώσεις</th>
-              </tr>
-            </thead>
-            <tbody>`;
-          evs.forEach(ev => {
-            const allFields = isAllFieldsEvent(ev);
-            const field = allFields ? null : fields.find(f => f.id === ev.fieldId);
-            const fColor = allFields ? getEventColor(ev, venueKey) : (field ? field.color : '#007AFF');
-            const catRound = [ev.category, ev.round].filter(Boolean).join(' · ');
-            const fieldBadge = allFields
-              ? `<span class="badge-field" style="background:${hexToRgba(fColor, 0.2)};color:${fColor}">⛔ Όλα τα τμήματα</span>`
-              : `<span class="badge-field" style="background:${hexToRgba(fColor, 0.14)};color:${fColor}">● ${escapeHtml(field ? field.name : '')}</span>`;
-            const rowStyle = allFields ? ` class="timetable-row-all-fields" style="background:${hexToRgba(fColor, 0.08)}"` : '';
-            tbl += `<tr${rowStyle}>
-              <td style="font-weight:600;font-variant-numeric:tabular-nums">${minToTime(ev.startMin)} – ${minToTime(ev.startMin + ev.durationMin)}</td>
-              <td style="color:var(--text-secondary)">${ev.durationMin}λ</td>
-              <td style="font-weight:600">${escapeHtml(ev.title || '(Χωρίς τίτλο)')}</td>
-              <td>${escapeHtml(catRound)}</td>
-              <td>${fieldBadge}</td>
-              <td style="color:var(--text-secondary)">${escapeHtml(ev.notes || '')}</td>
-            </tr>`;
-          });
-          tbl += `</tbody></table>`;
-          return tbl;
-        }
-
-        let html = '';
-        daysToShow.forEach(day => {
-          const inEvs = state.events
-            .filter(e => e.dayId === day.id)
-            .sort((a, b) => a.startMin - b.startMin || state.fields.findIndex(f => f.id === a.fieldId) - state.fields.findIndex(f => f.id === b.fieldId));
-          const outEvs = (ot.events || [])
-            .filter(e => e.dayId === day.id)
-            .sort((a, b) => a.startMin - b.startMin || (ot.fields || []).findIndex(f => f.id === a.fieldId) - (ot.fields || []).findIndex(f => f.id === b.fieldId));
-
-          const showIndoor = filterVenue === 'all' || filterVenue === 'indoor';
-          const dayHasOutdoor = outdoorActiveIds.has(day.id);
-          const showOutdoor = (filterVenue === 'all' && (dayHasOutdoor || outEvs.length > 0)) || filterVenue === 'outdoor';
-
-          if (filterVenue === 'outdoor' && !dayHasOutdoor && outEvs.length === 0) {
-            if (filterDayId === 'all') return;
-          }
-
-          const dateText = day.date ? formatDateGreek(day.date) : '';
-          html += `<div class="timetable-day">
-            <h3><span>${escapeHtml(day.name)}</span><span style="font-weight:500;color:var(--text-secondary)">${escapeHtml(dateText)}</span></h3>`;
-
-          if (showIndoor) {
-            if (showOutdoor || filterVenue === 'indoor') {
-              html += `<div class="timetable-venue-heading">🏟️ Κλειστός Στίβος</div>`;
-            }
-            html += buildVenueTableHtml(inEvs, state.fields, 'indoor');
-          }
-
-          if (showOutdoor) {
-            html += `<div class="timetable-venue-heading outdoor">🥏 ${escapeHtml(otVenueName)}${!dayHasOutdoor ? ' (ανενεργή ημέρα)' : ''}</div>`;
-            if (!dayHasOutdoor && !outEvs.length) {
-              html += `<p style="color:var(--text-secondary);font-size:12.5px">Δεν διεξάγονται ρίψεις ανοικτού στίβου αυτή την ημέρα.</p>`;
-            } else {
-              html += buildVenueTableHtml(outEvs, ot.fields || [], 'outdoor');
-            }
-          }
-
-          html += `</div>`;
-        });
-        if (!html) {
-          html = `<p style="color:var(--text-secondary);font-size:13px;padding:12px 0">Δεν υπάρχουν προγραμματισμένες ημέρες για το επιλεγμένο σκέλος.</p>`;
-        }
+        const { html } = buildTimetableHtmlFragment(filterDayId, filterVenue);
         container.innerHTML = html;
       }
 
@@ -10875,8 +11473,7 @@
 
       document.getElementById('menuPrintGrid').addEventListener('click', () => {
         document.getElementById('moreMenu').classList.remove('open');
-        els.app.classList.remove('printing-table');
-        window.print();
+        printTimetablePDF('all', activeVenue);
       });
 
       document.getElementById('menuToggleTheme').addEventListener('click', () => {
@@ -10990,9 +11587,9 @@
         renderTimetableContent(dayVal, e.target.value);
       });
       document.getElementById('btnPrintTable').addEventListener('click', () => {
-        els.app.classList.add('printing-table');
-        window.print();
-        setTimeout(() => els.app.classList.remove('printing-table'), 500);
+        const dayVal = document.getElementById('timetableFilterDay')?.value || 'all';
+        const venueVal = document.getElementById('timetableFilterVenue')?.value || 'all';
+        printTimetablePDF(dayVal, venueVal);
       });
 
       // Keyboard Shortcuts
@@ -11428,6 +12025,9 @@
             state.budget = null;
           } else if (isBudgetSynced && preservedBudget) {
             state.budget = preservedBudget;
+          }
+          if (isFullAdminMode()) {
+            applyOutdoorThrowsMigrationIfNeeded(true);
           }
           if (typeof updateChatUnreadBadge === 'function') updateChatUnreadBadge();
           else document.title = state.meetTitle || 'Race Manager';
@@ -15913,7 +16513,7 @@
       document.getElementById('btnNewTask').addEventListener('click', () => openTaskModal(null, isAdmin() ? '' : getUserEmail(currentUser), ''));
       document.getElementById('btnAddMyTaskQuick').addEventListener('click', () => openTaskModal(null, getUserEmail(currentUser), ''));
       document.getElementById('btnExportTasksCsv').addEventListener('click', exportTasksCSV);
-      document.getElementById('btnPrintTasks').addEventListener('click', () => window.print());
+      document.getElementById('btnPrintTasks').addEventListener('click', printTasksPDF);
       document.getElementById('btnManageTaskGroups').addEventListener('click', () => openTaskGroupsModal(''));
       document.getElementById('btnEditGroupsFromTask').addEventListener('click', () => {
         const currentGroupId = document.getElementById('taskGroupSelect').value || '';
@@ -18462,16 +19062,79 @@
       }
 
       function printBudgetReportPDF() {
+        renderBudgetReportSheet();
+        const sheet = document.getElementById('budgetReportSheet');
+        if (!sheet) return;
+        const meetTitle = state.meetTitle || 'Race Manager';
         logActivity('budget', 'Εκτύπωση / PDF Report Προϋπολογισμού', budgetExcludeUncertain ? 'Χωρίς αμφίβολα έξοδα' : 'Πλήρης αναφορά');
-        document.body.classList.add('printing-budget-report');
-        els.app.classList.remove('printing-table');
-        const cleanup = () => {
-          document.body.classList.remove('printing-budget-report');
-          window.removeEventListener('afterprint', cleanup);
-        };
-        window.addEventListener('afterprint', cleanup);
-        window.print();
-        setTimeout(cleanup, 1200);
+        const brpPrintCss = `
+          .brp-sheet { width: 100%; background: #fff; color: #111827; padding: 0; }
+          .brp-banner {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+            color: #ffffff; border-radius: 9px; padding: 16px 20px;
+            display: flex; align-items: flex-start; justify-content: space-between;
+            gap: 14px; margin-bottom: 16px; break-inside: avoid;
+          }
+          .brp-banner h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.01em; margin: 0 0 4px; }
+          .brp-banner-sub { font-size: 11.5px; opacity: 0.9; }
+          .brp-banner-meta { text-align: right; font-size: 10.5px; opacity: 0.88; line-height: 1.5; white-space: nowrap; }
+          .brp-kpi-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; margin-bottom: 16px; break-inside: avoid; }
+          .brp-kpi { border: 1px solid #e2e8f0; border-top: 3px solid #007aff; border-radius: 7px; padding: 9px 11px; background: #f8fafc; }
+          .brp-kpi.k-green { border-top-color: #16a34a; }
+          .brp-kpi.k-red { border-top-color: #dc2626; }
+          .brp-kpi.k-amber { border-top-color: #d97706; }
+          .brp-kpi.k-purple { border-top-color: #7c3aed; }
+          .brp-kpi-lbl { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #64748b; margin-bottom: 3px; }
+          .brp-kpi-val { font-size: 15.5px; font-weight: 800; font-variant-numeric: tabular-nums; color: #0f172a; margin-bottom: 2px; }
+          .brp-kpi.k-green .brp-kpi-val { color: #15803d; }
+          .brp-kpi.k-red .brp-kpi-val { color: #b91c1c; }
+          .brp-kpi.k-amber .brp-kpi-val { color: #b45309; }
+          .brp-kpi-sub { font-size: 9.5px; color: #475569; line-height: 1.35; }
+          .brp-block { margin-bottom: 16px; break-inside: auto; }
+          .brp-section-h {
+            font-size: 12.5px; font-weight: 750; color: #0f172a;
+            padding: 6px 10px; border-radius: 6px; background: #f1f5f9;
+            border-left: 4px solid #1e3a8a;
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 7px; break-after: avoid; page-break-after: avoid;
+          }
+          .brp-section-h.is-inc { border-left-color: #16a34a; background: #f0fdf4; color: #14532d; }
+          .brp-section-h.is-exp { border-left-color: #dc2626; background: #fef2f2; color: #7f1d1d; }
+          .brp-section-h.is-out { border-left-color: #d97706; background: #fffbeb; color: #78350f; }
+          .brp-dist-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; break-inside: avoid; }
+          .brp-dist-card { border: 1px solid #e2e8f0; border-radius: 7px; padding: 9px 11px; }
+          .brp-dist-bar { height: 9px; border-radius: 99px; overflow: hidden; display: flex; background: #f1f5f9; margin: 6px 0 7px; }
+          .brp-dist-legend { display: flex; flex-direction: column; gap: 3px; font-size: 10px; color: #334155; }
+          .brp-dist-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+          .brp-table { width: 100%; border-collapse: collapse; font-size: 10.5px; margin-bottom: 4px; }
+          .brp-table th {
+            background: #1e293b; color: #ffffff; font-weight: 600;
+            font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.03em;
+            padding: 6px 7px; text-align: left;
+          }
+          .brp-table th.num, .brp-table td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+          .brp-table td { padding: 5.5px 7px; border-bottom: 1px solid #e2e8f0; vertical-align: top; color: #1e293b; }
+          .brp-table tr.brp-cat-tr td {
+            background: #f8fafc; font-weight: 700; color: #0f172a;
+            border-top: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1; padding: 5px 7px;
+          }
+          .brp-table tr.brp-total-tr td { background: #0f172a; color: #ffffff; font-weight: 700; padding: 6.5px 7px; }
+          .brp-table tr.brp-sub-tr td { background: #f1f5f9; font-weight: 700; color: #0f172a; padding: 5.5px 7px; }
+          .brp-note { font-size: 9.2px; color: #64748b; margin-top: 2px; }
+          .brp-tag { display: inline-block; font-size: 9px; font-weight: 600; padding: 1px 6px; border-radius: 4px; background: #dcfce7; color: #166534; margin-top: 2px; }
+          .brp-tag.is-warn { background: #fee2e2; color: #991b1b; }
+          .brp-footer {
+            margin-top: 18px; padding-top: 10px; border-top: 1px solid #cbd5e1;
+            display: flex; justify-content: space-between; font-size: 9.5px; color: #64748b;
+            break-inside: avoid;
+          }
+        `;
+        printCleanHtmlDocument(
+          `${meetTitle} - Οικονομική Αναφορά Προϋπολογισμού`,
+          `<div class="brp-sheet">${sheet.innerHTML}</div>`,
+          brpPrintCss,
+          'portrait'
+        );
       }
 
       // ---- Budget Event Listeners ----
@@ -19667,6 +20330,7 @@
       setTasksDisplayMode(loadTasksDisplayMode());
       setMyTasksDisplayMode(loadMyTasksDisplayMode());
       if (!isFirebaseConfigured()) {
+        applyOutdoorThrowsMigrationIfNeeded(false);
         tasks = loadLocalTasks();
         taskGroups = loadLocalTaskGroups();
         taskStages = loadLocalTaskStages();
