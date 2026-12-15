@@ -5633,7 +5633,8 @@
             <button class="dropdown-item" id="menuExportJson">💾 Αποθήκευση Αρχείου (.json)</button>
             <button class="dropdown-item admin-only" id="menuImportJson">📂 Άνοιγμα Αρχείου (.json)</button>
             <button class="dropdown-item" id="menuExportCsv">📊 Εξαγωγή σε Excel (.csv)</button>
-            <button class="dropdown-item" id="menuPrintGrid">🖨️ Εκτύπωση Ημερολογίου</button>
+            <button class="dropdown-item" id="menuPrintGrid">🖨️ Εκτύπωση Προγράμματος (Ελληνικά)</button>
+            <button class="dropdown-item" id="menuPrintGridEn">🇬🇧 Εκτύπωση Προγράμματος (English)</button>
             <div class="dropdown-sep"></div>
             <button class="dropdown-item" id="menuToggleTheme">🌙 Εναλλαγή Σκούρου Θέματος</button>
             <button class="dropdown-item admin-only" id="menuLoadSample">🏟️ Φόρτωση Παραδείγματος</button>
@@ -6206,11 +6207,15 @@
   <!-- Chronological Timetable Modal -->
   <div class="modal-backdrop" id="timetableModal">
     <div class="modal">
-      <div class="modal-header">
+      <div class="modal-header" style="flex-wrap:wrap;row-gap:8px;">
         <div>
           <h2 id="modalMeetTitle">Ωρολόγιο Πρόγραμμα</h2>
         </div>
-        <div style="display:flex;gap:8px;align-items:center;">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <select class="toolbar-select" id="timetableLang" title="Γλώσσα προβολής &amp; εκτύπωσης">
+            <option value="el">🇬🇷 Ελληνικά</option>
+            <option value="en">🇬🇧 English</option>
+          </select>
           <select class="toolbar-select" id="timetableFilterVenue">
             <option value="all">Όλα τα γήπεδα (Κλειστός + Ρίψεις)</option>
             <option value="indoor">🏟️ Κλειστός Στίβος</option>
@@ -8172,6 +8177,156 @@
         const dt = new Date(y, m - 1, d);
         const days = ['Κυρ', 'Δευ', 'Τρί', 'Τετ', 'Πέμ', 'Παρ', 'Σάβ'];
         return `${days[dt.getDay()]} ${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}`;
+      }
+
+      function formatDateEnglish(isoDate) {
+        if (!isoDate) return '';
+        const [y, m, d] = isoDate.split('-').map(Number);
+        if (!y || !m || !d) return isoDate;
+        const dt = new Date(y, m - 1, d);
+        const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        return `${days[dt.getDay()]}, ${String(d).padStart(2, '0')} ${months[m - 1]} ${y}`;
+      }
+
+      function stripGreekAccents(str) {
+        return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      }
+
+      function translateProgramToEnglish(text, kind = 'generic') {
+        let out = String(text || '').trim();
+        if (!out) return '';
+
+        // Strip accents only for matching via regex; replace directly using accent-insensitive patterns
+        const rulesByKind = {
+          day: [
+            [/(\d+)\s*η\s*ημ[εέ]ρα/gi, 'Day $1'],
+            [/ημ[εέ]ρα\s*(\d+)/gi, 'Day $1'],
+            [/δευτ[εέ]ρα/gi, 'Monday'],
+            [/τρ[ιί]τη/gi, 'Tuesday'],
+            [/τετ[αά]ρτη/gi, 'Wednesday'],
+            [/π[εέ]μπτη/gi, 'Thursday'],
+            [/παρασκευ[ηή]/gi, 'Friday'],
+            [/σ[αά]ββατο/gi, 'Saturday'],
+            [/κυριακ[ηή]/gi, 'Sunday'],
+          ],
+          venue: [
+            [/ανοικτ[οό]ς\s*στ[ιί]βος\s*\(\s*ρ[ιί]ψεις\s*\)/gi, 'Outdoor Stadium (Throws)'],
+            [/ανοικτ[οό]ς\s*στ[ιί]βος\s*[—–-]\s*ρ[ιί]ψεις/gi, 'Outdoor Stadium — Throws'],
+            [/ρ[ιί]ψεις\s*ανοικτο[υύ]\s*στ[ιί]βου/gi, 'Outdoor Throws'],
+            [/ανοικτ[οό]ς\s*στ[ιί]βος/gi, 'Outdoor Stadium'],
+            [/κλειστ[οό]ς\s*στ[ιί]βος/gi, 'Indoor Arena'],
+            [/ρ[ιί]ψεις/gi, 'Throws'],
+          ],
+          field: [
+            [/κλωβ[οό]ς\s*\(\s*δ[ιί]σκος\s*\/\s*σφ[υύ]ρα\s*\/\s*βαρ[υύ]\s*\)/gi, 'Throws Cage (Discus / Hammer / Weight)'],
+            [/δρ[οό]μοι\s*\(\s*στ[ιί]βος\s*\)/gi, 'Track Events'],
+            [/[αά]λματα\s*\(\s*μ[ηή]κος\s*\/\s*τριπλο[υύ]ν\s*\)/gi, 'Horizontal Jumps (Long / Triple Jump)'],
+            [/[υύ]ψος\s*\/\s*επ[ιί]\s*κοντ[ωώ]/gi, 'High Jump / Pole Vault'],
+            [/[υύ]ψος\s*\/\s*σφα[ιί]ρα/gi, 'High Jump / Shot Put'],
+            [/κλωβ[οό]ς\s*α(?![α-ωά-ώ])/gi, 'Throws Cage A'],
+            [/κλωβ[οό]ς\s*β(?![α-ωά-ώ])/gi, 'Throws Cage B'],
+            [/κλωβ[οό]ς/gi, 'Throws Cage'],
+            [/πεδ[ιί]ο\s*(\d+)/gi, 'Sector $1'],
+            [/τομ[εέ]ας\s*(\d+)/gi, 'Sector $1'],
+            [/[οό]λα\s*τα\s*τμ[ηή]ματα/gi, 'All Sectors'],
+          ],
+          common: [
+            // Relays & Hurdles & Race Walk
+            [/(\d+)\s*[x×]\s*(\d+)\s*μ\.?\s*σκυταλοδρομ[ιί]α/gi, '$1×$2m Relay'],
+            [/(\d+)\s*[x×]\s*(\d+)\s*μ\.?/gi, '$1×$2m'],
+            [/σκυταλοδρομ[ιί]ες/gi, 'Relays'],
+            [/σκυταλοδρομ[ιί]α/gi, 'Relay'],
+            [/σκυτ[αά]λες/gi, 'Relays'],
+            [/(\d+)\s*μ\.?\s*εμπ[οό]δια/gi, '$1m Hurdles'],
+            [/(\d+)\s*μ\.?\s*εμπ\.?/gi, '$1m Hurdles'],
+            [/εμπ[οό]δια/gi, 'Hurdles'],
+            [/(\d+)\s*μ\.?\s*β[αά]δην/gi, '$1m Race Walk'],
+            [/β[αά]δην/gi, 'Race Walk'],
+            // Specific multi-word notes before single-word event names
+            [/αρχικ[οό]\s*[υύ]ψος/gi, 'Opening height'],
+            [/σκ[αά]μμα\s*α(?![α-ωά-ώ])/gi, 'Pit A'],
+            [/σκ[αά]μμα\s*β(?![α-ωά-ώ])/gi, 'Pit B'],
+            [/σκ[αά]μμα/gi, 'Pit'],
+            [/βαλβ[ιί]δα/gi, 'Circle'],
+            // Jumps
+            [/[αά]λμα\s*σε\s*μ[ηή]κος/gi, 'Long Jump'],
+            [/[αά]λμα\s*τριπλο[υύ]ν/gi, 'Triple Jump'],
+            [/[αά]λμα\s*σε\s*[υύ]ψος/gi, 'High Jump'],
+            [/[αά]λμα\s*επ[ιί]\s*κοντ[ωώ]/gi, 'Pole Vault'],
+            [/επ[ιί]\s*κοντ[ωώ]/gi, 'Pole Vault'],
+            [/μ[ηή]κος/gi, 'Long Jump'],
+            [/τριπλο[υύ]ν/gi, 'Triple Jump'],
+            [/[υύ]ψος/gi, 'High Jump'],
+            [/κοντ[ωώ]/gi, 'Pole Vault'],
+            // Throws
+            [/ρ[ιί]ψεις\s*πεντ[αά]θλου/gi, 'Pentathlon Throws'],
+            [/σφαιροβολ[ιί]α/gi, 'Shot Put'],
+            [/σφα[ιί]ρα/gi, 'Shot Put'],
+            [/δισκοβολ[ιί]α/gi, 'Discus Throw'],
+            [/δ[ιί]σκος/gi, 'Discus'],
+            [/σφυροβολ[ιί]α/gi, 'Hammer Throw'],
+            [/σφ[υύ]ρα/gi, 'Hammer'],
+            [/βαρ[υύ]\s*[οό]ργανο/gi, 'Weight Throw'],
+            [/βαρ[υύ]/gi, 'Weight'],
+            [/ακοντισμ[οό]ς/gi, 'Javelin Throw'],
+            [/ακ[οό]ντιο/gi, 'Javelin'],
+            // Combined Events
+            [/π[εέ]νταθλο/gi, 'Pentathlon'],
+            [/[εέ]πταθλο/gi, 'Heptathlon'],
+            [/δ[εέ]καθλο/gi, 'Decathlon'],
+            [/σ[υύ]νθετα/gi, 'Combined Events'],
+            // Ceremonies & Breaks
+            [/τελετ[ηή]\s*[εέ]ναρξης/gi, 'Opening Ceremony'],
+            [/τελετ[ηή]\s*λ[ηή]ξης/gi, 'Closing Ceremony'],
+            [/τελετ[ηή]\s*\/\s*απονομ[εέ]ς\s*\(\s*[οό]λα\s*\)/gi, 'Ceremony / Medal Awards (All)'],
+            [/τελετ[ηή]\s*απονομ[ωώ]ν/gi, 'Medal Ceremony'],
+            [/τελετ[ηή]/gi, 'Ceremony'],
+            [/δι[αά]λειμμα\s*ρ[ιί]ψεων/gi, 'Throws Break'],
+            [/δι[αά]λειμμα/gi, 'Break'],
+            [/απονομ[εέ]ς/gi, 'Medal Ceremonies'],
+            [/απονομ[ηή]/gi, 'Medal Ceremony'],
+            [/προθ[εέ]ρμανση/gi, 'Warm-up'],
+            // Categories
+            [/[αά]νδρες/gi, 'Men'],
+            [/γυνα[ιί]κες/gi, 'Women'],
+            [/ανδρ[ωώ]ν/gi, 'Men'],
+            [/γυναικ[ωώ]ν/gi, 'Women'],
+            [/μικτ[οόηή]/gi, 'Mixed'],
+            [/αγ[οό]ρια/gi, 'Boys'],
+            [/κορ[ιί]τσια/gi, 'Girls'],
+            [/(?<![α-ωά-ώa-z])κ(\d{2})(?![α-ωά-ώa-z])/gi, 'U$1'],
+            // Rounds
+            [/τελικ[εέ]ς\s*σειρ[εέ]ς/gi, 'Timed Finals'],
+            [/τελικο[ιί]/gi, 'Finals'],
+            [/τελικ[οό]ς/gi, 'Final'],
+            [/ημιτελικο[ιί]/gi, 'Semifinals'],
+            [/ημιτελικ[οό]ς/gi, 'Semifinal'],
+            [/προκριματικ[αάοόιίς]+/gi, 'Qualifying'],
+            [/προκρ\.?/gi, 'Qualifying'],
+            [/σειρ[εέ]ς/gi, 'Heats'],
+            [/σειρ[αά]/gi, 'Heat'],
+            [/γκρουπ/gi, 'Group'],
+            // Venue & general terms
+            [/χωρ[ιί]ς\s*αγων[ιί]σματα/gi, 'No events'],
+            [/δρ[οό]μοι/gi, 'Track'],
+            [/[αά]λματα/gi, 'Jumps'],
+            [/ρ[ιί]ψεις/gi, 'Throws'],
+            [/στ[ιί]βος/gi, 'Track'],
+            [/κλ[ηή]ση/gi, 'Call Room'],
+            // Distances & meters (e.g. 60μ, 1.55μ)
+            [/(\d+(?:[.,]\d+)?)\s*μ(?![α-ωά-ώ])/gi, '$1m'],
+          ],
+        };
+
+        const sequence = [];
+        if (rulesByKind[kind]) sequence.push(...rulesByKind[kind]);
+        sequence.push(...rulesByKind.common);
+
+        sequence.forEach(([regex, replacement]) => {
+          out = out.replace(regex, replacement);
+        });
+        return out;
       }
 
       // Toast
@@ -10534,7 +10689,7 @@
       // CLEAN MULTI-PAGE PDF PRINTING ENGINE (NO SCREENSHOTS)
       // =====================================================
 
-      function printCleanHtmlDocument(docTitle, bodyHtml, extraCss = '', orientation = 'portrait') {
+      function printCleanHtmlDocument(docTitle, bodyHtml, extraCss = '', orientation = 'portrait', docLang = 'el') {
         const oldFrame = document.getElementById('cleanPrintFrame');
         if (oldFrame) oldFrame.remove();
 
@@ -10547,8 +10702,9 @@
 
         const safeTitle = escapeHtml(docTitle || 'Race Manager');
         const pageSize = orientation === 'landscape' ? 'A4 landscape' : 'A4 portrait';
+        const htmlLang = docLang === 'en' ? 'en' : 'el';
         const fullHtml = `<!DOCTYPE html>
-<html lang="el">
+<html lang="${htmlLang}">
 <head>
   <meta charset="UTF-8" />
   <title>${safeTitle}</title>
@@ -10735,25 +10891,60 @@
         }, 120);
       }
 
-      function buildTimetableHtmlFragment(filterDayId = 'all', filterVenue = 'all') {
+      function buildTimetableHtmlFragment(filterDayId = 'all', filterVenue = 'all', lang = 'el') {
+        const isEn = lang === 'en';
+        const tr = (txt, kind = 'common') => (isEn ? translateProgramToEnglish(txt, kind) : String(txt || ''));
         const daysToShow = filterDayId === 'all' ? state.days : state.days.filter(d => d.id === filterDayId);
         const ot = state.outdoorThrows || createDefaultOutdoorThrows(state.days);
         const outdoorActiveIds = new Set(ot.activeDayIds || []);
-        const otVenueName = ot.venueName || 'Ανοικτός Στίβος — Ρίψεις';
+        const otVenueNameRaw = ot.venueName || 'Ανοικτός Στίβος — Ρίψεις';
+        const otVenueName = tr(otVenueNameRaw, 'venue');
+
+        const L = isEn ? {
+          noEvents: 'No events scheduled.',
+          thTime: 'Time',
+          thDur: 'Dur.',
+          thEvent: 'Event',
+          thCatRound: 'Category / Round',
+          thSector: 'Sector / Area',
+          thNotes: 'Notes',
+          allSectors: '⛔ All Sectors',
+          untitled: '(Untitled)',
+          durUnit: 'm',
+          indoorLabel: 'Indoor Arena',
+          inactiveDay: ' (inactive day)',
+          noOutdoorDay: 'No outdoor throws scheduled on this day.',
+          noDays: 'No scheduled days for the selected venue.',
+        } : {
+          noEvents: 'Δεν έχουν προγραμματιστεί αγωνίσματα.',
+          thTime: 'Ώρα',
+          thDur: 'Διάρκ.',
+          thEvent: 'Αγώνισμα',
+          thCatRound: 'Κατηγορία / Φάση',
+          thSector: 'Πεδίο / Χώρος',
+          thNotes: 'Σημειώσεις',
+          allSectors: '⛔ Όλα τα τμήματα',
+          untitled: '(Χωρίς τίτλο)',
+          durUnit: 'λ',
+          indoorLabel: 'Κλειστός Στίβος',
+          inactiveDay: ' (ανενεργή ημέρα)',
+          noOutdoorDay: 'Δεν διεξάγονται ρίψεις ανοικτού στίβου αυτή την ημέρα.',
+          noDays: 'Δεν υπάρχουν προγραμματισμένες ημέρες για το επιλεγμένο σκέλος.',
+        };
 
         function buildVenueTableHtml(evs, fields, venueKey) {
           if (!evs.length) {
-            return `<p style="color:#64748b;font-size:11.5px;margin:4px 0 10px">Δεν έχουν προγραμματιστεί αγωνίσματα.</p>`;
+            return `<p style="color:#64748b;font-size:11.5px;margin:4px 0 10px">${L.noEvents}</p>`;
           }
           let tbl = `<table class="timetable-table">
             <thead>
               <tr>
-                <th style="width:105px">Ώρα</th>
-                <th style="width:55px">Διάρκ.</th>
-                <th>Αγώνισμα</th>
-                <th>Κατηγορία / Φάση</th>
-                <th>Πεδίο / Χώρος</th>
-                <th>Σημειώσεις</th>
+                <th style="width:105px">${L.thTime}</th>
+                <th style="width:55px">${L.thDur}</th>
+                <th>${L.thEvent}</th>
+                <th>${L.thCatRound}</th>
+                <th>${L.thSector}</th>
+                <th>${L.thNotes}</th>
               </tr>
             </thead>
             <tbody>`;
@@ -10761,18 +10952,23 @@
             const allFields = isAllFieldsEvent(ev);
             const field = allFields ? null : fields.find(f => f.id === ev.fieldId);
             const fColor = allFields ? getEventColor(ev, venueKey) : (field ? field.color : '#007AFF');
-            const catRound = [ev.category, ev.round].filter(Boolean).join(' · ');
+            const evTitle = ev.title ? tr(ev.title, 'common') : L.untitled;
+            const catText = ev.category ? tr(ev.category, 'common') : '';
+            const roundText = ev.round ? tr(ev.round, 'common') : '';
+            const catRound = [catText, roundText].filter(Boolean).join(' · ');
+            const fieldName = field ? tr(field.name, 'field') : '';
+            const notesText = ev.notes ? tr(ev.notes, 'common') : '';
             const fieldBadge = allFields
-              ? `<span class="badge-field" style="background:${hexToRgba(fColor, 0.2)};color:${fColor}">⛔ Όλα τα τμήματα</span>`
-              : `<span class="badge-field" style="background:${hexToRgba(fColor, 0.14)};color:${fColor}">● ${escapeHtml(field ? field.name : '')}</span>`;
+              ? `<span class="badge-field" style="background:${hexToRgba(fColor, 0.2)};color:${fColor}">${L.allSectors}</span>`
+              : `<span class="badge-field" style="background:${hexToRgba(fColor, 0.14)};color:${fColor}">● ${escapeHtml(fieldName)}</span>`;
             const rowStyle = allFields ? ` class="timetable-row-all-fields" style="background:${hexToRgba(fColor, 0.08)}"` : '';
             tbl += `<tr${rowStyle}>
               <td style="font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap">${minToTime(ev.startMin)} – ${minToTime(ev.startMin + ev.durationMin)}</td>
-              <td style="color:#64748b;white-space:nowrap">${ev.durationMin}λ</td>
-              <td style="font-weight:600">${escapeHtml(ev.title || '(Χωρίς τίτλο)')}</td>
+              <td style="color:#64748b;white-space:nowrap">${ev.durationMin}${L.durUnit}</td>
+              <td style="font-weight:600">${escapeHtml(evTitle)}</td>
               <td>${escapeHtml(catRound)}</td>
               <td>${fieldBadge}</td>
-              <td style="color:#475569">${escapeHtml(ev.notes || '')}</td>
+              <td style="color:#475569">${escapeHtml(notesText)}</td>
             </tr>`;
           });
           tbl += `</tbody></table>`;
@@ -10800,21 +10996,22 @@
           if (showIndoor) totalEventsCount += inEvs.length;
           if (showOutdoor) totalEventsCount += outEvs.length;
 
-          const dateText = day.date ? formatDateGreek(day.date) : '';
+          const dayName = tr(day.name, 'day');
+          const dateText = day.date ? (isEn ? formatDateEnglish(day.date) : formatDateGreek(day.date)) : '';
           html += `<div class="timetable-day">
-            <h3><span>${escapeHtml(day.name)}</span><span style="font-weight:500;color:#475569">${escapeHtml(dateText)}</span></h3>`;
+            <h3><span>${escapeHtml(dayName)}</span><span style="font-weight:500;color:#475569">${escapeHtml(dateText)}</span></h3>`;
 
           if (showIndoor) {
             if (showOutdoor || filterVenue === 'indoor') {
-              html += `<div class="timetable-venue-heading">🏟️ Κλειστός Στίβος (${inEvs.length})</div>`;
+              html += `<div class="timetable-venue-heading">🏟️ ${L.indoorLabel} (${inEvs.length})</div>`;
             }
             html += buildVenueTableHtml(inEvs, state.fields, 'indoor');
           }
 
           if (showOutdoor) {
-            html += `<div class="timetable-venue-heading outdoor">🥏 ${escapeHtml(otVenueName)} (${outEvs.length})${!dayHasOutdoor ? ' (ανενεργή ημέρα)' : ''}</div>`;
+            html += `<div class="timetable-venue-heading outdoor">🥏 ${escapeHtml(otVenueName)} (${outEvs.length})${!dayHasOutdoor ? L.inactiveDay : ''}</div>`;
             if (!dayHasOutdoor && !outEvs.length) {
-              html += `<p style="color:#64748b;font-size:11.5px;margin:4px 0 10px">Δεν διεξάγονται ρίψεις ανοικτού στίβου αυτή την ημέρα.</p>`;
+              html += `<p style="color:#64748b;font-size:11.5px;margin:4px 0 10px">${L.noOutdoorDay}</p>`;
             } else {
               html += buildVenueTableHtml(outEvs, ot.fields || [], 'outdoor');
             }
@@ -10823,41 +11020,51 @@
           html += `</div>`;
         });
         if (!html) {
-          html = `<p style="color:#64748b;font-size:12px;padding:12px 0">Δεν υπάρχουν προγραμματισμένες ημέρες για το επιλεγμένο σκέλος.</p>`;
+          html = `<p style="color:#64748b;font-size:12px;padding:12px 0">${L.noDays}</p>`;
         }
         return { html, totalEventsCount, daysCount: daysToShow.length };
       }
 
-      function printTimetablePDF(filterDayId = 'all', filterVenue = 'all') {
-        const meetTitle = state.meetTitle || 'Race Manager';
-        const otName = state.outdoorThrows?.venueName || 'Ανοικτός Στίβος (Ρίψεις)';
+      function printTimetablePDF(filterDayId = 'all', filterVenue = 'all', lang = 'el') {
+        const isEn = lang === 'en';
+        const tr = (txt, kind = 'common') => (isEn ? translateProgramToEnglish(txt, kind) : String(txt || ''));
+        const meetTitle = tr(state.meetTitle || 'Race Manager', 'venue');
+        const otName = tr(state.outdoorThrows?.venueName || 'Ανοικτός Στίβος (Ρίψεις)', 'venue');
+        const indoorName = isEn ? 'Indoor Arena' : 'Κλειστός Στίβος';
         const venueLabel = filterVenue === 'indoor'
-          ? 'Κλειστός Στίβος'
-          : (filterVenue === 'outdoor' ? otName : `Κλειστός Στίβος & ${otName}`);
+          ? indoorName
+          : (filterVenue === 'outdoor' ? otName : `${indoorName} & ${otName}`);
         const dayObj = filterDayId === 'all' ? null : state.days.find(d => d.id === filterDayId);
-        const dayLabel = dayObj ? `${dayObj.name}${dayObj.date ? ' · ' + formatDateGreek(dayObj.date) : ''}` : `Όλες οι ημέρες (${state.days.length})`;
-        const nowStr = new Date().toLocaleString('el-GR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-        const { html, totalEventsCount } = buildTimetableHtmlFragment(filterDayId, filterVenue);
+        const dayLabel = dayObj
+          ? `${tr(dayObj.name, 'day')}${dayObj.date ? ' · ' + (isEn ? formatDateEnglish(dayObj.date) : formatDateGreek(dayObj.date)) : ''}`
+          : (isEn ? `All Days (${state.days.length})` : `Όλες οι ημέρες (${state.days.length})`);
+        const nowStr = new Date().toLocaleString(isEn ? 'en-GB' : 'el-GR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        const { html, totalEventsCount } = buildTimetableHtmlFragment(filterDayId, filterVenue, lang);
+
+        const docHeading = isEn ? 'Competition Timetable' : 'Ωρολόγιο Πρόγραμμα';
+        const totalLabel = isEn ? 'Total events:' : 'Σύνολο αγωνισμάτων:';
+        const printLabel = isEn ? 'Printed:' : 'Εκτύπωση:';
+        const footerPrinted = isEn ? 'Printed:' : 'Εκτυπώθηκε:';
 
         const bodyHtml = `
           <div class="doc-banner">
             <div>
-              <h1>${escapeHtml(meetTitle)} — Ωρολόγιο Πρόγραμμα</h1>
+              <h1>${escapeHtml(meetTitle)} — ${docHeading}</h1>
               <div class="doc-banner-sub">${escapeHtml(venueLabel)} · ${escapeHtml(dayLabel)}</div>
             </div>
             <div class="doc-banner-meta">
-              <div><strong>Σύνολο αγωνισμάτων:</strong> ${totalEventsCount}</div>
-              <div>Εκτύπωση: ${escapeHtml(nowStr)}</div>
+              <div><strong>${totalLabel}</strong> ${totalEventsCount}</div>
+              <div>${printLabel} ${escapeHtml(nowStr)}</div>
             </div>
           </div>
           ${html}
           <div class="doc-footer">
-            <span>${escapeHtml(meetTitle)} · Ωρολόγιο Πρόγραμμα</span>
-            <span>Εκτυπώθηκε: ${escapeHtml(nowStr)}</span>
+            <span>${escapeHtml(meetTitle)} · ${docHeading}</span>
+            <span>${footerPrinted} ${escapeHtml(nowStr)}</span>
           </div>
         `;
-        logActivity('program', 'Εκτύπωση / PDF Προγράμματος', `${venueLabel} · ${dayLabel}`);
-        printCleanHtmlDocument(`${meetTitle} - Ωρολόγιο Πρόγραμμα`, bodyHtml, '', 'portrait');
+        logActivity('program', `Εκτύπωση / PDF Προγράμματος (${isEn ? 'EN' : 'EL'})`, `${venueLabel} · ${dayLabel}`);
+        printCleanHtmlDocument(`${meetTitle} - ${docHeading}`, bodyHtml, '', 'portrait', lang);
       }
 
       function printTasksPDF() {
@@ -11109,22 +11316,53 @@
       // =====================================================
 
       function openTimetableModal() {
+        const langSelect = document.getElementById('timetableLang');
+        const lang = langSelect ? (langSelect.value || 'el') : 'el';
         const filterSelect = document.getElementById('timetableFilterDay');
-        filterSelect.innerHTML = `<option value="all">Όλες οι ημέρες (${state.days.length})</option>` +
-          state.days.map(d => `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join('');
+        filterSelect.innerHTML = `<option value="all">${lang === 'en' ? `All Days (${state.days.length})` : `Όλες οι ημέρες (${state.days.length})`}</option>` +
+          state.days.map(d => `<option value="${d.id}">${escapeHtml(lang === 'en' ? translateProgramToEnglish(d.name, 'day') : d.name)}</option>`).join('');
         filterSelect.value = 'all';
 
         const venueSelect = document.getElementById('timetableFilterVenue');
         if (venueSelect) venueSelect.value = 'all';
 
-        document.getElementById('modalMeetTitle').textContent = state.meetTitle || 'Ωρολόγιο Πρόγραμμα';
-        renderTimetableContent('all', 'all');
+        syncTimetableModalLangUI(lang);
+        renderTimetableContent('all', 'all', lang);
         document.getElementById('timetableModal').classList.add('open');
       }
 
-      function renderTimetableContent(filterDayId, filterVenue = 'all') {
+      function syncTimetableModalLangUI(lang = 'el') {
+        const isEn = lang === 'en';
+        const titleEl = document.getElementById('modalMeetTitle');
+        if (titleEl) {
+          const base = state.meetTitle || (isEn ? 'Competition Timetable' : 'Ωρολόγιο Πρόγραμμα');
+          titleEl.textContent = isEn ? `${translateProgramToEnglish(base, 'venue')} — Timetable` : base;
+        }
+        const btnPrint = document.getElementById('btnPrintTable');
+        if (btnPrint) {
+          btnPrint.textContent = isEn ? '🖨️ Print / Save PDF (EN)' : '🖨️ Εκτύπωση / Αποθήκευση PDF';
+        }
+        const daySel = document.getElementById('timetableFilterDay');
+        if (daySel) {
+          const prev = daySel.value || 'all';
+          daySel.innerHTML = `<option value="all">${isEn ? `All Days (${state.days.length})` : `Όλες οι ημέρες (${state.days.length})`}</option>` +
+            state.days.map(d => `<option value="${d.id}">${escapeHtml(isEn ? translateProgramToEnglish(d.name, 'day') : d.name)}</option>`).join('');
+          if (Array.from(daySel.options).some(o => o.value === prev)) daySel.value = prev;
+        }
+        const venueSel = document.getElementById('timetableFilterVenue');
+        if (venueSel) {
+          const prev = venueSel.value || 'all';
+          venueSel.innerHTML = isEn
+            ? `<option value="all">All Venues (Indoor + Throws)</option><option value="indoor">🏟️ Indoor Arena</option><option value="outdoor">🥏 Outdoor Throws</option>`
+            : `<option value="all">Όλα τα γήπεδα (Κλειστός + Ρίψεις)</option><option value="indoor">🏟️ Κλειστός Στίβος</option><option value="outdoor">🥏 Ρίψεις (Ανοικτός Στίβος)</option>`;
+          if (Array.from(venueSel.options).some(o => o.value === prev)) venueSel.value = prev;
+        }
+      }
+
+      function renderTimetableContent(filterDayId, filterVenue = 'all', lang = null) {
         const container = document.getElementById('timetableContent');
-        const { html } = buildTimetableHtmlFragment(filterDayId, filterVenue);
+        const activeLang = lang || document.getElementById('timetableLang')?.value || 'el';
+        const { html } = buildTimetableHtmlFragment(filterDayId, filterVenue, activeLang);
         container.innerHTML = html;
       }
 
@@ -11475,7 +11713,11 @@
 
       document.getElementById('menuPrintGrid').addEventListener('click', () => {
         document.getElementById('moreMenu').classList.remove('open');
-        printTimetablePDF('all', activeVenue);
+        printTimetablePDF('all', activeVenue, 'el');
+      });
+      document.getElementById('menuPrintGridEn')?.addEventListener('click', () => {
+        document.getElementById('moreMenu').classList.remove('open');
+        printTimetablePDF('all', activeVenue, 'en');
       });
 
       document.getElementById('menuToggleTheme').addEventListener('click', () => {
@@ -11582,16 +11824,26 @@
       });
       document.getElementById('timetableFilterDay').addEventListener('change', e => {
         const venueVal = document.getElementById('timetableFilterVenue')?.value || 'all';
-        renderTimetableContent(e.target.value, venueVal);
+        const langVal = document.getElementById('timetableLang')?.value || 'el';
+        renderTimetableContent(e.target.value, venueVal, langVal);
       });
       document.getElementById('timetableFilterVenue')?.addEventListener('change', e => {
         const dayVal = document.getElementById('timetableFilterDay')?.value || 'all';
-        renderTimetableContent(dayVal, e.target.value);
+        const langVal = document.getElementById('timetableLang')?.value || 'el';
+        renderTimetableContent(dayVal, e.target.value, langVal);
+      });
+      document.getElementById('timetableLang')?.addEventListener('change', e => {
+        const langVal = e.target.value || 'el';
+        syncTimetableModalLangUI(langVal);
+        const dayVal = document.getElementById('timetableFilterDay')?.value || 'all';
+        const venueVal = document.getElementById('timetableFilterVenue')?.value || 'all';
+        renderTimetableContent(dayVal, venueVal, langVal);
       });
       document.getElementById('btnPrintTable').addEventListener('click', () => {
         const dayVal = document.getElementById('timetableFilterDay')?.value || 'all';
         const venueVal = document.getElementById('timetableFilterVenue')?.value || 'all';
-        printTimetablePDF(dayVal, venueVal);
+        const langVal = document.getElementById('timetableLang')?.value || 'el';
+        printTimetablePDF(dayVal, venueVal, langVal);
       });
 
       // Keyboard Shortcuts
