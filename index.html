@@ -6553,7 +6553,7 @@
 
         <!-- Extra Checkboxes -->
         <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px;font-size:12px;">
-          <label class="brp-check"><input type="checkbox" id="rosterIncludePentSub" checked /><span>Ενημέρωση &amp; 5 υπο-αγωνισμάτων Πεντάθλου</span></label>
+          <label class="brp-check"><input type="checkbox" id="rosterIncludePentSub" checked /><span>Συμπερίληψη αγωνισμάτων Πεντάθλου (Pent: 60m Hurdles κλπ)</span></label>
           <label class="brp-check"><input type="checkbox" id="rosterRemoveSenior" checked /><span>Αφαίρεση κατηγορίας Senior</span></label>
           <label class="brp-check" id="rosterPruneExtrasWrap"><input type="checkbox" id="rosterPruneExtras" checked /><span>Διαγραφή αγωνισμάτων Roster που λείπουν από το πρόγραμμα (π.χ. 4x400m)</span></label>
         </div>
@@ -11986,16 +11986,17 @@
         if (isAllFieldsEvent(ev)) return null;
         if (/τελετ|απονομ|διάλειμ|διαλειμ|ceremony|medal|award|break|opening|closing/i.test(title)) return null;
 
-        // Pentathlon parent or sub-events
+        // Pentathlon sub-events ONLY (never a standalone bare "Pentathlon" event)
         if (/π[εέ]νταθλ|pentathlon|pent:/i.test(title)) {
-          if (/60.*εμπ|hurd/i.test(title)) return { event: 'Pent: 60m Hurdles', parent: 'Pentathlon', isPentSub: true };
+          if (/60.*εμπ|εμπ[οό]δ|hurd/i.test(title)) return { event: 'Pent: 60m Hurdles', parent: 'Pentathlon', isPentSub: true };
           if (/[υύ]ψ|high/i.test(title)) return { event: 'Pent: High Jump', parent: 'Pentathlon', isPentSub: true };
           if (/σφα[ιί]ρ|shot/i.test(title)) return { event: 'Pent: Shot Put', parent: 'Pentathlon', isPentSub: true };
           if (/μ[ηή]κ|long/i.test(title)) return { event: 'Pent: Long Jump', parent: 'Pentathlon', isPentSub: true };
-          if (/800|1000/i.test(title)) {
+          if (/800|1\.?000/i.test(title)) {
             return { event: gender === 'Female' ? 'Pent: 800m' : 'Pent: 1000m', parent: 'Pentathlon', isPentSub: true };
           }
-          return { event: 'Pentathlon', parent: 'Pentathlon', isPentSub: false };
+          // Bare "Πένταθλο" / "Pentathlon" without a discipline is NOT a standalone event
+          return null;
         }
 
         // Relays
@@ -12059,7 +12060,6 @@
 
         const warnings = [];
         const entries = [];
-        const pentEarliestByGender = new Map();
 
         sourceEvents.forEach(({ ev, venue }) => {
           const day = daysMap.get(ev.dayId);
@@ -12078,16 +12078,9 @@
             const mapped = mapEventToRosterDiscipline(ev, gender);
             if (!mapped) return;
             anyMapped = true;
+            if (mapped.isPentSub && !includePentSub) return;
             const prefix = gender === 'Female' ? 'W' : (gender === 'Mixed' ? 'X' : 'M');
             const ageCodes = ages.map(a => `${prefix}${a}`);
-
-            if (mapped.parent === 'Pentathlon') {
-              const cur = pentEarliestByGender.get(gender);
-              if (!cur || ev.startMin < cur.startMin) {
-                pentEarliestByGender.set(gender, { dateDDMMYYYY, timeStr, startMin: ev.startMin, venue });
-              }
-              if (mapped.isPentSub && !includePentSub) return;
-            }
 
             entries.push({
               date: dateDDMMYYYY,
@@ -12107,30 +12100,12 @@
 
           if (!anyMapped) {
             if (!isAllFieldsEvent(ev) && !/τελετ|απονομ|διάλειμ|διαλειμ|ceremony|medal|award|break|opening|closing/i.test(ev.title || '')) {
-              warnings.push(`Αγνοήθηκε μη αναγνωρισμένο αγώνισμα: «${ev.title}» (${day.name})`);
+              if (/π[εέ]νταθλ|pentathlon/i.test(ev.title || '')) {
+                warnings.push(`Αγνοήθηκε σκέτο «${ev.title}» (${day.name}) — δηλώστε το επιμέρους αγώνισμα (π.χ. Πένταθλο - 60μ Εμπ., Ύψος, Σφαίρα, Μήκος, 800μ/1000μ).`);
+              } else {
+                warnings.push(`Αγνοήθηκε μη αναγνωρισμένο αγώνισμα: «${ev.title}» (${day.name})`);
+              }
             }
-          }
-        });
-
-        // Ensure Pentathlon parent row exists for each gender that has Pentathlon sub-events
-        pentEarliestByGender.forEach((info, gender) => {
-          const hasParent = entries.some(e => e.rosterEvent === 'Pentathlon' && e.gender === gender);
-          if (!hasParent) {
-            const pfx = gender === 'Female' ? 'W' : 'M';
-            entries.push({
-              date: info.dateDDMMYYYY,
-              isoDate: '',
-              time: info.timeStr,
-              startMin: info.startMin,
-              rosterEvent: 'Pentathlon',
-              parentEvent: 'Pentathlon',
-              isPentSub: false,
-              gender,
-              venue: info.venue,
-              ages: [...ROSTER_MASTERS_AGES],
-              ageCodes: ROSTER_MASTERS_AGES.map(a => `${pfx}${a}`),
-              label: `${pfx}35–${pfx}110`,
-            });
           }
         });
 
@@ -12644,8 +12619,13 @@
       const subEntries = grp.items.filter(x => x.isPentSub);
 
       // Build target blocks according to categoryMode
+      // For Pentathlon, never schedule a standalone bare "Pentathlon" event;
+      // derive age blocks from the actual Pentathlon sub-events (Pent: 60m Hurdles, etc.)
+      const sourceForBlocks = (grp.parent === 'Pentathlon' && !parentEntries.length && subEntries.length)
+        ? [subEntries[0]]
+        : parentEntries;
       const targetBlocks = [];
-      for (const pe of parentEntries) {
+      for (const pe of sourceForBlocks) {
         if (DATA.categoryMode === 'separate') {
           for (const code of pe.ageCodes) {
             targetBlocks.push({ date: pe.date, time: pe.time, ageCodes: [code] });
@@ -12656,13 +12636,13 @@
       }
 
       let curRows = getScheduleRowsForEvent(grp.parent);
-      if (!curRows.length) {
+      if (!curRows.length && grp.parent !== 'Pentathlon') {
         addLog('⚠️ Δεν βρέθηκε γραμμή για ' + grp.parent + ' (' + gTabName + ')');
         continue;
       }
 
-      // Update first existing row to targetBlocks[0]
-      if (targetBlocks.length > 0) {
+      // Configure age groups (for Pentathlon, Roster propagates age groups from combined container to sub-events)
+      if (curRows.length > 0 && targetBlocks.length > 0) {
         const firstAgeCell = findRowAgeCell(curRows[0]);
         if (firstAgeCell) {
           clickEl(firstAgeCell);
@@ -12670,32 +12650,36 @@
           await setDialogAges(dlg, targetBlocks[0].ageCodes);
         }
         curRows = getScheduleRowsForEvent(grp.parent);
-        if (curRows[0]) setRowDateAndTime(curRows[0], targetBlocks[0].date, targetBlocks[0].time);
-      }
-
-      // Create or update remaining target blocks
-      for (let idx = 1; idx < targetBlocks.length; idx++) {
-        if (ABORTED) throw new Error('ABORTED');
-        const tb = targetBlocks[idx];
-        curRows = getScheduleRowsForEvent(grp.parent);
-        const existingMatch = curRows.find(r => {
-          const ac = findRowAgeCell(r);
-          const txt = ac ? (ac.textContent || '').trim() : '';
-          return tb.ageCodes.length === 1 ? txt === tb.ageCodes[0] : tb.ageCodes.every(c => txt.includes(c));
-        });
-        if (!existingMatch) {
-          await addAgeGroupFromRow(curRows[0], tb.ageCodes);
-          curRows = getScheduleRowsForEvent(grp.parent);
+        if (curRows[0] && grp.parent !== 'Pentathlon') {
+          setRowDateAndTime(curRows[0], targetBlocks[0].date, targetBlocks[0].time);
         }
-        const matchedRow = curRows.find(r => {
-          const ac = findRowAgeCell(r);
-          const txt = ac ? (ac.textContent || '').trim() : '';
-          return tb.ageCodes.length === 1 ? txt === tb.ageCodes[0] : txt.includes(tb.ageCodes[0]);
-        }) || curRows[curRows.length - 1];
-        if (matchedRow) setRowDateAndTime(matchedRow, tb.date, tb.time);
+
+        // Create or update remaining target blocks
+        for (let idx = 1; idx < targetBlocks.length; idx++) {
+          if (ABORTED) throw new Error('ABORTED');
+          const tb = targetBlocks[idx];
+          curRows = getScheduleRowsForEvent(grp.parent);
+          const existingMatch = curRows.find(r => {
+            const ac = findRowAgeCell(r);
+            const txt = ac ? (ac.textContent || '').trim() : '';
+            return tb.ageCodes.length === 1 ? txt === tb.ageCodes[0] : tb.ageCodes.every(c => txt.includes(c));
+          });
+          if (!existingMatch) {
+            await addAgeGroupFromRow(curRows[0], tb.ageCodes);
+            curRows = getScheduleRowsForEvent(grp.parent);
+          }
+          if (grp.parent !== 'Pentathlon') {
+            const matchedRow = curRows.find(r => {
+              const ac = findRowAgeCell(r);
+              const txt = ac ? (ac.textContent || '').trim() : '';
+              return tb.ageCodes.length === 1 ? txt === tb.ageCodes[0] : txt.includes(tb.ageCodes[0]);
+            }) || curRows[curRows.length - 1];
+            if (matchedRow) setRowDateAndTime(matchedRow, tb.date, tb.time);
+          }
+        }
       }
 
-      // If Pentathlon and includePentSub, fix all sub-event dates & times
+      // For Pentathlon sub-events (Pent: 60m Hurdles, Pent: High Jump, etc.), set exact date & time on every sub-event row
       if (grp.parent === 'Pentathlon' && DATA.includePentSub && subEntries.length) {
         for (const sub of subEntries) {
           if (ABORTED) throw new Error('ABORTED');
@@ -12707,7 +12691,11 @@
       }
 
       await clickSaveAndWait();
-      addLog('✓ ' + grp.parent + ' (' + gTabName + '): ' + targetBlocks.length + ' γραμμές');
+      if (grp.parent === 'Pentathlon') {
+        addLog('✓ Πένταθλο (' + gTabName + '): ' + subEntries.length + ' επιμέρους αγωνίσματα × ' + targetBlocks.length + ' κατηγορίες');
+      } else {
+        addLog('✓ ' + grp.parent + ' (' + gTabName + '): ' + targetBlocks.length + ' γραμμές');
+      }
     }
 
     setStatus('✅ Ολοκληρώθηκε ο συγχρονισμός!', 100);
@@ -12744,7 +12732,7 @@
 - Ενέργεια: ${actionDesc}
 - Κατηγορίες Masters: ${catDesc}
 - Αφαίρεση Senior: ${opts.removeSenior ? 'Ναι' : 'Όχι'}
-- Υπο-αγωνίσματα Πεντάθλου: ${opts.includePentSub ? 'Ναι' : 'Όχι'}
+- Αγωνίσματα Πεντάθλου: ${opts.includePentSub ? 'Μόνο επιμέρους αγωνίσματα (Pent: 60m Hurdles, Pent: High Jump, Pent: Shot Put, Pent: Long Jump, Pent: 800m/1000m — ΠΟΤΕ σκέτο Pentathlon)' : 'Όχι'}
 - Σύνολο γραμμών-στόχος: ${plan.totalScheduledRows}
 
 Πρόγραμμα (JSON):
