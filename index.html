@@ -2113,7 +2113,7 @@
     }
     .users-form-perms {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 8px;
       padding: 9px 10px;
       border-radius: 9px;
@@ -2123,6 +2123,11 @@
     .users-form-perms.is-admin-selected {
       opacity: 0.55;
       pointer-events: none;
+    }
+    @media (max-width: 780px) {
+      .users-form-perms {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
     @media (max-width: 680px) {
       .users-form-top,
@@ -2179,12 +2184,17 @@
     }
     .user-perms-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 7px;
       padding-top: 8px;
       border-top: 1px solid var(--border);
     }
-    @media (max-width: 640px) {
+    @media (max-width: 780px) {
+      .user-perms-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 520px) {
       .user-perms-grid {
         grid-template-columns: 1fr;
       }
@@ -2402,6 +2412,15 @@
     }
     body:not(.can-view-budget) #btnViewBudget,
     body:not(.can-view-budget) #budgetWorkspace {
+      display: none !important;
+    }
+    body:not(.can-view-roster) #btnOpenRosterMeeting,
+    body:not(.can-view-roster) #menuOpenRosterMeeting,
+    body:not(.can-view-roster) #menuRosterSettings {
+      display: none !important;
+    }
+    body:not(.can-exec-roster) #btnRosterSync,
+    body:not(.can-exec-roster) #btnRosterSettingsOpenSync {
       display: none !important;
     }
     body.view-tasks.role-is-viewer .edit-only,
@@ -5788,7 +5807,7 @@
           🔗 Διοργάνωση
         </button>
 
-        <button class="btn admin-only" id="btnRosterSync" title="Δημιουργία Script & Συγχρονισμός Προγράμματος με Roster Athletics">
+        <button class="btn" id="btnRosterSync" title="Δημιουργία Script & Συγχρονισμός Προγράμματος με Roster Athletics">
           🚀 Roster Sync
         </button>
 
@@ -6426,7 +6445,7 @@
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn btn-primary" id="btnRosterSettingsOpenUrl">🔗 Είσοδος στη Διοργάνωση</button>
-            <button type="button" class="btn admin-only" id="btnRosterSettingsOpenSync">🚀 Συγχρονισμός Προγράμματος</button>
+            <button type="button" class="btn" id="btnRosterSettingsOpenSync">🚀 Συγχρονισμός Προγράμματος</button>
           </div>
         </div>
 
@@ -6465,7 +6484,7 @@
     </div>
   </div>
 
-  <!-- Roster Athletics Sync Modal (Admin Only) -->
+  <!-- Roster Athletics Sync Modal (Authorized Roster Users & Admin) -->
   <div class="modal-backdrop" id="rosterSyncModal">
     <div class="modal" style="max-width:820px;max-height:92vh;display:flex;flex-direction:column;">
       <div class="modal-header">
@@ -6477,12 +6496,12 @@
       </div>
       <div class="modal-body" style="padding:16px 18px;overflow-y:auto;">
         <!-- Meeting ID & Venue Scope -->
-        <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px;">
-          <div class="form-field" style="flex:1;min-width:190px;margin:0;">
+        <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px;">
+          <div class="form-field" style="flex:1;min-width:160px;margin:0;">
             <label for="rosterMeetingId">Roster Meeting ID</label>
             <input type="text" class="form-input" id="rosterMeetingId" value="30231" placeholder="π.χ. 30231" />
           </div>
-          <div class="form-field" style="flex:1;min-width:210px;margin:0;">
+          <div class="form-field" style="flex:1.2;min-width:200px;margin:0;">
             <label for="rosterVenueScope">Σκέλος Προγράμματος</label>
             <select class="form-select" id="rosterVenueScope">
               <option value="all">🏟️ + 🥏 Όλα (Κλειστός + Ανοικτός Ρίψεις)</option>
@@ -6490,6 +6509,7 @@
               <option value="outdoor">🥏 Μόνο Ανοικτός (Ρίψεις)</option>
             </select>
           </div>
+          <button type="button" class="btn" id="btnRosterSyncOpenCreds" style="height:34px;" title="Διαχείριση του προσωπικού σας Roster login">🔑 Roster Login</button>
           <a id="rosterMeetingLink" href="https://admin.rosterathletics.com/admin/meeting/30231/schedule" target="_blank" rel="noopener" class="btn" style="height:34px;text-decoration:none;">🔗 Άνοιγμα Roster</a>
         </div>
 
@@ -6629,7 +6649,7 @@
 
   <!-- Users & Permissions Management Modal (Admin Only) -->
   <div class="modal-backdrop" id="usersModal">
-    <div class="modal modal-sm" style="max-width:720px">
+    <div class="modal modal-sm" style="max-width:820px">
       <div class="modal-header">
         <h2>👥 Διαχείριση Χρηστών &amp; Δικαιωμάτων ανά Τμήμα</h2>
         <button class="btn btn-ghost btn-icon" id="btnCloseUsersModal">✕</button>
@@ -6681,6 +6701,14 @@
                   <option value="none" selected>🚫 Αποκλεισμένος</option>
                 </select>
               </div>
+              <div class="form-field">
+                <label for="newPermRoster">🚀 Roster</label>
+                <select class="form-select" id="newPermRoster">
+                  <option value="editor">🚀 Είσοδος &amp; Εκτέλεση</option>
+                  <option value="viewer">👁️ Μόνο Είσοδος</option>
+                  <option value="none" selected>🚫 Αποκλεισμένος</option>
+                </select>
+              </div>
             </div>
           </form>
         </div>
@@ -6693,9 +6721,10 @@
           <div class="users-list" id="usersList"></div>
 
           <div class="role-legend">
-            <div><strong>🛡️ Admin:</strong> Πλήρης πρόσβαση σε όλα τα τμήματα (Εργασίες, Πρόγραμμα, Προϋπολογισμός) + διαχείριση χρηστών, ομάδων &amp; συνεργατών.</div>
+            <div><strong>🛡️ Admin:</strong> Πλήρης πρόσβαση σε όλα τα τμήματα (Εργασίες, Πρόγραμμα, Προϋπολογισμός, Roster) + διαχείριση χρηστών, ομάδων &amp; συνεργατών.</div>
             <div><strong>✏️ Επεξεργασία:</strong> Προβολή &amp; επεξεργασία του τμήματος (στις Εργασίες, επεξεργασία των δικών του/εποπτευόμενων εργασιών).</div>
             <div><strong>👁️ Προβολή:</strong> Μόνο ανάγνωση, εκτύπωση &amp; εξαγωγή του τμήματος (χωρίς δυνατότητα αλλαγών).</div>
+            <div><strong>🚀 Roster:</strong> «Μόνο Είσοδος» = link διοργάνωσης &amp; προσωπικό Roster login · «Είσοδος &amp; Εκτέλεση» = επιπλέον εκτέλεση Roster Sync · «Αποκλεισμένος» = δεν φαίνεται το Roster.</div>
             <div><strong>🚫 Αποκλεισμένος:</strong> Το τμήμα αποκρύπτεται εντελώς και μπλοκάρεται η πρόσβαση στα δεδομένα του.</div>
           </div>
         </div>
@@ -7415,7 +7444,7 @@
       let fbDb = null;
       let currentUser = null;
       let currentRole = null; // 'admin' | 'editor' | 'viewer' | null
-      let currentPermissions = { tasks: 'none', program: 'none', budget: 'none' }; // per-module: 'none' | 'viewer' | 'editor'
+      let currentPermissions = { tasks: 'none', program: 'none', budget: 'none', roster: 'none' }; // per-module: 'none' | 'viewer' | 'editor'
       let isCloudSynced = false;
       let isBudgetSynced = false;
       let isOnline = true;
@@ -7542,21 +7571,22 @@
 
       function resolveUserPermissions(userData) {
         if (!userData || typeof userData !== 'object') {
-          return { tasks: 'none', program: 'none', budget: 'none' };
+          return { tasks: 'none', program: 'none', budget: 'none', roster: 'none' };
         }
         const rawRole = String(userData.role || '').trim().toLowerCase();
         if (rawRole === 'admin') {
-          return { tasks: 'editor', program: 'editor', budget: 'editor' };
+          return { tasks: 'editor', program: 'editor', budget: 'editor', roster: 'editor' };
         }
         const legacyFallback = (rawRole === 'editor' || rawRole === 'viewer') ? rawRole : 'none';
         const p = userData.permissions && typeof userData.permissions === 'object' ? userData.permissions : null;
         if (!p) {
-          return { tasks: legacyFallback, program: legacyFallback, budget: legacyFallback };
+          return { tasks: legacyFallback, program: legacyFallback, budget: legacyFallback, roster: 'none' };
         }
         return {
           tasks: normalizePermValue(p.tasks, legacyFallback),
           program: normalizePermValue(p.program, legacyFallback),
           budget: normalizePermValue(p.budget, legacyFallback),
+          roster: normalizePermValue(p.roster, 'none'),
         };
       }
 
@@ -7626,6 +7656,14 @@
         return canEditModule('budget');
       }
 
+      function canViewRoster() {
+        return isFullAdminMode() || canViewModule('roster');
+      }
+
+      function canExecuteRoster() {
+        return isFullAdminMode() || canEditModule('roster');
+      }
+
       function canEdit() {
         return canEditModule(getActiveModule());
       }
@@ -7682,7 +7720,12 @@
         return Boolean(currentRole) && !isAdmin() && !canEditModule(getActiveModule());
       }
 
-      function getPermLabel(perm) {
+      function getPermLabel(perm, mod = '') {
+        if (mod === 'roster') {
+          if (perm === 'editor') return 'Είσοδος & Εκτέλεση';
+          if (perm === 'viewer') return 'Μόνο Είσοδος';
+          return 'Αποκλεισμένος';
+        }
         if (perm === 'editor') return 'Επεξεργασία';
         if (perm === 'viewer') return 'Προβολή';
         return 'Αποκλεισμένος';
@@ -11812,6 +11855,10 @@
       }
 
       function openRosterMeetingPortal() {
+        if (!canViewRoster()) {
+          showToast('Δεν έχετε δικαίωμα πρόσβασης στο Roster Athletics');
+          return;
+        }
         const url = getRosterMeetingUrl();
         const creds = loadUserRosterCreds();
         window.open(url, '_blank', 'noopener');
@@ -11826,7 +11873,21 @@
         }
       }
 
+      function updateRosterSyncCredsButton() {
+        const btn = document.getElementById('btnRosterSyncOpenCreds');
+        if (!btn) return;
+        const creds = loadUserRosterCreds();
+        btn.textContent = creds.email ? `🔑 ${creds.email}` : '🔑 Το Roster Login μου';
+        btn.title = creds.email
+          ? `Αποθηκευμένο τοπικό Roster login: ${creds.email} (κλικ για επεξεργασία/αντιγραφή)`
+          : 'Αποθηκεύστε τα δικά σας στοιχεία εισόδου Roster Athletics';
+      }
+
       function openRosterSettingsModal() {
+        if (!canViewRoster()) {
+          showToast('Δεν έχετε δικαίωμα πρόσβασης στο Roster Athletics');
+          return;
+        }
         const urlInput = document.getElementById('rosterSettingsUrlInput');
         const badge = document.getElementById('rosterSettingsMeetingBadge');
         const hint = document.getElementById('rosterSettingsUrlHint');
@@ -11847,7 +11908,7 @@
         if (badge) badge.textContent = `Meeting #${mid}`;
         if (hint) {
           hint.textContent = adminCanEdit
-            ? 'Αποθηκεύεται στο cloud για όλους τους χρήστες της εφαρμογής.'
+            ? 'Αποθηκεύεται στο cloud για όλους τους εξουσιοδοτημένους χρήστες Roster.'
             : 'Ορίζεται από τον Admin (μόνο προβολή για εσάς).';
         }
         if (emailInp) emailInp.value = creds.email;
@@ -11856,7 +11917,10 @@
           passInp.type = 'password';
         }
         if (statusEl) {
-          statusEl.textContent = creds.email ? `✓ Αποθηκευμένο (${creds.email})` : 'Δεν έχουν αποθηκευτεί στοιχεία';
+          const activeEm = getUserEmail(currentUser) || '';
+          statusEl.textContent = creds.email
+            ? `✓ Αποθηκευμένο (${creds.email})`
+            : (activeEm ? `Χρήστης: ${activeEm}` : 'Δεν έχουν αποθηκευτεί στοιχεία');
         }
         document.getElementById('rosterSettingsModal')?.classList.add('open');
       }
@@ -12176,9 +12240,13 @@
       }
 
       function openRosterSyncModal() {
-        if (!isFullAdminMode()) return;
+        if (!canExecuteRoster()) {
+          showToast('Δεν έχετε δικαίωμα εκτέλεσης Roster Sync');
+          return;
+        }
         const midInp = document.getElementById('rosterMeetingId');
         if (midInp) midInp.value = extractRosterMeetingId(getRosterMeetingUrl());
+        updateRosterSyncCredsButton();
         renderRosterSyncPreview();
         document.getElementById('rosterSyncModal')?.classList.add('open');
       }
@@ -13213,6 +13281,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         saveUserRosterCreds(em, pw);
         const st = document.getElementById('rosterCredsStatus');
         if (st) st.textContent = em.trim() ? `✓ Αποθηκευμένο (${em.trim()})` : 'Δεν έχουν αποθηκευτεί στοιχεία';
+        updateRosterSyncCredsButton();
       };
       document.getElementById('btnSaveRosterSettings')?.addEventListener('click', () => {
         persistRosterSettingsFromModal();
@@ -13240,10 +13309,12 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         if (pw) pw.value = '';
         const st = document.getElementById('rosterCredsStatus');
         if (st) st.textContent = 'Δεν έχουν αποθηκευτεί στοιχεία';
+        updateRosterSyncCredsButton();
         showToast('Διαγράφηκαν τα τοπικά στοιχεία Roster login');
       });
 
       document.getElementById('btnRosterSync')?.addEventListener('click', openRosterSyncModal);
+      document.getElementById('btnRosterSyncOpenCreds')?.addEventListener('click', openRosterSettingsModal);
       document.getElementById('btnCloseRosterSyncModal')?.addEventListener('click', () => {
         document.getElementById('rosterSyncModal')?.classList.remove('open');
       });
@@ -13267,6 +13338,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         r.addEventListener('change', renderRosterSyncPreview);
       });
       document.getElementById('btnRosterCopyOnly')?.addEventListener('click', async () => {
+        if (!canExecuteRoster()) return;
         const { opts, plan } = renderRosterSyncPreview();
         const script = generateRosterSyncScript(plan, opts);
         const ok = await copyTextToClipboard(script);
@@ -13274,6 +13346,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         showToast(ok ? 'Αντιγράφηκε το Roster Sync script στο clipboard!' : 'Αποτυχία αντιγραφής — δοκιμάστε Λήψη Script (.js)');
       });
       document.getElementById('btnRosterCopyAndOpen')?.addEventListener('click', async () => {
+        if (!canExecuteRoster()) return;
         const { opts, plan } = renderRosterSyncPreview();
         if (isFullAdminMode()) {
           setRosterMeetingUrl(`https://admin.rosterathletics.com/admin/meeting/${opts.meetingId}/details`);
@@ -13288,6 +13361,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
           : 'Άνοιξε το Roster — χρησιμοποιήστε «Λήψη Script (.js)»');
       });
       document.getElementById('btnRosterDownloadScript')?.addEventListener('click', () => {
+        if (!canExecuteRoster()) return;
         const { opts, plan } = renderRosterSyncPreview();
         const script = generateRosterSyncScript(plan, opts);
         const blob = new Blob([script], { type: 'application/javascript;charset=utf-8;' });
@@ -13301,6 +13375,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         showToast('Κατέβηκε το αρχείο Roster Sync (.js)');
       });
       document.getElementById('btnRosterCopyAgentCmd')?.addEventListener('click', async () => {
+        if (!canExecuteRoster()) return;
         const { opts, plan } = renderRosterSyncPreview();
         const cmd = generateRosterAgentPrompt(plan, opts);
         const ok = await copyTextToClipboard(cmd);
@@ -13495,6 +13570,8 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         document.body.classList.toggle('can-edit-program', canEditProgram());
         document.body.classList.toggle('can-view-budget', canViewModule('budget'));
         document.body.classList.toggle('can-edit-budget', canEditBudget());
+        document.body.classList.toggle('can-view-roster', canViewRoster());
+        document.body.classList.toggle('can-exec-roster', canExecuteRoster());
 
         const badge = document.getElementById('userRoleBadge');
         const menuRole = document.getElementById('userMenuRole');
@@ -13526,14 +13603,15 @@ ${JSON.stringify(compactPlan, null, 2)}`;
           return;
         }
         const rows = [
-          { label: '✅ Εργασίες', perm: getModulePermission('tasks') },
-          { label: '🏟️ Πρόγραμμα', perm: getModulePermission('program') },
-          { label: '💰 Προϋπολογισμός', perm: getModulePermission('budget') },
+          { label: '✅ Εργασίες', perm: getModulePermission('tasks'), mod: 'tasks' },
+          { label: '🏟️ Πρόγραμμα', perm: getModulePermission('program'), mod: 'program' },
+          { label: '💰 Προϋπολογισμός', perm: getModulePermission('budget'), mod: 'budget' },
+          { label: '🚀 Roster', perm: getModulePermission('roster'), mod: 'roster' },
         ];
         box.innerHTML = rows.map(r => `
           <div class="user-menu-perm-line">
             <span>${r.label}</span>
-            <strong class="is-${r.perm}">${getPermLabel(r.perm)}</strong>
+            <strong class="is-${r.perm}">${getPermLabel(r.perm, r.mod)}</strong>
           </div>
         `).join('');
       }
@@ -13572,6 +13650,12 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         if (!isAdmin()) {
           document.getElementById('usersModal').classList.remove('open');
           document.getElementById('activityLogModal')?.classList.remove('open');
+        }
+        if (!canViewRoster()) {
+          document.getElementById('rosterSettingsModal')?.classList.remove('open');
+        }
+        if (!canExecuteRoster()) {
+          document.getElementById('rosterSyncModal')?.classList.remove('open');
         }
         if (!canEditProgram()) {
           document.getElementById('storageModal').classList.remove('open');
@@ -14108,6 +14192,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
           { key: 'tasks', label: '✅ Εργασίες' },
           { key: 'program', label: '🏟️ Πρόγραμμα Αγώνα' },
           { key: 'budget', label: '💰 Προϋπολογισμός' },
+          { key: 'roster', label: '🚀 Roster' },
         ];
 
         others.forEach(u => {
@@ -14147,8 +14232,8 @@ ${JSON.stringify(compactPlan, null, 2)}`;
           typeSel.addEventListener('change', () => {
             const makeAdmin = typeSel.value === 'admin';
             const nextPerms = makeAdmin
-              ? { tasks: 'editor', program: 'editor', budget: 'editor' }
-              : { tasks: perms.tasks, program: perms.program, budget: perms.budget };
+              ? { tasks: 'editor', program: 'editor', budget: 'editor', roster: 'editor' }
+              : { tasks: perms.tasks, program: perms.program, budget: perms.budget, roster: perms.roster };
             const nextRole = computeSummaryRole(makeAdmin, nextPerms);
             fbDb.ref(`users/${emailToKey(email)}`).update({
               role: nextRole,
@@ -14206,7 +14291,13 @@ ${JSON.stringify(compactPlan, null, 2)}`;
               const pSel = document.createElement('select');
               const curVal = perms[m.key];
               pSel.className = `user-perm-select perm-${curVal}`;
-              pSel.innerHTML = `
+              pSel.innerHTML = m.key === 'roster'
+                ? `
+                <option value="editor">🚀 Είσοδος &amp; Εκτέλεση</option>
+                <option value="viewer">👁️ Μόνο Είσοδος</option>
+                <option value="none">🚫 Αποκλεισμένος</option>
+              `
+                : `
                 <option value="editor">✏️ Επεξεργασία</option>
                 <option value="viewer">👁️ Προβολή</option>
                 <option value="none">🚫 Αποκλεισμένος</option>
@@ -14220,6 +14311,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
                   tasks: perms.tasks,
                   program: perms.program,
                   budget: perms.budget,
+                  roster: perms.roster,
                   [m.key]: newVal,
                 };
                 const updatedRole = computeSummaryRole(false, updatedPerms);
@@ -14228,8 +14320,8 @@ ${JSON.stringify(compactPlan, null, 2)}`;
                   permissions: updatedPerms,
                 })
                   .then(() => {
-                    logActivity('users', 'Αλλαγή δικαιώματος χρήστη', `${email} · ${m.label}: ${getPermLabel(newVal)}`);
-                    showToast(`${email} · ${m.label}: ${getPermLabel(newVal)}`);
+                    logActivity('users', 'Αλλαγή δικαιώματος χρήστη', `${email} · ${m.label}: ${getPermLabel(newVal, m.key)}`);
+                    showToast(`${email} · ${m.label}: ${getPermLabel(newVal, m.key)}`);
                   })
                   .catch(err => {
                     console.error(err);
@@ -14298,7 +14390,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
           detachAllCloudListeners();
           currentUser = null;
           currentRole = null;
-          currentPermissions = { tasks: 'none', program: 'none', budget: 'none' };
+          currentPermissions = { tasks: 'none', program: 'none', budget: 'none', roster: 'none' };
           fbAuth.signOut().catch(err => console.error('Sign-out error:', err));
         };
         if (currentUser && hasAnyModuleAccess()) {
@@ -14323,7 +14415,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         detachProgramListeners();
         detachUsersListener();
         currentRole = null;
-        currentPermissions = { tasks: 'none', program: 'none', budget: 'none' };
+        currentPermissions = { tasks: 'none', program: 'none', budget: 'none', roster: 'none' };
         const fallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.displayName || email)}&background=ff3b30&color=fff&size=80`;
         document.getElementById('deniedUserAvatar').src = user.photoURL || fallbackAvatar;
         document.getElementById('deniedUserName').textContent = user.displayName || 'Χρήστης Google';
@@ -14442,7 +14534,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
           if (isLocalHostOrFile()) {
             // Local offline preview until firebase-config.js is filled in
             currentRole = 'admin';
-            currentPermissions = { tasks: 'editor', program: 'editor', budget: 'editor' };
+            currentPermissions = { tasks: 'editor', program: 'editor', budget: 'editor', roster: 'editor' };
             currentUser = {
               displayName: 'Τοπικός Διαχειριστής',
               email: SUPER_ADMIN_EMAIL,
@@ -14505,7 +14597,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
           if (!user) {
             currentUser = null;
             currentRole = null;
-            currentPermissions = { tasks: 'none', program: 'none', budget: 'none' };
+            currentPermissions = { tasks: 'none', program: 'none', budget: 'none', roster: 'none' };
             applyRoleUI();
             showAuthOverlay('Login');
             return;
@@ -14516,7 +14608,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
 
           if (!email) {
             currentRole = null;
-            currentPermissions = { tasks: 'none', program: 'none', budget: 'none' };
+            currentPermissions = { tasks: 'none', program: 'none', budget: 'none', roster: 'none' };
             applyRoleUI();
             showAuthOverlay('Login', 'Ο λογαριασμός Google δεν επέστρεψε διεύθυνση email.');
             return;
@@ -14525,7 +14617,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
           // Permanent Super Admin
           if (email === SUPER_ADMIN_EMAIL) {
             currentRole = 'admin';
-            currentPermissions = { tasks: 'editor', program: 'editor', budget: 'editor' };
+            currentPermissions = { tasks: 'editor', program: 'editor', budget: 'editor', roster: 'editor' };
             // Wait briefly for ID token propagation before cloud writes/listeners
             user.getIdToken().catch(() => {}).finally(() => {
               if (seq !== authFlowSeq) return;
@@ -14533,7 +14625,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
                 email,
                 name: user.displayName || 'Super Admin',
                 role: 'admin',
-                permissions: { tasks: 'editor', program: 'editor', budget: 'editor' },
+                permissions: { tasks: 'editor', program: 'editor', budget: 'editor', roster: 'editor' },
               }).catch(() => {});
               showAuthOverlay(null);
               syncCloudListenersForPermissions();
@@ -14628,11 +14720,12 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         const name = nameInput.value.trim();
         const isAdm = newUserRoleSelect.value === 'admin';
         const perms = isAdm
-          ? { tasks: 'editor', program: 'editor', budget: 'editor' }
+          ? { tasks: 'editor', program: 'editor', budget: 'editor', roster: 'editor' }
           : {
               tasks: document.getElementById('newPermTasks').value,
               program: document.getElementById('newPermProgram').value,
               budget: document.getElementById('newPermBudget').value,
+              roster: document.getElementById('newPermRoster').value,
             };
         const role = computeSummaryRole(isAdm, perms);
 
@@ -14660,6 +14753,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
             document.getElementById('newPermTasks').value = 'viewer';
             document.getElementById('newPermProgram').value = 'viewer';
             document.getElementById('newPermBudget').value = 'none';
+            document.getElementById('newPermRoster').value = 'none';
             syncNewUserPermsUI();
             logActivity('users', 'Αποθήκευση δικαιωμάτων χρήστη', `${email} (${role})`);
             showToast(`Αποθηκεύτηκαν τα δικαιώματα για ${email}`);
