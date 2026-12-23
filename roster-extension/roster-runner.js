@@ -20,7 +20,7 @@
     hud.style.cssText = 'position:fixed;top:16px;right:16px;z-index:999999;width:360px;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:12px;padding:14px 16px;font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:12px;box-shadow:0 16px 40px rgba(0,0,0,0.45);';
     hud.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <strong style="font-size:13px;">🚀 Race Manager → Roster Sync v1.0.2</strong>
+        <strong style="font-size:13px;">🚀 Race Manager → Roster Sync v1.0.3</strong>
         <button id="rm-hud-stop" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:3px 9px;font-size:11px;font-weight:700;cursor:pointer;">⏹ Διακοπή</button>
       </div>
       <div id="rm-hud-status" style="color:#93c5fd;margin-bottom:6px;">Προετοιμασία...</div>
@@ -210,6 +210,18 @@
     const want = new Set(targetAgeCodes);
     await waitCheckingDone(dlg, 12000);
     let toggled = 0;
+
+    // Fast path: if selecting all 16 Masters age groups (e.g. Pentathlon / combined), click Master checkbox first
+    if (targetAgeCodes.length === 16) {
+      const masterCb = findCheckboxByLabel('Master', dlg);
+      if (masterCb && !masterCb.input.disabled && !masterCb.input.checked) {
+        clickEl(masterCb.target);
+        toggled++;
+        await sleep(250);
+        await waitCheckingDone(dlg, 12000);
+      }
+    }
+
     const cbs = Array.from(dlg.querySelectorAll('input[type="checkbox"]'));
     for (const cb of cbs) {
       if (ABORTED) throw new Error('ABORTED');
@@ -346,6 +358,26 @@
     }
     clickEl(changeItem);
     return waitDialogReady(8000);
+  }
+
+  async function deleteRowViaMenu(row) {
+    const { moreBtn } = getRowActionButtons(row);
+    if (!moreBtn) return false;
+    clickEl(moreBtn);
+    const delItem = await waitFor(() => findOverlayItem('Delete'), 3500);
+    if (!delItem) {
+      pressEscape();
+      return false;
+    }
+    clickEl(delItem);
+    const confirmDlg = await waitFor(() => getOpenDialog(), 1500);
+    if (confirmDlg) {
+      const confirmBtn = findButton(/Delete|Confirm|Yes|OK/i, confirmDlg);
+      if (confirmBtn) clickEl(confirmBtn);
+      await waitFor(() => !getOpenDialog(), 8000);
+    }
+    await sleep(350);
+    return true;
   }
 
   async function addAgeGroupFromRow(row, targetAgeCodes, removeSenior) {
@@ -508,18 +540,23 @@
         const parentEntries = grp.items.filter(x => !x.isPentSub);
         const subEntries = grp.items.filter(x => x.isPentSub);
 
-        const sourceForBlocks = (grp.parent === 'Pentathlon' && !parentEntries.length && subEntries.length)
-          ? [subEntries[0]]
-          : parentEntries;
-
+        // Pentathlon ALWAYS competes with ALL Masters categories together at the EXACT SAME time (never split per age group)
+        const isPentathlon = grp.parent === 'Pentathlon';
         const targetBlocks = [];
-        for (const pe of sourceForBlocks) {
-          if (DATA.categoryMode === 'separate') {
-            for (const code of pe.ageCodes) {
-              targetBlocks.push({ date: pe.date, time: pe.time, ageCodes: [code] });
+        if (isPentathlon && subEntries.length) {
+          const allPfx = grp.gender === 'Female' ? 'W' : 'M';
+          const allMastersCodes = [35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110].map(a => allPfx + a);
+          const earliestSub = subEntries[0];
+          targetBlocks.push({ date: earliestSub.date, time: earliestSub.time, ageCodes: allMastersCodes });
+        } else {
+          for (const pe of parentEntries) {
+            if (DATA.categoryMode === 'separate' && !pe.forceCombined) {
+              for (const code of pe.ageCodes) {
+                targetBlocks.push({ date: pe.date, time: pe.time, ageCodes: [code] });
+              }
+            } else {
+              targetBlocks.push({ date: pe.date, time: pe.time, ageCodes: pe.ageCodes });
             }
-          } else {
-            targetBlocks.push({ date: pe.date, time: pe.time, ageCodes: pe.ageCodes });
           }
         }
 
@@ -527,6 +564,22 @@
         if (!curRows.length) {
           addLog('⚠️ Δεν βρέθηκε γραμμή για ' + grp.parent + ' (' + gTabName + ')');
           continue;
+        }
+
+        // For Pentathlon: if previously split into multiple age-group rows, consolidate back into 1 unified row (all categories together)
+        if (isPentathlon && curRows.length > 1) {
+          addLog('🔄 Πένταθλο (' + gTabName + '): ενοποίηση ' + curRows.length + ' ξεχωριστών κατηγοριών σε 1 ενιαία (όλες μαζί)...');
+          let safety = curRows.length + 2;
+          while (safety-- > 0) {
+            if (ABORTED) throw new Error('ABORTED');
+            curRows = getScheduleRowsForEvent(grp.parent, gTabName);
+            if (curRows.length <= 1) break;
+            const deleted = await deleteRowViaMenu(curRows[curRows.length - 1]);
+            if (!deleted) break;
+          }
+          await clickSaveAndWait();
+          await sleep(400);
+          curRows = getScheduleRowsForEvent(grp.parent, gTabName);
         }
 
         // Smart update: match existing rows first; shrink Senior/combined rows before adding new age groups
@@ -538,7 +591,9 @@
 
           let matchedRow = curRows.find(r => rowMatchesTargetAges(r, tb.ageCodes));
           if (!matchedRow) {
-            const reusableRow = curRows.find(r => isRowExpandableOrSenior(r)) || (idx === 0 && curRows.length === 1 ? curRows[0] : null);
+            const reusableRow = isPentathlon
+              ? curRows[0]
+              : (curRows.find(r => isRowExpandableOrSenior(r)) || (idx === 0 && curRows.length === 1 ? curRows[0] : null));
             if (reusableRow) {
               const dlg = await openChangeAgeGroupDialog(reusableRow);
               await setDialogAges(dlg, tb.ageCodes, DATA.removeSenior);
@@ -557,20 +612,27 @@
           }
         }
 
-        // Apply exact schedule dates & times to each Pentathlon sub-event row (Pent: 60m Hurdles, etc.)
-        if (grp.parent === 'Pentathlon' && DATA.includePentSub && subEntries.length) {
-          for (const sub of subEntries) {
-            if (ABORTED) throw new Error('ABORTED');
-            const subRows = getScheduleRowsForEvent(sub.event, gTabName);
-            for (const sr of subRows) {
-              setRowDateAndTime(sr, sub.date, sub.time);
+        // Apply EXACT SAME date & time across ALL Pentathlon rows and ALL Pent: sub-event rows (all categories together)
+        if (isPentathlon && DATA.includePentSub && subEntries.length) {
+          const earliest = subEntries[0];
+          for (let pass = 0; pass < 2; pass++) {
+            for (const pr of getScheduleRowsForEvent('Pentathlon', gTabName)) {
+              setRowDateAndTime(pr, earliest.date, earliest.time);
             }
+            for (const sub of subEntries) {
+              if (ABORTED) throw new Error('ABORTED');
+              const subRows = getScheduleRowsForEvent(sub.event, gTabName);
+              for (const sr of subRows) {
+                setRowDateAndTime(sr, sub.date, sub.time);
+              }
+            }
+            if (pass === 0) await sleep(250);
           }
         }
 
         await clickSaveAndWait();
-        if (grp.parent === 'Pentathlon') {
-          addLog('✓ Πένταθλο (' + gTabName + '): ' + subEntries.length + ' επιμέρους αγωνίσματα × ' + targetBlocks.length + ' κατηγορίες');
+        if (isPentathlon) {
+          addLog('✓ Πένταθλο (' + gTabName + '): ' + subEntries.length + ' αγωνίσματα — όλες οι κατηγορίες μαζί στην ίδια ώρα');
         } else {
           addLog('✓ ' + grp.parent + ' (' + gTabName + '): ' + targetBlocks.length + ' γραμμές');
         }
