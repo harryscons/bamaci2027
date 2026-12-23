@@ -5596,6 +5596,97 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 11px;
     }
+    .roster-ext-banner {
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      line-height: 1.5;
+      border: 1px solid var(--border);
+      background: var(--bg-sidebar);
+    }
+    .roster-ext-banner.is-ready {
+      background: rgba(52, 199, 89, 0.1);
+      border-color: rgba(52, 199, 89, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .roster-ext-banner.is-missing {
+      background: rgba(0, 122, 255, 0.07);
+      border-color: rgba(0, 122, 255, 0.28);
+    }
+    .roster-ext-steps {
+      margin: 6px 0 0 16px;
+      padding: 0;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+    .roster-ext-steps li { margin-bottom: 3px; }
+    .roster-ext-steps code {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 11px;
+      color: var(--text-primary);
+    }
+    .roster-live-run {
+      display: none;
+      margin-top: 12px;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      padding: 12px 14px;
+    }
+    .roster-live-run.is-open { display: block; }
+    .roster-live-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+    }
+    .roster-live-bar-wrap {
+      height: 7px;
+      background: #1e293b;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .roster-live-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3b82f6, #22c55e);
+      transition: width 0.22s ease;
+    }
+    .roster-live-log {
+      max-height: 150px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: #cbd5e1;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+    .roster-fallback-details {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 11px;
+      background: var(--bg-sidebar);
+      font-size: 11.5px;
+    }
+    .roster-fallback-details summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text-secondary);
+      user-select: none;
+    }
   </style>
 </head>
 <body class="auth-locked">
@@ -6489,12 +6580,37 @@
     <div class="modal" style="max-width:820px;max-height:92vh;display:flex;flex-direction:column;">
       <div class="modal-header">
         <div>
-          <h2>🚀 Συγχρονισμός Προγράμματος με Roster Athletics</h2>
-          <div style="font-size:11.5px;color:var(--text-secondary);margin-top:2px;">Παραγωγή έτοιμου script ενημέρωσης από το τρέχον πρόγραμμα (Κλειστός &amp; Ανοικτός Στίβος)</div>
+          <h2>🚀 Άμεσος Συγχρονισμός με Roster Athletics</h2>
+          <div style="font-size:11.5px;color:var(--text-secondary);margin-top:2px;">Απευθείας ενημέρωση του Roster Athletics από το Race Manager (Κλειστός &amp; Ανοικτός Στίβος)</div>
         </div>
         <button class="btn btn-ghost btn-icon" id="btnCloseRosterSyncModal" type="button">✕</button>
       </div>
       <div class="modal-body" style="padding:16px 18px;overflow-y:auto;">
+        <!-- Extension Connection Status / 1-time Setup Banner -->
+        <div class="roster-ext-banner is-missing" id="rosterExtBanner">
+          <div id="rosterExtReadyView" style="display:none;width:100%;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <div>
+              <strong style="color:#16a34a;">🟢 Άμεσος Συγχρονισμός Έτοιμος</strong>
+              <span id="rosterExtVersionTag" style="font-size:11px;color:var(--text-secondary);margin-left:6px;">Extension v1.0.0</span>
+              <div style="font-size:11.5px;color:var(--text-secondary);">Επιλέξτε ρυθμίσεις παρακάτω και πατήστε <strong>«🚀 Εκτέλεση Συγχρονισμού Τώρα»</strong> — ενημερώνει αυτόματα το Roster με τα δικά σας credentials.</div>
+            </div>
+          </div>
+          <div id="rosterExtMissingView">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+              <strong>🔌 Ενεργοποίηση Άμεσου Συγχρονισμού με 1 κλικ (1 φορά στον browser σας)</strong>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <a href="./roster-extension.zip" download="roster-extension.zip" class="btn btn-primary" style="text-decoration:none;height:28px;font-size:11.5px;">⬇️ Λήψη Extension (.zip)</a>
+                <button type="button" class="btn" id="btnRosterExtRecheck" style="height:28px;font-size:11.5px;">🔄 Έλεγχος σύνδεσης</button>
+              </div>
+            </div>
+            <ol class="roster-ext-steps">
+              <li>Πατήστε <strong>⬇️ Λήψη Extension (.zip)</strong> και αποσυμπιέστε τον φάκελο <code>roster-extension</code>.</li>
+              <li>Σε Chrome / Edge / Brave ανοίξτε <code>chrome://extensions</code> → ενεργοποιήστε <strong>Developer mode</strong> → πατήστε <strong>Load unpacked</strong> → επιλέξτε τον φάκελο <code>roster-extension</code>.</li>
+              <li>Πατήστε <strong>🔄 Έλεγχος σύνδεσης</strong> (ή ανανέωση σελίδας) — από εκεί και πέρα όλα τρέχουν <strong>απευθείας από εδώ με 1 κλικ</strong>!</li>
+            </ol>
+          </div>
+        </div>
+
         <!-- Meeting ID & Venue Scope -->
         <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px;">
           <div class="form-field" style="flex:1;min-width:160px;margin:0;">
@@ -6578,18 +6694,40 @@
           </table>
         </div>
 
-        <div class="roster-how-box">
-          <strong>Πώς εκτελείται:</strong> Επειδή το Roster Athletics προστατεύεται από σύνδεση χρήστη (CORS), πατήστε <strong>«📋 Αντιγραφή Script &amp; Άνοιγμα Roster»</strong>. Στην καρτέλα του Roster που θα ανοίξει, ανοίξτε το Console (<kbd>⌥⌘J</kbd> σε Mac ή <kbd>F12</kbd> → Console σε Windows), κάντε <strong>Επικόλληση (<kbd>⌘V</kbd> / <kbd>Ctrl+V</kbd>)</strong> και πατήστε <kbd>Enter</kbd>. Θα εμφανιστεί μπάρα προόδου με κουμπί διακοπής και το script θα εκτελέσει αυτόματα τις επιλογές σας! Εναλλακτικά, πατήστε <strong>«🤖 Εντολή για Antigravity»</strong> για να το εκτελέσει ο AI browser agent.
+        <div id="rosterPentathlonInfo" style="display:none;margin-top:8px;padding:7px 10px;border-radius:8px;background:rgba(0,122,255,0.06);border:1px solid rgba(0,122,255,0.2);font-size:11px;color:var(--text-secondary);line-height:1.45;">
+          ℹ️ <strong>Πένταθλο στο Roster Athletics:</strong> Στο Roster, τα 5 επιμέρους αγωνίσματα (<code>Pent: 60m Hurdles</code>, <code>Long Jump</code>, <code>Shot Put</code>, <code>High Jump</code>, <code>800m/1000m</code>) ανήκουν υποχρεωτικά στη δομή <code>Pentathlon</code>. Μην διαγράφετε το <code>Pentathlon</code> μέσα από το Roster γιατί διαγράφει αυτόματα και τα 5 επιμέρους αγωνίσματα.
         </div>
+
+        <!-- Live Direct Sync Progress Panel -->
+        <div class="roster-live-run" id="rosterLiveRunBox">
+          <div class="roster-live-head">
+            <strong id="rosterLiveStatus" style="color:#93c5fd;">Προετοιμασία συγχρονισμού...</strong>
+            <button type="button" class="btn btn-danger" id="btnRosterDirectStop" style="height:26px;font-size:11px;padding:0 10px;">⏹ Διακοπή</button>
+          </div>
+          <div class="roster-live-bar-wrap">
+            <div class="roster-live-bar" id="rosterLiveBar"></div>
+          </div>
+          <div class="roster-live-log" id="rosterLiveLog"></div>
+        </div>
+
+        <!-- Secondary Fallback (without Extension) -->
+        <details class="roster-fallback-details" id="rosterFallbackDetails">
+          <summary>⚙️ Εναλλακτική εκτέλεση χωρίς Extension (μέσω Browser Console)</summary>
+          <div style="margin-top:8px;color:var(--text-secondary);line-height:1.5;">
+            Αν βρίσκεστε σε συσκευή χωρίς το Extension, μπορείτε να αντιγράψετε το αυτοτελές script και να το τρέξετε στο Console της καρτέλας Roster (<kbd>⌥⌘J</kbd> σε Mac ή <kbd>F12</kbd> σε Windows → Console → Paste + Enter):
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+            <button type="button" class="btn" id="btnRosterCopyAndOpen">📋 Αντιγραφή Script &amp; Άνοιγμα Roster</button>
+            <button type="button" class="btn" id="btnRosterCopyOnly">📋 Μόνο Αντιγραφή Script</button>
+            <button type="button" class="btn" id="btnRosterDownloadScript" title="Λήψη έτοιμου αρχείου .js">⬇️ Λήψη Script (.js)</button>
+          </div>
+        </details>
       </div>
       <div class="modal-footer" style="padding:12px 18px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div id="rosterFooterHint" style="font-size:11.5px;color:var(--text-secondary);"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn" id="btnRosterDownloadScript" title="Λήψη έτοιμου αρχείου .js">⬇️ Λήψη Script (.js)</button>
-          <button type="button" class="btn" id="btnRosterCopyAgentCmd" title="Αντιγραφή έτοιμης εντολής με JSON για εκτέλεση από τον Antigravity">🤖 Εντολή για Antigravity</button>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn" id="btnRosterCopyOnly">📋 Μόνο Αντιγραφή Script</button>
-          <button type="button" class="btn btn-primary" id="btnRosterCopyAndOpen">🚀 Αντιγραφή Script &amp; Άνοιγμα Roster</button>
+          <button type="button" class="btn" id="btnRosterCancelModal">Κλείσιμο</button>
+          <button type="button" class="btn btn-primary" id="btnRosterDirectSync" style="font-weight:700;">🚀 Εκτέλεση Συγχρονισμού Τώρα</button>
         </div>
       </div>
     </div>
@@ -11762,6 +11900,108 @@
       const DEFAULT_ROSTER_MEETING_URL = 'https://admin.rosterathletics.com/admin/meeting/30231/details';
       const ROSTER_LOCAL_URL_KEY = 'bamaci2027_roster_meeting_url_v1';
       const ROSTER_MASTERS_AGES = [35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110];
+      let rosterExtReady = false;
+      let rosterExtVersion = '';
+      let rosterSyncRunning = false;
+
+      function updateRosterExtUI() {
+        const banner = document.getElementById('rosterExtBanner');
+        const readyView = document.getElementById('rosterExtReadyView');
+        const missingView = document.getElementById('rosterExtMissingView');
+        const verTag = document.getElementById('rosterExtVersionTag');
+        const footerHint = document.getElementById('rosterFooterHint');
+        const syncBtn = document.getElementById('btnRosterDirectSync');
+        const stopBtn = document.getElementById('btnRosterDirectStop');
+
+        if (banner) {
+          banner.classList.toggle('is-ready', rosterExtReady);
+          banner.classList.toggle('is-missing', !rosterExtReady);
+        }
+        if (readyView) readyView.style.display = rosterExtReady ? 'flex' : 'none';
+        if (missingView) missingView.style.display = rosterExtReady ? 'none' : 'block';
+        if (verTag && rosterExtVersion) verTag.textContent = `Extension v${rosterExtVersion}`;
+        if (footerHint) {
+          footerHint.textContent = rosterSyncRunning
+            ? '⏳ Συγχρονισμός σε εξέλιξη...'
+            : (rosterExtReady ? '🟢 Έτοιμο για άμεσο συγχρονισμό απευθείας στο Roster Athletics' : '⚠️ Εγκαταστήστε το Extension (1 φορά) για άμεσο 1-click sync');
+        }
+        if (syncBtn) {
+          syncBtn.disabled = rosterSyncRunning;
+          syncBtn.textContent = rosterSyncRunning ? '⏳ Εκτελείται συγχρονισμός...' : '🚀 Εκτέλεση Συγχρονισμού Τώρα';
+        }
+        if (stopBtn) {
+          stopBtn.style.display = rosterSyncRunning ? '' : 'none';
+        }
+      }
+
+      function pingRosterExtension() {
+        window.postMessage({ source: 'RM_APP', type: 'PING' }, '*');
+      }
+
+      function appendRosterLiveLog(line) {
+        const logEl = document.getElementById('rosterLiveLog');
+        if (!logEl) return;
+        const row = document.createElement('div');
+        row.textContent = line;
+        logEl.appendChild(row);
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+
+      function setRosterLiveProgress(statusText, pct = null) {
+        const box = document.getElementById('rosterLiveRunBox');
+        if (box) box.classList.add('is-open');
+        const stEl = document.getElementById('rosterLiveStatus');
+        if (stEl && statusText) stEl.textContent = statusText;
+        if (pct !== null && pct !== undefined) {
+          const bar = document.getElementById('rosterLiveBar');
+          if (bar) bar.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+        }
+      }
+
+      window.addEventListener('message', event => {
+        if (event.source !== window) return;
+        const msg = event.data;
+        if (!msg || msg.source !== 'RM_ROSTER_EXT') return;
+
+        if (msg.type === 'EXT_READY') {
+          rosterExtReady = true;
+          rosterExtVersion = msg.version || '1.0.0';
+          updateRosterExtUI();
+          return;
+        }
+        if (msg.type === 'PROGRESS') {
+          setRosterLiveProgress(msg.status || '', msg.pct);
+          return;
+        }
+        if (msg.type === 'LOG') {
+          if (msg.message) appendRosterLiveLog(msg.message);
+          return;
+        }
+        if (msg.type === 'NEED_LOGIN') {
+          setRosterLiveProgress(msg.status || 'Απαιτείται σύνδεση στο Roster Athletics...', 8);
+          if (msg.message) appendRosterLiveLog('🔑 ' + msg.message);
+          showToast('Συνδεθείτε στην καρτέλα του Roster — ο συγχρονισμός θα συνεχίσει αυτόματα!');
+          return;
+        }
+        if (msg.type === 'DONE') {
+          rosterSyncRunning = false;
+          setRosterLiveProgress('✅ Ο συγχρονισμός ολοκληρώθηκε!', 100);
+          if (msg.message) appendRosterLiveLog('🎉 ' + msg.message);
+          updateRosterExtUI();
+          showToast('✅ Ο συγχρονισμός με το Roster Athletics ολοκληρώθηκε!');
+          return;
+        }
+        if (msg.type === 'ERROR') {
+          rosterSyncRunning = false;
+          const text = msg.message || 'Σφάλμα συγχρονισμού';
+          setRosterLiveProgress(msg.aborted ? '⏹ Διακόπηκε' : ('❌ ' + text));
+          appendRosterLiveLog((msg.aborted ? '' : '❌ ') + text);
+          updateRosterExtUI();
+          showToast(text);
+        }
+      });
+
+      setTimeout(pingRosterExtension, 300);
 
       function extractRosterMeetingId(urlOrId) {
         const raw = String(urlOrId || '').trim();
@@ -11861,6 +12101,13 @@
         }
         const url = getRosterMeetingUrl();
         const creds = loadUserRosterCreds();
+        if (rosterExtReady) {
+          window.postMessage({ source: 'RM_APP', type: 'OPEN_PORTAL', payload: { url, creds } }, '*');
+          showToast(creds.email
+            ? `Άνοιγμα Roster Athletics με τα στοιχεία σας (${creds.email})...`
+            : 'Άνοιγμα Roster Athletics σε νέα καρτέλα...');
+          return;
+        }
         window.open(url, '_blank', 'noopener');
         if (creds.email) {
           copyTextToClipboard(creds.email).then(ok => {
@@ -11988,7 +12235,7 @@
 
         // Pentathlon sub-events ONLY (never a standalone bare "Pentathlon" event)
         if (/π[εέ]νταθλ|pentathlon|pent:/i.test(title)) {
-          if (/60.*εμπ|εμπ[οό]δ|hurd/i.test(title)) return { event: 'Pent: 60m Hurdles', parent: 'Pentathlon', isPentSub: true };
+          if (/60|εμπ[οό]δ|hurd/i.test(title)) return { event: 'Pent: 60m Hurdles', parent: 'Pentathlon', isPentSub: true };
           if (/[υύ]ψ|high/i.test(title)) return { event: 'Pent: High Jump', parent: 'Pentathlon', isPentSub: true };
           if (/σφα[ιί]ρ|shot/i.test(title)) return { event: 'Pent: Shot Put', parent: 'Pentathlon', isPentSub: true };
           if (/μ[ηή]κ|long/i.test(title)) return { event: 'Pent: Long Jump', parent: 'Pentathlon', isPentSub: true };
@@ -12211,7 +12458,85 @@
             }).join('');
           }
         }
+        const pentInfo = document.getElementById('rosterPentathlonInfo');
+        if (pentInfo) {
+          pentInfo.style.display = plan.entries.some(e => e.isPentSub) ? '' : 'none';
+        }
         return { opts, plan };
+      }
+
+      function buildRosterSyncPayload(plan, opts, includeLocalCreds = false) {
+        const payload = {
+          meetingId: opts.meetingId,
+          actionMode: opts.actionMode, // 'update' | 'replace'
+          categoryMode: opts.categoryMode, // 'combined' | 'separate'
+          includePentSub: opts.includePentSub,
+          removeSenior: opts.removeSenior,
+          pruneExtras: opts.pruneExtras,
+          requiredEvents: plan.requiredEvents,
+          entries: plan.entries.map(e => ({
+            date: e.date,
+            time: e.time,
+            event: e.rosterEvent,
+            parent: e.parentEvent,
+            isPentSub: e.isPentSub,
+            gender: e.gender,
+            ageCodes: e.ageCodes,
+          })),
+        };
+        if (includeLocalCreds) {
+          const creds = loadUserRosterCreds();
+          if (creds.email && creds.password) {
+            payload.creds = { email: creds.email, password: creds.password };
+          }
+        }
+        return payload;
+      }
+
+      function startDirectRosterSync() {
+        if (!canExecuteRoster()) return;
+        if (rosterSyncRunning) return;
+        const { opts, plan } = renderRosterSyncPreview();
+        if (!plan.entries.length) {
+          showToast('Δεν υπάρχουν αγωνίσματα προς συγχρονισμό.');
+          return;
+        }
+        if (!rosterExtReady) {
+          pingRosterExtension();
+          const banner = document.getElementById('rosterExtBanner');
+          if (banner) {
+            banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            banner.style.boxShadow = '0 0 0 3px rgba(0,122,255,0.45)';
+            setTimeout(() => { banner.style.boxShadow = ''; }, 1800);
+          }
+          showToast('Εγκαταστήστε πρώτα το Extension (.zip) με 3 απλά βήματα ή ανοίξτε την εναλλακτική Console παρακάτω.');
+          return;
+        }
+        if (opts.actionMode === 'replace') {
+          if (!confirm(`ΠΡΟΣΟΧΗ: Θα διαγραφούν ΟΛΑ τα τρέχοντα αγωνίσματα του Meeting #${opts.meetingId} στο Roster Athletics και θα καταχωρηθούν ξανά ${plan.totalScheduledRows} γραμμές.\n\nΣυνέχεια;`)) {
+            return;
+          }
+        }
+        if (isFullAdminMode()) {
+          setRosterMeetingUrl(`https://admin.rosterathletics.com/admin/meeting/${opts.meetingId}/details`);
+        }
+
+        const logEl = document.getElementById('rosterLiveLog');
+        if (logEl) logEl.innerHTML = '';
+        rosterSyncRunning = true;
+        updateRosterExtUI();
+        setRosterLiveProgress('Αποστολή πλάνου συγχρονισμού στο Roster Athletics...', 3);
+        appendRosterLiveLog(`📋 Πλάνο: Meeting #${opts.meetingId} · ${opts.actionMode === 'replace' ? 'Διαγραφή & Νέα' : 'Διόρθωση'} · ${opts.categoryMode === 'separate' ? 'Ξεχωριστές κατηγορίες' : 'Ενσωματωμένες'} (${plan.totalScheduledRows} γραμμές)`);
+
+        logActivity('program', 'Άμεσος Συγχρονισμός Roster Athletics', `Meeting #${opts.meetingId} · ${opts.actionMode} · ${opts.categoryMode} (${plan.totalScheduledRows} γραμμές)`);
+
+        const payload = buildRosterSyncPayload(plan, opts, true);
+        window.postMessage({ source: 'RM_APP', type: 'START_SYNC', payload }, '*');
+      }
+
+      function stopDirectRosterSync() {
+        window.postMessage({ source: 'RM_APP', type: 'STOP_SYNC' }, '*');
+        appendRosterLiveLog('⏹ Αίτημα διακοπής...');
       }
 
       function openRosterSyncModal() {
@@ -12222,6 +12547,8 @@
         const midInp = document.getElementById('rosterMeetingId');
         if (midInp) midInp.value = extractRosterMeetingId(getRosterMeetingUrl());
         updateRosterSyncCredsButton();
+        pingRosterExtension();
+        updateRosterExtUI();
         renderRosterSyncPreview();
         document.getElementById('rosterSyncModal')?.classList.add('open');
       }
@@ -12612,7 +12939,7 @@
 
       const gTab = findByExactText('div, span, button', gTabName);
       if (gTab) { clickEl(gTab); await sleep(450); }
-      await setScheduleSearch(grp.parent);
+      await setScheduleSearch(grp.parent === 'Pentathlon' ? 'Pent' : grp.parent);
       await sleep(450);
 
       const parentEntries = grp.items.filter(x => !x.isPentSub);
@@ -12650,7 +12977,7 @@
           await setDialogAges(dlg, targetBlocks[0].ageCodes);
         }
         curRows = getScheduleRowsForEvent(grp.parent);
-        if (curRows[0] && grp.parent !== 'Pentathlon') {
+        if (curRows[0]) {
           setRowDateAndTime(curRows[0], targetBlocks[0].date, targetBlocks[0].time);
         }
 
@@ -12668,14 +12995,12 @@
             await addAgeGroupFromRow(curRows[0], tb.ageCodes);
             curRows = getScheduleRowsForEvent(grp.parent);
           }
-          if (grp.parent !== 'Pentathlon') {
-            const matchedRow = curRows.find(r => {
-              const ac = findRowAgeCell(r);
-              const txt = ac ? (ac.textContent || '').trim() : '';
-              return tb.ageCodes.length === 1 ? txt === tb.ageCodes[0] : txt.includes(tb.ageCodes[0]);
-            }) || curRows[curRows.length - 1];
-            if (matchedRow) setRowDateAndTime(matchedRow, tb.date, tb.time);
-          }
+          const matchedRow = curRows.find(r => {
+            const ac = findRowAgeCell(r);
+            const txt = ac ? (ac.textContent || '').trim() : '';
+            return tb.ageCodes.length === 1 ? txt === tb.ageCodes[0] : txt.includes(tb.ageCodes[0]);
+          }) || curRows[curRows.length - 1];
+          if (matchedRow) setRowDateAndTime(matchedRow, tb.date, tb.time);
         }
       }
 
@@ -13303,6 +13628,20 @@ ${JSON.stringify(compactPlan, null, 2)}`;
 
       document.getElementById('btnRosterSync')?.addEventListener('click', openRosterSyncModal);
       document.getElementById('btnRosterSyncOpenCreds')?.addEventListener('click', openRosterSettingsModal);
+      document.getElementById('btnRosterDirectSync')?.addEventListener('click', startDirectRosterSync);
+      document.getElementById('btnRosterDirectStop')?.addEventListener('click', stopDirectRosterSync);
+      document.getElementById('btnRosterExtRecheck')?.addEventListener('click', () => {
+        pingRosterExtension();
+        setTimeout(() => {
+          updateRosterExtUI();
+          showToast(rosterExtReady
+            ? `🟢 Συνδέθηκε με το Extension (v${rosterExtVersion})!`
+            : 'Δεν εντοπίστηκε ακόμη το Extension — ελέγξτε ότι είναι ενεργό στο chrome://extensions και κάντε ανανέωση σελίδας.');
+        }, 250);
+      });
+      document.getElementById('btnRosterCancelModal')?.addEventListener('click', () => {
+        document.getElementById('rosterSyncModal')?.classList.remove('open');
+      });
       document.getElementById('btnCloseRosterSyncModal')?.addEventListener('click', () => {
         document.getElementById('rosterSyncModal')?.classList.remove('open');
       });
@@ -13361,13 +13700,6 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         URL.revokeObjectURL(url);
         logActivity('program', 'Λήψη Script Roster Sync (.js)', `Meeting #${opts.meetingId}`);
         showToast('Κατέβηκε το αρχείο Roster Sync (.js)');
-      });
-      document.getElementById('btnRosterCopyAgentCmd')?.addEventListener('click', async () => {
-        if (!canExecuteRoster()) return;
-        const { opts, plan } = renderRosterSyncPreview();
-        const cmd = generateRosterAgentPrompt(plan, opts);
-        const ok = await copyTextToClipboard(cmd);
-        showToast(ok ? 'Αντιγράφηκε η έτοιμη εντολή για τον Antigravity!' : 'Αποτυχία αντιγραφής');
       });
 
       // Keyboard Shortcuts
