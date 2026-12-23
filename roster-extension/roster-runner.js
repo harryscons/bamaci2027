@@ -68,11 +68,22 @@
     return null;
   }
 
+  function isVisible(el) {
+    if (!el || !el.isConnected) return false;
+    const rect = el.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0;
+  }
+
   function clickEl(el) {
     if (!el) return false;
     el.scrollIntoView({ block: 'center', behavior: 'instant' });
     el.click();
     return true;
+  }
+
+  function pressEscape() {
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
   }
 
   function setAngularInput(inp, value) {
@@ -86,16 +97,47 @@
     inp.blur();
   }
 
-  function findByExactText(selector, text, root = document) {
-    const want = String(text).trim();
-    return Array.from(root.querySelectorAll(selector)).find(el => (el.textContent || '').trim() === want) || null;
+  function findSidebarTab(name) {
+    const want = String(name).trim();
+    const candidates = Array.from(document.querySelectorAll('a, button, div, span')).filter(el => {
+      if (el.closest('table') || el.closest('#rm-roster-hud') || el.closest('.cdk-overlay-container')) return false;
+      if (!isVisible(el)) return false;
+      return (el.textContent || '').trim() === want;
+    });
+    // Prefer the most specific (innermost) clickable element
+    return candidates[candidates.length - 1] || null;
   }
 
   function findButton(nameRegex, root = document) {
     return Array.from(root.querySelectorAll('button')).find(b => {
-      const t = (b.textContent || '').trim();
-      return (typeof nameRegex === 'string' ? t === nameRegex : nameRegex.test(t)) && b.offsetParent !== null;
+      if (b.closest('#rm-roster-hud')) return false;
+      if (!isVisible(b)) return false;
+      const t = (b.textContent || '').replace(/\s+/g, ' ').trim();
+      return typeof nameRegex === 'string' ? t === nameRegex : nameRegex.test(t);
     }) || null;
+  }
+
+  function findOverlayItem(text) {
+    const overlay = document.querySelector('.cdk-overlay-container');
+    if (!overlay) return null;
+    const want = String(text).trim().toLowerCase();
+    // Prefer real menuitem / button / option elements inside the overlay
+    const primary = Array.from(overlay.querySelectorAll('[role="menuitem"], [role="option"], mat-option, button, li')).filter(isVisible);
+    for (const el of primary) {
+      const t = (el.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
+      if (t === want || t.endsWith(want) || t.includes(want)) return el;
+    }
+    const fallback = Array.from(overlay.querySelectorAll('div, span')).filter(isVisible);
+    for (const el of fallback) {
+      const t = (el.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
+      if (t === want) return el.closest('[role="menuitem"], [role="option"], button, li') || el;
+    }
+    return null;
+  }
+
+  function getOpenDialog() {
+    const dlgs = Array.from(document.querySelectorAll('[role="dialog"], mat-dialog-container, .mdc-dialog__surface')).filter(isVisible);
+    return dlgs.length ? dlgs[dlgs.length - 1] : null;
   }
 
   async function waitSnackbarClear() {
@@ -111,7 +153,7 @@
         const b = findButton('Save');
         return !b || b.disabled;
       }, 15000);
-      await sleep(300);
+      await sleep(350);
     }
   }
 
@@ -120,7 +162,7 @@
     const labels = Array.from(root.querySelectorAll('label'));
     for (const lbl of labels) {
       if ((lbl.textContent || '').trim() === want) {
-        const inp = lbl.querySelector('input[type="checkbox"]') || (lbl.htmlFor ? root.getElementById?.(lbl.htmlFor) : null);
+        const inp = lbl.querySelector('input[type="checkbox"]') || (lbl.htmlFor ? document.getElementById(lbl.htmlFor) : null);
         if (inp) return { input: inp, target: lbl };
       }
     }
@@ -135,39 +177,41 @@
   async function openSidebarSection(sectionName) {
     const wantPath = sectionName.toLowerCase();
     if (location.pathname.includes('/' + wantPath)) return true;
-    let item = findByExactText('a, button, div, span', sectionName);
+    let item = findSidebarTab(sectionName);
     if (!item) {
       const allIcons = Array.from(document.querySelectorAll('[class*="menu"], [aria-label*="menu" i], button'));
       for (const b of allIcons) {
-        if ((b.textContent || '').trim() === 'menu') { clickEl(b); await sleep(400); break; }
+        if ((b.textContent || '').trim() === 'menu' && isVisible(b)) { clickEl(b); await sleep(400); break; }
       }
-      item = findByExactText('a, button, div, span', sectionName);
+      item = findSidebarTab(sectionName);
     }
     if (item) {
       clickEl(item);
       await waitFor(() => location.pathname.includes('/' + wantPath), 10000);
-      await sleep(600);
+      await sleep(700);
       return true;
     }
     throw new Error('Δεν βρέθηκε το μενού «' + sectionName + '» στο Roster Athletics.');
   }
 
-  async function waitDialogReady() {
-    const dlg = await waitFor(() => document.querySelector('[role="dialog"]'), 8000);
-    if (!dlg) throw new Error('Δεν άνοιξε το παράθυρο επιλογής ηλικιακής κατηγορίας.');
+  async function waitDialogReady(timeout = 8000) {
+    const dlg = await waitFor(() => getOpenDialog(), timeout);
+    if (!dlg) throw new Error('Δεν άνοιξε το παράθυρο διαλόγου επιλογής ηλικιακής κατηγορίας.');
     await waitFor(() => !(dlg.textContent || '').includes('Checking...'), 10000);
-    await sleep(150);
+    await sleep(180);
     return dlg;
   }
 
   async function setDialogAges(dlg, targetAgeCodes, removeSenior) {
     const want = new Set(targetAgeCodes);
+    await waitFor(() => !(dlg.textContent || '').includes('Checking...'), 10000);
     const cbs = Array.from(dlg.querySelectorAll('input[type="checkbox"]'));
     for (const cb of cbs) {
       if (ABORTED) throw new Error('ABORTED');
-      const lblEl = cb.closest('label') || dlg.querySelector('label[for="' + cb.id + '"]');
+      if (cb.disabled) continue;
+      const lblEl = cb.closest('label') || (cb.id ? dlg.querySelector('label[for="' + cb.id + '"]') : null);
       const label = ((lblEl ? lblEl.textContent : '') || cb.getAttribute('aria-label') || '').trim();
-      if (!label) continue;
+      if (!label || label === 'Master' || label === 'Youth') continue;
       if (label === 'Senior') {
         if (removeSenior && cb.checked) { clickEl(lblEl || cb); await sleep(40); }
         continue;
@@ -180,30 +224,34 @@
         }
       }
     }
+    await waitFor(() => !(dlg.textContent || '').includes('Checking...'), 10000);
     await sleep(150);
     const saveBtn = findButton('Save', dlg);
     if (!saveBtn || saveBtn.disabled) {
       const closeBtn = findButton('Close', dlg) || findButton('Cancel', dlg);
       if (closeBtn) clickEl(closeBtn);
+      else pressEscape();
     } else {
       clickEl(saveBtn);
     }
-    await waitFor(() => !document.querySelector('[role="dialog"]'), 10000);
-    await sleep(250);
+    await waitFor(() => !getOpenDialog(), 10000);
+    await sleep(300);
   }
 
-  function getScheduleRowsForEvent(eventName) {
+  function getScheduleRowsForEvent(eventName, gTabName = '') {
     const rows = Array.from(document.querySelectorAll('tbody tr'));
     const re = new RegExp('^' + eventName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(\\s*\\(|$|\\s)', 'i');
     return rows.filter(r => {
       const txt = (r.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!txt || /^\d{2}\/\d{2}\/\d{4}$/.test(txt)) return false;
+      if (gTabName && /\b(Men|Women|Mixed)\b/.test(txt) && !new RegExp('\\b' + gTabName + '\\b').test(txt)) return false;
       if (eventName === 'Pentathlon') return txt.startsWith('Pentathlon') && !txt.includes('Pent:');
       return re.test(txt);
     });
   }
 
   function getRowTextboxes(row) {
-    return Array.from(row.querySelectorAll('input')).filter(i => i.type !== 'checkbox' && i.offsetParent !== null);
+    return Array.from(row.querySelectorAll('input')).filter(i => i.type !== 'checkbox' && isVisible(i));
   }
 
   function setRowDateAndTime(row, dateStr, timeStr) {
@@ -219,39 +267,114 @@
   }
 
   function findRowAgeCell(row) {
-    return Array.from(row.querySelectorAll('div, span, td')).find(el => {
+    const els = Array.from(row.querySelectorAll('div, span, td')).filter(el => {
+      if (el.children.length > 0) return false;
       const t = (el.textContent || '').trim();
-      return /^(Senior|[MWX]\d{2,3}([,–\s-]+[MWX]\d{2,3})*)$/.test(t) && el.children.length === 0;
-    }) || null;
+      return /^(Senior|[MWX]\d{2,3}(?:[,–\s-]+[MWX]\d{2,3})*)$/.test(t);
+    });
+    return els[0] || null;
+  }
+
+  function getRowAgeText(row) {
+    const ac = findRowAgeCell(row);
+    if (ac) return (ac.textContent || '').trim();
+    const m = (row.textContent || '').match(/\b(Senior|[MWX]\d{2,3}(?:[,–\s-]+[MWX]\d{2,3})*)\b/);
+    return m ? m[1].trim() : '';
+  }
+
+  function rowMatchesTargetAges(row, targetAgeCodes) {
+    const txt = getRowAgeText(row);
+    if (!txt) return false;
+    if (targetAgeCodes.length === 1) {
+      return txt === targetAgeCodes[0];
+    }
+    const first = targetAgeCodes[0];
+    const last = targetAgeCodes[targetAgeCodes.length - 1];
+    if (txt === `${first}–${last}` || txt === `${first}-${last}`) return true;
+    if (txt === targetAgeCodes.join(', ')) return true;
+    return targetAgeCodes.every(c => new RegExp('\\b' + c + '\\b').test(txt));
+  }
+
+  function isRowExpandableOrSenior(row) {
+    const txt = getRowAgeText(row);
+    if (!txt) return false;
+    return txt === 'Senior' || /[,–-]/.test(txt);
+  }
+
+  async function openChangeAgeGroupDialog(row) {
+    const ageCell = findRowAgeCell(row);
+    if (ageCell && isVisible(ageCell)) {
+      clickEl(ageCell);
+      const dlg = await waitFor(() => getOpenDialog(), 2000);
+      if (dlg) {
+        await waitFor(() => !(dlg.textContent || '').includes('Checking...'), 10000);
+        await sleep(150);
+        return dlg;
+      }
+    }
+    // Fallback: open '⋮' row action menu (last visible button) -> 'Change age group'
+    const btns = Array.from(row.querySelectorAll('button')).filter(isVisible);
+    const moreBtn = btns[btns.length - 1];
+    if (!moreBtn) throw new Error('Δεν βρέθηκε κουμπί αλλαγής ηλικιακής κατηγορίας στη γραμμή.');
+    clickEl(moreBtn);
+    const changeItem = await waitFor(() => findOverlayItem('Change age group'), 4000);
+    if (!changeItem) {
+      pressEscape();
+      throw new Error('Δεν βρέθηκε η επιλογή «Change age group».');
+    }
+    clickEl(changeItem);
+    return waitDialogReady(8000);
   }
 
   async function addAgeGroupFromRow(row, targetAgeCodes, removeSenior) {
-    const btns = Array.from(row.querySelectorAll('button'));
+    // Ensure no stale overlay menu is open
+    if (findOverlayItem('Add age group')) {
+      pressEscape();
+      await sleep(200);
+    }
+    const btns = Array.from(row.querySelectorAll('button')).filter(isVisible);
     const plusBtn = btns.length >= 2 ? btns[btns.length - 2] : btns[0];
     if (!plusBtn) throw new Error('Δεν βρέθηκε κουμπί + (Add age group) στη γραμμή.');
     clickEl(plusBtn);
-    const menuItem = await waitFor(() => findByExactText('button, div, span, li', 'Add age group'), 5000);
-    if (!menuItem) throw new Error('Δεν βρέθηκε η επιλογή «Add age group».');
+    const menuItem = await waitFor(() => findOverlayItem('Add age group'), 5000);
+    if (!menuItem) {
+      pressEscape();
+      throw new Error('Δεν βρέθηκε η επιλογή «Add age group» στο μενού (+).');
+    }
+    const isDisabled = menuItem.disabled || menuItem.getAttribute('aria-disabled') === 'true' || menuItem.classList.contains('mat-mdc-menu-item-disabled');
+    if (isDisabled) {
+      pressEscape();
+      await sleep(200);
+      return { skipped: true };
+    }
     clickEl(menuItem);
-    const dlg = await waitDialogReady();
+    const dlg = await waitDialogReady(8000);
     await setDialogAges(dlg, targetAgeCodes, removeSenior);
+    return { skipped: false };
   }
 
   async function setScheduleSearch(query) {
-    const searchInp = document.querySelector('input[placeholder*="Search" i], input[aria-label*="Search" i]') ||
-      Array.from(document.querySelectorAll('input')).find(i => (i.closest('div')?.textContent || '').includes('Search'));
+    const searchInp =
+      document.querySelector('input[placeholder*="Search" i], input[aria-label*="Search" i]') ||
+      Array.from(document.querySelectorAll('input')).find(i => isVisible(i) && (i.closest('div')?.textContent || '').includes('Search'));
     if (searchInp) {
       setAngularInput(searchInp, query);
-      await sleep(500);
+      await sleep(750);
     }
   }
 
   async function ensureEventNameSort() {
-    const sortInp = Array.from(document.querySelectorAll('input')).find(i => /Time \(ascending\)|Event name/i.test(i.value || ''));
+    const clearBtn = findButton('Clear filter');
+    if (clearBtn && !clearBtn.disabled) {
+      clickEl(clearBtn);
+      await sleep(500);
+    }
+    const sortInp = Array.from(document.querySelectorAll('input')).find(i => isVisible(i) && /Time \(ascending\)|Event name/i.test(i.value || ''));
     if (sortInp && !/Event name/i.test(sortInp.value || '')) {
       clickEl(sortInp);
-      const opt = await waitFor(() => findByExactText('div, span, li, mat-option', 'Event name (ascending)'), 4000);
-      if (opt) { clickEl(opt); await sleep(400); }
+      const opt = await waitFor(() => findOverlayItem('Event name (ascending)'), 4000);
+      if (opt) { clickEl(opt); await sleep(500); }
+      else pressEscape();
     }
   }
 
@@ -263,10 +386,10 @@
 
     async function syncEventsTab(gender) {
       setStatus('Φάση 1/2: Ρύθμιση αγωνισμάτων (' + gender + ')...', 15);
-      const tab = findByExactText('div, span, button, a', gender);
+      const tab = findSidebarTab(gender);
       if (tab) {
         clickEl(tab);
-        await sleep(700);
+        await sleep(750);
       }
       await waitFor(() => findCheckboxByLabel('60m') || findCheckboxByLabel('4x200m'), 10000);
       await sleep(400);
@@ -358,15 +481,13 @@
         const gTabName = grp.gender === 'Female' ? 'Women' : (grp.gender === 'Mixed' ? 'Mixed' : 'Men');
         setStatus(`Φάση 2/2 (${doneGroups}/${groups.length}): ${grp.parent} (${gTabName})`, pct);
 
-        const gTab = findByExactText('div, span, button', gTabName);
-        if (gTab) { clickEl(gTab); await sleep(450); }
-        await setScheduleSearch(grp.parent === 'Pentathlon' ? 'Pent' : grp.parent);
-        await sleep(450);
+        const gTab = findSidebarTab(gTabName);
+        if (gTab) { clickEl(gTab); await sleep(500); }
+        await setScheduleSearch(grp.parent);
 
         const parentEntries = grp.items.filter(x => !x.isPentSub);
         const subEntries = grp.items.filter(x => x.isPentSub);
 
-        // For Pentathlon, derive Masters age blocks from the earliest sub-event
         const sourceForBlocks = (grp.parent === 'Pentathlon' && !parentEntries.length && subEntries.length)
           ? [subEntries[0]]
           : parentEntries;
@@ -382,43 +503,37 @@
           }
         }
 
-        let curRows = getScheduleRowsForEvent(grp.parent);
-        if (!curRows.length && grp.parent !== 'Pentathlon') {
+        let curRows = getScheduleRowsForEvent(grp.parent, gTabName);
+        if (!curRows.length) {
           addLog('⚠️ Δεν βρέθηκε γραμμή για ' + grp.parent + ' (' + gTabName + ')');
           continue;
         }
 
-        if (curRows.length > 0 && targetBlocks.length > 0) {
-          const firstAgeCell = findRowAgeCell(curRows[0]);
-          if (firstAgeCell) {
-            clickEl(firstAgeCell);
-            const dlg = await waitDialogReady();
-            await setDialogAges(dlg, targetBlocks[0].ageCodes, DATA.removeSenior);
-          }
-          curRows = getScheduleRowsForEvent(grp.parent);
-          if (curRows[0]) {
-            setRowDateAndTime(curRows[0], targetBlocks[0].date, targetBlocks[0].time);
-          }
+        // Smart update: match existing rows first; shrink Senior/combined rows before adding new age groups
+        for (let idx = 0; idx < targetBlocks.length; idx++) {
+          if (ABORTED) throw new Error('ABORTED');
+          const tb = targetBlocks[idx];
+          curRows = getScheduleRowsForEvent(grp.parent, gTabName);
+          if (!curRows.length) break;
 
-          for (let idx = 1; idx < targetBlocks.length; idx++) {
-            if (ABORTED) throw new Error('ABORTED');
-            const tb = targetBlocks[idx];
-            curRows = getScheduleRowsForEvent(grp.parent);
-            const existingMatch = curRows.find(r => {
-              const ac = findRowAgeCell(r);
-              const txt = ac ? (ac.textContent || '').trim() : '';
-              return tb.ageCodes.length === 1 ? txt === tb.ageCodes[0] : tb.ageCodes.every(c => txt.includes(c));
-            });
-            if (!existingMatch) {
-              await addAgeGroupFromRow(curRows[0], tb.ageCodes, DATA.removeSenior);
-              curRows = getScheduleRowsForEvent(grp.parent);
+          let matchedRow = curRows.find(r => rowMatchesTargetAges(r, tb.ageCodes));
+          if (!matchedRow) {
+            const reusableRow = curRows.find(r => isRowExpandableOrSenior(r)) || (idx === 0 && curRows.length === 1 ? curRows[0] : null);
+            if (reusableRow) {
+              const dlg = await openChangeAgeGroupDialog(reusableRow);
+              await setDialogAges(dlg, tb.ageCodes, DATA.removeSenior);
+            } else {
+              const res = await addAgeGroupFromRow(curRows[0], tb.ageCodes, DATA.removeSenior);
+              if (res && res.skipped) {
+                addLog('ℹ️ ' + grp.parent + ' (' + gTabName + '): η κατηγορία ' + tb.ageCodes.join(',') + ' υπάρχει ήδη.');
+                continue;
+              }
             }
-            const matchedRow = curRows.find(r => {
-              const ac = findRowAgeCell(r);
-              const txt = ac ? (ac.textContent || '').trim() : '';
-              return tb.ageCodes.length === 1 ? txt === tb.ageCodes[0] : txt.includes(tb.ageCodes[0]);
-            }) || curRows[curRows.length - 1];
-            if (matchedRow) setRowDateAndTime(matchedRow, tb.date, tb.time);
+            curRows = getScheduleRowsForEvent(grp.parent, gTabName);
+            matchedRow = curRows.find(r => rowMatchesTargetAges(r, tb.ageCodes)) || curRows[curRows.length - 1];
+          }
+          if (matchedRow) {
+            setRowDateAndTime(matchedRow, tb.date, tb.time);
           }
         }
 
@@ -426,7 +541,7 @@
         if (grp.parent === 'Pentathlon' && DATA.includePentSub && subEntries.length) {
           for (const sub of subEntries) {
             if (ABORTED) throw new Error('ABORTED');
-            const subRows = getScheduleRowsForEvent(sub.event);
+            const subRows = getScheduleRowsForEvent(sub.event, gTabName);
             for (const sr of subRows) {
               setRowDateAndTime(sr, sub.date, sub.time);
             }
