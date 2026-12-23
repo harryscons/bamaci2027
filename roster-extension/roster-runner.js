@@ -20,7 +20,7 @@
     hud.style.cssText = 'position:fixed;top:16px;right:16px;z-index:999999;width:360px;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:12px;padding:14px 16px;font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:12px;box-shadow:0 16px 40px rgba(0,0,0,0.45);';
     hud.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <strong style="font-size:13px;">🚀 Race Manager → Roster Sync</strong>
+        <strong style="font-size:13px;">🚀 Race Manager → Roster Sync v1.0.2</strong>
         <button id="rm-hud-stop" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:3px 9px;font-size:11px;font-weight:700;cursor:pointer;">⏹ Διακοπή</button>
       </div>
       <div id="rm-hud-status" style="color:#93c5fd;margin-bottom:6px;">Προετοιμασία...</div>
@@ -76,7 +76,7 @@
 
   function clickEl(el) {
     if (!el) return false;
-    el.scrollIntoView({ block: 'center', behavior: 'instant' });
+    el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
     el.click();
     return true;
   }
@@ -194,17 +194,22 @@
     throw new Error('Δεν βρέθηκε το μενού «' + sectionName + '» στο Roster Athletics.');
   }
 
+  async function waitCheckingDone(dlg, timeout = 12000) {
+    await waitFor(() => !/Checking/i.test(dlg.textContent || ''), timeout);
+  }
+
   async function waitDialogReady(timeout = 8000) {
     const dlg = await waitFor(() => getOpenDialog(), timeout);
     if (!dlg) throw new Error('Δεν άνοιξε το παράθυρο διαλόγου επιλογής ηλικιακής κατηγορίας.');
-    await waitFor(() => !(dlg.textContent || '').includes('Checking...'), 10000);
-    await sleep(180);
+    await waitCheckingDone(dlg, 12000);
+    await sleep(200);
     return dlg;
   }
 
   async function setDialogAges(dlg, targetAgeCodes, removeSenior) {
     const want = new Set(targetAgeCodes);
-    await waitFor(() => !(dlg.textContent || '').includes('Checking...'), 10000);
+    await waitCheckingDone(dlg, 12000);
+    let toggled = 0;
     const cbs = Array.from(dlg.querySelectorAll('input[type="checkbox"]'));
     for (const cb of cbs) {
       if (ABORTED) throw new Error('ABORTED');
@@ -213,19 +218,26 @@
       const label = ((lblEl ? lblEl.textContent : '') || cb.getAttribute('aria-label') || '').trim();
       if (!label || label === 'Master' || label === 'Youth') continue;
       if (label === 'Senior') {
-        if (removeSenior && cb.checked) { clickEl(lblEl || cb); await sleep(40); }
+        if (removeSenior && cb.checked) { clickEl(lblEl || cb); toggled++; await sleep(45); }
         continue;
       }
       if (/^[MWX]\d{2,3}$/.test(label)) {
         const shouldBe = want.has(label);
         if (cb.checked !== shouldBe) {
           clickEl(lblEl || cb);
-          await sleep(35);
+          toggled++;
+          await sleep(40);
         }
       }
     }
-    await waitFor(() => !(dlg.textContent || '').includes('Checking...'), 10000);
-    await sleep(150);
+    if (toggled > 0) {
+      await sleep(300);
+      await waitCheckingDone(dlg, 12000);
+      await waitFor(() => {
+        const b = findButton('Save', dlg);
+        return b && !b.disabled;
+      }, 3000).catch(() => {});
+    }
     const saveBtn = findButton('Save', dlg);
     if (!saveBtn || saveBtn.disabled) {
       const closeBtn = findButton('Close', dlg) || findButton('Cancel', dlg);
@@ -235,7 +247,7 @@
       clickEl(saveBtn);
     }
     await waitFor(() => !getOpenDialog(), 10000);
-    await sleep(300);
+    await sleep(350);
   }
 
   function getScheduleRowsForEvent(eventName, gTabName = '') {
@@ -301,20 +313,30 @@
     return txt === 'Senior' || /[,–-]/.test(txt);
   }
 
+  function getRowActionButtons(row) {
+    const addBtn = row.querySelector('button mat-icon[data-mat-icon-name="add_circle"]')?.closest('button') || null;
+    const moreBtn = row.querySelector('button mat-icon[data-mat-icon-name="more_vert"]')?.closest('button') || null;
+    if (addBtn || moreBtn) return { plusBtn: addBtn, moreBtn };
+    const btns = Array.from(row.querySelectorAll('button')).filter(isVisible);
+    return {
+      plusBtn: btns.length >= 2 ? btns[btns.length - 2] : (btns[0] || null),
+      moreBtn: btns.length >= 1 ? btns[btns.length - 1] : null,
+    };
+  }
+
   async function openChangeAgeGroupDialog(row) {
     const ageCell = findRowAgeCell(row);
     if (ageCell && isVisible(ageCell)) {
       clickEl(ageCell);
       const dlg = await waitFor(() => getOpenDialog(), 2000);
       if (dlg) {
-        await waitFor(() => !(dlg.textContent || '').includes('Checking...'), 10000);
-        await sleep(150);
+        await waitCheckingDone(dlg, 12000);
+        await sleep(180);
         return dlg;
       }
     }
-    // Fallback: open '⋮' row action menu (last visible button) -> 'Change age group'
-    const btns = Array.from(row.querySelectorAll('button')).filter(isVisible);
-    const moreBtn = btns[btns.length - 1];
+    // Fallback: open '⋮' row action menu (more_vert) -> 'Change age group'
+    const { moreBtn } = getRowActionButtons(row);
     if (!moreBtn) throw new Error('Δεν βρέθηκε κουμπί αλλαγής ηλικιακής κατηγορίας στη γραμμή.');
     clickEl(moreBtn);
     const changeItem = await waitFor(() => findOverlayItem('Change age group'), 4000);
@@ -327,13 +349,11 @@
   }
 
   async function addAgeGroupFromRow(row, targetAgeCodes, removeSenior) {
-    // Ensure no stale overlay menu is open
     if (findOverlayItem('Add age group')) {
       pressEscape();
       await sleep(200);
     }
-    const btns = Array.from(row.querySelectorAll('button')).filter(isVisible);
-    const plusBtn = btns.length >= 2 ? btns[btns.length - 2] : btns[0];
+    const { plusBtn } = getRowActionButtons(row);
     if (!plusBtn) throw new Error('Δεν βρέθηκε κουμπί + (Add age group) στη γραμμή.');
     clickEl(plusBtn);
     const menuItem = await waitFor(() => findOverlayItem('Add age group'), 5000);
