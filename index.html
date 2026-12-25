@@ -5757,6 +5757,137 @@
       color: var(--text-secondary);
       user-select: none;
     }
+    /* Multi-Race Switcher & Management Modal */
+    .race-switcher-wrap {
+      flex-shrink: 0;
+    }
+    .race-switcher-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(0, 122, 255, 0.28);
+      background: rgba(0, 122, 255, 0.08);
+      color: var(--text-primary);
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      max-width: 230px;
+      transition: all 0.15s ease;
+    }
+    .race-switcher-btn:hover {
+      background: rgba(0, 122, 255, 0.14);
+      border-color: var(--accent);
+    }
+    .race-switcher-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .race-switcher-menu {
+      left: 0;
+      right: auto;
+      min-width: 290px;
+      max-width: 360px;
+    }
+    .race-menu-header {
+      padding: 6px 12px 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-tertiary);
+    }
+    .race-menu-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 7px 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: var(--font);
+      font-size: 12.5px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .race-menu-item:hover {
+      background: rgba(120, 120, 128, 0.1);
+    }
+    .race-menu-item.is-active {
+      background: rgba(0, 122, 255, 0.1);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .race-menu-sub {
+      font-size: 10.5px;
+      color: var(--text-tertiary);
+      font-weight: 400;
+      display: block;
+    }
+    .races-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    .race-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      flex-wrap: wrap;
+    }
+    .race-card.is-active {
+      border-color: var(--accent);
+      background: rgba(0, 122, 255, 0.05);
+    }
+    .race-card-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .race-card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .race-card-meta {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+    .race-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .race-rules-alert {
+      display: none;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: rgba(255, 149, 0, 0.12);
+      border: 1px solid rgba(255, 149, 0, 0.35);
+      font-size: 11.5px;
+      color: #9a3412;
+      line-height: 1.5;
+    }
+    body.dark .race-rules-alert { color: #fdba74; }
   </style>
 </head>
 <body class="auth-locked">
@@ -5832,6 +5963,21 @@
     <!-- Top Toolbar -->
     <header class="toolbar">
       <div class="toolbar-left">
+        <div class="dropdown race-switcher-wrap" id="raceSwitcherWrap">
+          <button type="button" class="race-switcher-btn" id="btnRaceSwitcher" title="Εναλλαγή Αγώνα / Διοργάνωσης">
+            <span>🏆</span>
+            <span class="race-switcher-name" id="activeRaceNameBadge">Βαλκανικό 2027</span>
+            <span style="font-size:10px;opacity:0.65;">▾</span>
+          </button>
+          <div class="dropdown-menu race-switcher-menu" id="raceSwitcherMenu">
+            <div class="race-menu-header">Επιλογή Αγώνα / Διοργάνωσης</div>
+            <div id="raceSwitcherList"></div>
+            <div class="dropdown-sep admin-only"></div>
+            <button type="button" class="dropdown-item admin-only" id="menuQuickNewRace">➕ Νέος Αγώνας</button>
+            <button type="button" class="dropdown-item admin-only" id="menuManageRaces">⚙️ Διαχείριση Αγώνων &amp; Αρχείων</button>
+          </div>
+        </div>
+
         <div class="view-switcher" role="tablist" aria-label="Επιλογή Προβολής">
           <button type="button" class="view-switch-btn active" id="btnViewTasks" role="tab" aria-selected="true">
             ✅ Εργασίες
@@ -5883,6 +6029,7 @@
             <button class="dropdown-item" id="menuRosterSettings">🔑 Ρυθμίσεις Roster &amp; Login</button>
             <button class="dropdown-item" id="menuUserToggleTheme">🌙 Εναλλαγή Σκούρου Θέματος</button>
             <div class="dropdown-sep admin-only"></div>
+            <button class="dropdown-item admin-only" id="menuUserManageRaces">🏆 Διαχείριση Αγώνων</button>
             <button class="dropdown-item admin-only" id="menuManageUsers">👥 Χρήστες &amp; Δικαιώματα</button>
             <button class="dropdown-item admin-only" id="menuActivityLog">📜 Αρχείο Δραστηριότητας (Log)</button>
             <div class="dropdown-sep"></div>
@@ -6878,6 +7025,75 @@
     </div>
   </div>
 
+  <!-- Multi-Race Management & Separate Race Files Modal (Admin Only) -->
+  <div class="modal-backdrop" id="racesModal">
+    <div class="modal modal-sm" style="max-width:740px;">
+      <div class="modal-header">
+        <h2>🏆 Διαχείριση Αγώνων &amp; Ξεχωριστών Αρχείων</h2>
+        <button class="btn btn-ghost btn-icon" id="btnCloseRacesModal" type="button">✕</button>
+      </div>
+      <div class="modal-body" style="padding:16px 18px;">
+        <div class="race-rules-alert" id="racesRulesAlert">
+          <strong>⚠️ Εκκρεμεί ενημέρωση Firebase Rules:</strong> Ο νέος αγώνας αποθηκεύτηκε τοπικά, αλλά για να συγχρονίζεται στο Cloud για όλους τους χρήστες αντιγράψτε το ενημερωμένο αρχείο <code>database-rules.json</code> στο Firebase Console → Realtime Database → Rules → Publish.
+        </div>
+
+        <div class="storage-box admin-only">
+          <div class="storage-box-title" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span>➕ Δημιουργία Νέου Αγώνα (Μόνο Admin)</span>
+            <button type="button" class="btn" id="btnImportFullRaceFile" style="height:26px;font-size:11.5px;">📥 Εισαγωγή Αγώνα από Αρχείο (.json)</button>
+            <input type="file" id="importFullRaceInput" accept=".json,application/json" style="display:none" />
+          </div>
+          <form id="createRaceForm" style="display:grid;grid-template-columns:1.5fr 1fr 0.65fr;gap:8px;align-items:end;">
+            <div class="form-field" style="margin:0;">
+              <label for="newRaceName">Όνομα Αγώνα / Διοργάνωσης *</label>
+              <input type="text" class="form-input" id="newRaceName" placeholder="π.χ. Πανελλήνιο Πρωτάθλημα Masters 2027" required />
+            </div>
+            <div class="form-field" style="margin:0;">
+              <label for="newRaceStartDate">Ημερομηνία Έναρξης</label>
+              <input type="date" class="form-input" id="newRaceStartDate" />
+            </div>
+            <div class="form-field" style="margin:0;">
+              <label for="newRaceDaysCount">Ημέρες</label>
+              <select class="form-select" id="newRaceDaysCount">
+                <option value="1">1 ημέρα</option>
+                <option value="2" selected>2 ημέρες</option>
+                <option value="3">3 ημέρες</option>
+                <option value="4">4 ημέρες</option>
+                <option value="5">5 ημέρες</option>
+              </select>
+            </div>
+            <div class="form-field" style="margin:0;grid-column:span 2;">
+              <label for="newRaceRosterUrl">Link / ID Roster Athletics (προαιρετικό)</label>
+              <input type="text" class="form-input" id="newRaceRosterUrl" placeholder="π.χ. https://admin.rosterathletics.com/admin/meeting/XXXXX/details" />
+            </div>
+            <div class="form-field" style="margin:0;">
+              <label for="newRaceTemplateMode">Αρχικά Δεδομένα</label>
+              <select class="form-select" id="newRaceTemplateMode">
+                <option value="blank" selected>🆕 Κενός αγώνας</option>
+                <option value="structure">📋 Δομή τρέχοντος</option>
+                <option value="full">📑 Πλήρης αντιγραφή</option>
+              </select>
+            </div>
+            <div style="grid-column:1 / -1;display:flex;justify-content:flex-end;margin-top:4px;">
+              <button type="submit" class="btn btn-primary" style="font-weight:700;">➕ Δημιουργία Αγώνα &amp; Μετάβαση</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="storage-box" style="margin-bottom:0;">
+          <div class="storage-box-title" style="display:flex;justify-content:space-between;align-items:center;">
+            <span>Καταχωρημένοι Αγώνες</span>
+            <span id="racesCountLabel" style="font-weight:500;">1 αγώνας</span>
+          </div>
+          <div class="races-list" id="racesList"></div>
+          <div style="font-size:11px;color:var(--text-secondary);margin-top:8px;line-height:1.45;">
+            💾 Κάθε αγώνας διατηρεί <strong>ξεχωριστό πρόγραμμα αγώνα, προϋπολογισμό, εργασίες, στάδια, ομάδες, συνεργάτες και link Roster</strong>. Μπορείτε να εξάγετε κάθε αγώνα σε ξεχωριστό πλήρες αρχείο <code>.json</code> και να τον επαναφέρετε οποτεδήποτε.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Users & Permissions Management Modal (Admin Only) -->
   <div class="modal-backdrop" id="usersModal">
     <div class="modal modal-sm" style="max-width:820px">
@@ -7665,9 +7881,99 @@
       const MY_TASKS_MODE_KEY = 'bamaci2027_my_tasks_mode_v1';
       const EXTERNAL_PARTNERS_KEY = 'bamaci2027_external_partners_v1';
       const TASKS_DISPLAY_MODE_KEY = 'bamaci2027_tasks_mode_v1';
+      const DEFAULT_RACE_ID = 'bamaci2027';
+      const DEFAULT_RACE_NAME = 'Βαλκανικό Πρωτάθλημα Masters 2027';
+      const ACTIVE_RACE_LOCAL_KEY = 'race_manager_active_race_id_v1';
+      const RACES_CATALOG_LOCAL_KEY = 'race_manager_races_catalog_v1';
       const ALL_FIELDS_ID = '__all__';
       const SUPER_ADMIN_EMAIL = String(window.BAMACI_SUPER_ADMIN_EMAIL || 'cha.kons@gmail.com').trim().toLowerCase();
       const CLIENT_SESSION_ID = 'sess_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+
+      // Multi-Race Active Context & Path Helpers
+      let activeRaceId = (() => {
+        try {
+          const saved = String(localStorage.getItem(ACTIVE_RACE_LOCAL_KEY) || '').trim();
+          return saved || DEFAULT_RACE_ID;
+        } catch (_) { return DEFAULT_RACE_ID; }
+      })();
+      let racesCatalog = [];
+      let racesCatalogRef = null;
+      let racesCatalogListenerAttached = false;
+      let racesRulesMissing = false;
+
+      function isDefaultRace(raceId = activeRaceId) {
+        return !raceId || raceId === DEFAULT_RACE_ID;
+      }
+
+      function getRaceFbPath(subPath, raceId = activeRaceId) {
+        return isDefaultRace(raceId) ? `program/${subPath}` : `races/${raceId}/${subPath}`;
+      }
+
+      function getRaceStorageKey(baseKey, raceId = activeRaceId) {
+        return isDefaultRace(raceId) ? baseKey : `${baseKey}__race_${raceId}`;
+      }
+
+      function makeDefaultRaceMeta() {
+        return {
+          id: DEFAULT_RACE_ID,
+          name: DEFAULT_RACE_NAME,
+          startDate: '2027-03-06',
+          daysCount: 2,
+          rosterMeetingUrl: 'https://admin.rosterathletics.com/admin/meeting/30231/details',
+          isDefault: true,
+          createdAt: '2026-12-01T00:00:00.000Z',
+          createdBy: SUPER_ADMIN_EMAIL,
+        };
+      }
+
+      function normalizeRacesCatalog(list) {
+        const map = new Map();
+        map.set(DEFAULT_RACE_ID, makeDefaultRaceMeta());
+        (Array.isArray(list) ? list : []).forEach(r => {
+          if (!r || !r.id || !r.name) return;
+          const id = String(r.id).trim();
+          if (!id) return;
+          map.set(id, {
+            id,
+            name: String(r.name).trim(),
+            startDate: String(r.startDate || '').trim(),
+            daysCount: Math.max(1, Number(r.daysCount) || 2),
+            rosterMeetingUrl: String(r.rosterMeetingUrl || '').trim(),
+            isDefault: id === DEFAULT_RACE_ID,
+            createdAt: r.createdAt || new Date().toISOString(),
+            createdBy: r.createdBy || '',
+          });
+        });
+        const def = map.get(DEFAULT_RACE_ID);
+        const others = Array.from(map.values())
+          .filter(r => r.id !== DEFAULT_RACE_ID)
+          .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+        return [def, ...others];
+      }
+
+      function loadLocalRacesCatalog() {
+        try {
+          const raw = localStorage.getItem(RACES_CATALOG_LOCAL_KEY);
+          return normalizeRacesCatalog(raw ? JSON.parse(raw) : []);
+        } catch (_) {
+          return normalizeRacesCatalog([]);
+        }
+      }
+
+      function saveLocalRacesCatalog() {
+        try {
+          localStorage.setItem(RACES_CATALOG_LOCAL_KEY, JSON.stringify(racesCatalog));
+        } catch (_) {}
+      }
+
+      racesCatalog = loadLocalRacesCatalog();
+      if (!racesCatalog.some(r => r.id === activeRaceId)) {
+        activeRaceId = DEFAULT_RACE_ID;
+      }
+
+      function getActiveRaceMeta() {
+        return racesCatalog.find(r => r.id === activeRaceId) || makeDefaultRaceMeta();
+      }
 
       // Firebase / Auth / RBAC Runtime State
       let firebaseEnabled = false;
@@ -8052,6 +8358,7 @@
       }
 
       function applyOutdoorThrowsMigrationIfNeeded(persistToCloud = false) {
+        if (!isDefaultRace()) return false;
         if (!state || !Array.isArray(state.days) || !state.days.length) return false;
         if (!state.outdoorThrows) state.outdoorThrows = createDefaultOutdoorThrows(state.days);
         const ot = state.outdoorThrows;
@@ -8085,7 +8392,7 @@
         if (state.endHour < 18) state.endHour = 18;
 
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          localStorage.setItem(getRaceStorageKey(STORAGE_KEY), JSON.stringify(state));
         } catch (_) {}
         if (persistToCloud && isFullAdminMode()) {
           saveState(true);
@@ -8624,9 +8931,71 @@
       let popoverEventId = null;
       let dragState = null;
 
-      function loadState() {
+      function createEmptyRaceBudget(daysCount = 2) {
+        const base = createDefaultBudget(daysCount);
+        base.drivers = base.drivers.map(d => ({
+          ...d,
+          value: d.key === 'days' ? Math.max(1, Number(daysCount) || 2) : (d.key === 'stadiumUses' ? Math.max(1, Number(daysCount) || 2) * 2 : (d.key === 'outdoorDays' ? 1 : 0)),
+        }));
+        base.items = [];
+        return base;
+      }
+
+      function createBlankRaceState(meta = {}) {
+        const raceName = String(meta.name || 'Νέος Αγώνας').trim();
+        const daysCount = Math.max(1, Math.min(5, Number(meta.daysCount) || 2));
+        const startIso = String(meta.startDate || '').trim();
+        const days = [];
+        for (let i = 0; i < daysCount; i++) {
+          let dateIso = '';
+          let sub = '';
+          if (/^\d{4}-\d{2}-\d{2}$/.test(startIso)) {
+            const d = new Date(startIso + 'T12:00:00');
+            if (!isNaN(d.getTime())) {
+              d.setDate(d.getDate() + i);
+              const y = d.getFullYear();
+              const m = String(d.getMonth() + 1).padStart(2, '0');
+              const dd = String(d.getDate()).padStart(2, '0');
+              dateIso = `${y}-${m}-${dd}`;
+              sub = `${dd}/${m}`;
+            }
+          }
+          days.push({ id: `day_${i + 1}`, name: `${i + 1}η Ημέρα`, date: dateIso, subtitle: sub });
+        }
+        return normalizeProgramData({
+          meetTitle: raceName,
+          startHour: 9,
+          endHour: 20,
+          snapMin: 15,
+          hourHeight: 96,
+          askOnConflict: true,
+          activeDayId: days[0].id,
+          rosterMeetingUrl: String(meta.rosterMeetingUrl || '').trim(),
+          days,
+          fields: [
+            { id: 'field_1', name: 'Δρόμοι (Στίβος)', color: '#007AFF', visible: true },
+            { id: 'field_2', name: 'Άλματα (Μήκος / Τριπλούν)', color: '#34C759', visible: true },
+            { id: 'field_3', name: 'Ύψος / Επί Κοντώ', color: '#AF52DE', visible: true },
+            { id: 'field_4', name: 'Σφαιροβολία', color: '#FF9500', visible: true },
+          ],
+          events: [],
+          outdoorThrows: {
+            venueName: 'Ανοικτός Στίβος (Ρίψεις)',
+            activeDayIds: [days[0].id],
+            fields: [
+              { id: 'out_field_1', name: 'Κλωβός (Δίσκος / Σφύρα / Βαρύ)', color: '#FF9500', visible: true },
+              { id: 'out_field_2', name: 'Ακόντιο', color: '#34C759', visible: true },
+            ],
+            events: [],
+            seedVersion: OUTDOOR_THROWS_SEED_VERSION,
+          },
+          budget: createEmptyRaceBudget(daysCount),
+        });
+      }
+
+      function loadState(raceId = activeRaceId) {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
+          const raw = localStorage.getItem(getRaceStorageKey(STORAGE_KEY, raceId));
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && Array.isArray(parsed.days) && Array.isArray(parsed.fields) && Array.isArray(parsed.events)) {
@@ -8636,14 +9005,18 @@
         } catch (e) {
           console.warn('Could not load saved state:', e);
         }
-        return normalizeProgramData(createSampleState());
+        if (isDefaultRace(raceId)) {
+          return normalizeProgramData(createSampleState());
+        }
+        const meta = racesCatalog.find(r => r.id === raceId) || { name: 'Νέος Αγώνας', daysCount: 2 };
+        return createBlankRaceState(meta);
       }
 
       function flushCloudSave() {
         if (!firebaseEnabled || !fbDb || !isCloudSynced || !canEditProgram()) return;
         const payload = buildCloudPayload();
         setSyncStatus('saving', 'Αποθήκευση στο Firebase...');
-        fbDb.ref('program/current').set(payload)
+        fbDb.ref(getRaceFbPath('current')).set(payload)
           .then(() => {
             setSyncStatus('ok', 'Συγχρονισμένο με Firebase ✓');
           })
@@ -8651,7 +9024,10 @@
             console.error('Firebase save failed:', err);
             setSyncStatus('err', 'Σφάλμα αποθήκευσης Firebase');
             if (err && err.code === 'PERMISSION_DENIED') {
-              showToast('Δεν έχετε δικαίωμα αποθήκευσης στο Πρόγραμμα Αγώνα');
+              if (!isDefaultRace()) racesRulesMissing = true;
+              showToast(!isDefaultRace()
+                ? 'Δημοσιεύστε το ενημερωμένο database-rules.json στο Firebase για cloud sync νέων αγώνων'
+                : 'Δεν έχετε δικαίωμα αποθήκευσης στο Πρόγραμμα Αγώνα');
             }
           });
       }
@@ -8660,7 +9036,7 @@
         saveLocalPrefs();
         try {
           if (canViewModule('program') || !firebaseEnabled) {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            localStorage.setItem(getRaceStorageKey(STORAGE_KEY), JSON.stringify(state));
           }
         } catch (e) {
           console.warn('Could not save state:', e);
@@ -8681,7 +9057,7 @@
         if (!firebaseEnabled || !fbDb || !isBudgetSynced || !canEditBudget()) return;
         const payload = buildBudgetCloudPayload();
         setSyncStatus('saving', 'Αποθήκευση προϋπολογισμού...');
-        fbDb.ref('program/budget').set(payload)
+        fbDb.ref(getRaceFbPath('budget')).set(payload)
           .then(() => {
             setSyncStatus('ok', 'Συγχρονισμένο με Firebase ✓');
           })
@@ -8689,6 +9065,7 @@
             console.error('Firebase budget save failed:', err);
             setSyncStatus('err', 'Σφάλμα αποθήκευσης Προϋπολογισμού');
             if (err && err.code === 'PERMISSION_DENIED') {
+              if (!isDefaultRace()) racesRulesMissing = true;
               showToast('Δεν έχετε δικαίωμα αποθήκευσης στον Προϋπολογισμό');
             }
           });
@@ -8697,7 +9074,7 @@
       function saveBudgetState(immediate = false) {
         if (!canEditBudget()) return;
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          localStorage.setItem(getRaceStorageKey(STORAGE_KEY), JSON.stringify(state));
         } catch (e) {
           console.warn('Could not save budget locally:', e);
         }
@@ -11207,7 +11584,7 @@
           return cloudSavedLibrary;
         }
         try {
-          const raw = localStorage.getItem(SAVED_LIST_KEY);
+          const raw = localStorage.getItem(getRaceStorageKey(SAVED_LIST_KEY));
           const list = raw ? JSON.parse(raw) : [];
           return Array.isArray(list) ? list : [];
         } catch (e) {
@@ -11217,7 +11594,7 @@
 
       function persistSavedLibrary(list) {
         try {
-          localStorage.setItem(SAVED_LIST_KEY, JSON.stringify(list));
+          localStorage.setItem(getRaceStorageKey(SAVED_LIST_KEY), JSON.stringify(list));
         } catch (e) {
           alert('Δεν ήταν δυνατή η αποθήκευση στη μνήμη του browser (ενδεχομένως γέμισε το όριο). Δοκιμάστε Αποθήκευση σε Αρχείο (.json).');
         }
@@ -11339,7 +11716,7 @@
         };
 
         if (firebaseEnabled && fbDb && isCloudSynced) {
-          fbDb.ref(`program/savedLibrary/${entry.id}`).set(entry)
+          fbDb.ref(getRaceFbPath(`savedLibrary/${entry.id}`)).set(entry)
             .then(() => {
               logActivity('program', 'Αποθήκευση στη βιβλιοθήκη', name);
               showToast(`Αποθηκεύτηκε στο Cloud: "${name}"`);
@@ -11388,7 +11765,7 @@
         if (!confirm(`Να διαγραφεί το αποθηκευμένο πρόγραμμα "${found.name}";`)) return;
 
         if (firebaseEnabled && fbDb && isCloudSynced) {
-          fbDb.ref(`program/savedLibrary/${id}`).remove()
+          fbDb.ref(getRaceFbPath(`savedLibrary/${id}`)).remove()
             .then(() => {
               logActivity('program', 'Διαγραφή από βιβλιοθήκη', found.name);
               showToast('Διαγράφηκε από τη βιβλιοθήκη Cloud');
@@ -12218,21 +12595,32 @@
         const fromState = state && state.rosterMeetingUrl ? String(state.rosterMeetingUrl).trim() : '';
         if (/^https?:\/\//i.test(fromState)) return fromState;
         try {
-          const saved = localStorage.getItem(ROSTER_LOCAL_URL_KEY);
+          const saved = localStorage.getItem(getRaceStorageKey(ROSTER_LOCAL_URL_KEY));
           if (saved && /^https?:\/\//i.test(saved)) return saved;
         } catch (_) {}
-        return DEFAULT_ROSTER_MEETING_URL;
+        const meta = getActiveRaceMeta();
+        if (meta && /^https?:\/\//i.test(meta.rosterMeetingUrl || '')) return meta.rosterMeetingUrl;
+        return isDefaultRace() ? DEFAULT_ROSTER_MEETING_URL : 'https://admin.rosterathletics.com/admin';
       }
 
       function setRosterMeetingUrl(newUrl) {
         const trimmed = String(newUrl || '').trim();
+        const fallbackUrl = isDefaultRace() ? DEFAULT_ROSTER_MEETING_URL : 'https://admin.rosterathletics.com/admin';
         const safeUrl = /^https?:\/\//i.test(trimmed)
           ? trimmed
-          : (/^\d+$/.test(trimmed) ? `https://admin.rosterathletics.com/admin/meeting/${trimmed}/details` : DEFAULT_ROSTER_MEETING_URL);
+          : (/^\d+$/.test(trimmed) ? `https://admin.rosterathletics.com/admin/meeting/${trimmed}/details` : fallbackUrl);
         state.rosterMeetingUrl = safeUrl;
-        try { localStorage.setItem(ROSTER_LOCAL_URL_KEY, safeUrl); } catch (_) {}
+        try { localStorage.setItem(getRaceStorageKey(ROSTER_LOCAL_URL_KEY), safeUrl); } catch (_) {}
         if (isFullAdminMode()) {
           saveState(true);
+          const idx = racesCatalog.findIndex(r => r.id === activeRaceId);
+          if (idx >= 0) {
+            racesCatalog[idx].rosterMeetingUrl = safeUrl;
+            saveLocalRacesCatalog();
+            if (firebaseEnabled && fbDb) {
+              fbDb.ref(`races/_catalog/${activeRaceId}`).update({ rosterMeetingUrl: safeUrl }).catch(() => {});
+            }
+          }
           logActivity('program', 'Ενημέρωση Link Roster Athletics', safeUrl);
         }
         return safeUrl;
@@ -13831,6 +14219,10 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         if (stageVisMenu && stageVisMenu.classList.contains('open') && !e.target.closest('#taskStagesVisWrap')) {
           stageVisMenu.classList.remove('open');
         }
+        const raceMenu = document.getElementById('raceSwitcherMenu');
+        if (raceMenu && raceMenu.classList.contains('open') && !e.target.closest('#raceSwitcherWrap')) {
+          raceMenu.classList.remove('open');
+        }
       });
 
       // Dropdown More Menu
@@ -14126,7 +14518,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
             const mid = extractRosterMeetingId(el.value);
             if (/^\d+$/.test(mid)) {
               state.rosterMeetingUrl = `https://admin.rosterathletics.com/admin/meeting/${mid}/details`;
-              try { localStorage.setItem(ROSTER_LOCAL_URL_KEY, state.rosterMeetingUrl); } catch (_) {}
+              try { localStorage.setItem(getRaceStorageKey(ROSTER_LOCAL_URL_KEY), state.rosterMeetingUrl); } catch (_) {}
             }
           }
           renderRosterSyncPreview();
@@ -14227,10 +14619,12 @@ ${JSON.stringify(compactPlan, null, 2)}`;
           document.getElementById('timetableModal').classList.remove('open');
           document.getElementById('storageModal').classList.remove('open');
           document.getElementById('usersModal').classList.remove('open');
+          document.getElementById('racesModal')?.classList.remove('open');
           document.getElementById('taskModal').classList.remove('open');
           document.getElementById('moreMenu').classList.remove('open');
           document.getElementById('outdoorDaysMenu')?.classList.remove('open');
           document.getElementById('userMenu')?.classList.remove('open');
+          document.getElementById('raceSwitcherMenu')?.classList.remove('open');
           return;
         }
 
@@ -14440,8 +14834,10 @@ ${JSON.stringify(compactPlan, null, 2)}`;
 
         if (!isAdmin()) {
           document.getElementById('usersModal').classList.remove('open');
+          document.getElementById('racesModal')?.classList.remove('open');
           document.getElementById('activityLogModal')?.classList.remove('open');
         }
+        renderRaceSwitcherUI();
         if (!canViewRoster()) {
           document.getElementById('rosterSettingsModal')?.classList.remove('open');
         }
@@ -14554,6 +14950,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
           connectedRef = null;
         }
         connectedListenerAttached = false;
+        detachRacesCatalogListener();
       }
 
       function detachAllCloudListeners() {
@@ -14590,7 +14987,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
 
         setSyncStatus('saving', 'Φόρτωση Προγράμματος από Firebase...');
 
-        programRef = fbDb.ref('program/current');
+        programRef = fbDb.ref(getRaceFbPath('current'));
         programRef.on('value', snap => {
           const val = snap.val();
           const wasSynced = isCloudSynced;
@@ -14600,9 +14997,12 @@ ${JSON.stringify(compactPlan, null, 2)}`;
             if (canEditProgram()) {
               setSyncStatus('saving', 'Αρχικοποίηση βάσης Firebase...');
               lastSentSeq += 1;
-              fbDb.ref('program/current').set(buildCloudPayload())
+              fbDb.ref(getRaceFbPath('current')).set(buildCloudPayload())
                 .then(() => setSyncStatus('ok', 'Συγχρονισμένο με Firebase ✓'))
-                .catch(err => console.error('Initial seed failed:', err));
+                .catch(err => {
+                  console.error('Initial seed failed:', err);
+                  if (err && err.code === 'PERMISSION_DENIED' && !isDefaultRace()) racesRulesMissing = true;
+                });
             } else {
               setSyncStatus('ok', 'Συγχρονισμένο με Firebase ✓');
             }
@@ -14618,24 +15018,29 @@ ${JSON.stringify(compactPlan, null, 2)}`;
 
           const preservedBudget = state.budget;
           state = normalizeProgramData(val);
-          // Keep budget governed by dedicated program/budget listener (or hidden if user has no budget access)
+          // Keep budget governed by dedicated race budget listener (or hidden if user has no budget access)
           if (!canViewModule('budget')) {
             state.budget = null;
           } else if (isBudgetSynced && preservedBudget) {
             state.budget = preservedBudget;
           }
-          if (isFullAdminMode()) {
+          if (isFullAdminMode() && isDefaultRace()) {
             applyOutdoorThrowsMigrationIfNeeded(true);
           }
           if (typeof updateChatUnreadBadge === 'function') updateChatUnreadBadge();
           else document.title = state.meetTitle || 'Race Manager';
           try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            localStorage.setItem(getRaceStorageKey(STORAGE_KEY), JSON.stringify(state));
           } catch (_) {}
           setSyncStatus('ok', 'Συγχρονισμένο με Firebase ✓');
           renderAll();
         }, err => {
           console.error('Program read error:', err);
+          if (err && err.code === 'PERMISSION_DENIED' && !isDefaultRace()) {
+            racesRulesMissing = true;
+            setSyncStatus('local', 'Τοπικός αγώνας (εκκρεμούν Firebase Rules)');
+            return;
+          }
           if (currentUser && canViewModule('program') && retryAttempt < 3) {
             setSyncStatus('saving', 'Επανασύνδεση με Firebase...');
             detachCompetitionScheduleListeners();
@@ -14653,7 +15058,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
           setSyncStatus('err', 'Σφάλμα πρόσβασης Προγράμματος');
         });
 
-        savedLibRef = fbDb.ref('program/savedLibrary');
+        savedLibRef = fbDb.ref(getRaceFbPath('savedLibrary'));
         savedLibRef.on('value', snap => {
           const val = snap.val();
           cloudSavedLibrary = normalizeArray(val).sort((a, b) =>
@@ -14672,7 +15077,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         tasksListenersAttached = true;
         attachConnectedListener();
 
-        tasksRef = fbDb.ref('program/tasks');
+        tasksRef = fbDb.ref(getRaceFbPath('tasks'));
         tasksRef.on('value', snap => {
           const val = snap.val();
           tasks = normalizeArray(val).filter(t => t && t.id && t.title !== undefined);
@@ -14690,7 +15095,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
           console.warn('Tasks read error:', err);
         });
 
-        taskGroupsRef = fbDb.ref('program/taskGroups');
+        taskGroupsRef = fbDb.ref(getRaceFbPath('taskGroups'));
         taskGroupsRef.on('value', snap => {
           const val = snap.val();
           taskGroups = normalizeArray(val).filter(g => g && g.id && g.name);
@@ -14705,7 +15110,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
           console.warn('Task groups read error:', err);
         });
 
-        taskStagesRef = fbDb.ref('program/taskStages');
+        taskStagesRef = fbDb.ref(getRaceFbPath('taskStages'));
         taskStagesRef.on('value', snap => {
           const val = snap.val();
           taskStages = normalizeArray(val)
@@ -14724,20 +15129,12 @@ ${JSON.stringify(compactPlan, null, 2)}`;
           console.warn('Task stages read error:', err);
         });
 
-        partnersRef = fbDb.ref('program/externalPartners');
+        partnersRef = fbDb.ref(getRaceFbPath('externalPartners'));
         partnersRef.on('value', snap => {
           const val = snap.val();
           externalPartners = normalizeArray(val).filter(p => p && p.id && p.name);
           externalPartners.sort((a, b) => String(a.name).localeCompare(String(b.name), 'el'));
           saveLocalPartners();
-          if (document.getElementById('rosterSettingsModal')?.classList.contains('open')) {
-            document.getElementById('rosterSettingsModal').classList.remove('open');
-            return;
-          }
-          if (document.getElementById('rosterSyncModal')?.classList.contains('open')) {
-            document.getElementById('rosterSyncModal').classList.remove('open');
-            return;
-          }
           if (document.getElementById('partnersModal').classList.contains('open')) {
             renderPartnersList();
           }
@@ -14791,26 +15188,28 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         budgetListenersAttached = true;
         attachConnectedListener();
 
-        budgetRef = fbDb.ref('program/budget');
+        budgetRef = fbDb.ref(getRaceFbPath('budget'));
         budgetRef.on('value', snap => {
           const val = snap.val();
           const wasSynced = isBudgetSynced;
           isBudgetSynced = true;
 
           if (!val) {
-            // One-time seamless migration from legacy program/current/budget if present
             const seedFrom = (legacyBudget) => {
-              state.budget = normalizeBudgetData(legacyBudget || state.budget, state.days ? state.days.length : 2);
+              const fallbackBudget = isDefaultRace()
+                ? (legacyBudget || state.budget)
+                : (state.budget || createEmptyRaceBudget(state.days ? state.days.length : 2));
+              state.budget = normalizeBudgetData(fallbackBudget, state.days ? state.days.length : 2);
               if (canEditBudget()) {
                 lastBudgetSentSeq += 1;
-                fbDb.ref('program/budget').set(buildBudgetCloudPayload())
+                fbDb.ref(getRaceFbPath('budget')).set(buildBudgetCloudPayload())
                   .then(() => setSyncStatus('ok', 'Συγχρονισμένο με Firebase ✓'))
                   .catch(err => console.warn('Budget seed failed:', err));
               }
               if (activeView === 'budget') renderBudgetView();
             };
 
-            if (canViewModule('program')) {
+            if (isDefaultRace() && canViewModule('program')) {
               fbDb.ref('program/current/budget').once('value')
                 .then(legacySnap => seedFrom(legacySnap.val()))
                 .catch(() => seedFrom(null));
@@ -14829,12 +15228,16 @@ ${JSON.stringify(compactPlan, null, 2)}`;
 
           state.budget = normalizeBudgetData(val, state.days ? state.days.length : 2);
           try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            localStorage.setItem(getRaceStorageKey(STORAGE_KEY), JSON.stringify(state));
           } catch (_) {}
           setSyncStatus('ok', 'Συγχρονισμένο με Firebase ✓');
           if (activeView === 'budget') renderBudgetView();
         }, err => {
           console.error('Budget read error:', err);
+          if (err && err.code === 'PERMISSION_DENIED' && !isDefaultRace()) {
+            racesRulesMissing = true;
+            return;
+          }
           if (currentUser && canViewModule('budget') && retryAttempt < 3) {
             detachBudgetListeners();
             const delay = 500 * (retryAttempt + 1);
@@ -14890,8 +15293,9 @@ ${JSON.stringify(compactPlan, null, 2)}`;
           if (typeof detachActivityLogListener === 'function') detachActivityLogListener();
         }
 
-        // 5. Shared User Directory & Instant Messaging (all authorized users)
+        // 5. Shared User Directory, Races Catalog & Instant Messaging (all authorized users)
         attachUserDirectoryListener();
+        attachRacesCatalogListener();
         if (typeof syncChatRoomListeners === 'function') syncChatRoomListeners();
       }
 
@@ -15485,6 +15889,587 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         if (e.target.id === 'usersModal') e.target.classList.remove('open');
       });
 
+      // =====================================================
+      // MULTI-RACE MANAGEMENT & SEPARATE RACE FILES (ADMIN)
+      // =====================================================
+
+      function renderRaceSwitcherUI() {
+        const badge = document.getElementById('activeRaceNameBadge');
+        const listEl = document.getElementById('raceSwitcherList');
+        const activeMeta = getActiveRaceMeta();
+        if (badge) {
+          badge.textContent = activeMeta.name || DEFAULT_RACE_NAME;
+          badge.title = activeMeta.name || DEFAULT_RACE_NAME;
+        }
+        if (listEl) {
+          listEl.innerHTML = racesCatalog.map(r => {
+            const isAct = r.id === activeRaceId;
+            const datePart = r.startDate ? formatIsoToDDMMYYYY(r.startDate) : '';
+            const sub = [datePart, `${r.daysCount || 2} ημ.`].filter(Boolean).join(' · ');
+            return `
+              <button type="button" class="race-menu-item ${isAct ? 'is-active' : ''}" data-switch-race="${escapeHtml(r.id)}">
+                <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                  <span>${escapeHtml(r.name)}</span>
+                  ${sub ? `<span class="race-menu-sub">${escapeHtml(sub)}</span>` : ''}
+                </span>
+                <span>${isAct ? '✓' : ''}</span>
+              </button>
+            `;
+          }).join('');
+          listEl.querySelectorAll('[data-switch-race]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              document.getElementById('raceSwitcherMenu')?.classList.remove('open');
+              switchActiveRace(btn.getAttribute('data-switch-race'));
+            });
+          });
+        }
+      }
+
+      function renderRacesModalList() {
+        const listEl = document.getElementById('racesList');
+        const countEl = document.getElementById('racesCountLabel');
+        const rulesAlert = document.getElementById('racesRulesAlert');
+        if (rulesAlert) rulesAlert.style.display = racesRulesMissing ? 'block' : 'none';
+        if (countEl) {
+          countEl.textContent = `${racesCatalog.length} ${racesCatalog.length === 1 ? 'αγώνας' : 'αγώνες'}`;
+        }
+        if (!listEl) return;
+        listEl.innerHTML = '';
+        const adm = isFullAdminMode();
+        racesCatalog.forEach(r => {
+          const isAct = r.id === activeRaceId;
+          const card = document.createElement('div');
+          card.className = `race-card ${isAct ? 'is-active' : ''}`;
+          const dateTxt = r.startDate ? formatIsoToDDMMYYYY(r.startDate) : 'Χωρίς ημ/νία';
+          const rosterTxt = r.rosterMeetingUrl ? ` · Roster #${extractRosterMeetingId(r.rosterMeetingUrl)}` : '';
+          card.innerHTML = `
+            <div class="race-card-info">
+              <div class="race-card-title">
+                <span>🏆 ${escapeHtml(r.name)}</span>
+                ${isAct ? '<span class="role-badge role-editor">Ενεργός</span>' : ''}
+                ${r.isDefault ? '<span class="role-badge role-viewer">Κύριος</span>' : ''}
+              </div>
+              <div class="race-card-meta">${escapeHtml(dateTxt)} · ${r.daysCount || 2} ημέρες${escapeHtml(rosterTxt)}</div>
+            </div>
+            <div class="race-card-actions">
+              ${!isAct ? `<button type="button" class="btn btn-primary" data-race-open="${escapeHtml(r.id)}" style="height:28px;font-size:11.5px;">📂 Άνοιγμα</button>` : ''}
+              <button type="button" class="btn" data-race-export="${escapeHtml(r.id)}" style="height:28px;font-size:11.5px;" title="Εξαγωγή πλήρους αρχείου αγώνα (.json)">💾 Αρχείο (.json)</button>
+              ${adm ? `<button type="button" class="btn btn-icon" data-race-rename="${escapeHtml(r.id)}" style="height:28px;width:28px;" title="Μετονομασία αγώνα">✏️</button>` : ''}
+              ${adm && !r.isDefault ? `<button type="button" class="btn btn-danger btn-icon" data-race-delete="${escapeHtml(r.id)}" style="height:28px;width:28px;" title="Διαγραφή αγώνα">🗑️</button>` : ''}
+            </div>
+          `;
+          listEl.appendChild(card);
+        });
+
+        listEl.querySelectorAll('[data-race-open]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.getElementById('racesModal')?.classList.remove('open');
+            switchActiveRace(btn.getAttribute('data-race-open'));
+          });
+        });
+        listEl.querySelectorAll('[data-race-export]').forEach(btn => {
+          btn.addEventListener('click', () => exportFullRaceFile(btn.getAttribute('data-race-export')));
+        });
+        listEl.querySelectorAll('[data-race-rename]').forEach(btn => {
+          btn.addEventListener('click', () => renameRaceById(btn.getAttribute('data-race-rename')));
+        });
+        listEl.querySelectorAll('[data-race-delete]').forEach(btn => {
+          btn.addEventListener('click', () => deleteRaceById(btn.getAttribute('data-race-delete')));
+        });
+      }
+
+      function openRacesModal(focusCreate = false) {
+        if (!isFullAdminMode()) {
+          showToast('Μόνο ο Admin μπορεί να διαχειρίζεται αγώνες');
+          return;
+        }
+        renderRacesModalList();
+        document.getElementById('racesModal')?.classList.add('open');
+        if (focusCreate) {
+          setTimeout(() => document.getElementById('newRaceName')?.focus(), 40);
+        }
+      }
+
+      function detachRacesCatalogListener() {
+        if (racesCatalogRef) {
+          racesCatalogRef.off();
+          racesCatalogRef = null;
+        }
+        racesCatalogListenerAttached = false;
+      }
+
+      function attachRacesCatalogListener() {
+        if (!fbDb || !hasAnyModuleAccess() || racesCatalogListenerAttached) return;
+        racesCatalogListenerAttached = true;
+        racesCatalogRef = fbDb.ref('races/_catalog');
+        racesCatalogRef.on('value', snap => {
+          const val = snap.val();
+          racesRulesMissing = false;
+          if (!val) {
+            if (isAdmin()) {
+              const initObj = {};
+              racesCatalog.forEach(r => { initObj[r.id] = r; });
+              fbDb.ref('races/_catalog').set(initObj).catch(err => {
+                if (err && err.code === 'PERMISSION_DENIED') racesRulesMissing = true;
+              });
+            }
+            renderRaceSwitcherUI();
+            return;
+          }
+          const remoteList = normalizeArray(val);
+          racesCatalog = normalizeRacesCatalog(remoteList);
+          saveLocalRacesCatalog();
+          if (!racesCatalog.some(r => r.id === activeRaceId)) {
+            switchActiveRace(DEFAULT_RACE_ID);
+            return;
+          }
+          renderRaceSwitcherUI();
+          if (document.getElementById('racesModal')?.classList.contains('open')) {
+            renderRacesModalList();
+          }
+        }, err => {
+          console.warn('Races catalog read error:', err);
+          if (err && err.code === 'PERMISSION_DENIED') {
+            racesRulesMissing = true;
+            if (document.getElementById('racesModal')?.classList.contains('open')) {
+              renderRacesModalList();
+            }
+          }
+        });
+      }
+
+      function switchActiveRace(targetRaceId) {
+        const nextId = String(targetRaceId || DEFAULT_RACE_ID).trim() || DEFAULT_RACE_ID;
+        if (!racesCatalog.some(r => r.id === nextId)) {
+          showToast('Ο αγώνας δεν βρέθηκε');
+          return;
+        }
+        if (nextId === activeRaceId) {
+          renderRaceSwitcherUI();
+          return;
+        }
+
+        clearTimeout(cloudSaveTimer);
+        clearTimeout(budgetSaveTimer);
+        closePopover();
+
+        detachCompetitionScheduleListeners();
+        detachTasksListeners();
+        detachBudgetListeners();
+
+        activeRaceId = nextId;
+        try { localStorage.setItem(ACTIVE_RACE_LOCAL_KEY, activeRaceId); } catch (_) {}
+
+        undoStack = [];
+        redoStack = [];
+        selectedEventId = null;
+        lastSentSeq = 0;
+        lastBudgetSentSeq = 0;
+        cloudSavedLibrary = [];
+
+        state = loadState(activeRaceId);
+        if (!canViewModule('budget') && firebaseEnabled) {
+          state.budget = null;
+        }
+        tasks = loadLocalTasks(activeRaceId);
+        taskGroups = loadLocalTaskGroups(activeRaceId);
+        taskStages = loadLocalTaskStages(activeRaceId);
+        externalPartners = loadLocalPartners(activeRaceId);
+
+        renderRaceSwitcherUI();
+        if (typeof updateChatUnreadBadge === 'function') updateChatUnreadBadge();
+        else document.title = state.meetTitle || getActiveRaceMeta().name || 'Race Manager';
+
+        if (firebaseEnabled && fbDb && currentUser && hasAnyModuleAccess()) {
+          if (canViewModule('program')) attachCompetitionScheduleListeners();
+          if (canViewModule('tasks')) attachTasksListeners();
+          if (canViewModule('budget')) attachBudgetListeners();
+        }
+
+        renderAll();
+        updateTasksBadge();
+        if (activeView === 'tasks') renderTasksView();
+        else if (activeView === 'tasks_calendar') renderTasksCalendarView();
+        else if (activeView === 'budget') renderBudgetView();
+        renderStatus();
+
+        const meta = getActiveRaceMeta();
+        showToast(`🏆 Άνοιξε ο αγώνας: «${meta.name}»`);
+      }
+
+      async function persistRaceBundleToCloudAndLocal(raceMeta, bundle) {
+        const rid = raceMeta.id;
+        try {
+          localStorage.setItem(getRaceStorageKey(STORAGE_KEY, rid), JSON.stringify(bundle.program));
+          localStorage.setItem(getRaceStorageKey(TASKS_STORAGE_KEY, rid), JSON.stringify(bundle.tasks || []));
+          localStorage.setItem(getRaceStorageKey(TASK_GROUPS_STORAGE_KEY, rid), JSON.stringify(bundle.taskGroups || []));
+          localStorage.setItem(getRaceStorageKey(TASK_STAGES_STORAGE_KEY, rid), JSON.stringify(bundle.taskStages || []));
+          localStorage.setItem(getRaceStorageKey(EXTERNAL_PARTNERS_KEY, rid), JSON.stringify(bundle.externalPartners || []));
+          if (raceMeta.rosterMeetingUrl) {
+            localStorage.setItem(getRaceStorageKey(ROSTER_LOCAL_URL_KEY, rid), raceMeta.rosterMeetingUrl);
+          }
+        } catch (_) {}
+
+        racesCatalog = normalizeRacesCatalog([...racesCatalog.filter(r => r.id !== rid), raceMeta]);
+        saveLocalRacesCatalog();
+
+        if (firebaseEnabled && fbDb && isAdmin()) {
+          const toMap = arr => {
+            const m = {};
+            (Array.isArray(arr) ? arr : []).forEach(x => { if (x && x.id) m[x.id] = x; });
+            return m;
+          };
+          const programPayload = {
+            ...bundle.program,
+            _sessionId: CLIENT_SESSION_ID,
+            _seq: 1,
+            _updatedAt: Date.now(),
+            _updatedBy: getUserEmail(currentUser) || SUPER_ADMIN_EMAIL,
+          };
+          delete programPayload.budget;
+          const budgetPayload = {
+            ...(bundle.budget || bundle.program.budget || createEmptyRaceBudget(raceMeta.daysCount)),
+            _sessionId: CLIENT_SESSION_ID,
+            _seq: 1,
+            _updatedAt: Date.now(),
+            _updatedBy: getUserEmail(currentUser) || SUPER_ADMIN_EMAIL,
+          };
+          try {
+            await fbDb.ref(`races/_catalog/${rid}`).set(raceMeta);
+            await fbDb.ref(`races/${rid}`).set({
+              current: programPayload,
+              budget: budgetPayload,
+              tasks: toMap(bundle.tasks),
+              taskGroups: toMap(bundle.taskGroups),
+              taskStages: toMap(bundle.taskStages),
+              externalPartners: toMap(bundle.externalPartners),
+              savedLibrary: toMap(bundle.savedLibrary),
+            });
+            racesRulesMissing = false;
+          } catch (err) {
+            console.warn('Cloud race create failed (saved locally):', err);
+            if (err && err.code === 'PERMISSION_DENIED') {
+              racesRulesMissing = true;
+            }
+          }
+        }
+      }
+
+      async function createNewRace({ name, startDate, daysCount, rosterMeetingUrl, templateMode }) {
+        if (!isFullAdminMode()) {
+          showToast('Μόνο ο Admin μπορεί να δημιουργεί νέους αγώνες');
+          return;
+        }
+        const cleanName = String(name || '').trim();
+        if (!cleanName) {
+          showToast('Εισάγετε όνομα αγώνα');
+          return;
+        }
+        const dCount = Math.max(1, Math.min(5, Number(daysCount) || 2));
+        const cleanRoster = String(rosterMeetingUrl || '').trim();
+        const normalizedRoster = /^\d+$/.test(cleanRoster)
+          ? `https://admin.rosterathletics.com/admin/meeting/${cleanRoster}/details`
+          : cleanRoster;
+
+        const newId = 'race_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+        const meta = {
+          id: newId,
+          name: cleanName,
+          startDate: String(startDate || '').trim(),
+          daysCount: dCount,
+          rosterMeetingUrl: normalizedRoster,
+          isDefault: false,
+          createdAt: new Date().toISOString(),
+          createdBy: getUserEmail(currentUser) || SUPER_ADMIN_EMAIL,
+        };
+
+        let progState = createBlankRaceState(meta);
+        let nextBudget = createEmptyRaceBudget(dCount);
+        let nextTasks = [];
+        let nextGroups = [];
+        let nextStages = [];
+        let nextPartners = [];
+
+        if (templateMode === 'structure' || templateMode === 'full') {
+          const curFields = JSON.parse(JSON.stringify(state.fields || progState.fields));
+          const curOutFields = JSON.parse(JSON.stringify(state.outdoorThrows?.fields || progState.outdoorThrows.fields));
+          progState.fields = curFields;
+          progState.outdoorThrows.fields = curOutFields;
+          progState.outdoorThrows.venueName = state.outdoorThrows?.venueName || progState.outdoorThrows.venueName;
+          if (state.budget && state.budget.categories) {
+            nextBudget.categories = JSON.parse(JSON.stringify(state.budget.categories));
+          }
+          nextGroups = JSON.parse(JSON.stringify(taskGroups || []));
+          nextStages = JSON.parse(JSON.stringify(taskStages || []));
+          nextPartners = JSON.parse(JSON.stringify(externalPartners || []));
+
+          if (templateMode === 'full') {
+            progState = normalizeProgramData(JSON.parse(JSON.stringify(state)));
+            progState.meetTitle = cleanName;
+            progState.rosterMeetingUrl = normalizedRoster;
+            if (state.budget) nextBudget = JSON.parse(JSON.stringify(state.budget));
+            nextTasks = JSON.parse(JSON.stringify(tasks || []));
+          }
+        }
+        progState.budget = nextBudget;
+
+        await persistRaceBundleToCloudAndLocal(meta, {
+          program: progState,
+          budget: nextBudget,
+          tasks: nextTasks,
+          taskGroups: nextGroups,
+          taskStages: nextStages,
+          externalPartners: nextPartners,
+          savedLibrary: [],
+        });
+
+        logActivity('program', 'Δημιουργία νέου αγώνα', `${cleanName} (${dCount} ημ.)`);
+        document.getElementById('racesModal')?.classList.remove('open');
+        switchActiveRace(newId);
+        if (racesRulesMissing) {
+          showToast(`Δημιουργήθηκε τοπικά ο αγώνας «${cleanName}» — δημοσιεύστε τα database-rules.json για cloud sync`);
+        } else {
+          showToast(`🏆 Δημιουργήθηκε ο νέος αγώνας «${cleanName}»!`);
+        }
+      }
+
+      async function renameRaceById(raceId) {
+        if (!isFullAdminMode()) return;
+        const r = racesCatalog.find(x => x.id === raceId);
+        if (!r) return;
+        const nextName = prompt('Νέο όνομα αγώνα:', r.name);
+        if (!nextName || !nextName.trim() || nextName.trim() === r.name) return;
+        const clean = nextName.trim();
+        r.name = clean;
+        saveLocalRacesCatalog();
+        if (raceId === activeRaceId) {
+          state.meetTitle = clean;
+          saveState(true);
+        }
+        if (firebaseEnabled && fbDb && isAdmin()) {
+          fbDb.ref(`races/_catalog/${raceId}`).set(r).catch(() => {});
+          if (raceId !== activeRaceId) {
+            fbDb.ref(getRaceFbPath('current', raceId)).update({ meetTitle: clean }).catch(() => {});
+          }
+        }
+        renderRaceSwitcherUI();
+        renderRacesModalList();
+        logActivity('program', 'Μετονομασία αγώνα', clean);
+        showToast(`Μετονομάστηκε σε «${clean}»`);
+      }
+
+      async function deleteRaceById(raceId) {
+        if (!isFullAdminMode() || isDefaultRace(raceId)) return;
+        const r = racesCatalog.find(x => x.id === raceId);
+        if (!r) return;
+        if (!confirm(`ΠΡΟΣΟΧΗ: Θα διαγραφεί οριστικά ο αγώνας «${r.name}» μαζί με το πρόγραμμα, τον προϋπολογισμό και τις εργασίες του.\n\nΘέλετε να συνεχίσετε;`)) return;
+
+        if (activeRaceId === raceId) {
+          switchActiveRace(DEFAULT_RACE_ID);
+        }
+
+        racesCatalog = racesCatalog.filter(x => x.id !== raceId);
+        saveLocalRacesCatalog();
+
+        [STORAGE_KEY, SAVED_LIST_KEY, TASKS_STORAGE_KEY, TASK_GROUPS_STORAGE_KEY, TASK_STAGES_STORAGE_KEY, EXTERNAL_PARTNERS_KEY, ROSTER_LOCAL_URL_KEY].forEach(k => {
+          try { localStorage.removeItem(getRaceStorageKey(k, raceId)); } catch (_) {}
+        });
+
+        if (firebaseEnabled && fbDb && isAdmin()) {
+          try {
+            await fbDb.ref(`races/_catalog/${raceId}`).remove();
+            await fbDb.ref(`races/${raceId}`).remove();
+          } catch (err) {
+            console.warn('Cloud race delete error:', err);
+          }
+        }
+
+        renderRaceSwitcherUI();
+        renderRacesModalList();
+        logActivity('program', 'Διαγραφή αγώνα', r.name);
+        showToast(`Διαγράφηκε ο αγώνας «${r.name}»`);
+      }
+
+      async function exportFullRaceFile(raceId = activeRaceId) {
+        const meta = racesCatalog.find(r => r.id === raceId) || getActiveRaceMeta();
+        let prog, budg, tsks, grps, stgs, prts, lib;
+
+        if (raceId === activeRaceId) {
+          prog = JSON.parse(JSON.stringify(state));
+          budg = canViewModule('budget') ? JSON.parse(JSON.stringify(state.budget || null)) : null;
+          tsks = canViewModule('tasks') ? JSON.parse(JSON.stringify(tasks || [])) : [];
+          grps = canViewModule('tasks') ? JSON.parse(JSON.stringify(taskGroups || [])) : [];
+          stgs = canViewModule('tasks') ? JSON.parse(JSON.stringify(taskStages || [])) : [];
+          prts = canViewModule('tasks') ? JSON.parse(JSON.stringify(externalPartners || [])) : [];
+          lib = canViewModule('program') ? JSON.parse(JSON.stringify(loadSavedLibrary() || [])) : [];
+        } else if (firebaseEnabled && fbDb && isAdmin()) {
+          try {
+            const base = isDefaultRace(raceId) ? 'program' : `races/${raceId}`;
+            const [sCur, sBud, sTsk, sGrp, sStg, sPrt, sLib] = await Promise.all([
+              fbDb.ref(`${base}/current`).once('value'),
+              fbDb.ref(`${base}/budget`).once('value'),
+              fbDb.ref(`${base}/tasks`).once('value'),
+              fbDb.ref(`${base}/taskGroups`).once('value'),
+              fbDb.ref(`${base}/taskStages`).once('value'),
+              fbDb.ref(`${base}/externalPartners`).once('value'),
+              fbDb.ref(`${base}/savedLibrary`).once('value'),
+            ]);
+            prog = sCur.val() ? normalizeProgramData(sCur.val()) : loadState(raceId);
+            budg = sBud.val() ? normalizeBudgetData(sBud.val(), prog.days.length) : prog.budget;
+            tsks = normalizeArray(sTsk.val());
+            grps = normalizeArray(sGrp.val());
+            stgs = normalizeArray(sStg.val());
+            prts = normalizeArray(sPrt.val());
+            lib = normalizeArray(sLib.val());
+          } catch (_) {
+            prog = loadState(raceId);
+            budg = prog.budget || null;
+            tsks = loadLocalTasks(raceId);
+            grps = loadLocalTaskGroups(raceId);
+            stgs = loadLocalTaskStages(raceId);
+            prts = loadLocalPartners(raceId);
+            lib = [];
+          }
+        } else {
+          prog = loadState(raceId);
+          budg = prog.budget || null;
+          tsks = loadLocalTasks(raceId);
+          grps = loadLocalTaskGroups(raceId);
+          stgs = loadLocalTaskStages(raceId);
+          prts = loadLocalPartners(raceId);
+          lib = [];
+        }
+
+        if (!canViewModule('budget')) {
+          if (prog) delete prog.budget;
+          budg = null;
+        }
+        const bundle = {
+          race_manager_bundle: 1,
+          exportedAt: new Date().toISOString(),
+          raceMeta: meta,
+          program: prog,
+          budget: budg,
+          tasks: tsks,
+          taskGroups: grps,
+          taskStages: stgs,
+          externalPartners: prts,
+          savedLibrary: lib,
+        };
+        const safeName = (meta.name || 'race').replace(/[^\p{L}\p{N}_\- ]+/gu, '').trim().replace(/\s+/g, '_') || 'race';
+        const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${safeName}_full.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        logActivity('program', 'Εξαγωγή πλήρους αρχείου αγώνα', meta.name);
+        showToast(`💾 Εξήχθη το πλήρες αρχείο αγώνα «${safeName}_full.json»`);
+      }
+
+      async function importFullRaceFromFile(file) {
+        if (!isFullAdminMode() || !file) return;
+        try {
+          const text = await file.text();
+          const raw = JSON.parse(text);
+          const isBundle = Boolean(raw && raw.race_manager_bundle && raw.program);
+          const progRaw = isBundle ? raw.program : raw;
+          if (!progRaw || !Array.isArray(progRaw.days) || !Array.isArray(progRaw.events)) {
+            showToast('Μη έγκυρο αρχείο αγώνα (.json)');
+            return;
+          }
+          const baseName = (isBundle && raw.raceMeta?.name) || progRaw.meetTitle || file.name.replace(/\.json$/i, '');
+          const chosenName = prompt('Όνομα για τον εισαγόμενο αγώνα:', baseName);
+          if (!chosenName || !chosenName.trim()) return;
+          const cleanName = chosenName.trim();
+
+          const prog = normalizeProgramData(progRaw);
+          prog.meetTitle = cleanName;
+          const budg = isBundle && raw.budget
+            ? normalizeBudgetData(raw.budget, prog.days.length)
+            : (prog.budget || createEmptyRaceBudget(prog.days.length));
+          prog.budget = budg;
+
+          const newId = 'race_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+          const meta = {
+            id: newId,
+            name: cleanName,
+            startDate: (prog.days[0] && prog.days[0].date) || (isBundle && raw.raceMeta?.startDate) || '',
+            daysCount: prog.days.length || 2,
+            rosterMeetingUrl: prog.rosterMeetingUrl || (isBundle && raw.raceMeta?.rosterMeetingUrl) || '',
+            isDefault: false,
+            createdAt: new Date().toISOString(),
+            createdBy: getUserEmail(currentUser) || SUPER_ADMIN_EMAIL,
+          };
+
+          await persistRaceBundleToCloudAndLocal(meta, {
+            program: prog,
+            budget: budg,
+            tasks: isBundle ? (raw.tasks || []) : [],
+            taskGroups: isBundle ? (raw.taskGroups || []) : [],
+            taskStages: isBundle ? (raw.taskStages || []) : [],
+            externalPartners: isBundle ? (raw.externalPartners || []) : [],
+            savedLibrary: isBundle ? (raw.savedLibrary || []) : [],
+          });
+
+          logActivity('program', 'Εισαγωγή αγώνα από αρχείο (.json)', cleanName);
+          document.getElementById('racesModal')?.classList.remove('open');
+          switchActiveRace(newId);
+          showToast(`📥 Εισήχθη ο αγώνας «${cleanName}»!`);
+        } catch (err) {
+          console.error('Import race failed:', err);
+          showToast('Σφάλμα ανάγνωσης αρχείου αγώνα (.json)');
+        }
+      }
+
+      document.getElementById('btnRaceSwitcher')?.addEventListener('click', e => {
+        e.stopPropagation();
+        document.getElementById('moreMenu')?.classList.remove('open');
+        document.getElementById('userMenu')?.classList.remove('open');
+        renderRaceSwitcherUI();
+        document.getElementById('raceSwitcherMenu')?.classList.toggle('open');
+      });
+      document.getElementById('menuQuickNewRace')?.addEventListener('click', () => {
+        document.getElementById('raceSwitcherMenu')?.classList.remove('open');
+        openRacesModal(true);
+      });
+      document.getElementById('menuManageRaces')?.addEventListener('click', () => {
+        document.getElementById('raceSwitcherMenu')?.classList.remove('open');
+        openRacesModal(false);
+      });
+      document.getElementById('menuUserManageRaces')?.addEventListener('click', () => {
+        document.getElementById('userMenu')?.classList.remove('open');
+        openRacesModal(false);
+      });
+      document.getElementById('btnCloseRacesModal')?.addEventListener('click', () => {
+        document.getElementById('racesModal')?.classList.remove('open');
+      });
+      document.getElementById('racesModal')?.addEventListener('click', e => {
+        if (e.target.id === 'racesModal') e.target.classList.remove('open');
+      });
+      document.getElementById('createRaceForm')?.addEventListener('submit', async e => {
+        e.preventDefault();
+        await createNewRace({
+          name: document.getElementById('newRaceName')?.value || '',
+          startDate: document.getElementById('newRaceStartDate')?.value || '',
+          daysCount: document.getElementById('newRaceDaysCount')?.value || '2',
+          rosterMeetingUrl: document.getElementById('newRaceRosterUrl')?.value || '',
+          templateMode: document.getElementById('newRaceTemplateMode')?.value || 'blank',
+        });
+        document.getElementById('createRaceForm')?.reset();
+      });
+      document.getElementById('btnImportFullRaceFile')?.addEventListener('click', () => {
+        if (!isFullAdminMode()) return;
+        document.getElementById('importFullRaceInput')?.click();
+      });
+      document.getElementById('importFullRaceInput')?.addEventListener('change', e => {
+        const f = e.target.files && e.target.files[0];
+        if (f) importFullRaceFromFile(f);
+        e.target.value = '';
+      });
+      renderRaceSwitcherUI();
+
       document.getElementById('btnDismissConfigBanner').addEventListener('click', () => {
         document.getElementById('configBanner').classList.remove('show');
       });
@@ -15559,9 +16544,9 @@ ${JSON.stringify(compactPlan, null, 2)}`;
       // TASKLIST MODULE (MY TASKS + ALL TASKS, FIREBASE SYNC)
       // =====================================================
 
-      function loadLocalTasks() {
+      function loadLocalTasks(raceId = activeRaceId) {
         try {
-          const raw = localStorage.getItem(TASKS_STORAGE_KEY);
+          const raw = localStorage.getItem(getRaceStorageKey(TASKS_STORAGE_KEY, raceId));
           const parsed = raw ? JSON.parse(raw) : [];
           return Array.isArray(parsed) ? parsed : [];
         } catch (_) {
@@ -15569,15 +16554,15 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         }
       }
 
-      function saveLocalTasks() {
+      function saveLocalTasks(raceId = activeRaceId, list = tasks) {
         try {
-          localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify(tasks));
+          localStorage.setItem(getRaceStorageKey(TASKS_STORAGE_KEY, raceId), JSON.stringify(list));
         } catch (_) {}
       }
 
-      function loadLocalTaskGroups() {
+      function loadLocalTaskGroups(raceId = activeRaceId) {
         try {
-          const raw = localStorage.getItem(TASK_GROUPS_STORAGE_KEY);
+          const raw = localStorage.getItem(getRaceStorageKey(TASK_GROUPS_STORAGE_KEY, raceId));
           const parsed = raw ? JSON.parse(raw) : [];
           return Array.isArray(parsed) ? parsed : [];
         } catch (_) {
@@ -15585,15 +16570,15 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         }
       }
 
-      function saveLocalTaskGroups() {
+      function saveLocalTaskGroups(raceId = activeRaceId, list = taskGroups) {
         try {
-          localStorage.setItem(TASK_GROUPS_STORAGE_KEY, JSON.stringify(taskGroups));
+          localStorage.setItem(getRaceStorageKey(TASK_GROUPS_STORAGE_KEY, raceId), JSON.stringify(list));
         } catch (_) {}
       }
 
-      function loadLocalPartners() {
+      function loadLocalPartners(raceId = activeRaceId) {
         try {
-          const raw = localStorage.getItem(EXTERNAL_PARTNERS_KEY);
+          const raw = localStorage.getItem(getRaceStorageKey(EXTERNAL_PARTNERS_KEY, raceId));
           const parsed = raw ? JSON.parse(raw) : [];
           return Array.isArray(parsed) ? parsed : [];
         } catch (_) {
@@ -15601,9 +16586,9 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         }
       }
 
-      function saveLocalPartners() {
+      function saveLocalPartners(raceId = activeRaceId, list = externalPartners) {
         try {
-          localStorage.setItem(EXTERNAL_PARTNERS_KEY, JSON.stringify(externalPartners));
+          localStorage.setItem(getRaceStorageKey(EXTERNAL_PARTNERS_KEY, raceId), JSON.stringify(list));
         } catch (_) {}
       }
 
@@ -15654,7 +16639,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
 
       function persistPartner(partner) {
         if (firebaseEnabled && fbDb) {
-          return fbDb.ref(`program/externalPartners/${partner.id}`).set(partner)
+          return fbDb.ref(getRaceFbPath(`externalPartners/${partner.id}`)).set(partner)
             .catch(err => {
               console.error('Partner save failed:', err);
               showToast('Σφάλμα αποθήκευσης συνεργάτη');
@@ -15745,7 +16730,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         });
 
         if (firebaseEnabled && fbDb) {
-          fbDb.ref(`program/externalPartners/${partnerId}`).remove()
+          fbDb.ref(getRaceFbPath(`externalPartners/${partnerId}`)).remove()
             .then(() => {
               if (document.getElementById('taskModal').classList.contains('open')) {
                 populateTaskAssigneeSelect(document.getElementById('taskAssigneeSelect').value);
@@ -16026,9 +17011,9 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         try { localStorage.setItem(TASK_COLLAPSED_SECTIONS_KEY, JSON.stringify(Array.from(collapsedTaskSections))); } catch (_) {}
       }
 
-      function loadLocalTaskStages() {
+      function loadLocalTaskStages(raceId = activeRaceId) {
         try {
-          const raw = localStorage.getItem(TASK_STAGES_STORAGE_KEY);
+          const raw = localStorage.getItem(getRaceStorageKey(TASK_STAGES_STORAGE_KEY, raceId));
           const arr = raw ? JSON.parse(raw) : [];
           return Array.isArray(arr)
             ? arr.filter(s => s && s.id && s.name).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0))
@@ -16036,8 +17021,8 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         } catch (_) { return []; }
       }
 
-      function saveLocalTaskStages() {
-        try { localStorage.setItem(TASK_STAGES_STORAGE_KEY, JSON.stringify(taskStages)); } catch (_) {}
+      function saveLocalTaskStages(raceId = activeRaceId, list = taskStages) {
+        try { localStorage.setItem(getRaceStorageKey(TASK_STAGES_STORAGE_KEY, raceId), JSON.stringify(list)); } catch (_) {}
       }
 
       function getAllTaskStages() {
@@ -16074,7 +17059,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
 
       function persistTaskStage(stage) {
         if (firebaseEnabled && fbDb) {
-          return fbDb.ref(`program/taskStages/${stage.id}`).set(stage)
+          return fbDb.ref(getRaceFbPath(`taskStages/${stage.id}`)).set(stage)
             .catch(err => {
               console.error('Task stage save failed:', err);
               showToast('Σφάλμα αποθήκευσης σταδίου (δημοσιεύστε τα database-rules.json)');
@@ -16151,7 +17136,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         saveLocalTaskStages();
         if (firebaseEnabled && fbDb) {
           const updates = {};
-          sorted.forEach(s => { updates[`program/taskStages/${s.id}`] = s; });
+          sorted.forEach(s => { updates[getRaceFbPath(`taskStages/${s.id}`)] = s; });
           fbDb.ref().update(updates).catch(err => console.error('Stage reorder failed:', err));
         }
         renderTaskStagesList();
@@ -16180,8 +17165,8 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         saveLocalTaskStages();
 
         if (firebaseEnabled && fbDb) {
-          const updates = { [`program/taskStages/${stageId}`]: null };
-          remaining.forEach(s => { updates[`program/taskStages/${s.id}`] = s; });
+          const updates = { [getRaceFbPath(`taskStages/${stageId}`)]: null };
+          remaining.forEach(s => { updates[getRaceFbPath(`taskStages/${s.id}`)] = s; });
           fbDb.ref().update(updates)
             .then(() => {
               logActivity('tasks', 'Διαγραφή σταδίου έργου', st.name);
@@ -16481,7 +17466,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
 
       function persistTaskGroup(group) {
         if (firebaseEnabled && fbDb) {
-          return fbDb.ref(`program/taskGroups/${group.id}`).set(group)
+          return fbDb.ref(getRaceFbPath(`taskGroups/${group.id}`)).set(group)
             .catch(err => {
               console.error('Task group save failed:', err);
               showToast('Σφάλμα αποθήκευσης ομάδας εργασιών');
@@ -16531,7 +17516,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         });
 
         if (firebaseEnabled && fbDb) {
-          fbDb.ref(`program/taskGroups/${groupId}`).remove()
+          fbDb.ref(getRaceFbPath(`taskGroups/${groupId}`)).remove()
             .then(() => showToast(`Διαγράφηκε η ομάδα «${grp.name}»`))
             .catch(err => {
               console.error(err);
@@ -16922,7 +17907,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
 
       function persistTaskToCloudOrLocal(task) {
         if (firebaseEnabled && fbDb) {
-          return fbDb.ref(`program/tasks/${task.id}`).set(task)
+          return fbDb.ref(getRaceFbPath(`tasks/${task.id}`)).set(task)
             .catch(err => {
               console.error('Task save failed:', err);
               showToast('Σφάλμα αποθήκευσης εργασίας στο Firebase');
@@ -16962,7 +17947,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         });
 
         if (firebaseEnabled && fbDb) {
-          fbDb.ref(`program/tasks/${taskId}`).remove()
+          fbDb.ref(getRaceFbPath(`tasks/${taskId}`)).remove()
             .then(() => {
               logActivity('tasks', 'Διαγραφή εργασίας', t.title || taskId);
               showToast('Η εργασία διαγράφηκε');
@@ -16998,7 +17983,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         const nowIso = new Date().toISOString();
         const myEmail = getUserEmail(currentUser) || 'local';
         if (firebaseEnabled && fbDb) {
-          fbDb.ref(`program/tasks/${orig.id}`).update({
+          fbDb.ref(getRaceFbPath(`tasks/${orig.id}`)).update({
             status: stMeta.key,
             progress: stMeta.progress,
             updatedAt: nowIso,
@@ -22891,6 +23876,8 @@ ${JSON.stringify(compactPlan, null, 2)}`;
           const myEmail = getUserEmail(currentUser) || 'local';
           const myName = (currentUser && currentUser.displayName) ? currentUser.displayName : (myEmail === 'local' ? 'Τοπικός Admin' : getDisplayNameForEmail(myEmail));
           const id = 'log_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+          const activeRace = getActiveRaceMeta();
+          const racePrefix = (!isDefaultRace() && activeRace && activeRace.name) ? `[${activeRace.name}] ` : '';
           const entry = {
             id,
             ts: Date.now(),
@@ -22899,7 +23886,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
             role: currentRole || (firebaseEnabled ? 'user' : 'admin'),
             category: LOG_CATEGORIES[category] ? category : 'program',
             action: String(action || ''),
-            details: String(details || ''),
+            details: racePrefix + String(details || ''),
           };
           if (firebaseEnabled && fbDb && currentUser && hasAnyModuleAccess()) {
             return fbDb.ref(`program/activityLog/${id}`).set(entry).catch(err => {
