@@ -3918,6 +3918,113 @@
             if (modal) modal.style.display = 'none';
         };
 
+        const ROSTER_EVENT_CODE_MAP = {
+            '50': '50m', '60': '60m', '100': '100m', '200': '200m', '300': '300m', '400': '400m',
+            '800': '800m', '1000': '1000m', '1500': '1500m', '1MILE': '1 Mile', '3000': '3000m',
+            '5000': '5000m', '10000': '10000m',
+            '50H': '50m Hurdles', '60H': '60m Hurdles', '80H': '80m Hurdles', '100H': '100m Hurdles',
+            '110H': '110m Hurdles', '200H': '200m Hurdles', '300H': '300m Hurdles', '400H': '400m Hurdles',
+            '2000SC': '2000m Steeplechase', '3000SC': '3000m Steeplechase',
+            '3000W': '3000m Race Walk', '5000W': '5000m Race Walk', '10000W': '10000m Race Walk', '20000W': '20km Race Walk',
+            'HJ': 'High Jump', 'PV': 'Pole Vault', 'LJ': 'Long Jump', 'TJ': 'Triple Jump',
+            'SP': 'Shot Put', 'DT': 'Discus Throw', 'HT': 'Hammer Throw', 'JT': 'Javelin Throw', 'WT': 'Weight Throw',
+            'PEN': 'Pentathlon', 'HEP': 'Heptathlon', 'DEC': 'Decathlon', 'THRPEN': 'Throws Pentathlon',
+            '4X100': '4x100m Relay', '4X200': '4x200m Relay', '4X400': '4x400m Relay'
+        };
+
+        function mapRosterEventCode(rawEvent) {
+            const s = String(rawEvent || '').trim();
+            if (!s) return '';
+            const key = s.toUpperCase().replace(/[\s_-]+/g, '');
+            return ROSTER_EVENT_CODE_MAP[key] || s;
+        }
+
+        function normalizeRosterRows(rows, headers = []) {
+            if (!Array.isArray(rows) || rows.length === 0) return { rows: [], headers: headers || [] };
+            const allKeys = new Set(headers && headers.length ? headers : Object.keys(rows[0]));
+            rows.forEach(r => Object.keys(r || {}).forEach(k => allKeys.add(k)));
+            const keyList = Array.from(allKeys);
+            const norm = s => String(s || '').toLowerCase().replace(/[\s_-]/g, '');
+            const findCol = candidates => {
+                for (const c of candidates) {
+                    const hit = keyList.find(k => norm(k) === c);
+                    if (hit) return hit;
+                }
+                return null;
+            };
+
+            const colFull = findCol(['fullname', 'fullnameint', 'athletename', 'ονοματεπωνυμο']);
+            const colFirst = findCol(['firstname', 'firstnameint', 'givenname', 'ονομα']);
+            const colMid = findCol(['middlename', 'middlenameint']);
+            const colLast = findCol(['lastname', 'lastnameint', 'surname', 'familyname', 'επωνυμο']);
+            const colEvName = findCol(['eventname', 'event', 'discipline', 'αγωνισμα']);
+            const colEvCode = findCol(['eventcode', 'eventtitle', 'title']);
+            const colAge = findCol(['agegroup', 'athleteagegroup', 'breakdownagegroup', 'category', 'κατηγορια']);
+            const colSlAge = findCol(['startlistagegroups', 'eventagegroup', 'agegroupname', 'startlistagegroup']);
+            const colGender = findCol(['gender', 'sex', 'eventgender', 'athletegender', 'φυλο']);
+
+            let addedFull = false, addedEv = false, addedAge = false, addedGender = false;
+            const outRows = rows.map(orig => {
+                const row = { ...orig };
+                // 1. Synthesize FullName from FirstName + MiddleName + LastName if FullName is missing or empty
+                const existingFull = colFull ? String(row[colFull] || '').trim() : '';
+                if (!existingFull && (colFirst || colLast)) {
+                    const parts = [
+                        colFirst ? String(row[colFirst] || '').trim() : '',
+                        colMid ? String(row[colMid] || '').trim() : '',
+                        colLast ? String(row[colLast] || '').trim() : ''
+                    ].filter(Boolean);
+                    if (parts.length) {
+                        const fullTarget = colFull || 'FullName';
+                        row[fullTarget] = parts.join(' ');
+                        if (!colFull) addedFull = true;
+                    }
+                }
+                // 2. Synthesize/normalize EventName from EventCode if EventName is missing or empty
+                const existingEv = colEvName ? String(row[colEvName] || '').trim() : '';
+                if (!existingEv && colEvCode) {
+                    const mappedEv = mapRosterEventCode(row[colEvCode]);
+                    if (mappedEv) {
+                        const evTarget = colEvName || 'EventName';
+                        row[evTarget] = mappedEv;
+                        if (!colEvName) addedEv = true;
+                    }
+                } else if (existingEv) {
+                    const mappedEv = mapRosterEventCode(existingEv);
+                    if (mappedEv !== existingEv) row[colEvName] = mappedEv;
+                }
+                // 3. Fill AgeGroup from StartListAgeGroups / EventAgeGroup if AgeGroup is missing or empty
+                const existingAge = colAge ? String(row[colAge] || '').trim() : '';
+                if (!existingAge && colSlAge) {
+                    const fallbackAge = String(row[colSlAge] || '').trim();
+                    if (fallbackAge) {
+                        const ageTarget = colAge || 'AgeGroup';
+                        row[ageTarget] = fallbackAge;
+                        if (!colAge) addedAge = true;
+                    }
+                }
+                // 4. Infer Gender from AgeGroup prefix (M50 -> Male, W50 -> Female) if Gender is missing or empty
+                const existingGender = colGender ? String(row[colGender] || '').trim() : '';
+                if (!existingGender) {
+                    const ageVal = String(row[colAge || 'AgeGroup'] || row[colSlAge] || '').trim();
+                    const gm = ageVal.match(/^([MW])\d+/i);
+                    if (gm) {
+                        const gTarget = colGender || 'Gender';
+                        row[gTarget] = gm[1].toUpperCase() === 'W' ? 'Female' : 'Male';
+                        if (!colGender) addedGender = true;
+                    }
+                }
+                return row;
+            });
+
+            const outHeaders = [...keyList];
+            if (addedFull && !outHeaders.includes('FullName')) outHeaders.unshift('FullName');
+            if (addedEv && !outHeaders.includes('EventName')) outHeaders.push('EventName');
+            if (addedAge && !outHeaders.includes('AgeGroup')) outHeaders.push('AgeGroup');
+            if (addedGender && !outHeaders.includes('Gender')) outHeaders.push('Gender');
+            return { rows: outRows, headers: outHeaders };
+        }
+
         function parseCsvTextToRows(csvText) {
             if (!csvText || !String(csvText).trim()) return { rows: [], headers: [] };
             const cleanText = String(csvText).replace(/^\uFEFF/, '');
@@ -3938,8 +4045,8 @@
                     : ('__EMPTY_' + C);
                 headers.push(hdr);
             }
-            const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
-            return { rows, headers };
+            const rawRows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+            return normalizeRosterRows(rawRows, headers);
         }
 
         function mergeResultsAndStartLists(resultsCsv, startListsCsv, source) {
@@ -3950,21 +4057,22 @@
                 return { rows: resParsed.rows, headers: resParsed.headers, summary: resParsed.rows.length + ' αποτελέσματα' };
             }
             if (slParsed.rows.length > 0 && resParsed.rows.length === 0) {
-                return { rows: slParsed.rows, headers: slParsed.headers, summary: slParsed.rows.length + ' συμμετοχές' };
+                return { rows: slParsed.rows, headers: slParsed.headers, summary: slParsed.rows.length + ' συμμετοχές (Start Lists)' };
             }
             if (resParsed.rows.length === 0 && slParsed.rows.length === 0) {
                 return { rows: [], headers: [], summary: '0 εγγραφές' };
             }
 
             // Smart multi-table merge: enrich Results rows with EventStart / BirthDate / Country / TeamName from Start Lists,
-            // and append any uncompeted / DNS Start List entries not present in Results.
+            // and append ALL Start List entries not present in Results (including events with no results yet, e.g. 800m M50!).
             const rMap = detectHeaders(resParsed.rows[0]);
             const sMap = detectHeaders(slParsed.rows[0]);
 
             const normKey = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+            const normEventKey = s => normKey(mapRosterEventCode(s)).replace(/\s+/g, '');
             const rowKey = (row, m) => [
                 normKey(m.fullname ? row[m.fullname] : ''),
-                normKey(m.eventname ? row[m.eventname] : ''),
+                normEventKey(m.eventname ? row[m.eventname] : ''),
                 normKey(m.agegroup ? row[m.agegroup] : ''),
                 standardizeGender(m.gender ? row[m.gender] : '')
             ].join('|||');
@@ -3978,7 +4086,7 @@
                 if (!slByKey.has(k)) slByKey.set(k, sr);
                 const ath = normKey(sMap.fullname ? sr[sMap.fullname] : '');
                 if (ath && !slByAthlete.has(ath)) slByAthlete.set(ath, sr);
-                const evKey = normKey(sMap.eventname ? sr[sMap.eventname] : '') + '|||' + normKey(sMap.agegroup ? sr[sMap.agegroup] : '') + '|||' + standardizeGender(sMap.gender ? sr[sMap.gender] : '');
+                const evKey = normEventKey(sMap.eventname ? sr[sMap.eventname] : '') + '|||' + normKey(sMap.agegroup ? sr[sMap.agegroup] : '') + '|||' + standardizeGender(sMap.gender ? sr[sMap.gender] : '');
                 if (sMap.eventstart && sr[sMap.eventstart] && !slStartByEvent.has(evKey)) {
                     slStartByEvent.set(evKey, sr[sMap.eventstart]);
                 }
@@ -3986,9 +4094,13 @@
 
             const headerSet = new Set(resParsed.headers);
             const targetCols = {
+                fullname: rMap.fullname || sMap.fullname || 'FullName',
+                gender: rMap.gender || sMap.gender || 'Gender',
+                eventname: rMap.eventname || sMap.eventname || 'EventName',
+                agegroup: rMap.agegroup || sMap.agegroup || 'AgeGroup',
                 eventstart: rMap.eventstart || sMap.eventstart || 'EventStart',
                 birthdate: rMap.birthdate || sMap.birthdate || 'BirthDate',
-                country: rMap.country || sMap.country || 'Country',
+                country: rMap.country || sMap.country || 'CountryCode',
                 teamname: rMap.teamname || sMap.teamname || 'TeamName',
             };
             Object.values(targetCols).forEach(h => { if (h) headerSet.add(h); });
@@ -3999,7 +4111,7 @@
                 const k = rowKey(rr, rMap);
                 seenResultKeys.add(k);
                 const matchSl = slByKey.get(k) || slByAthlete.get(normKey(rMap.fullname ? rr[rMap.fullname] : ''));
-                const evKey = normKey(rMap.eventname ? rr[rMap.eventname] : '') + '|||' + normKey(rMap.agegroup ? rr[rMap.agegroup] : '') + '|||' + standardizeGender(rMap.gender ? rr[rMap.gender] : '');
+                const evKey = normEventKey(rMap.eventname ? rr[rMap.eventname] : '') + '|||' + normKey(rMap.agegroup ? rr[rMap.agegroup] : '') + '|||' + standardizeGender(rMap.gender ? rr[rMap.gender] : '');
 
                 const fillIfEmpty = (prop, fallbackVal) => {
                     const col = targetCols[prop];
@@ -4020,23 +4132,26 @@
                 return out;
             });
 
-            // Append Start List entries that don't yet have a Result row (DNS or upcoming events)
+            // Append Start List entries that don't yet have a Result row (DNS or upcoming events like 800m M50)
             let appendedCount = 0;
             slParsed.rows.forEach(sr => {
                 const k = rowKey(sr, sMap);
                 if (seenResultKeys.has(k)) return;
+                const slFull = sMap.fullname ? String(sr[sMap.fullname] || '').trim() : '';
+                if (!slFull) return;
+                seenResultKeys.add(k);
                 const mapped = {};
-                if (rMap.fullname && sMap.fullname) mapped[rMap.fullname] = sr[sMap.fullname];
-                if (rMap.gender && sMap.gender) mapped[rMap.gender] = sr[sMap.gender];
-                if (rMap.eventname && sMap.eventname) mapped[rMap.eventname] = sr[sMap.eventname];
-                if (rMap.agegroup && sMap.agegroup) mapped[rMap.agegroup] = sr[sMap.agegroup];
+                mapped[targetCols.fullname] = slFull;
+                if (sMap.gender) mapped[targetCols.gender] = sr[sMap.gender];
+                if (sMap.eventname) mapped[targetCols.eventname] = mapRosterEventCode(sr[sMap.eventname]);
+                if (sMap.agegroup) mapped[targetCols.agegroup] = sr[sMap.agegroup];
                 if (sMap.eventstart) mapped[targetCols.eventstart] = sr[sMap.eventstart];
                 if (sMap.birthdate) mapped[targetCols.birthdate] = sr[sMap.birthdate];
                 if (sMap.country) mapped[targetCols.country] = sr[sMap.country];
                 if (sMap.teamname) mapped[targetCols.teamname] = sr[sMap.teamname];
                 // Preserve any identically named columns
                 Object.keys(sr).forEach(col => {
-                    if (headerSet.has(col) && mapped[col] === undefined) mapped[col] = sr[col];
+                    if (headerSet.has(col) && (mapped[col] === undefined || mapped[col] === '')) mapped[col] = sr[col];
                 });
                 merged.push(mapped);
                 appendedCount++;
@@ -4045,7 +4160,7 @@
             return {
                 rows: merged,
                 headers: Array.from(headerSet),
-                summary: resParsed.rows.length + ' αποτελέσματα + ' + appendedCount + ' επιπλέον συμμετοχές'
+                summary: resParsed.rows.length + ' αποτελέσματα + ' + appendedCount + ' επιπλέον από Start Lists'
             };
         }
 
@@ -4733,47 +4848,61 @@
                 resultrecord: null
             };
 
-            // Common synonyms (case-insensitive, ignores spaces/underscores/dashes)
+            // Common synonyms in strict priority order (case-insensitive, ignores spaces/underscores/dashes)
             const synonyms = {
-                fullname: ['fullname', 'full name', 'name', 'athlete', 'athletename', 'athlete name', 'participant', 'player', 'ονοματεπώνυμο', 'ονοματεπωνυμο', 'όνομα', 'ονομα', 'αθλητής', 'αθλητης'],
-                gender: ['gender', 'sex', 'm/f', 'g', 'φύλο', 'φυλο'],
-                eventname: ['eventname', 'event name', 'event', 'events', 'discipline', 'trackevent', 'fieldevent', 'αγώνισμα', 'αγωνισμα'],
-                agegroup: ['agegroup', 'age group', 'category', 'age', 'class', 'group', 'κατηγορία', 'κατηγορια', 'ηλικία', 'ηλικια'],
-                eventstart: ['eventstart', 'event start', 'start', 'starttime', 'start time', 'time', 'date', 'datetime', 'eventdate', 'date/time', 'έναρξη', 'εναρξη', 'ώραέναρξης', 'ωραεναρξης'],
-                teamname: ['teamname', 'team name', 'club', 'clubname', 'club name', 'team', 'association', 'organization', 'school', 'groupname', 'group name', 'σύλλογος', 'συλλογος', 'σωματείο', 'σωματειο', 'ομάδα', 'ομαδα'],
-                country: ['country', 'countrycode', 'country code', 'countryname', 'country name', 'nationality', 'nation', 'nat', 'ioc', 'federation', 'representing', 'teamcountry', 'χώρα', 'χωρα', 'εθνικότητα', 'εθνικοτητα', 'κωδικόςχώρας', 'κωδικοςχωρας'],
-                birthdate: ['birthdate', 'birth date', 'date of birth', 'dob', 'born', 'birth_date', 'dateofbirth', 'έτοςγέννησης', 'ετοςγεννησης', 'ημερομηνίαγέννησης', 'ημερομηνιαγεννησης'],
-                result: ['result', 'resultcolumn', 'performance', 'mark', 'score', 'time/mark', 'results', 'value', 'επίδοση', 'επιδοση', 'επιδόσεις', 'επιδοσεις'],
-                agpoints: ['tc#pointtableregular3scoring#wmaβαθμολογία', 'tcpointtableregular3scoringwmaβαθμολογία', 'agpoints', 'ag points', 'wma scoring', 'wma score', 'pointtableregular3scoring', 'agpoint', 'wmaβαθμολογία', 'wmaβαθμολογια', 'agpoint', 'βαθμολογίαag', 'βαθμολογιαag', 'agβαθμολογία', 'agβαθμολογια'],
+                fullname: ['fullname', 'fullnameint', 'full name', 'athletename', 'athlete name', 'ονοματεπωνυμο', 'ονοματεπώνυμο', 'athlete', 'participant', 'player', 'name', 'αθλητης', 'αθλητής'],
+                gender: ['gender', 'eventgender', 'athletegender', 'sex', 'm/f', 'g', 'φυλο', 'φύλο'],
+                eventname: ['eventname', 'event name', 'eventcode', 'event', 'eventtitle', 'discipline', 'trackevent', 'fieldevent', 'events', 'αγωνισμα', 'αγώνισμα'],
+                agegroup: ['agegroup', 'athleteagegroup', 'breakdownagegroup', 'startlistagegroups', 'eventagegroup', 'age group', 'category', 'agegroupname', 'κατηγορια', 'κατηγορία', 'ηλικια', 'ηλικία'],
+                eventstart: ['eventstart', 'event start', 'startdatetime', 'scheduledstart', 'starttime', 'start time', 'eventdate', 'datetime', 'start', 'time', 'date', 'date/time', 'εναρξη', 'έναρξη', 'ωραεναρξης', 'ώραέναρξης'],
+                teamname: ['teamname', 'team name', 'clubname', 'club name', 'club', 'team', 'association', 'organization', 'school', 'groupname', 'group name', 'συλλογος', 'σύλλογος', 'σωματειο', 'σωματείο', 'ομαδα', 'ομάδα'],
+                country: ['countrycode', 'country code', 'nationality', 'athletecountry', 'ioc', 'nat', 'representing', 'teamcountry', 'countryname', 'country name', 'nation', 'εθνικοτητα', 'εθνικότητα', 'κωδικοςχωρας', 'κωδικόςχώρας', 'χωρα', 'χώρα', 'country'],
+                birthdate: ['birthdate', 'birth date', 'dateofbirth', 'date of birth', 'dob', 'yearofbirth', 'born', 'ετοςγεννησης', 'έτοςγέννησης', 'ημερομηνιαγεννησης', 'ημερομηνίαγέννησης'],
+                result: ['result', 'resultcolumn', 'performance', 'mark', 'score', 'time/mark', 'results', 'value', 'επιδοση', 'επίδοση', 'επιδοσεις', 'επιδόσεις'],
+                agpoints: ['tc#pointtableregular3scoring#wmaβαθμολογία', 'tcpointtableregular3scoringwmaβαθμολογία', 'agpoints', 'ag points', 'wma scoring', 'wma score', 'pointtableregular3scoring', 'agpoint', 'wmaβαθμολογία', 'wmaβαθμολογια', 'βαθμολογίαag', 'βαθμολογιαag', 'agβαθμολογία', 'agβαθμολογια'],
                 wmapoints: ['tc#tfregular#γενικήβαθμολογία', 'tctfregularγενικήβαθμολογία', 'wmapoints', 'wma points', 'γενικήβαθμολογία', 'γενικη βαθμολογια', 'tfregular', 'wmapoint', 'γενικήβαθμολογίαwma', 'γενικηβαθμολογιαwma', 'wmaγενικήβαθμολογία', 'wmaγενικηβαθμολογια'],
-                place: ['place', 'rank', 'position', 'order', 'placing', 'θέση', 'θεση', 'κατάταξη', 'καταταξη', 'placecolumn', 'θέσηκατάταξης', 'θεσηκαταταξης'],
-                breakdownplace: ['breakdownplace', 'breakdown place', 'categoryplace', 'category place', 'agegroupplace', 'agegroup place', 'breakdown_place', 'breakdownplacement'],
-                resultrecord: ['resultrecord', 'result record', 'record', 'records', 'result_record', 'resultrecords', 'achievedrecord', 'achieved record', 'recordbroken', 'record broken']
+                place: ['place', 'rank', 'position', 'order', 'placing', 'θεση', 'θέση', 'καταταξη', 'κατάταξη', 'placecolumn', 'θεσηκαταταξης', 'θέσηκατάταξης'],
+                breakdownplace: ['breakdownplace', 'breakdown place', 'categoryplace', 'category place', 'agegroupplace', 'agegroup place', 'breakdownplacement'],
+                resultrecord: ['resultrecord', 'result record', 'record', 'records', 'resultrecords', 'achievedrecord', 'achieved record', 'recordbroken', 'record broken']
+            };
+
+            // Prevent Pass-2 substring fallback from grabbing non-athlete metadata/ID columns
+            const excludedFor = {
+                fullname: ['meetingname', 'venuename', 'eventname', 'teamname', 'clubname', 'countryname', 'groupname', 'relayteamname', 'startlistname', 'filename', 'username', 'firstname', 'lastname', 'middlename'],
+                eventname: ['eventid', 'eventstart', 'eventdate', 'eventtime', 'eventagegroup', 'eventgender', 'eventnumber', 'eventorder', 'eventstatus'],
+                eventstart: ['startlistid', 'startlistname', 'startlistagegroups', 'startlistagegroup', 'meetingdate'],
+                agegroup: ['agegroupplace', 'agegraded', 'agpoints'],
+                country: ['meetingcountry']
             };
 
             const normalize = str => str.toLowerCase().replace(/[\s_-]/g, '');
 
-            // 1. First Pass: Exact Synonym Matches
+            // 1. First Pass: Exact Synonym Matches in priority order (so CountryCode always beats host Country!)
             for (const colType of Object.keys(mapping)) {
                 const targetSynonyms = synonyms[colType];
-                const matchedKey = keys.find(key => {
-                    const normalizedKey = normalize(key);
-                    return targetSynonyms.includes(normalizedKey);
-                });
-                if (matchedKey) {
-                    mapping[colType] = matchedKey;
+                for (const syn of targetSynonyms) {
+                    const normSyn = normalize(syn);
+                    const matchedKey = keys.find(key => normalize(key) === normSyn);
+                    if (matchedKey) {
+                        mapping[colType] = matchedKey;
+                        break;
+                    }
                 }
             }
 
-            // 2. Second Pass: Substring fallbacks for unmapped fields
+            // 2. Second Pass: Safe substring fallbacks for unmapped fields
             for (const colType of Object.keys(mapping)) {
                 if (!mapping[colType]) {
                     const targetSynonyms = synonyms[colType];
+                    const blocked = excludedFor[colType] || [];
                     const matchedKey = keys.find(key => {
                         const normalizedKey = normalize(key);
+                        if (blocked.includes(normalizedKey)) return false;
                         return targetSynonyms.some(syn => {
-                            if (normalizedKey.includes(syn)) return true;
-                            if (syn.length >= 4 && syn.includes(normalizedKey)) return true;
+                            const normSyn = normalize(syn);
+                            if (normSyn.length < 4) return false;
+                            if (normalizedKey.includes(normSyn)) return true;
+                            if (normalizedKey.length >= 4 && normSyn.includes(normalizedKey)) return true;
                             return false;
                         });
                     });
@@ -4794,13 +4923,13 @@
                 return;
             }
 
+            const normalizedBundle = normalizeRosterRows(jsonData, headers);
+            jsonData = normalizedBundle.rows;
+            headers = normalizedBundle.headers;
+
             currentJsonData = jsonData;
             currentFileName = fileName;
-            if (headers) {
-                currentHeaders = headers;
-            } else if (jsonData && jsonData.length > 0) {
-                currentHeaders = Object.keys(jsonData[0]);
-            }
+            currentHeaders = headers && headers.length ? headers : Object.keys(jsonData[0]);
 
             // Detect headers based on first element or use manual override
             const mapping = manualMapping || detectHeaders(jsonData[0]);
