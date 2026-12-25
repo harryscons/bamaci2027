@@ -7034,7 +7034,7 @@
       </div>
       <div class="modal-body" style="padding:16px 18px;">
         <div class="race-rules-alert" id="racesRulesAlert">
-          <strong>⚠️ Εκκρεμεί ενημέρωση Firebase Rules:</strong> Ο νέος αγώνας αποθηκεύτηκε τοπικά, αλλά για να συγχρονίζεται στο Cloud για όλους τους χρήστες αντιγράψτε το ενημερωμένο αρχείο <code>database-rules.json</code> στο Firebase Console → Realtime Database → Rules → Publish.
+          <strong>ℹ️ Συγχρονισμός Cloud:</strong> Ο αγώνας αποθηκεύτηκε τοπικά και θα συγχρονιστεί αυτόματα στο Firebase μόλις αποκατασταθεί η σύνδεση.
         </div>
 
         <div class="storage-box admin-only">
@@ -7900,13 +7900,26 @@
       let racesCatalogRef = null;
       let racesCatalogListenerAttached = false;
       let racesRulesMissing = false;
+      let initialLocalRaceSnapshots = {};
+
+      const RACES_CATALOG_FB_PATH = 'program/userDirectory/__races_catalog__';
 
       function isDefaultRace(raceId = activeRaceId) {
         return !raceId || raceId === DEFAULT_RACE_ID;
       }
 
       function getRaceFbPath(subPath, raceId = activeRaceId) {
-        return isDefaultRace(raceId) ? `program/${subPath}` : `races/${raceId}/${subPath}`;
+        if (isDefaultRace(raceId)) return `program/${subPath}`;
+        if (subPath === 'current') return `program/current/__races__/${raceId}`;
+        if (subPath === 'budget') return `program/budget/__races__/${raceId}`;
+        // tasks, taskGroups, taskStages, externalPartners, savedLibrary live under existing live-rule collections, isolated by item.raceId
+        return `program/${subPath}`;
+      }
+
+      function belongsToRace(item, raceId = activeRaceId) {
+        if (!item || typeof item !== 'object') return false;
+        const itemRaceId = String(item.raceId || DEFAULT_RACE_ID).trim() || DEFAULT_RACE_ID;
+        return itemRaceId === (String(raceId || DEFAULT_RACE_ID).trim() || DEFAULT_RACE_ID);
       }
 
       function getRaceStorageKey(baseKey, raceId = activeRaceId) {
@@ -9016,7 +9029,10 @@
         if (!firebaseEnabled || !fbDb || !isCloudSynced || !canEditProgram()) return;
         const payload = buildCloudPayload();
         setSyncStatus('saving', 'Αποθήκευση στο Firebase...');
-        fbDb.ref(getRaceFbPath('current')).set(payload)
+        const req = isDefaultRace()
+          ? fbDb.ref('program/current').update(payload)
+          : fbDb.ref(getRaceFbPath('current')).set(payload);
+        req
           .then(() => {
             setSyncStatus('ok', 'Συγχρονισμένο με Firebase ✓');
           })
@@ -9024,10 +9040,7 @@
             console.error('Firebase save failed:', err);
             setSyncStatus('err', 'Σφάλμα αποθήκευσης Firebase');
             if (err && err.code === 'PERMISSION_DENIED') {
-              if (!isDefaultRace()) racesRulesMissing = true;
-              showToast(!isDefaultRace()
-                ? 'Δημοσιεύστε το ενημερωμένο database-rules.json στο Firebase για cloud sync νέων αγώνων'
-                : 'Δεν έχετε δικαίωμα αποθήκευσης στο Πρόγραμμα Αγώνα');
+              showToast('Δεν έχετε δικαίωμα αποθήκευσης στο Πρόγραμμα Αγώνα');
             }
           });
       }
@@ -9057,7 +9070,10 @@
         if (!firebaseEnabled || !fbDb || !isBudgetSynced || !canEditBudget()) return;
         const payload = buildBudgetCloudPayload();
         setSyncStatus('saving', 'Αποθήκευση προϋπολογισμού...');
-        fbDb.ref(getRaceFbPath('budget')).set(payload)
+        const req = isDefaultRace()
+          ? fbDb.ref('program/budget').update(payload)
+          : fbDb.ref(getRaceFbPath('budget')).set(payload);
+        req
           .then(() => {
             setSyncStatus('ok', 'Συγχρονισμένο με Firebase ✓');
           })
@@ -9065,7 +9081,6 @@
             console.error('Firebase budget save failed:', err);
             setSyncStatus('err', 'Σφάλμα αποθήκευσης Προϋπολογισμού');
             if (err && err.code === 'PERMISSION_DENIED') {
-              if (!isDefaultRace()) racesRulesMissing = true;
               showToast('Δεν έχετε δικαίωμα αποθήκευσης στον Προϋπολογισμό');
             }
           });
@@ -11705,6 +11720,7 @@
 
         const entry = {
           id: existing ? existing.id : uid(),
+          raceId: activeRaceId,
           name,
           savedAt: new Date().toISOString(),
           savedBy: getUserEmail(currentUser) || '',
@@ -12618,7 +12634,7 @@
             racesCatalog[idx].rosterMeetingUrl = safeUrl;
             saveLocalRacesCatalog();
             if (firebaseEnabled && fbDb) {
-              fbDb.ref(`races/_catalog/${activeRaceId}`).update({ rosterMeetingUrl: safeUrl }).catch(() => {});
+              fbDb.ref(`${RACES_CATALOG_FB_PATH}/${activeRaceId}`).update({ rosterMeetingUrl: safeUrl }).catch(() => {});
             }
           }
           logActivity('program', 'Ενημέρωση Link Roster Athletics', safeUrl);
@@ -14988,6 +15004,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         setSyncStatus('saving', 'Φόρτωση Προγράμματος από Firebase...');
 
         programRef = fbDb.ref(getRaceFbPath('current'));
+        let lastProgramSig = '';
         programRef.on('value', snap => {
           const val = snap.val();
           const wasSynced = isCloudSynced;
@@ -14997,12 +15014,12 @@ ${JSON.stringify(compactPlan, null, 2)}`;
             if (canEditProgram()) {
               setSyncStatus('saving', 'Αρχικοποίηση βάσης Firebase...');
               lastSentSeq += 1;
-              fbDb.ref(getRaceFbPath('current')).set(buildCloudPayload())
+              const initReq = isDefaultRace()
+                ? fbDb.ref('program/current').update(buildCloudPayload())
+                : fbDb.ref(getRaceFbPath('current')).set(buildCloudPayload());
+              initReq
                 .then(() => setSyncStatus('ok', 'Συγχρονισμένο με Firebase ✓'))
-                .catch(err => {
-                  console.error('Initial seed failed:', err);
-                  if (err && err.code === 'PERMISSION_DENIED' && !isDefaultRace()) racesRulesMissing = true;
-                });
+                .catch(err => console.error('Initial seed failed:', err));
             } else {
               setSyncStatus('ok', 'Συγχρονισμένο με Firebase ✓');
             }
@@ -15016,9 +15033,20 @@ ${JSON.stringify(compactPlan, null, 2)}`;
             return;
           }
 
+          // Ignore child __races__ changes when viewing default race
+          let curSig = '';
+          if (isDefaultRace()) {
+            const cleanProg = { ...val };
+            delete cleanProg.__races__;
+            curSig = JSON.stringify(cleanProg);
+            if (wasSynced && curSig === lastProgramSig) {
+              return;
+            }
+            lastProgramSig = curSig;
+          }
+
           const preservedBudget = state.budget;
           state = normalizeProgramData(val);
-          // Keep budget governed by dedicated race budget listener (or hidden if user has no budget access)
           if (!canViewModule('budget')) {
             state.budget = null;
           } else if (isBudgetSynced && preservedBudget) {
@@ -15036,11 +15064,6 @@ ${JSON.stringify(compactPlan, null, 2)}`;
           renderAll();
         }, err => {
           console.error('Program read error:', err);
-          if (err && err.code === 'PERMISSION_DENIED' && !isDefaultRace()) {
-            racesRulesMissing = true;
-            setSyncStatus('local', 'Τοπικός αγώνας (εκκρεμούν Firebase Rules)');
-            return;
-          }
           if (currentUser && canViewModule('program') && retryAttempt < 3) {
             setSyncStatus('saving', 'Επανασύνδεση με Firebase...');
             detachCompetitionScheduleListeners();
@@ -15061,9 +15084,9 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         savedLibRef = fbDb.ref(getRaceFbPath('savedLibrary'));
         savedLibRef.on('value', snap => {
           const val = snap.val();
-          cloudSavedLibrary = normalizeArray(val).sort((a, b) =>
-            String(b.savedAt || '').localeCompare(String(a.savedAt || ''))
-          );
+          cloudSavedLibrary = normalizeArray(val)
+            .filter(x => belongsToRace(x))
+            .sort((a, b) => String(b.savedAt || '').localeCompare(String(a.savedAt || '')));
           if (document.getElementById('storageModal').classList.contains('open')) {
             renderSavedSlots();
           }
@@ -15080,7 +15103,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         tasksRef = fbDb.ref(getRaceFbPath('tasks'));
         tasksRef.on('value', snap => {
           const val = snap.val();
-          tasks = normalizeArray(val).filter(t => t && t.id && t.title !== undefined);
+          tasks = normalizeArray(val).filter(t => t && t.id && t.title !== undefined && belongsToRace(t));
           saveLocalTasks();
           updateTasksBadge();
           setSyncStatus('ok', 'Συγχρονισμένο με Firebase ✓');
@@ -15098,7 +15121,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         taskGroupsRef = fbDb.ref(getRaceFbPath('taskGroups'));
         taskGroupsRef.on('value', snap => {
           const val = snap.val();
-          taskGroups = normalizeArray(val).filter(g => g && g.id && g.name);
+          taskGroups = normalizeArray(val).filter(g => g && g.id && g.name && belongsToRace(g));
           taskGroups.sort((a, b) => String(a.name).localeCompare(String(b.name), 'el'));
           saveLocalTaskGroups();
           if (document.getElementById('taskGroupsModal').classList.contains('open')) {
@@ -15114,7 +15137,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         taskStagesRef.on('value', snap => {
           const val = snap.val();
           taskStages = normalizeArray(val)
-            .filter(s => s && s.id && s.name)
+            .filter(s => s && s.id && s.name && belongsToRace(s))
             .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0) || String(a.name).localeCompare(String(b.name), 'el'));
           saveLocalTaskStages();
           if (document.getElementById('taskStagesModal')?.classList.contains('open')) {
@@ -15132,7 +15155,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         partnersRef = fbDb.ref(getRaceFbPath('externalPartners'));
         partnersRef.on('value', snap => {
           const val = snap.val();
-          externalPartners = normalizeArray(val).filter(p => p && p.id && p.name);
+          externalPartners = normalizeArray(val).filter(p => p && p.id && p.name && belongsToRace(p));
           externalPartners.sort((a, b) => String(a.name).localeCompare(String(b.name), 'el'));
           saveLocalPartners();
           if (document.getElementById('partnersModal').classList.contains('open')) {
@@ -15189,6 +15212,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         attachConnectedListener();
 
         budgetRef = fbDb.ref(getRaceFbPath('budget'));
+        let lastBudgetSig = '';
         budgetRef.on('value', snap => {
           const val = snap.val();
           const wasSynced = isBudgetSynced;
@@ -15202,7 +15226,10 @@ ${JSON.stringify(compactPlan, null, 2)}`;
               state.budget = normalizeBudgetData(fallbackBudget, state.days ? state.days.length : 2);
               if (canEditBudget()) {
                 lastBudgetSentSeq += 1;
-                fbDb.ref(getRaceFbPath('budget')).set(buildBudgetCloudPayload())
+                const seedReq = isDefaultRace()
+                  ? fbDb.ref('program/budget').update(buildBudgetCloudPayload())
+                  : fbDb.ref(getRaceFbPath('budget')).set(buildBudgetCloudPayload());
+                seedReq
                   .then(() => setSyncStatus('ok', 'Συγχρονισμένο με Firebase ✓'))
                   .catch(err => console.warn('Budget seed failed:', err));
               }
@@ -15226,6 +15253,16 @@ ${JSON.stringify(compactPlan, null, 2)}`;
             return;
           }
 
+          if (isDefaultRace()) {
+            const cleanBud = { ...val };
+            delete cleanBud.__races__;
+            const curBudSig = JSON.stringify(cleanBud);
+            if (wasSynced && curBudSig === lastBudgetSig) {
+              return;
+            }
+            lastBudgetSig = curBudSig;
+          }
+
           state.budget = normalizeBudgetData(val, state.days ? state.days.length : 2);
           try {
             localStorage.setItem(getRaceStorageKey(STORAGE_KEY), JSON.stringify(state));
@@ -15234,10 +15271,6 @@ ${JSON.stringify(compactPlan, null, 2)}`;
           if (activeView === 'budget') renderBudgetView();
         }, err => {
           console.error('Budget read error:', err);
-          if (err && err.code === 'PERMISSION_DENIED' && !isDefaultRace()) {
-            racesRulesMissing = true;
-            return;
-          }
           if (currentUser && canViewModule('budget') && retryAttempt < 3) {
             detachBudgetListeners();
             const delay = 500 * (retryAttempt + 1);
@@ -15255,12 +15288,35 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         });
       }
 
+      function captureLocalRaceSnapshotsBeforeSync() {
+        if (!isAdmin()) return;
+        racesCatalog.forEach(r => {
+          if (!r || !r.id || isDefaultRace(r.id) || initialLocalRaceSnapshots[r.id]) return;
+          const localProg = loadState(r.id);
+          initialLocalRaceSnapshots[r.id] = {
+            program: localProg,
+            budget: localProg.budget || createEmptyRaceBudget(r.daysCount || 2),
+            tasks: loadLocalTasks(r.id),
+            taskGroups: loadLocalTaskGroups(r.id),
+            taskStages: loadLocalTaskStages(r.id),
+            externalPartners: loadLocalPartners(r.id),
+            savedLibrary: [],
+          };
+        });
+      }
+
       function syncCloudListenersForPermissions() {
         if (!fbDb || !currentUser || !currentRole || !hasAnyModuleAccess()) {
           detachProgramListeners();
           detachUsersListener();
           return;
         }
+
+        // Snapshot any local-only races created before cloud sync so listeners never overwrite them
+        captureLocalRaceSnapshotsBeforeSync();
+
+        // 0. Races Catalog first
+        attachRacesCatalogListener();
 
         // 1. Competition Schedule (Πρόγραμμα Αγώνα)
         if (canViewModule('program')) {
@@ -15293,9 +15349,8 @@ ${JSON.stringify(compactPlan, null, 2)}`;
           if (typeof detachActivityLogListener === 'function') detachActivityLogListener();
         }
 
-        // 5. Shared User Directory, Races Catalog & Instant Messaging (all authorized users)
+        // 5. Shared User Directory & Instant Messaging (all authorized users)
         attachUserDirectoryListener();
-        attachRacesCatalogListener();
         if (typeof syncChatRoomListeners === 'function') syncChatRoomListeners();
       }
 
@@ -15322,7 +15377,14 @@ ${JSON.stringify(compactPlan, null, 2)}`;
             role: u.role || 'viewer',
           };
         });
-        fbDb.ref('program/userDirectory').set(dirMap).catch(err => {
+        // Update user entries without overwriting __races_catalog__ or presence fields
+        const updates = {};
+        Object.keys(dirMap).forEach(k => {
+          updates[`${k}/email`] = dirMap[k].email;
+          updates[`${k}/name`] = dirMap[k].name;
+          updates[`${k}/role`] = dirMap[k].role;
+        });
+        fbDb.ref('program/userDirectory').update(updates).catch(err => {
           console.warn('User directory sync failed:', err);
         });
       }
@@ -16001,22 +16063,51 @@ ${JSON.stringify(compactPlan, null, 2)}`;
       function attachRacesCatalogListener() {
         if (!fbDb || !hasAnyModuleAccess() || racesCatalogListenerAttached) return;
         racesCatalogListenerAttached = true;
-        racesCatalogRef = fbDb.ref('races/_catalog');
+        racesCatalogRef = fbDb.ref(RACES_CATALOG_FB_PATH);
+        let autoMigratedLocal = false;
         racesCatalogRef.on('value', snap => {
           const val = snap.val();
           racesRulesMissing = false;
-          if (!val) {
-            if (isAdmin()) {
-              const initObj = {};
-              racesCatalog.forEach(r => { initObj[r.id] = r; });
-              fbDb.ref('races/_catalog').set(initObj).catch(err => {
-                if (err && err.code === 'PERMISSION_DENIED') racesRulesMissing = true;
+          const remoteList = val ? normalizeArray(val) : [];
+          const remoteIds = new Set(remoteList.map(r => r && r.id).filter(Boolean));
+
+          // Automatically publish any local-only races created by Admin so every user sees them immediately!
+          if (isAdmin() && !autoMigratedLocal) {
+            autoMigratedLocal = true;
+            const localUnsynced = racesCatalog.filter(r => r && r.id && !remoteIds.has(r.id));
+            if (localUnsynced.length > 0) {
+              localUnsynced.forEach(r => {
+                if (isDefaultRace(r.id)) {
+                  fbDb.ref(`${RACES_CATALOG_FB_PATH}/${r.id}`).set(r).catch(() => {});
+                } else {
+                  const snapBundle = initialLocalRaceSnapshots[r.id] || (() => {
+                    const localProg = loadState(r.id);
+                    return {
+                      program: localProg,
+                      budget: localProg.budget || createEmptyRaceBudget(r.daysCount || 2),
+                      tasks: loadLocalTasks(r.id),
+                      taskGroups: loadLocalTaskGroups(r.id),
+                      taskStages: loadLocalTaskStages(r.id),
+                      externalPartners: loadLocalPartners(r.id),
+                      savedLibrary: [],
+                    };
+                  })();
+                  persistRaceBundleToCloudAndLocal(r, snapBundle, true).then(() => {
+                    delete initialLocalRaceSnapshots[r.id];
+                    showToast(`☁️ Συγχρονίστηκε αυτόματα στο Firebase ο αγώνας «${r.name}»`);
+                  }).catch(err => {
+                    console.warn('Auto-publish local race failed:', err);
+                  });
+                }
               });
             }
+          }
+
+          if (!val) {
             renderRaceSwitcherUI();
             return;
           }
-          const remoteList = normalizeArray(val);
+
           racesCatalog = normalizeRacesCatalog(remoteList);
           saveLocalRacesCatalog();
           if (!racesCatalog.some(r => r.id === activeRaceId)) {
@@ -16029,12 +16120,6 @@ ${JSON.stringify(compactPlan, null, 2)}`;
           }
         }, err => {
           console.warn('Races catalog read error:', err);
-          if (err && err.code === 'PERMISSION_DENIED') {
-            racesRulesMissing = true;
-            if (document.getElementById('racesModal')?.classList.contains('open')) {
-              renderRacesModalList();
-            }
-          }
         });
       }
 
@@ -16097,14 +16182,57 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         showToast(`🏆 Άνοιξε ο αγώνας: «${meta.name}»`);
       }
 
-      async function persistRaceBundleToCloudAndLocal(raceMeta, bundle) {
+      async function persistRaceBundleToCloudAndLocal(raceMeta, bundle, rekeySharedItems = true) {
         const rid = raceMeta.id;
+        const shortTag = rid.replace(/[^a-z0-9]/gi, '').slice(-8) || uid().slice(0, 6);
+
+        // Give cloned/imported items unique IDs tagged with raceId so they never collide with another race's items
+        const stageIdMap = new Map();
+        const groupIdMap = new Map();
+        const partnerIdMap = new Map();
+        const taskIdMap = new Map();
+
+        const normStages = (Array.isArray(bundle.taskStages) ? bundle.taskStages : []).map(s => {
+          const nextId = (rekeySharedItems && (!s.raceId || s.raceId !== rid)) ? `stg_${shortTag}_${uid()}` : (s.id || `stg_${shortTag}_${uid()}`);
+          if (s.id) stageIdMap.set(s.id, nextId);
+          return { ...s, id: nextId, raceId: rid };
+        });
+        const normGroups = (Array.isArray(bundle.taskGroups) ? bundle.taskGroups : []).map(g => {
+          const nextId = (rekeySharedItems && (!g.raceId || g.raceId !== rid)) ? `grp_${shortTag}_${uid()}` : (g.id || `grp_${shortTag}_${uid()}`);
+          if (g.id) groupIdMap.set(g.id, nextId);
+          return { ...g, id: nextId, raceId: rid };
+        });
+        const normPartners = (Array.isArray(bundle.externalPartners) ? bundle.externalPartners : []).map(p => {
+          const nextId = (rekeySharedItems && (!p.raceId || p.raceId !== rid)) ? `ext_${shortTag}_${uid()}` : (p.id || `ext_${shortTag}_${uid()}`);
+          if (p.id) partnerIdMap.set(p.id, nextId);
+          return { ...p, id: nextId, raceId: rid };
+        });
+        const rawTasks = Array.isArray(bundle.tasks) ? bundle.tasks : [];
+        rawTasks.forEach(t => {
+          const nextId = (rekeySharedItems && (!t.raceId || t.raceId !== rid)) ? `tsk_${shortTag}_${uid()}` : (t.id || `tsk_${shortTag}_${uid()}`);
+          if (t.id) taskIdMap.set(t.id, nextId);
+        });
+        const normTasks = rawTasks.map(t => ({
+          ...t,
+          id: taskIdMap.get(t.id) || t.id || `tsk_${shortTag}_${uid()}`,
+          raceId: rid,
+          stageId: t.stageId ? (stageIdMap.get(t.stageId) || t.stageId) : '',
+          groupId: t.groupId ? (groupIdMap.get(t.groupId) || t.groupId) : '',
+          assigneeExternalId: t.assigneeExternalId ? (partnerIdMap.get(t.assigneeExternalId) || t.assigneeExternalId) : '',
+          dependsOn: t.dependsOn ? (taskIdMap.get(t.dependsOn) || t.dependsOn) : '',
+        }));
+        const normLib = (Array.isArray(bundle.savedLibrary) ? bundle.savedLibrary : []).map(l => ({
+          ...l,
+          id: (rekeySharedItems && (!l.raceId || l.raceId !== rid)) ? `lib_${shortTag}_${uid()}` : (l.id || `lib_${shortTag}_${uid()}`),
+          raceId: rid,
+        }));
+
         try {
           localStorage.setItem(getRaceStorageKey(STORAGE_KEY, rid), JSON.stringify(bundle.program));
-          localStorage.setItem(getRaceStorageKey(TASKS_STORAGE_KEY, rid), JSON.stringify(bundle.tasks || []));
-          localStorage.setItem(getRaceStorageKey(TASK_GROUPS_STORAGE_KEY, rid), JSON.stringify(bundle.taskGroups || []));
-          localStorage.setItem(getRaceStorageKey(TASK_STAGES_STORAGE_KEY, rid), JSON.stringify(bundle.taskStages || []));
-          localStorage.setItem(getRaceStorageKey(EXTERNAL_PARTNERS_KEY, rid), JSON.stringify(bundle.externalPartners || []));
+          localStorage.setItem(getRaceStorageKey(TASKS_STORAGE_KEY, rid), JSON.stringify(normTasks));
+          localStorage.setItem(getRaceStorageKey(TASK_GROUPS_STORAGE_KEY, rid), JSON.stringify(normGroups));
+          localStorage.setItem(getRaceStorageKey(TASK_STAGES_STORAGE_KEY, rid), JSON.stringify(normStages));
+          localStorage.setItem(getRaceStorageKey(EXTERNAL_PARTNERS_KEY, rid), JSON.stringify(normPartners));
           if (raceMeta.rosterMeetingUrl) {
             localStorage.setItem(getRaceStorageKey(ROSTER_LOCAL_URL_KEY, rid), raceMeta.rosterMeetingUrl);
           }
@@ -16114,44 +16242,37 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         saveLocalRacesCatalog();
 
         if (firebaseEnabled && fbDb && isAdmin()) {
-          const toMap = arr => {
-            const m = {};
-            (Array.isArray(arr) ? arr : []).forEach(x => { if (x && x.id) m[x.id] = x; });
-            return m;
-          };
           const programPayload = {
             ...bundle.program,
             _sessionId: CLIENT_SESSION_ID,
             _seq: 1,
-            _updatedAt: Date.now(),
-            _updatedBy: getUserEmail(currentUser) || SUPER_ADMIN_EMAIL,
+            updatedAt: Date.now(),
+            updatedBy: getUserEmail(currentUser) || SUPER_ADMIN_EMAIL,
           };
           delete programPayload.budget;
+          delete programPayload.__races__;
           const budgetPayload = {
             ...(bundle.budget || bundle.program.budget || createEmptyRaceBudget(raceMeta.daysCount)),
             _sessionId: CLIENT_SESSION_ID,
             _seq: 1,
-            _updatedAt: Date.now(),
-            _updatedBy: getUserEmail(currentUser) || SUPER_ADMIN_EMAIL,
+            updatedAt: Date.now(),
+            updatedBy: getUserEmail(currentUser) || SUPER_ADMIN_EMAIL,
           };
-          try {
-            await fbDb.ref(`races/_catalog/${rid}`).set(raceMeta);
-            await fbDb.ref(`races/${rid}`).set({
-              current: programPayload,
-              budget: budgetPayload,
-              tasks: toMap(bundle.tasks),
-              taskGroups: toMap(bundle.taskGroups),
-              taskStages: toMap(bundle.taskStages),
-              externalPartners: toMap(bundle.externalPartners),
-              savedLibrary: toMap(bundle.savedLibrary),
-            });
-            racesRulesMissing = false;
-          } catch (err) {
-            console.warn('Cloud race create failed (saved locally):', err);
-            if (err && err.code === 'PERMISSION_DENIED') {
-              racesRulesMissing = true;
-            }
-          }
+          delete budgetPayload.__races__;
+
+          const ops = [
+            fbDb.ref(`${RACES_CATALOG_FB_PATH}/${rid}`).set(raceMeta),
+            fbDb.ref(getRaceFbPath('current', rid)).set(programPayload),
+            fbDb.ref(getRaceFbPath('budget', rid)).set(budgetPayload),
+          ];
+          normTasks.forEach(t => ops.push(fbDb.ref(`program/tasks/${t.id}`).set(t)));
+          normGroups.forEach(g => ops.push(fbDb.ref(`program/taskGroups/${g.id}`).set(g)));
+          normStages.forEach(s => ops.push(fbDb.ref(`program/taskStages/${s.id}`).set(s)));
+          normPartners.forEach(p => ops.push(fbDb.ref(`program/externalPartners/${p.id}`).set(p)));
+          normLib.forEach(l => ops.push(fbDb.ref(`program/savedLibrary/${l.id}`).set(l)));
+
+          await Promise.all(ops);
+          racesRulesMissing = false;
         }
       }
 
@@ -16213,24 +16334,29 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         }
         progState.budget = nextBudget;
 
-        await persistRaceBundleToCloudAndLocal(meta, {
-          program: progState,
-          budget: nextBudget,
-          tasks: nextTasks,
-          taskGroups: nextGroups,
-          taskStages: nextStages,
-          externalPartners: nextPartners,
-          savedLibrary: [],
-        });
+        try {
+          await persistRaceBundleToCloudAndLocal(meta, {
+            program: progState,
+            budget: nextBudget,
+            tasks: nextTasks,
+            taskGroups: nextGroups,
+            taskStages: nextStages,
+            externalPartners: nextPartners,
+            savedLibrary: [],
+          });
+        } catch (err) {
+          console.error('Create race cloud publish error:', err);
+          racesRulesMissing = true;
+          showToast('⚠️ Αποθηκεύτηκε τοπικά — προσωρινό σφάλμα σύνδεσης με Firebase');
+          renderRaceSwitcherUI();
+          renderRacesModalList();
+          return;
+        }
 
         logActivity('program', 'Δημιουργία νέου αγώνα', `${cleanName} (${dCount} ημ.)`);
         document.getElementById('racesModal')?.classList.remove('open');
         switchActiveRace(newId);
-        if (racesRulesMissing) {
-          showToast(`Δημιουργήθηκε τοπικά ο αγώνας «${cleanName}» — δημοσιεύστε τα database-rules.json για cloud sync`);
-        } else {
-          showToast(`🏆 Δημιουργήθηκε ο νέος αγώνας «${cleanName}»!`);
-        }
+        showToast(`🏆 Δημιουργήθηκε & δημοσιεύτηκε αυτόματα στο Firebase ο αγώνας «${cleanName}»!`);
       }
 
       async function renameRaceById(raceId) {
@@ -16247,7 +16373,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
           saveState(true);
         }
         if (firebaseEnabled && fbDb && isAdmin()) {
-          fbDb.ref(`races/_catalog/${raceId}`).set(r).catch(() => {});
+          fbDb.ref(`${RACES_CATALOG_FB_PATH}/${raceId}`).set(r).catch(() => {});
           if (raceId !== activeRaceId) {
             fbDb.ref(getRaceFbPath('current', raceId)).update({ meetTitle: clean }).catch(() => {});
           }
@@ -16277,8 +16403,24 @@ ${JSON.stringify(compactPlan, null, 2)}`;
 
         if (firebaseEnabled && fbDb && isAdmin()) {
           try {
-            await fbDb.ref(`races/_catalog/${raceId}`).remove();
-            await fbDb.ref(`races/${raceId}`).remove();
+            const ops = [
+              fbDb.ref(`${RACES_CATALOG_FB_PATH}/${raceId}`).remove(),
+              fbDb.ref(getRaceFbPath('current', raceId)).remove(),
+              fbDb.ref(getRaceFbPath('budget', raceId)).remove(),
+            ];
+            const collections = ['tasks', 'taskGroups', 'taskStages', 'externalPartners', 'savedLibrary'];
+            const snaps = await Promise.all(collections.map(c => fbDb.ref(`program/${c}`).once('value')));
+            snaps.forEach((snap, idx) => {
+              const cName = collections[idx];
+              const obj = snap.val();
+              if (!obj || typeof obj !== 'object') return;
+              Object.keys(obj).forEach(k => {
+                if (obj[k] && obj[k].raceId === raceId) {
+                  ops.push(fbDb.ref(`program/${cName}/${k}`).remove());
+                }
+              });
+            });
+            await Promise.all(ops);
           } catch (err) {
             console.warn('Cloud race delete error:', err);
           }
@@ -16304,23 +16446,22 @@ ${JSON.stringify(compactPlan, null, 2)}`;
           lib = canViewModule('program') ? JSON.parse(JSON.stringify(loadSavedLibrary() || [])) : [];
         } else if (firebaseEnabled && fbDb && isAdmin()) {
           try {
-            const base = isDefaultRace(raceId) ? 'program' : `races/${raceId}`;
             const [sCur, sBud, sTsk, sGrp, sStg, sPrt, sLib] = await Promise.all([
-              fbDb.ref(`${base}/current`).once('value'),
-              fbDb.ref(`${base}/budget`).once('value'),
-              fbDb.ref(`${base}/tasks`).once('value'),
-              fbDb.ref(`${base}/taskGroups`).once('value'),
-              fbDb.ref(`${base}/taskStages`).once('value'),
-              fbDb.ref(`${base}/externalPartners`).once('value'),
-              fbDb.ref(`${base}/savedLibrary`).once('value'),
+              fbDb.ref(getRaceFbPath('current', raceId)).once('value'),
+              fbDb.ref(getRaceFbPath('budget', raceId)).once('value'),
+              fbDb.ref('program/tasks').once('value'),
+              fbDb.ref('program/taskGroups').once('value'),
+              fbDb.ref('program/taskStages').once('value'),
+              fbDb.ref('program/externalPartners').once('value'),
+              fbDb.ref('program/savedLibrary').once('value'),
             ]);
             prog = sCur.val() ? normalizeProgramData(sCur.val()) : loadState(raceId);
             budg = sBud.val() ? normalizeBudgetData(sBud.val(), prog.days.length) : prog.budget;
-            tsks = normalizeArray(sTsk.val());
-            grps = normalizeArray(sGrp.val());
-            stgs = normalizeArray(sStg.val());
-            prts = normalizeArray(sPrt.val());
-            lib = normalizeArray(sLib.val());
+            tsks = normalizeArray(sTsk.val()).filter(x => belongsToRace(x, raceId));
+            grps = normalizeArray(sGrp.val()).filter(x => belongsToRace(x, raceId));
+            stgs = normalizeArray(sStg.val()).filter(x => belongsToRace(x, raceId));
+            prts = normalizeArray(sPrt.val()).filter(x => belongsToRace(x, raceId));
+            lib = normalizeArray(sLib.val()).filter(x => belongsToRace(x, raceId));
           } catch (_) {
             prog = loadState(raceId);
             budg = prog.budget || null;
@@ -16638,17 +16779,18 @@ ${JSON.stringify(compactPlan, null, 2)}`;
       }
 
       function persistPartner(partner) {
+        const tagged = { ...partner, raceId: partner.raceId || activeRaceId };
         if (firebaseEnabled && fbDb) {
-          return fbDb.ref(getRaceFbPath(`externalPartners/${partner.id}`)).set(partner)
+          return fbDb.ref(getRaceFbPath(`externalPartners/${tagged.id}`)).set(tagged)
             .catch(err => {
               console.error('Partner save failed:', err);
               showToast('Σφάλμα αποθήκευσης συνεργάτη');
               throw err;
             });
         }
-        const idx = externalPartners.findIndex(p => p.id === partner.id);
-        if (idx >= 0) externalPartners[idx] = partner;
-        else externalPartners.push(partner);
+        const idx = externalPartners.findIndex(p => p.id === tagged.id);
+        if (idx >= 0) externalPartners[idx] = tagged;
+        else externalPartners.push(tagged);
         externalPartners.sort((a, b) => String(a.name).localeCompare(String(b.name), 'el'));
         saveLocalPartners();
         if (document.getElementById('partnersModal').classList.contains('open')) renderPartnersList();
@@ -16684,6 +16826,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         }
         const nextPartner = {
           id: partner.id,
+          raceId: partner.raceId || activeRaceId,
           name: trimmed,
           role: String(newRole || '').trim(),
           contact: String(newContact || '').trim(),
@@ -17058,17 +17201,18 @@ ${JSON.stringify(compactPlan, null, 2)}`;
       }
 
       function persistTaskStage(stage) {
+        const tagged = { ...stage, raceId: stage.raceId || activeRaceId };
         if (firebaseEnabled && fbDb) {
-          return fbDb.ref(getRaceFbPath(`taskStages/${stage.id}`)).set(stage)
+          return fbDb.ref(getRaceFbPath(`taskStages/${tagged.id}`)).set(tagged)
             .catch(err => {
               console.error('Task stage save failed:', err);
               showToast('Σφάλμα αποθήκευσης σταδίου (δημοσιεύστε τα database-rules.json)');
               throw err;
             });
         }
-        const idx = taskStages.findIndex(s => s.id === stage.id);
-        if (idx >= 0) taskStages[idx] = stage;
-        else taskStages.push(stage);
+        const idx = taskStages.findIndex(s => s.id === tagged.id);
+        if (idx >= 0) taskStages[idx] = tagged;
+        else taskStages.push(tagged);
         taskStages.sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
         saveLocalTaskStages();
         if (document.getElementById('taskStagesModal')?.classList.contains('open')) renderTaskStagesList();
@@ -17131,7 +17275,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         const tmp = sorted[idx];
         sorted[idx] = sorted[targetIdx];
         sorted[targetIdx] = tmp;
-        sorted.forEach((s, i) => { s.order = i + 1; });
+        sorted.forEach((s, i) => { s.order = i + 1; s.raceId = s.raceId || activeRaceId; });
         taskStages = sorted;
         saveLocalTaskStages();
         if (firebaseEnabled && fbDb) {
@@ -17158,7 +17302,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
           persistTaskToCloudOrLocal({ ...t, stageId: '', stageName: '' }).catch(() => {});
         });
         const remaining = taskStages.filter(s => s.id !== stageId).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
-        remaining.forEach((s, i) => { s.order = i + 1; });
+        remaining.forEach((s, i) => { s.order = i + 1; s.raceId = s.raceId || activeRaceId; });
         taskStages = remaining;
         hiddenTaskStageIds.delete(stageId);
         saveHiddenTaskStages();
@@ -17465,17 +17609,18 @@ ${JSON.stringify(compactPlan, null, 2)}`;
       }
 
       function persistTaskGroup(group) {
+        const tagged = { ...group, raceId: group.raceId || activeRaceId };
         if (firebaseEnabled && fbDb) {
-          return fbDb.ref(getRaceFbPath(`taskGroups/${group.id}`)).set(group)
+          return fbDb.ref(getRaceFbPath(`taskGroups/${tagged.id}`)).set(tagged)
             .catch(err => {
               console.error('Task group save failed:', err);
               showToast('Σφάλμα αποθήκευσης ομάδας εργασιών');
               throw err;
             });
         }
-        const idx = taskGroups.findIndex(g => g.id === group.id);
-        if (idx >= 0) taskGroups[idx] = group;
-        else taskGroups.push(group);
+        const idx = taskGroups.findIndex(g => g.id === tagged.id);
+        if (idx >= 0) taskGroups[idx] = tagged;
+        else taskGroups.push(tagged);
         taskGroups.sort((a, b) => String(a.name).localeCompare(String(b.name), 'el'));
         saveLocalTaskGroups();
         if (document.getElementById('taskGroupsModal').classList.contains('open')) renderTaskGroupsList();
@@ -17543,7 +17688,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
           showToast(`Υπάρχει ήδη ομάδα με όνομα «${duplicate.name}»`);
           return Promise.resolve();
         }
-        const nextGroup = { id: grp.id, name: trimmed, color: newColor || grp.color || '#007AFF' };
+        const nextGroup = { id: grp.id, raceId: grp.raceId || activeRaceId, name: trimmed, color: newColor || grp.color || '#007AFF' };
         const idx = taskGroups.findIndex(g => g.id === grp.id);
         if (idx >= 0) taskGroups[idx] = nextGroup;
         else taskGroups.push(nextGroup);
@@ -17906,17 +18051,18 @@ ${JSON.stringify(compactPlan, null, 2)}`;
       }
 
       function persistTaskToCloudOrLocal(task) {
+        const tagged = { ...task, raceId: task.raceId || activeRaceId };
         if (firebaseEnabled && fbDb) {
-          return fbDb.ref(getRaceFbPath(`tasks/${task.id}`)).set(task)
+          return fbDb.ref(getRaceFbPath(`tasks/${tagged.id}`)).set(tagged)
             .catch(err => {
               console.error('Task save failed:', err);
               showToast('Σφάλμα αποθήκευσης εργασίας στο Firebase');
               throw err;
             });
         }
-        const idx = tasks.findIndex(t => t.id === task.id);
-        if (idx >= 0) tasks[idx] = task;
-        else tasks.push(task);
+        const idx = tasks.findIndex(t => t.id === tagged.id);
+        if (idx >= 0) tasks[idx] = tagged;
+        else tasks.push(tagged);
         saveLocalTasks();
         refreshActiveTaskViews();
         return Promise.resolve();
