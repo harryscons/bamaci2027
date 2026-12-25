@@ -3953,10 +3953,14 @@
                 return null;
             };
 
-            const colFull = findCol(['fullname', 'fullnameint', 'athletename', 'ονοματεπωνυμο']);
-            const colFirst = findCol(['firstname', 'firstnameint', 'givenname', 'ονομα']);
-            const colMid = findCol(['middlename', 'middlenameint']);
-            const colLast = findCol(['lastname', 'lastnameint', 'surname', 'familyname', 'επωνυμο']);
+            const colFullInt = findCol(['fullnameint']);
+            const colFirstInt = findCol(['firstnameint']);
+            const colMidInt = findCol(['middlenameint']);
+            const colLastInt = findCol(['lastnameint']);
+            const colFull = findCol(['fullname', 'athletename', 'ονοματεπωνυμο']);
+            const colFirst = findCol(['firstname', 'givenname', 'ονομα']);
+            const colMid = findCol(['middlename']);
+            const colLast = findCol(['lastname', 'surname', 'familyname', 'επωνυμο']);
             const colEvName = findCol(['eventname', 'event', 'discipline', 'αγωνισμα']);
             const colEvCode = findCol(['eventcode', 'eventtitle', 'title']);
             const colAge = findCol(['agegroup', 'athleteagegroup', 'breakdownagegroup', 'category', 'κατηγορια']);
@@ -3966,19 +3970,28 @@
             let addedFull = false, addedEv = false, addedAge = false, addedGender = false;
             const outRows = rows.map(orig => {
                 const row = { ...orig };
-                // 1. Synthesize FullName from FirstName + MiddleName + LastName if FullName is missing or empty
-                const existingFull = colFull ? String(row[colFull] || '').trim() : '';
-                if (!existingFull && (colFirst || colLast)) {
-                    const parts = [
-                        colFirst ? String(row[colFirst] || '').trim() : '',
-                        colMid ? String(row[colMid] || '').trim() : '',
-                        colLast ? String(row[colLast] || '').trim() : ''
-                    ].filter(Boolean);
-                    if (parts.length) {
-                        const fullTarget = colFull || 'FullName';
-                        row[fullTarget] = parts.join(' ');
-                        if (!colFull) addedFull = true;
-                    }
+                // 1. Resolve athlete name preferring official Latin international columns (FullNameInt / FirstNameInt+LastNameInt),
+                //    falling back to FullName or FirstName+LastName, and converting any remaining Greek/Cyrillic to Latin.
+                const intFull = colFullInt ? String(row[colFullInt] || '').trim() : '';
+                const intParts = [
+                    colFirstInt ? String(row[colFirstInt] || '').trim() : '',
+                    colMidInt ? String(row[colMidInt] || '').trim() : '',
+                    colLastInt ? String(row[colLastInt] || '').trim() : ''
+                ].filter(Boolean).join(' ').trim();
+                const localFull = colFull ? String(row[colFull] || '').trim() : '';
+                const localParts = [
+                    colFirst ? String(row[colFirst] || '').trim() : '',
+                    colMid ? String(row[colMid] || '').trim() : '',
+                    colLast ? String(row[colLast] || '').trim() : ''
+                ].filter(Boolean).join(' ').trim();
+
+                const bestName = intFull || intParts || localFull || localParts;
+                if (bestName) {
+                    const latinName = transliterateToLatin(bestName);
+                    const fullTarget = colFull || colFullInt || 'FullName';
+                    row[fullTarget] = latinName;
+                    if (colFullInt && fullTarget !== colFullInt) row[colFullInt] = latinName;
+                    if (!colFull && !colFullInt) addedFull = true;
                 }
                 // 2. Synthesize/normalize EventName from EventCode if EventName is missing or empty
                 const existingEv = colEvName ? String(row[colEvName] || '').trim() : '';
@@ -4850,7 +4863,7 @@
 
             // Common synonyms in strict priority order (case-insensitive, ignores spaces/underscores/dashes)
             const synonyms = {
-                fullname: ['fullname', 'fullnameint', 'full name', 'athletename', 'athlete name', 'ονοματεπωνυμο', 'ονοματεπώνυμο', 'athlete', 'participant', 'player', 'name', 'αθλητης', 'αθλητής'],
+                fullname: ['fullnameint', 'fullname', 'full name', 'athletename', 'athlete name', 'ονοματεπωνυμο', 'ονοματεπώνυμο', 'athlete', 'participant', 'player', 'name', 'αθλητης', 'αθλητής'],
                 gender: ['gender', 'eventgender', 'athletegender', 'sex', 'm/f', 'g', 'φυλο', 'φύλο'],
                 eventname: ['eventname', 'event name', 'eventcode', 'event', 'eventtitle', 'discipline', 'trackevent', 'fieldevent', 'events', 'αγωνισμα', 'αγώνισμα'],
                 agegroup: ['agegroup', 'athleteagegroup', 'breakdownagegroup', 'startlistagegroups', 'eventagegroup', 'age group', 'category', 'agegroupname', 'κατηγορια', 'κατηγορία', 'ηλικια', 'ηλικία'],
@@ -4954,7 +4967,7 @@
             rawRecords = jsonData.map((row, idx) => {
                 return {
                     id: idx,
-                    fullname: String(row[mapping.fullname] || '').trim(),
+                    fullname: transliterateToLatin(String(row[mapping.fullname] || '').trim()),
                     gender: standardizeGender(row[mapping.gender]),
                     eventname: String(row[mapping.eventname] || '').trim(),
                     agegroup: String(row[mapping.agegroup] || '').trim(),
@@ -7012,6 +7025,36 @@
                            .replace(/youth/gi, 'Εφήβων');
                            
             return result;
+        }
+
+        // Convert Greek (ELOT 743) and Cyrillic (Balkan/Slavic) names into clean Latin
+        function transliterateToLatin(text) {
+            if (!text) return '';
+            let s = transliterateGreekToLatin(String(text));
+            if (!/[\u0400-\u04FF]/.test(s)) return s;
+            const cyrMap = {
+                'А':'A','Б':'B','В':'V','Г':'G','Д':'D','Е':'E','Ё':'Yo','Ж':'Zh','З':'Z','И':'I','Й':'Y',
+                'К':'K','Л':'L','М':'M','Н':'N','О':'O','П':'P','Р':'R','С':'S','Т':'T','У':'U','Ф':'F',
+                'Х':'H','Ц':'Ts','Ч':'Ch','Ш':'Sh','Щ':'Sht','Ъ':'A','Ы':'Y','Ь':'','Э':'E','Ю':'Yu','Я':'Ya',
+                'Ђ':'Dj','Ј':'J','Љ':'Lj','Њ':'Nj','Ћ':'C','Џ':'Dz','Ѓ':'Gj','Ќ':'Kj','Ѕ':'Dz','Ї':'Yi','Є':'Ye','І':'I',
+                'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'yo','ж':'zh','з':'z','и':'i','й':'y',
+                'к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f',
+                'х':'h','ц':'ts','ч':'ch','ш':'sh','щ':'sht','ъ':'a','ы':'y','ь':'','э':'e','ю':'yu','я':'ya',
+                'ђ':'dj','ј':'j','љ':'lj','њ':'nj','ћ':'c','џ':'dz','ѓ':'gj','ќ':'kj','ѕ':'dz','ї':'yi','є':'ye','і':'i'
+            };
+            let out = '';
+            for (let i = 0; i < s.length; i++) {
+                const ch = s[i];
+                if (cyrMap[ch] !== undefined) {
+                    const mapped = cyrMap[ch];
+                    const nextCh = i + 1 < s.length ? s[i + 1] : '';
+                    const isAllCapsWord = ch === ch.toUpperCase() && ch !== ch.toLowerCase() && nextCh && nextCh === nextCh.toUpperCase() && nextCh !== nextCh.toLowerCase();
+                    out += isAllCapsWord ? mapped.toUpperCase() : mapped;
+                } else {
+                    out += ch;
+                }
+            }
+            return out;
         }
 
         // World Passport Transliteration (ELOT 743 / ISO 843 standard)
