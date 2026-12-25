@@ -2443,6 +2443,7 @@
     body.view-tasks .calendar-only,
     body.view-tasks-calendar .calendar-only,
     body.view-budget .calendar-only,
+    body.view-roster-stats .calendar-only,
     body.view-chat .calendar-only {
       display: none !important;
     }
@@ -2476,7 +2477,9 @@
       display: none !important;
     }
     body:not(.can-view-program) #btnViewCalendar,
+    body:not(.can-view-program) #btnViewRosterStats,
     body:not(.can-view-program) #calendarWorkspace,
+    body:not(.can-view-program) #rosterStatsWorkspace,
     body:not(.can-view-program) .program-subbar {
       display: none !important;
     }
@@ -2501,6 +2504,7 @@
     body.view-tasks #calendarWorkspace,
     body.view-tasks-calendar #calendarWorkspace,
     body.view-budget #calendarWorkspace,
+    body.view-roster-stats #calendarWorkspace,
     body.view-chat #calendarWorkspace {
       display: none !important;
     }
@@ -2513,8 +2517,28 @@
     body.view-budget #budgetWorkspace {
       display: block !important;
     }
+    body.view-roster-stats #rosterStatsWorkspace {
+      display: flex !important;
+    }
     body.view-chat #chatWorkspace {
       display: flex !important;
+    }
+
+    .rosterstats-workspace {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--bg-app);
+      min-height: 0;
+    }
+    .rosterstats-frame {
+      width: 100%;
+      height: 100%;
+      flex: 1;
+      border: none;
+      display: block;
+      background: var(--bg-app);
     }
 
     /* =====================================================
@@ -5986,6 +6010,7 @@
           <button type="button" class="view-switch-btn" id="btnViewTasksCalendar" role="tab" aria-selected="false">🗓️ Ημερολόγιο Εργασιών</button>
           <button type="button" class="view-switch-btn" id="btnViewCalendar" role="tab" aria-selected="false">🏟️ Πρόγραμμα Αγώνα</button>
           <button type="button" class="view-switch-btn" id="btnViewBudget" role="tab" aria-selected="false">💰 Προϋπολογισμός</button>
+          <button type="button" class="view-switch-btn" id="btnViewRosterStats" role="tab" aria-selected="false">📊 Roster Stats</button>
           <button type="button" class="view-switch-btn" id="btnViewChat" role="tab" aria-selected="false">
             💬 Μηνύματα
             <span class="view-badge is-chat-alert is-zero" id="chatUnreadBadge">0</span>
@@ -6603,6 +6628,11 @@
           </div>
         </div>
       </div>
+    </section>
+
+    <!-- Roster Stats Integrated Workspace (Per-Race Isolated + Cloud Synced) -->
+    <section class="rosterstats-workspace" id="rosterStatsWorkspace" aria-label="Roster Stats">
+      <iframe id="rosterStatsFrame" class="rosterstats-frame" title="Roster Stats &amp; Μετάλλια"></iframe>
     </section>
 
     <!-- Instant Messaging / Chat Workspace -->
@@ -8005,6 +8035,8 @@
       let lastSentSeq = 0;
       let lastBudgetSentSeq = 0;
       let cloudSavedLibrary = [];
+      let cloudRosterStatsByRace = {}; // { [raceId]: { fileName, headers, mapping, overrides, rowsJson, updatedAt } }
+      let rosterStatsFrameReady = false;
       let cloudUsers = []; // [{ email, name, role, permissions, addedAt, addedBy }]
       let userDirectory = []; // Mirror of users under program/userDirectory for Editors/Viewers
       let tasks = []; // [{ id, title, stageId, stageName, groupId, groupName, assigneeEmail, assigneeName, assignedDate, dueDate, status, progress, notes, ... }]
@@ -14038,6 +14070,10 @@ ${JSON.stringify(compactPlan, null, 2)}`;
           } else {
             els.statusLeft.textContent = `Προϋπολογισμός Αγώνα • Έσοδα: ${fmt(totals.totalIncome)} • Έξοδα Κλειστού: ${fmt(totals.indoorExpense)} • Έξοδα Ρίψεων: ${fmt(totals.outdoorExpense)} • Ισοζύγιο: ${sign}${fmt(totals.net)}${netTag}${exclTag}`;
           }
+        } else if (activeView === 'roster_stats') {
+          const rMeta = getActiveRaceMeta();
+          const cStat = cloudRosterStatsByRace[activeRaceId];
+          els.statusLeft.textContent = `📊 Roster Stats • ${rMeta.name}${cStat && cStat.fileName ? ` • Αρχείο: ${cStat.fileName} (${cStat.rowCount || 0} εγγραφές)` : ''}`;
         } else if (activeView === 'chat') {
           const totalUnread = typeof getTotalChatUnreadCount === 'function' ? getTotalChatUnreadCount() : 0;
           const rooms = typeof getChatRoomsList === 'function' ? getChatRoomsList() : [];
@@ -15084,11 +15120,23 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         savedLibRef = fbDb.ref(getRaceFbPath('savedLibrary'));
         savedLibRef.on('value', snap => {
           const val = snap.val();
-          cloudSavedLibrary = normalizeArray(val)
-            .filter(x => belongsToRace(x))
+          const allItems = normalizeArray(val);
+          const nextStatsMap = {};
+          allItems.forEach(x => {
+            if (x && (x._isRosterStats || String(x.id || '').startsWith('__rosterstats_'))) {
+              const rid = String(x.raceId || String(x.id || '').replace(/^__rosterstats_/, '') || DEFAULT_RACE_ID);
+              nextStatsMap[rid] = x;
+            }
+          });
+          cloudRosterStatsByRace = nextStatsMap;
+          cloudSavedLibrary = allItems
+            .filter(x => x && !x._isRosterStats && !String(x.id || '').startsWith('__rosterstats_') && belongsToRace(x))
             .sort((a, b) => String(b.savedAt || '').localeCompare(String(a.savedAt || '')));
           if (document.getElementById('storageModal').classList.contains('open')) {
             renderSavedSlots();
+          }
+          if (typeof syncRosterStatsContext === 'function') {
+            syncRosterStatsContext(false);
           }
         }, err => {
           console.warn('Saved library read error:', err);
@@ -16176,6 +16224,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         if (activeView === 'tasks') renderTasksView();
         else if (activeView === 'tasks_calendar') renderTasksCalendarView();
         else if (activeView === 'budget') renderBudgetView();
+        if (typeof syncRosterStatsContext === 'function') syncRosterStatsContext(true);
         renderStatus();
 
         const meta = getActiveRaceMeta();
@@ -16380,6 +16429,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         }
         renderRaceSwitcherUI();
         renderRacesModalList();
+        if (typeof syncRosterStatsContext === 'function') syncRosterStatsContext(false);
         logActivity('program', 'Μετονομασία αγώνα', clean);
         showToast(`Μετονομάστηκε σε «${clean}»`);
       }
@@ -16428,6 +16478,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
 
         renderRaceSwitcherUI();
         renderRacesModalList();
+        if (typeof syncRosterStatsContext === 'function') syncRosterStatsContext(false);
         logActivity('program', 'Διαγραφή αγώνα', r.name);
         showToast(`Διαγράφηκε ο αγώνας «${r.name}»`);
       }
@@ -16461,7 +16512,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
             grps = normalizeArray(sGrp.val()).filter(x => belongsToRace(x, raceId));
             stgs = normalizeArray(sStg.val()).filter(x => belongsToRace(x, raceId));
             prts = normalizeArray(sPrt.val()).filter(x => belongsToRace(x, raceId));
-            lib = normalizeArray(sLib.val()).filter(x => belongsToRace(x, raceId));
+            lib = normalizeArray(sLib.val()).filter(x => x && !x._isRosterStats && !String(x.id || '').startsWith('__rosterstats_') && belongsToRace(x, raceId));
           } catch (_) {
             prog = loadState(raceId);
             budg = prog.budget || null;
@@ -17955,8 +18006,89 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         badge.classList.toggle('is-zero', myPending === 0);
       }
 
+      function ensureRosterStatsFrameLoaded() {
+        const frame = document.getElementById('rosterStatsFrame');
+        if (!frame) return;
+        if (!frame.getAttribute('src')) {
+          frame.setAttribute('src', 'rosterstats.html?v=2');
+        }
+      }
+
+      function syncRosterStatsContext(forceReload = false) {
+        const frame = document.getElementById('rosterStatsFrame');
+        if (!frame || !frame.contentWindow || !rosterStatsFrameReady) return;
+        const meta = getActiveRaceMeta();
+        frame.contentWindow.postMessage({
+          type: 'RM_CONTEXT',
+          raceId: activeRaceId,
+          raceName: meta.name || state.meetTitle || DEFAULT_RACE_NAME,
+          theme: state.theme || 'light',
+          canEdit: canEditProgram(),
+          cloudData: cloudRosterStatsByRace[activeRaceId] || null,
+          forceReload: Boolean(forceReload),
+        }, '*');
+      }
+
+      window.addEventListener('message', (event) => {
+        const frame = document.getElementById('rosterStatsFrame');
+        if (!frame || event.source !== frame.contentWindow) return;
+        const msg = event.data;
+        if (!msg || typeof msg !== 'object') return;
+
+        if (msg.type === 'RS_READY') {
+          rosterStatsFrameReady = true;
+          syncRosterStatsContext(true);
+          return;
+        }
+
+        if (msg.type === 'RS_SYNC_TO_CLOUD') {
+          const rid = String(msg.raceId || activeRaceId).trim() || DEFAULT_RACE_ID;
+          const payload = msg.payload || {};
+          if (!firebaseEnabled || !fbDb || !canEditProgram()) {
+            frame.contentWindow.postMessage({ type: 'RM_CLOUD_SAVED', raceId: rid, ok: false }, '*');
+            return;
+          }
+          const slotId = `__rosterstats_${rid}`;
+          const record = {
+            id: slotId,
+            raceId: rid,
+            _isRosterStats: true,
+            savedBy: getUserEmail(currentUser) || SUPER_ADMIN_EMAIL,
+            createdBy: getUserEmail(currentUser) || SUPER_ADMIN_EMAIL,
+            fileName: String(payload.fileName || 'roster.xlsx'),
+            headers: Array.isArray(payload.headers) ? payload.headers : [],
+            mapping: payload.mapping || null,
+            overrides: payload.overrides || {},
+            rowsJson: String(payload.rowsJson || '[]'),
+            rowCount: Number(payload.rowCount) || 0,
+            updatedAt: Number(payload.updatedAt) || Date.now(),
+          };
+          fbDb.ref(`program/savedLibrary/${slotId}`).set(record)
+            .then(() => {
+              cloudRosterStatsByRace[rid] = record;
+              frame.contentWindow.postMessage({ type: 'RM_CLOUD_SAVED', raceId: rid, ok: true }, '*');
+              logActivity('program', 'Ενημέρωση Roster Stats', `${record.fileName} (${record.rowCount} εγγραφές)`);
+            })
+            .catch(err => {
+              console.warn('RosterStats Firebase sync failed:', err);
+              frame.contentWindow.postMessage({ type: 'RM_CLOUD_SAVED', raceId: rid, ok: false }, '*');
+            });
+          return;
+        }
+
+        if (msg.type === 'RS_CLEAR_CLOUD') {
+          const rid = String(msg.raceId || activeRaceId).trim() || DEFAULT_RACE_ID;
+          delete cloudRosterStatsByRace[rid];
+          if (firebaseEnabled && fbDb && canEditProgram()) {
+            fbDb.ref(`program/savedLibrary/__rosterstats_${rid}`).remove()
+              .then(() => logActivity('program', 'Εκκαθάριση Roster Stats', getActiveRaceMeta().name || rid))
+              .catch(err => console.warn('RosterStats cloud clear failed:', err));
+          }
+        }
+      });
+
       function setActiveView(view) {
-        let requested = (view === 'tasks' || view === 'tasks_calendar' || view === 'budget' || view === 'chat') ? view : 'calendar';
+        let requested = (view === 'tasks' || view === 'tasks_calendar' || view === 'budget' || view === 'roster_stats' || view === 'chat') ? view : 'calendar';
         if (currentUser && currentRole) {
           if (!canViewModule(getModuleForView(requested))) {
             const fallback = getFirstAllowedView();
@@ -17972,6 +18104,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
             tasks_calendar: 'Ημερολόγιο Εργασιών',
             calendar: 'Πρόγραμμα Αγώνα',
             budget: 'Προϋπολογισμός',
+            roster_stats: 'Roster Stats',
             chat: 'Μηνύματα',
           };
           logActivity('auth', 'Μετάβαση ενότητας', viewNames[activeView] || activeView);
@@ -17979,12 +18112,14 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         const isTasks = activeView === 'tasks';
         const isTcal = activeView === 'tasks_calendar';
         const isBudget = activeView === 'budget';
+        const isRosterStats = activeView === 'roster_stats';
         const isChat = activeView === 'chat';
         const isCal = activeView === 'calendar';
 
         document.body.classList.toggle('view-tasks', isTasks);
         document.body.classList.toggle('view-tasks-calendar', isTcal);
         document.body.classList.toggle('view-budget', isBudget);
+        document.body.classList.toggle('view-roster-stats', isRosterStats);
         document.body.classList.toggle('view-chat', isChat);
         updateActiveModuleBadgeAndClasses();
 
@@ -17992,6 +18127,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         const btnTasks = document.getElementById('btnViewTasks');
         const btnTcal = document.getElementById('btnViewTasksCalendar');
         const btnBudget = document.getElementById('btnViewBudget');
+        const btnRosterStats = document.getElementById('btnViewRosterStats');
         const btnChat = document.getElementById('btnViewChat');
         if (btnCal) {
           btnCal.classList.toggle('active', isCal);
@@ -18008,6 +18144,10 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         if (btnBudget) {
           btnBudget.classList.toggle('active', isBudget);
           btnBudget.setAttribute('aria-selected', String(isBudget));
+        }
+        if (btnRosterStats) {
+          btnRosterStats.classList.toggle('active', isRosterStats);
+          btnRosterStats.setAttribute('aria-selected', String(isRosterStats));
         }
         if (btnChat) {
           btnChat.classList.toggle('active', isChat);
@@ -18029,6 +18169,12 @@ ${JSON.stringify(compactPlan, null, 2)}`;
           document.getElementById('moreMenu')?.classList.remove('open');
           document.getElementById('outdoorDaysMenu')?.classList.remove('open');
           renderBudgetView();
+        } else if (isRosterStats) {
+          closePopover();
+          document.getElementById('moreMenu')?.classList.remove('open');
+          document.getElementById('outdoorDaysMenu')?.classList.remove('open');
+          ensureRosterStatsFrameLoaded();
+          syncRosterStatsContext(false);
         } else if (isChat) {
           closePopover();
           document.getElementById('moreMenu')?.classList.remove('open');
@@ -20116,6 +20262,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
       document.getElementById('btnViewTasks').addEventListener('click', () => setActiveView('tasks'));
       document.getElementById('btnViewTasksCalendar').addEventListener('click', () => setActiveView('tasks_calendar'));
       document.getElementById('btnViewBudget')?.addEventListener('click', () => setActiveView('budget'));
+      document.getElementById('btnViewRosterStats')?.addEventListener('click', () => setActiveView('roster_stats'));
       document.getElementById('btnViewChat')?.addEventListener('click', () => setActiveView('chat'));
 
       // Task Calendar Navigation & Filters
@@ -20339,6 +20486,10 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         saveLocalPrefs();
         renderAll();
         if (activeView === 'tasks_calendar') renderTasksCalendarView();
+        const rsFrame = document.getElementById('rosterStatsFrame');
+        if (rsFrame && rsFrame.contentWindow && rosterStatsFrameReady) {
+          rsFrame.contentWindow.postMessage({ type: 'RM_THEME', theme: state.theme }, '*');
+        }
       });
 
       ['tasksSearchInput', 'tasksFilterStage', 'tasksFilterGroup', 'tasksFilterPriority', 'tasksFilterStatus', 'tasksFilterAssignee', 'tasksSortBy'].forEach(id => {

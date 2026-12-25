@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <title>Συνολική Έκθεση Αγώνων & Μεταλλίων — Race Manager</title>
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            let reportHtml = null;
+            try {
+                if (window.opener && !window.opener.closed && window.opener.lastReportHtml) {
+                    reportHtml = window.opener.lastReportHtml;
+                }
+            } catch (e) {
+                console.warn("Could not read from window.opener:", e);
+            }
+
+            if (!reportHtml) {
+                try {
+                    reportHtml = localStorage.getItem('lastReportHtml');
+                } catch (e) {
+                    console.error("Could not read from localStorage:", e);
+                }
+            }
+
+            if (reportHtml) {
+                document.open();
+                document.write(reportHtml);
+                document.close();
+            } else {
+                document.body.innerHTML = `
+                    <div style="font-family: -apple-system, BlinkMacSystemFont, sans-serif; text-align: center; margin-top: 100px; color: #b91c1c;">
+                        <h2>❌ Σφάλμα φόρτωσης έκθεσης</h2>
+                        <p>Δεν βρέθηκαν αποθηκευμένα δεδομένα έκθεσης. Επιστρέψτε στο Race Manager → Roster Stats και πατήστε ξανά το κουμπί PDF Report.</p>
+                    </div>
+                `;
+            }
+        });
+    </script>
+</head>
+<body style="background: #ffffff; color: #1d1d1f; font-family: -apple-system, BlinkMacSystemFont, sans-serif; text-align: center; padding-top: 50px;">
+    Φόρτωση έκθεσης, παρακαλώ περιμένετε...
+</body>
+</html>
