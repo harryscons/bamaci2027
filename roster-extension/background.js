@@ -1,4 +1,4 @@
-// Background Service Worker: orchestrates multi-page direct sync between Race Manager and Roster Athletics (v1.0.4)
+// Background Service Worker: orchestrates multi-page direct sync between Race Manager and Roster Athletics (v1.0.5)
 const activeSync = {
   running: false,
   aborted: false,
@@ -43,7 +43,58 @@ async function findOrOpenRosterTab(targetUrl, makeActive = true) {
   return created.id;
 }
 
+async function prepareTabForNavigation(tabId) {
+  await chrome.scripting.executeScript({
+    target: { tabId },
+    func: async () => {
+      const sleep = ms => new Promise(r => setTimeout(r, ms));
+      const isVis = el => {
+        if (!el || !el.isConnected) return false;
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
+      };
+      // Suppress native browser beforeunload prompt during automated navigation
+      try {
+        window.onbeforeunload = null;
+        window.addEventListener('beforeunload', e => {
+          e.stopImmediatePropagation();
+        }, true);
+      } catch (_) {}
+
+      // If a Save button is currently active, click it first so nothing is lost
+      const saveBtn = Array.from(document.querySelectorAll('button')).find(b => {
+        if (b.closest('#rm-roster-hud') || !isVis(b) || b.disabled) return false;
+        const t = (b.textContent || '').replace(/\s+/g, ' ').trim();
+        return /^save$/i.test(t);
+      });
+      if (saveBtn) {
+        saveBtn.click();
+        const end = Date.now() + 8000;
+        while (Date.now() < end) {
+          if (!saveBtn.isConnected || saveBtn.disabled || !isVis(saveBtn)) break;
+          await sleep(150);
+        }
+        await sleep(300);
+      }
+
+      // If an "Unsaved changes will be lost. Continue?" dialog is open, click Continue
+      const dlgs = Array.from(document.querySelectorAll('[role="dialog"], mat-dialog-container, .mdc-dialog__surface')).filter(isVis);
+      for (const dlg of dlgs) {
+        const txt = (dlg.textContent || '').replace(/\s+/g, ' ');
+        if (/unsaved changes|will be lost|continue\?|leave without saving/i.test(txt)) {
+          const contBtn = Array.from(dlg.querySelectorAll('button')).find(b => isVis(b) && !b.disabled && /^(continue|ok|yes|confirm|discard|leave)$/i.test((b.textContent || '').trim()));
+          if (contBtn) {
+            contBtn.click();
+            await sleep(300);
+          }
+        }
+      }
+    },
+  }).catch(() => {});
+}
+
 async function navigateRosterTab(tabId, targetUrl) {
+  await prepareTabForNavigation(tabId);
   await chrome.tabs.update(tabId, { url: targetUrl });
   await waitForTabComplete(tabId);
   await sleep(900);

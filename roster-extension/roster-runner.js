@@ -1,9 +1,18 @@
-// Roster Athletics In-Page Automation Engine (injected by Race Manager Extension v1.0.4)
+// Roster Athletics In-Page Automation Engine (injected by Race Manager Extension v1.0.5)
 (() => {
   if (window.__RM_ROSTER_RUNNER_BOUND__) return;
   window.__RM_ROSTER_RUNNER_BOUND__ = true;
 
+  // Prevent browser beforeunload popup from halting automated sync
+  try {
+    window.onbeforeunload = null;
+    window.addEventListener('beforeunload', e => {
+      e.stopImmediatePropagation();
+    }, true);
+  } catch (_) {}
+
   let ABORTED = false;
+  let DIALOG_WATCHER = null;
   const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   function sendToBg(type, payload = {}) {
@@ -20,7 +29,7 @@
     hud.style.cssText = 'position:fixed;top:16px;right:16px;z-index:999999;width:360px;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:12px;padding:14px 16px;font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:12px;box-shadow:0 16px 40px rgba(0,0,0,0.45);';
     hud.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <strong style="font-size:13px;">🚀 Race Manager → Roster Sync v1.0.4</strong>
+        <strong style="font-size:13px;">🚀 Race Manager → Roster Sync v1.0.5</strong>
         <button id="rm-hud-stop" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:3px 9px;font-size:11px;font-weight:700;cursor:pointer;">⏹ Διακοπή</button>
       </div>
       <div id="rm-hud-status" style="color:#93c5fd;margin-bottom:6px;">Προετοιμασία...</div>
@@ -141,20 +150,70 @@
     return dlgs.length ? dlgs[dlgs.length - 1] : null;
   }
 
+  function isAgeGroupDialog(dlg) {
+    if (!dlg) return false;
+    const txt = (dlg.textContent || '');
+    return /Select age group/i.test(txt) || Boolean(dlg.querySelector('input[type="checkbox"]'));
+  }
+
+  async function dismissUnsavedOrConfirmDialog() {
+    const dlg = getOpenDialog();
+    if (!dlg || isAgeGroupDialog(dlg)) return false;
+    const txt = (dlg.textContent || '').replace(/\s+/g, ' ').trim();
+    if (/unsaved changes|will be lost|continue\?|discard|leave without saving|are you sure/i.test(txt)) {
+      const btn =
+        findButton(/^(Continue|OK|Yes|Confirm|Proceed|Discard|Leave|Delete)$/i, dlg) ||
+        Array.from(dlg.querySelectorAll('button')).find(b => isVisible(b) && !b.disabled && !/cancel|close|no/i.test((b.textContent || '').trim()));
+      if (btn) {
+        addLog('↪️ Αυτόματη επιβεβαίωση παραθύρου: «' + (btn.textContent || '').trim() + '»');
+        clickEl(btn);
+        await waitFor(() => !getOpenDialog(), 6000).catch(() => {});
+        await sleep(250);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function startDialogAutoConfirmer() {
+    stopDialogAutoConfirmer();
+    DIALOG_WATCHER = setInterval(() => {
+      if (ABORTED) return;
+      const dlg = getOpenDialog();
+      if (!dlg || isAgeGroupDialog(dlg)) return;
+      const txt = (dlg.textContent || '').replace(/\s+/g, ' ').trim();
+      if (/unsaved changes|will be lost|continue\?|discard|leave without saving/i.test(txt)) {
+        const btn =
+          findButton(/^(Continue|OK|Yes|Confirm|Proceed|Discard|Leave)$/i, dlg) ||
+          Array.from(dlg.querySelectorAll('button')).find(b => isVisible(b) && !b.disabled && !/cancel|close|no/i.test((b.textContent || '').trim()));
+        if (btn) btn.click();
+      }
+    }, 500);
+  }
+
+  function stopDialogAutoConfirmer() {
+    if (DIALOG_WATCHER) {
+      clearInterval(DIALOG_WATCHER);
+      DIALOG_WATCHER = null;
+    }
+  }
+
   async function waitSnackbarClear() {
     await waitFor(() => !document.querySelector('div.snack-bar.warn'), 10000).catch(() => {});
   }
 
   async function clickSaveAndWait() {
+    await dismissUnsavedOrConfirmDialog();
     await waitSnackbarClear();
-    const saveBtn = findButton('Save');
+    const saveBtn = findButton(/^save$/i);
     if (saveBtn && !saveBtn.disabled) {
       clickEl(saveBtn);
       await waitFor(() => {
-        const b = findButton('Save');
+        const b = findButton(/^save$/i);
         return !b || b.disabled;
       }, 15000);
       await sleep(400);
+      await dismissUnsavedOrConfirmDialog();
     }
   }
 
@@ -434,7 +493,9 @@
   async function runEventsGender(gender, DATA) {
     ABORTED = false;
     ensureHud();
+    startDialogAutoConfirmer();
     try {
+      await dismissUnsavedOrConfirmDialog();
       setStatus(`Φάση 1/2: Ρύθμιση αγωνισμάτων (${gender})...`, gender === 'Male' ? 12 : (gender === 'Female' ? 16 : 20));
       await waitFor(() => findCheckboxByLabel('60m') || findCheckboxByLabel('4x200m'), 12000);
       await sleep(450);
@@ -491,11 +552,14 @@
         await clickSaveAndWait();
         await sleep(500);
       } else {
+        await clickSaveAndWait();
         addLog(`✓ ${gender}: τα αγωνίσματα (${wanted.size}) είναι ήδη σωστά ρυθμισμένα.`);
       }
 
+      stopDialogAutoConfirmer();
       sendToBg('STEP_DONE', { step: 'events', gender });
     } catch (err) {
+      stopDialogAutoConfirmer();
       if (err && err.message === 'ABORTED') {
         setStatus('⏹ Διακόπηκε από τον χρήστη.');
         sendToBg('ERROR', { aborted: true, message: '⏹ Ο συγχρονισμός διακόπηκε από τον χρήστη.' });
@@ -512,7 +576,9 @@
   async function runSchedule(DATA) {
     ABORTED = false;
     ensureHud();
+    startDialogAutoConfirmer();
     try {
+      await dismissUnsavedOrConfirmDialog();
       setStatus('Φάση 2/2: Προετοιμασία Προγράμματος (Schedule)...', 25);
       await waitFor(() => !/Loading\.\.\./i.test(document.body?.innerText || '') && document.querySelectorAll('tbody tr').length > 0, 20000);
       await sleep(500);
@@ -534,9 +600,17 @@
         const gTabName = grp.gender === 'Female' ? 'Women' : (grp.gender === 'Mixed' ? 'Mixed' : 'Men');
         setStatus(`Φάση 2/2 (${doneGroups}/${groups.length}): ${grp.parent} (${gTabName})`, pct);
 
+        // Always save any pending changes before switching gender filter or search so "Unsaved changes" never triggers
+        await clickSaveAndWait();
         const gTab = findSidebarTab(gTabName);
-        if (gTab) { clickEl(gTab); await sleep(500); }
+        if (gTab) {
+          clickEl(gTab);
+          await sleep(300);
+          await dismissUnsavedOrConfirmDialog();
+          await sleep(350);
+        }
         await setScheduleSearch(grp.parent);
+        await dismissUnsavedOrConfirmDialog();
 
         const parentEntries = grp.items.filter(x => !x.isPentSub);
         const subEntries = grp.items.filter(x => x.isPentSub);
@@ -634,10 +708,13 @@
         }
       }
 
+      await clickSaveAndWait();
+      stopDialogAutoConfirmer();
       setStatus('✅ Ο συγχρονισμός ολοκληρώθηκε!', 100);
       addLog('🎉 Έτοιμο! Όλα τα αγωνίσματα ενημερώθηκαν στο Roster Athletics.');
       sendToBg('STEP_DONE', { step: 'schedule' });
     } catch (err) {
+      stopDialogAutoConfirmer();
       if (err && err.message === 'ABORTED') {
         setStatus('⏹ Διακόπηκε από τον χρήστη.');
         addLog('⏹ Η διαδικασία σταμάτησε.');
