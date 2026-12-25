@@ -1,4 +1,4 @@
-// Background Service Worker: orchestrates multi-page direct sync & Roster Stats fetch/export (v1.0.6)
+// Background Service Worker: orchestrates multi-page direct sync & Roster Stats fetch/export (v1.0.7)
 const activeSync = {
   running: false,
   aborted: false,
@@ -348,18 +348,28 @@ async function handleStartSync(rmTabId, payload) {
   }
 }
 
+async function fetchWithTimeout(url, options = {}, timeoutMs = 20000) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: ctrl.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function apiLoginRoster(creds) {
   if (!creds || !creds.email || !creds.password) return false;
   try {
     const body = new URLSearchParams();
     body.set('username', creds.email);
     body.set('password', creds.password);
-    const resp = await fetch('https://api.admin.rosterathletics.com/api/login', {
+    const resp = await fetchWithTimeout('https://api.admin.rosterathletics.com/api/login', {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
       body: body.toString(),
-    });
+    }, 15000);
     return resp.ok;
   } catch (_) {
     return false;
@@ -367,13 +377,18 @@ async function apiLoginRoster(creds) {
 }
 
 async function fetchCsvEndpoint(url) {
-  const resp = await fetch(url, {
-    method: 'GET',
-    credentials: 'include',
-    headers: { 'Accept': 'text/csv,text/plain,*/*' },
-  });
+  let resp;
+  try {
+    resp = await fetchWithTimeout(url, {
+      method: 'GET',
+      credentials: 'include',
+      headers: { 'Accept': 'text/csv,text/plain,*/*' },
+    }, 25000);
+  } catch (err) {
+    return { status: 0, unauthorized: false, ok: false, networkError: err?.message || 'Timeout', text: '' };
+  }
   if (resp.status === 401 || resp.status === 403) {
-    return { status: resp.status, unauthorized: true, text: '' };
+    return { status: resp.status, unauthorized: true, ok: false, text: '' };
   }
   const ct = (resp.headers.get('content-type') || '').toLowerCase();
   const text = await resp.text();
@@ -389,26 +404,34 @@ async function fetchCsvEndpoint(url) {
 
 async function ensureRosterApiAuth(rmTabId, meetingId, creds) {
   const probeUrl = `https://api.admin.rosterathletics.com/api/admin/meeting/${meetingId}/export-csv`;
-  let probe = await fetchCsvEndpoint(probeUrl).catch(() => ({ unauthorized: true }));
-  if (!probe.unauthorized) return { authed: true, cachedStartLists: probe.ok ? probe.text : null };
+  notifyRaceManager(rmTabId, 'ROSTER_STATS_PROGRESS', {
+    status: `Έλεγχος ενεργής συνεδρίας Roster Athletics (#${meetingId})...`,
+    pct: 16,
+  });
+  let probe = await fetchCsvEndpoint(probeUrl);
+  if (probe.ok) return { authed: true, cachedStartLists: probe.text };
+  if (!probe.unauthorized && probe.status >= 400 && probe.status !== 401 && probe.status !== 403) {
+    // Authenticated, endpoint just returned 404/empty (e.g. results-only)
+    return { authed: true, cachedStartLists: null };
+  }
 
   // 1. Try direct API login with user's saved personal Roster credentials
   if (creds && creds.email && creds.password) {
     notifyRaceManager(rmTabId, 'ROSTER_STATS_PROGRESS', {
       status: `Αυτόματη σύνδεση στο Roster Athletics (${creds.email})...`,
-      pct: 18,
+      pct: 22,
     });
     const ok = await apiLoginRoster(creds);
     if (ok) {
-      probe = await fetchCsvEndpoint(probeUrl).catch(() => ({ unauthorized: true }));
+      probe = await fetchCsvEndpoint(probeUrl);
       if (!probe.unauthorized) return { authed: true, cachedStartLists: probe.ok ? probe.text : null };
     }
   }
 
   // 2. Fallback: open Roster Athletics meeting page so user signs in (auto-filling saved creds if available)
   notifyRaceManager(rmTabId, 'ROSTER_STATS_PROGRESS', {
-    status: 'Άνοιγμα Roster Athletics για επιβεβαίωση σύνδεσης...',
-    pct: 22,
+    status: 'Άνοιγμα Roster Athletics — συνδεθείτε στην καρτέλα που άνοιξε...',
+    pct: 28,
     needLogin: true,
   });
   const targetUrl = `https://admin.rosterathletics.com/admin/meeting/${meetingId}/details`;
@@ -426,7 +449,7 @@ async function ensureRosterApiAuth(rmTabId, meetingId, creds) {
       continue;
     }
     if (st.isMeetingAdmin && !st.isLogin) {
-      probe = await fetchCsvEndpoint(probeUrl).catch(() => ({ unauthorized: true }));
+      probe = await fetchCsvEndpoint(probeUrl);
       if (!probe.unauthorized) {
         return { authed: true, cachedStartLists: probe.ok ? probe.text : null };
       }

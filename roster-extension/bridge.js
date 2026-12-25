@@ -1,6 +1,6 @@
 // Race Manager <-> Extension Bridge (runs on Race Manager page)
 (() => {
-  const EXT_VERSION = '1.0.6';
+  const EXT_VERSION = '1.0.7';
 
   function postToPage(type, payload = {}) {
     window.postMessage({ source: 'RM_ROSTER_EXT', type, version: EXT_VERSION, ...payload }, '*');
@@ -24,18 +24,27 @@
     }
 
     if (msg.type === 'START_SYNC' || msg.type === 'STOP_SYNC' || msg.type === 'OPEN_PORTAL' || msg.type === 'FETCH_ROSTER_STATS') {
+      const isStatsFetch = msg.type === 'FETCH_ROSTER_STATS';
       try {
         chrome.runtime.sendMessage({ type: msg.type, payload: msg.payload || null }, resp => {
           if (chrome.runtime.lastError) {
-            postToPage('ERROR', { message: chrome.runtime.lastError.message || 'Σφάλμα επικοινωνίας με το Extension' });
+            const rawErr = chrome.runtime.lastError.message || 'Σφάλμα επικοινωνίας με το Extension';
+            const friendly = /context invalidated/i.test(rawErr)
+              ? 'Το Extension ανανεώθηκε — κάντε Hard Refresh (⌘⇧R / Ctrl+Shift+R) στο Race Manager και δοκιμάστε ξανά.'
+              : rawErr;
+            postToPage(isStatsFetch ? 'ROSTER_STATS_ERROR' : 'ERROR', { message: friendly });
             return;
           }
           if (resp && resp.error) {
-            postToPage('ERROR', { message: resp.error });
+            postToPage(isStatsFetch ? 'ROSTER_STATS_ERROR' : 'ERROR', { message: resp.error });
           }
         });
       } catch (err) {
-        postToPage('ERROR', { message: err && err.message ? err.message : String(err) });
+        const rawErr = err && err.message ? err.message : String(err);
+        const friendly = /context invalidated/i.test(rawErr)
+          ? 'Το Extension ανανεώθηκε — κάντε Hard Refresh (⌘⇧R / Ctrl+Shift+R) στο Race Manager και δοκιμάστε ξανά.'
+          : rawErr;
+        postToPage(isStatsFetch ? 'ROSTER_STATS_ERROR' : 'ERROR', { message: friendly });
       }
     }
   });

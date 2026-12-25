@@ -3297,7 +3297,7 @@
             <div class="modal-body" style="gap: 14px;">
                 <div id="rsExtStatusBanner" class="rs-ext-banner is-warn">
                     <span id="rsExtStatusText">Έλεγχος σύνδεσης με το Extension...</span>
-                    <a id="rsExtDownloadLink" href="roster-extension.zip" download="roster-extension.zip" class="btn btn-outline" style="padding:4px 10px;font-size:0.75rem;text-decoration:none;display:none;">📦 Λήψη Extension v1.0.6 (.zip)</a>
+                    <a id="rsExtDownloadLink" href="roster-extension.zip" download="roster-extension.zip" class="btn btn-outline" style="padding:4px 10px;font-size:0.75rem;text-decoration:none;display:none;">📦 Λήψη Extension v1.0.7 (.zip)</a>
                 </div>
 
                 <!-- Mode Switcher -->
@@ -3819,24 +3819,49 @@
             return m ? m[1] : '';
         }
 
+        let rsAutoHandshakeTimer = null;
+
+        function hasRosterStatsExtSupport() {
+            if (!rsExtensionReady) return false;
+            const p = String(rsExtensionVersion || '0.0.0').split('.').map(Number);
+            return p[0] > 1 || (p[0] === 1 && (p[1] > 0 || p[2] >= 6));
+        }
+
+        function clearAutoHandshakeTimer() {
+            if (rsAutoHandshakeTimer) {
+                clearTimeout(rsAutoHandshakeTimer);
+                rsAutoHandshakeTimer = null;
+            }
+        }
+
+        function startAutoHandshakeWatchdog() {
+            clearAutoHandshakeTimer();
+            rsAutoHandshakeTimer = setTimeout(() => {
+                rsAutoHandshakeTimer = null;
+                const btn = document.getElementById('btnRunRosterAutoAction');
+                if (btn) btn.disabled = false;
+                setAutoProgress(false);
+                showToast('Το Extension δεν απάντησε. Ανοίξτε chrome://extensions → πατήστε Reload (🔄) στην έκδοση v1.0.7 και κάντε Hard Refresh (⌘⇧R) στο Race Manager.', true);
+            }, 8000);
+        }
+
         function updateExtStatusBanner() {
             const banner = document.getElementById('rsExtStatusBanner');
             const txt = document.getElementById('rsExtStatusText');
             const dl = document.getElementById('rsExtDownloadLink');
             if (!banner || !txt) return;
-            const verParts = String(rsExtensionVersion || '0.0.0').split('.').map(Number);
-            const hasV106 = rsExtensionReady && (verParts[0] > 1 || (verParts[0] === 1 && (verParts[1] > 0 || verParts[2] >= 6)));
-            if (hasV106) {
+            const hasSupport = hasRosterStatsExtSupport();
+            if (hasSupport) {
                 banner.className = 'rs-ext-banner is-ok';
                 txt.textContent = '✅ Extension v' + rsExtensionVersion + ' ενεργό — έτοιμο για αυτόματη ανάγνωση & εξαγωγή από Roster Athletics';
                 if (dl) dl.style.display = 'none';
             } else if (rsExtensionReady) {
                 banner.className = 'rs-ext-banner is-warn';
-                txt.textContent = '⚠️ Βρέθηκε παλαιότερη έκδοση Extension (v' + rsExtensionVersion + '). Κάντε ενημέρωση στην v1.0.6 για αυτόματη ανάγνωση αποτελεσμάτων.';
+                txt.textContent = '⚠️ Έχετε παλαιότερη έκδοση Extension (v' + rsExtensionVersion + '). Πατήστε Reload στο chrome://extensions (ή κατεβάστε την v1.0.7) και κάντε Hard Refresh.';
                 if (dl) dl.style.display = 'inline-flex';
             } else {
                 banner.className = 'rs-ext-banner is-warn';
-                txt.textContent = '⚠️ Εγκαταστήστε/φορτώστε το Race Manager Extension (v1.0.6) στον Chrome/Edge για 1-κλικ ανάγνωση από Roster.';
+                txt.textContent = '⚠️ Εγκαταστήστε/φορτώστε το Race Manager Extension (v1.0.7) στον Chrome/Edge για 1-κλικ ανάγνωση από Roster.';
                 if (dl) dl.style.display = 'inline-flex';
             }
         }
@@ -4071,12 +4096,16 @@
                     showToast('Εισάγετε το Meeting ID του Roster Athletics (π.χ. 30231).', true);
                     return;
                 }
-                if (!rsExtensionReady) {
-                    showToast('Χρειάζεται το Race Manager Extension v1.0.6 για αυτόματη λήψη από το Roster Athletics.', true);
+                if (!hasRosterStatsExtSupport()) {
+                    const msgVer = rsExtensionReady
+                        ? ('Έχετε ακόμη την έκδοση Extension v' + rsExtensionVersion + '. Πηγαίνετε chrome://extensions → Reload (🔄) για v1.0.7 και κάντε Hard Refresh (⌘⇧R).')
+                        : 'Χρειάζεται το Race Manager Extension v1.0.7 για αυτόματη λήψη από το Roster Athletics.';
+                    showToast(msgVer, true);
                     return;
                 }
                 if (btn) btn.disabled = true;
                 setAutoProgress(true, 'Σύνδεση με Roster Athletics #' + meetingId + '...', 12);
+                startAutoHandshakeWatchdog();
                 window.parent.postMessage({
                     type: 'RS_ROSTER_FETCH',
                     meetingId,
@@ -4097,14 +4126,18 @@
                 showToast('Εισάγετε το Meeting ID του Roster Athletics (π.χ. 30231).', true);
                 return;
             }
-            if (!rsExtensionReady) {
-                showToast('Χρειάζεται το Race Manager Extension v1.0.6 για αυτόματη ανάγνωση από το Roster Athletics.', true);
+            if (!hasRosterStatsExtSupport()) {
+                const msgVer = rsExtensionReady
+                    ? ('Έχετε ακόμη την έκδοση Extension v' + rsExtensionVersion + '. Πηγαίνετε chrome://extensions → Reload (🔄) για v1.0.7 και κάντε Hard Refresh (⌘⇧R).')
+                    : 'Χρειάζεται το Race Manager Extension v1.0.7 για αυτόματη ανάγνωση από το Roster Athletics.';
+                showToast(msgVer, true);
                 return;
             }
             const fetchSource = document.getElementById('rsAutoFetchSource')?.value || 'both';
             const saveLocalXlsx = Boolean(document.getElementById('rsAutoAlsoSaveXlsx')?.checked);
             if (btn) btn.disabled = true;
             setAutoProgress(true, 'Σύνδεση με Roster Athletics #' + meetingId + '...', 12);
+            startAutoHandshakeWatchdog();
             window.parent.postMessage({
                 type: 'RS_ROSTER_FETCH',
                 meetingId,
@@ -4131,10 +4164,12 @@
                 return;
             }
             if (msg.type === 'RM_ROSTER_FETCH_PROGRESS') {
+                clearAutoHandshakeTimer();
                 setAutoProgress(true, msg.status || 'Ανάγνωση από Roster...', msg.pct || 30);
                 return;
             }
             if (msg.type === 'RM_ROSTER_FETCH_ERROR') {
+                clearAutoHandshakeTimer();
                 const btn = document.getElementById('btnRunRosterAutoAction');
                 if (btn) btn.disabled = false;
                 setAutoProgress(false);
@@ -4142,6 +4177,7 @@
                 return;
             }
             if (msg.type === 'RM_ROSTER_FETCH_DATA') {
+                clearAutoHandshakeTimer();
                 const btn = document.getElementById('btnRunRosterAutoAction');
                 if (btn) btn.disabled = false;
                 try {

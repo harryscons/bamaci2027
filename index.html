@@ -8037,6 +8037,7 @@
       let cloudSavedLibrary = [];
       let cloudRosterStatsByRace = {}; // { [raceId]: { fileName, headers, mapping, overrides, rowsJson, updatedAt } }
       let rosterStatsFrameReady = false;
+      let rosterStatsFetchActive = false;
       let cloudUsers = []; // [{ email, name, role, permissions, addedAt, addedBy }]
       let userDirectory = []; // Mirror of users under program/userDirectory for Editors/Viewers
       let tasks = []; // [{ id, title, stageId, stageName, groupId, groupName, assigneeEmail, assigneeName, assignedDate, dueDate, status, progress, notes, ... }]
@@ -12618,6 +12619,7 @@
           return;
         }
         if (msg.type === 'ROSTER_STATS_DATA') {
+          rosterStatsFetchActive = false;
           const rsFrame = document.getElementById('rosterStatsFrame');
           if (rsFrame && rsFrame.contentWindow) {
             rsFrame.contentWindow.postMessage({
@@ -12634,6 +12636,7 @@
           return;
         }
         if (msg.type === 'ROSTER_STATS_ERROR') {
+          rosterStatsFetchActive = false;
           const rsFrame = document.getElementById('rosterStatsFrame');
           if (rsFrame && rsFrame.contentWindow) {
             rsFrame.contentWindow.postMessage({
@@ -12669,6 +12672,13 @@
         if (msg.type === 'ERROR') {
           rosterSyncRunning = false;
           const text = msg.message || 'Σφάλμα συγχρονισμού';
+          if (rosterStatsFetchActive) {
+            rosterStatsFetchActive = false;
+            const rsFrame = document.getElementById('rosterStatsFrame');
+            if (rsFrame && rsFrame.contentWindow) {
+              rsFrame.contentWindow.postMessage({ type: 'RM_ROSTER_FETCH_ERROR', message: text }, '*');
+            }
+          }
           setRosterLiveProgress(msg.aborted ? '⏹ Διακόπηκε' : ('❌ ' + text));
           appendRosterLiveLog((msg.aborted ? '' : '❌ ') + text);
           updateRosterExtUI();
@@ -18057,7 +18067,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         const frame = document.getElementById('rosterStatsFrame');
         if (!frame) return;
         if (!frame.getAttribute('src')) {
-          frame.setAttribute('src', 'rosterstats.html?v=4');
+          frame.setAttribute('src', 'rosterstats.html?v=5');
         }
       }
 
@@ -18099,13 +18109,18 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         }
 
         if (msg.type === 'RS_ROSTER_FETCH') {
-          if (!rosterExtReady) {
+          const vp = String(rosterExtVersion || '0.0.0').split('.').map(Number);
+          const extSupportsStats = rosterExtReady && (vp[0] > 1 || (vp[0] === 1 && (vp[1] > 0 || vp[2] >= 6)));
+          if (!extSupportsStats) {
             frame.contentWindow.postMessage({
               type: 'RM_ROSTER_FETCH_ERROR',
-              message: 'Δεν εντοπίστηκε το Race Manager Extension v1.0.6. Εγκαταστήστε ή ανανεώστε το Extension στον Chrome/Edge.',
+              message: rosterExtReady
+                ? `Έχετε ακόμη το Extension v${rosterExtVersion}. Πατήστε 🔄 Reload στο chrome://extensions (για v1.0.7) και κάντε Hard Refresh (⌘⇧R).`
+                : 'Δεν εντοπίστηκε το Race Manager Extension v1.0.7. Εγκαταστήστε ή ανανεώστε το Extension στον Chrome/Edge.',
             }, '*');
             return;
           }
+          rosterStatsFetchActive = true;
           const creds = loadUserRosterCreds();
           window.postMessage({
             source: 'RM_APP',
