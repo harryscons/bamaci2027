@@ -211,6 +211,76 @@
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
     }
 
+    /* Bulk Day Schedule Shift (± minutes) */
+    .day-shift-group {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(120, 120, 128, 0.12);
+      padding: 2px;
+      border-radius: 8px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .day-shift-icon {
+      font-size: 12px;
+      padding: 0 3px 0 5px;
+      user-select: none;
+      opacity: 0.8;
+    }
+    .day-shift-btn {
+      border: none;
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 700;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      transition: background 0.12s ease, color 0.12s ease, transform 0.08s ease;
+    }
+    .day-shift-btn:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+    .day-shift-btn:active {
+      transform: scale(0.95);
+    }
+    .day-shift-input {
+      width: 46px;
+      height: 24px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      padding: 0 2px;
+      outline: none;
+    }
+    .day-shift-input:focus {
+      border-color: var(--accent);
+    }
+    .day-shift-input::-webkit-inner-spin-button,
+    .day-shift-input::-webkit-outer-spin-button {
+      opacity: 0.5;
+    }
+    .day-shift-unit {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding-right: 3px;
+      user-select: none;
+    }
+
     .day-tab .day-count {
       font-size: 10.5px;
       background: rgba(120, 120, 128, 0.15);
@@ -5842,6 +5912,26 @@
 
         <div class="day-tabs" id="dayTabs"></div>
 
+        <!-- Shift Entire Active Day Schedule (± minutes) -->
+        <div class="day-shift-group edit-only" id="dayShiftGroup" title="Μετακίνηση όλου του προγράμματος της τρέχουσας ημέρας (± λεπτά)">
+          <span class="day-shift-icon" aria-hidden="true">⏱️</span>
+          <button type="button" class="day-shift-btn" id="btnDayShiftMinus" title="Μετακίνηση όλης της ημέρας νωρίτερα (−)">−</button>
+          <input type="number" class="day-shift-input" id="dayShiftMinutes" list="dayShiftPresets" value="15" min="1" max="720" step="5" aria-label="Λεπτά μετακίνησης προγράμματος" title="Χρόνος μετακίνησης σε λεπτά (π.χ. 15, 30, 60)" />
+          <datalist id="dayShiftPresets">
+            <option value="5"></option>
+            <option value="10"></option>
+            <option value="15"></option>
+            <option value="20"></option>
+            <option value="30"></option>
+            <option value="45"></option>
+            <option value="60"></option>
+            <option value="90"></option>
+            <option value="120"></option>
+          </datalist>
+          <span class="day-shift-unit">λ</span>
+          <button type="button" class="day-shift-btn" id="btnDayShiftPlus" title="Μετακίνηση όλης της ημέρας αργότερα (+)">+</button>
+        </div>
+
         <!-- Quick Configure Days Dropdown for Outdoor Throws -->
         <div class="dropdown outdoor-only edit-only" id="outdoorDaysDropdown">
           <button type="button" class="btn" id="btnOutdoorDaysMenu" style="height:28px;font-size:11.5px" title="Επιλογή ημερών διεξαγωγής ρίψεων στον ανοικτό στίβο">
@@ -10497,6 +10587,85 @@
         }
       }
 
+      function shiftActiveDaySchedule(direction) {
+        if (!canEditProgram()) {
+          showToast('Δεν έχετε δικαίωμα επεξεργασίας του Προγράμματος Αγώνα');
+          return;
+        }
+        const inp = document.getElementById('dayShiftMinutes');
+        const mins = parseInt(inp ? inp.value : '15', 10);
+        if (!Number.isFinite(mins) || mins < 1 || mins > 720) {
+          showToast('Ορίστε έγκυρο χρόνο μετακίνησης (1–720 λεπτά)');
+          if (inp) inp.focus();
+          return;
+        }
+        const delta = (direction < 0 ? -1 : 1) * mins;
+        const venueEvents = getVenueEvents();
+        const visibleFieldIds = new Set(getVenueFields().filter(f => f.visible !== false).map(f => f.id));
+        const dayVisibleEvents = venueEvents.filter(
+          ev => ev.dayId === state.activeDayId && (isAllFieldsEvent(ev) || visibleFieldIds.has(ev.fieldId))
+        );
+
+        if (!dayVisibleEvents.length) {
+          showToast('Δεν υπάρχουν αγωνίσματα στην οθόνη της τρέχουσας ημέρας');
+          return;
+        }
+
+        const movable = dayVisibleEvents.filter(ev => canModifyProgramEvent(ev));
+        if (!movable.length) {
+          showToast('Δεν έχετε δικαίωμα μετακίνησης των αγωνισμάτων αυτής της ημέρας');
+          return;
+        }
+
+        const minOrigStart = Math.min(...movable.map(e => e.startMin));
+        const minNewStart = minOrigStart + delta;
+        const maxNewEnd = Math.max(...movable.map(e => e.startMin + delta + e.durationMin));
+
+        if (minNewStart < 5 * 60) {
+          showToast(`Δεν μπορεί να μετακινηθεί κατά −${mins}λ (το πρώτο αγώνισμα θα έπεφτε πριν τις 05:00)`);
+          return;
+        }
+        if (maxNewEnd > 24 * 60) {
+          showToast(`Δεν μπορεί να μετακινηθεί κατά +${mins}λ (το τελευταίο αγώνισμα θα ξεπερνούσε τις 24:00)`);
+          return;
+        }
+
+        snapshotForUndo();
+        closePopover();
+
+        movable.forEach(ev => {
+          ev.startMin += delta;
+        });
+
+        const neededStartHour = Math.max(5, Math.floor(minNewStart / 60));
+        if (neededStartHour < state.startHour) {
+          state.startHour = neededStartHour;
+        }
+        const neededEndHour = Math.min(24, Math.ceil(maxNewEnd / 60));
+        if (neededEndHour > state.endHour) {
+          state.endHour = neededEndHour;
+        }
+
+        saveState();
+        renderAll();
+
+        const dayObj = state.days.find(d => d.id === state.activeDayId);
+        const dayName = dayObj ? dayObj.name : 'Τρέχουσα ημέρα';
+        const venueLabel = activeVenue === 'outdoor'
+          ? (state.outdoorThrows?.venueName || 'Ρίψεις (Ανοικτός)')
+          : 'Κλειστός Στίβος';
+        const sign = delta > 0 ? '+' : '−';
+        const skipped = dayVisibleEvents.length - movable.length;
+        const skipNote = skipped > 0 ? ` (${skipped} άλλων χρηστών παρέμειναν)` : '';
+
+        logActivity(
+          'program',
+          'Μετακίνηση προγράμματος ημέρας',
+          `${dayName} · ${venueLabel}: ${sign}${mins}λ (${movable.length} αγωνίσματα, ${minToTime(minOrigStart)} → ${minToTime(minNewStart)})`
+        );
+        showToast(`⏱️ Μετακινήθηκαν ${movable.length} αγωνίσματα (${dayName} · ${venueLabel}) κατά ${sign}${mins}λ (${minToTime(minOrigStart)} → ${minToTime(minNewStart)})${skipNote}`);
+      }
+
       function computeDominoPlan(movedEv, newFieldId, newStartMin, newDurationMin, firstConflictStart) {
         const newEnd = newStartMin + newDurationMin;
         const candidates = getVenueEvents()
@@ -13737,6 +13906,10 @@ ${JSON.stringify(compactPlan, null, 2)}`;
       document.getElementById('conflictModal').addEventListener('click', e => {
         if (e.target.id === 'conflictModal') applyConflictResolution('cancel');
       });
+
+      // Shift Entire Active Day Schedule (± minutes)
+      document.getElementById('btnDayShiftMinus')?.addEventListener('click', () => shiftActiveDaySchedule(-1));
+      document.getElementById('btnDayShiftPlus')?.addEventListener('click', () => shiftActiveDaySchedule(1));
 
       // Timetable Modal
       document.getElementById('btnTimetable').addEventListener('click', openTimetableModal);
