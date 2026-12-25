@@ -3297,7 +3297,7 @@
             <div class="modal-body" style="gap: 14px;">
                 <div id="rsExtStatusBanner" class="rs-ext-banner is-warn">
                     <span id="rsExtStatusText">Έλεγχος σύνδεσης με το Extension...</span>
-                    <a id="rsExtDownloadLink" href="roster-extension.zip" download="roster-extension.zip" class="btn btn-outline" style="padding:4px 10px;font-size:0.75rem;text-decoration:none;display:none;">📦 Λήψη Extension v1.0.7 (.zip)</a>
+                    <a id="rsExtDownloadLink" href="roster-extension.zip" download="roster-extension.zip" class="btn btn-outline" style="padding:4px 10px;font-size:0.75rem;text-decoration:none;display:none;">📦 Λήψη Extension v1.0.8 (.zip)</a>
                 </div>
 
                 <!-- Mode Switcher -->
@@ -3824,7 +3824,7 @@
         function hasRosterStatsExtSupport() {
             if (!rsExtensionReady) return false;
             const p = String(rsExtensionVersion || '0.0.0').split('.').map(Number);
-            return p[0] > 1 || (p[0] === 1 && (p[1] > 0 || p[2] >= 6));
+            return p[0] > 1 || (p[0] === 1 && (p[1] > 0 || p[2] >= 8));
         }
 
         function clearAutoHandshakeTimer() {
@@ -3841,7 +3841,7 @@
                 const btn = document.getElementById('btnRunRosterAutoAction');
                 if (btn) btn.disabled = false;
                 setAutoProgress(false);
-                showToast('Το Extension δεν απάντησε. Ανοίξτε chrome://extensions → πατήστε Reload (🔄) στην έκδοση v1.0.7 και κάντε Hard Refresh (⌘⇧R) στο Race Manager.', true);
+                showToast('Το Extension δεν απάντησε. Ανοίξτε chrome://extensions → πατήστε Reload (🔄) στην έκδοση v1.0.8 και κάντε Hard Refresh (⌘⇧R) στο Race Manager.', true);
             }, 8000);
         }
 
@@ -3857,11 +3857,11 @@
                 if (dl) dl.style.display = 'none';
             } else if (rsExtensionReady) {
                 banner.className = 'rs-ext-banner is-warn';
-                txt.textContent = '⚠️ Έχετε παλαιότερη έκδοση Extension (v' + rsExtensionVersion + '). Πατήστε Reload στο chrome://extensions (ή κατεβάστε την v1.0.7) και κάντε Hard Refresh.';
+                txt.textContent = '⚠️ Έχετε παλαιότερη έκδοση Extension (v' + rsExtensionVersion + '). Πατήστε Reload στο chrome://extensions (ή κατεβάστε την v1.0.8) και κάντε Hard Refresh.';
                 if (dl) dl.style.display = 'inline-flex';
             } else {
                 banner.className = 'rs-ext-banner is-warn';
-                txt.textContent = '⚠️ Εγκαταστήστε/φορτώστε το Race Manager Extension (v1.0.7) στον Chrome/Edge για 1-κλικ ανάγνωση από Roster.';
+                txt.textContent = '⚠️ Εγκαταστήστε/φορτώστε το Race Manager Extension (v1.0.8) στον Chrome/Edge για 1-κλικ ανάγνωση από Roster.';
                 if (dl) dl.style.display = 'inline-flex';
             }
         }
@@ -4098,8 +4098,8 @@
                 }
                 if (!hasRosterStatsExtSupport()) {
                     const msgVer = rsExtensionReady
-                        ? ('Έχετε ακόμη την έκδοση Extension v' + rsExtensionVersion + '. Πηγαίνετε chrome://extensions → Reload (🔄) για v1.0.7 και κάντε Hard Refresh (⌘⇧R).')
-                        : 'Χρειάζεται το Race Manager Extension v1.0.7 για αυτόματη λήψη από το Roster Athletics.';
+                        ? ('Έχετε ακόμη την έκδοση Extension v' + rsExtensionVersion + '. Πηγαίνετε chrome://extensions → Reload (🔄) για v1.0.8 και κάντε Hard Refresh (⌘⇧R).')
+                        : 'Χρειάζεται το Race Manager Extension v1.0.8 για αυτόματη λήψη από το Roster Athletics.';
                     showToast(msgVer, true);
                     return;
                 }
@@ -4110,7 +4110,7 @@
                     type: 'RS_ROSTER_FETCH',
                     meetingId,
                     mode: 'export',
-                    source: expSource,
+                    dataSource: expSource,
                     format: expFormat,
                     saveLocalXlsx: false
                 }, '*');
@@ -4128,8 +4128,8 @@
             }
             if (!hasRosterStatsExtSupport()) {
                 const msgVer = rsExtensionReady
-                    ? ('Έχετε ακόμη την έκδοση Extension v' + rsExtensionVersion + '. Πηγαίνετε chrome://extensions → Reload (🔄) για v1.0.7 και κάντε Hard Refresh (⌘⇧R).')
-                    : 'Χρειάζεται το Race Manager Extension v1.0.7 για αυτόματη ανάγνωση από το Roster Athletics.';
+                    ? ('Έχετε ακόμη την έκδοση Extension v' + rsExtensionVersion + '. Πηγαίνετε chrome://extensions → Reload (🔄) για v1.0.8 και κάντε Hard Refresh (⌘⇧R).')
+                    : 'Χρειάζεται το Race Manager Extension v1.0.8 για αυτόματη ανάγνωση από το Roster Athletics.';
                 showToast(msgVer, true);
                 return;
             }
@@ -4142,7 +4142,7 @@
                 type: 'RS_ROSTER_FETCH',
                 meetingId,
                 mode: 'fetch',
-                source: fetchSource,
+                dataSource: fetchSource,
                 format: 'xlsx',
                 saveLocalXlsx
             }, '*');
@@ -4181,14 +4181,15 @@
                 const btn = document.getElementById('btnRunRosterAutoAction');
                 if (btn) btn.disabled = false;
                 try {
-                    const merged = mergeResultsAndStartLists(msg.resultsCsv || '', msg.startListsCsv || '', msg.source || 'both');
+                    const dataSrc = msg.dataSource || msg.source || 'both';
+                    const merged = mergeResultsAndStartLists(msg.resultsCsv || '', msg.startListsCsv || '', dataSrc);
                     if (!merged.rows.length) {
                         setAutoProgress(false);
                         showToast('Δεν βρέθηκαν εγγραφές από το Roster Athletics.', true);
                         return;
                     }
                     const dateStamp = new Date().toISOString().slice(0, 10);
-                    const fileBase = 'meeting-' + (msg.meetingId || currentRaceId) + '-' + (msg.source === 'startlists' ? 'startlists' : 'results') + '_' + dateStamp;
+                    const fileBase = 'meeting-' + (msg.meetingId || currentRaceId) + '-' + (dataSrc === 'startlists' ? 'startlists' : 'results') + '_' + dateStamp;
 
                     if (msg.mode === 'export') {
                         setAutoProgress(true, 'Δημιουργία αρχείου (' + merged.rows.length + ' εγγραφές)...', 100);

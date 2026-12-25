@@ -1,4 +1,4 @@
-// Background Service Worker: orchestrates multi-page direct sync & Roster Stats fetch/export (v1.0.7)
+// Background Service Worker: orchestrates multi-page direct sync & Roster Stats fetch/export (v1.0.8)
 const activeSync = {
   running: false,
   aborted: false,
@@ -462,7 +462,7 @@ async function ensureRosterApiAuth(rmTabId, meetingId, creds) {
 async function handleFetchRosterStats(rmTabId, payload) {
   const meetingId = String(payload?.meetingId || '').replace(/[^\d]/g, '');
   const mode = payload?.mode || 'fetch'; // 'fetch' | 'export'
-  const source = payload?.source || 'both'; // 'both' | 'results' | 'startlists'
+  const dataSource = payload?.dataSource || payload?.source || 'both'; // 'both' | 'results' | 'startlists'
   const format = payload?.format || 'xlsx'; // 'xlsx' | 'csv'
   const saveLocalXlsx = Boolean(payload?.saveLocalXlsx);
   const creds = payload?.creds || null;
@@ -491,7 +491,7 @@ async function handleFetchRosterStats(rmTabId, payload) {
     let resultsCsv = '';
     let startListsCsv = '';
 
-    if (source === 'both' || source === 'results') {
+    if (dataSource === 'both' || dataSource === 'results') {
       notifyRaceManager(rmTabId, 'ROSTER_STATS_PROGRESS', {
         status: `Ανάγνωση πίνακα Αποτελεσμάτων (#${meetingId})...`,
         pct: 45,
@@ -506,7 +506,7 @@ async function handleFetchRosterStats(rmTabId, payload) {
       }
     }
 
-    if (source === 'both' || source === 'startlists') {
+    if (dataSource === 'both' || dataSource === 'startlists') {
       notifyRaceManager(rmTabId, 'ROSTER_STATS_PROGRESS', {
         status: `Ανάγνωση Λιστών Εκκίνησης, Συμμετοχών & Ωραρίου (#${meetingId})...`,
         pct: 75,
@@ -536,7 +536,7 @@ async function handleFetchRosterStats(rmTabId, payload) {
     notifyRaceManager(rmTabId, 'ROSTER_STATS_DATA', {
       meetingId,
       mode,
-      source,
+      dataSource,
       format,
       saveLocalXlsx,
       resultsCsv,

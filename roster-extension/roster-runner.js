@@ -1,4 +1,4 @@
-// Roster Athletics In-Page Automation Engine (injected by Race Manager Extension v1.0.7)
+// Roster Athletics In-Page Automation Engine (injected by Race Manager Extension v1.0.8)
 (() => {
   if (window.__RM_ROSTER_RUNNER_BOUND__) return;
   window.__RM_ROSTER_RUNNER_BOUND__ = true;
@@ -29,7 +29,7 @@
     hud.style.cssText = 'position:fixed;top:16px;right:16px;z-index:999999;width:360px;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:12px;padding:14px 16px;font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:12px;box-shadow:0 16px 40px rgba(0,0,0,0.45);';
     hud.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <strong style="font-size:13px;">🚀 Race Manager → Roster Sync v1.0.7</strong>
+        <strong style="font-size:13px;">🚀 Race Manager → Roster Sync v1.0.8</strong>
         <button id="rm-hud-stop" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:3px 9px;font-size:11px;font-weight:700;cursor:pointer;">⏹ Διακοπή</button>
       </div>
       <div id="rm-hud-status" style="color:#93c5fd;margin-bottom:6px;">Προετοιμασία...</div>

@@ -12626,7 +12626,7 @@
               type: 'RM_ROSTER_FETCH_DATA',
               meetingId: msg.meetingId,
               mode: msg.mode,
-              source: msg.source,
+              dataSource: msg.dataSource || 'both',
               format: msg.format,
               saveLocalXlsx: Boolean(msg.saveLocalXlsx),
               resultsCsv: msg.resultsCsv || '',
@@ -18067,7 +18067,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         const frame = document.getElementById('rosterStatsFrame');
         if (!frame) return;
         if (!frame.getAttribute('src')) {
-          frame.setAttribute('src', 'rosterstats.html?v=5');
+          frame.setAttribute('src', 'rosterstats.html?v=6');
         }
       }
 
@@ -18110,13 +18110,13 @@ ${JSON.stringify(compactPlan, null, 2)}`;
 
         if (msg.type === 'RS_ROSTER_FETCH') {
           const vp = String(rosterExtVersion || '0.0.0').split('.').map(Number);
-          const extSupportsStats = rosterExtReady && (vp[0] > 1 || (vp[0] === 1 && (vp[1] > 0 || vp[2] >= 6)));
+          const extSupportsStats = rosterExtReady && (vp[0] > 1 || (vp[0] === 1 && (vp[1] > 0 || vp[2] >= 8)));
           if (!extSupportsStats) {
             frame.contentWindow.postMessage({
               type: 'RM_ROSTER_FETCH_ERROR',
               message: rosterExtReady
-                ? `Έχετε ακόμη το Extension v${rosterExtVersion}. Πατήστε 🔄 Reload στο chrome://extensions (για v1.0.7) και κάντε Hard Refresh (⌘⇧R).`
-                : 'Δεν εντοπίστηκε το Race Manager Extension v1.0.7. Εγκαταστήστε ή ανανεώστε το Extension στον Chrome/Edge.',
+                ? `Έχετε ακόμη το Extension v${rosterExtVersion}. Πατήστε 🔄 Reload στο chrome://extensions (για v1.0.8) και κάντε Hard Refresh (⌘⇧R).`
+                : 'Δεν εντοπίστηκε το Race Manager Extension v1.0.8. Εγκαταστήστε ή ανανεώστε το Extension στον Chrome/Edge.',
             }, '*');
             return;
           }
@@ -18128,7 +18128,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
             payload: {
               meetingId: String(msg.meetingId || extractRosterMeetingId(getRosterMeetingUrl())),
               mode: msg.mode || 'fetch',
-              source: msg.source || 'both',
+              dataSource: msg.dataSource || msg.source || 'both',
               format: msg.format || 'xlsx',
               saveLocalXlsx: Boolean(msg.saveLocalXlsx),
               creds,
