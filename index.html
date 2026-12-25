@@ -12596,6 +12596,52 @@
           rosterExtReady = true;
           rosterExtVersion = msg.version || '1.0.0';
           updateRosterExtUI();
+          const rsFrame = document.getElementById('rosterStatsFrame');
+          if (rsFrame && rsFrame.contentWindow && rosterStatsFrameReady) {
+            rsFrame.contentWindow.postMessage({ type: 'RM_EXT_STATUS', ready: true, version: rosterExtVersion }, '*');
+          }
+          return;
+        }
+        if (msg.type === 'ROSTER_STATS_PROGRESS') {
+          const rsFrame = document.getElementById('rosterStatsFrame');
+          if (rsFrame && rsFrame.contentWindow) {
+            rsFrame.contentWindow.postMessage({
+              type: 'RM_ROSTER_FETCH_PROGRESS',
+              status: msg.status || '',
+              pct: msg.pct || 20,
+              needLogin: Boolean(msg.needLogin),
+            }, '*');
+          }
+          if (msg.needLogin) {
+            showToast('Συνδεθείτε στην καρτέλα του Roster Athletics — η ανάγνωση θα συνεχίσει αυτόματα!');
+          }
+          return;
+        }
+        if (msg.type === 'ROSTER_STATS_DATA') {
+          const rsFrame = document.getElementById('rosterStatsFrame');
+          if (rsFrame && rsFrame.contentWindow) {
+            rsFrame.contentWindow.postMessage({
+              type: 'RM_ROSTER_FETCH_DATA',
+              meetingId: msg.meetingId,
+              mode: msg.mode,
+              source: msg.source,
+              format: msg.format,
+              saveLocalXlsx: Boolean(msg.saveLocalXlsx),
+              resultsCsv: msg.resultsCsv || '',
+              startListsCsv: msg.startListsCsv || '',
+            }, '*');
+          }
+          return;
+        }
+        if (msg.type === 'ROSTER_STATS_ERROR') {
+          const rsFrame = document.getElementById('rosterStatsFrame');
+          if (rsFrame && rsFrame.contentWindow) {
+            rsFrame.contentWindow.postMessage({
+              type: 'RM_ROSTER_FETCH_ERROR',
+              message: msg.message || 'Σφάλμα ανάγνωσης από Roster Athletics',
+            }, '*');
+          }
+          showToast(msg.message || 'Σφάλμα ανάγνωσης από Roster Athletics');
           return;
         }
         if (msg.type === 'PROGRESS') {
@@ -12671,6 +12717,7 @@
           }
           logActivity('program', 'Ενημέρωση Link Roster Athletics', safeUrl);
         }
+        if (typeof syncRosterStatsContext === 'function') syncRosterStatsContext(false);
         return safeUrl;
       }
 
@@ -18010,7 +18057,7 @@ ${JSON.stringify(compactPlan, null, 2)}`;
         const frame = document.getElementById('rosterStatsFrame');
         if (!frame) return;
         if (!frame.getAttribute('src')) {
-          frame.setAttribute('src', 'rosterstats.html?v=2');
+          frame.setAttribute('src', 'rosterstats.html?v=3');
         }
       }
 
@@ -18022,8 +18069,11 @@ ${JSON.stringify(compactPlan, null, 2)}`;
           type: 'RM_CONTEXT',
           raceId: activeRaceId,
           raceName: meta.name || state.meetTitle || DEFAULT_RACE_NAME,
+          meetingUrl: getRosterMeetingUrl(),
           theme: state.theme || 'light',
           canEdit: canEditProgram(),
+          extReady: rosterExtReady,
+          extVersion: rosterExtVersion,
           cloudData: cloudRosterStatsByRace[activeRaceId] || null,
           forceReload: Boolean(forceReload),
         }, '*');
@@ -18037,7 +18087,38 @@ ${JSON.stringify(compactPlan, null, 2)}`;
 
         if (msg.type === 'RS_READY') {
           rosterStatsFrameReady = true;
+          pingRosterExtension();
           syncRosterStatsContext(true);
+          return;
+        }
+
+        if (msg.type === 'RS_PING_EXT') {
+          pingRosterExtension();
+          frame.contentWindow.postMessage({ type: 'RM_EXT_STATUS', ready: rosterExtReady, version: rosterExtVersion }, '*');
+          return;
+        }
+
+        if (msg.type === 'RS_ROSTER_FETCH') {
+          if (!rosterExtReady) {
+            frame.contentWindow.postMessage({
+              type: 'RM_ROSTER_FETCH_ERROR',
+              message: 'Δεν εντοπίστηκε το Race Manager Extension v1.0.6. Εγκαταστήστε ή ανανεώστε το Extension στον Chrome/Edge.',
+            }, '*');
+            return;
+          }
+          const creds = loadUserRosterCreds();
+          window.postMessage({
+            source: 'RM_APP',
+            type: 'FETCH_ROSTER_STATS',
+            payload: {
+              meetingId: String(msg.meetingId || extractRosterMeetingId(getRosterMeetingUrl())),
+              mode: msg.mode || 'fetch',
+              source: msg.source || 'both',
+              format: msg.format || 'xlsx',
+              saveLocalXlsx: Boolean(msg.saveLocalXlsx),
+              creds,
+            },
+          }, '*');
           return;
         }
 

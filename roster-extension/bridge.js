@@ -1,6 +1,6 @@
 // Race Manager <-> Extension Bridge (runs on Race Manager page)
 (() => {
-  const EXT_VERSION = '1.0.5';
+  const EXT_VERSION = '1.0.6';
 
   function postToPage(type, payload = {}) {
     window.postMessage({ source: 'RM_ROSTER_EXT', type, version: EXT_VERSION, ...payload }, '*');
@@ -23,7 +23,7 @@
       return;
     }
 
-    if (msg.type === 'START_SYNC' || msg.type === 'STOP_SYNC' || msg.type === 'OPEN_PORTAL') {
+    if (msg.type === 'START_SYNC' || msg.type === 'STOP_SYNC' || msg.type === 'OPEN_PORTAL' || msg.type === 'FETCH_ROSTER_STATS') {
       try {
         chrome.runtime.sendMessage({ type: msg.type, payload: msg.payload || null }, resp => {
           if (chrome.runtime.lastError) {

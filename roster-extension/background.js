@@ -1,4 +1,4 @@
-// Background Service Worker: orchestrates multi-page direct sync between Race Manager and Roster Athletics (v1.0.5)
+// Background Service Worker: orchestrates multi-page direct sync & Roster Stats fetch/export (v1.0.6)
 const activeSync = {
   running: false,
   aborted: false,
@@ -348,8 +348,194 @@ async function handleStartSync(rmTabId, payload) {
   }
 }
 
+async function apiLoginRoster(creds) {
+  if (!creds || !creds.email || !creds.password) return false;
+  try {
+    const body = new URLSearchParams();
+    body.set('username', creds.email);
+    body.set('password', creds.password);
+    const resp = await fetch('https://api.admin.rosterathletics.com/api/login', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+      body: body.toString(),
+    });
+    return resp.ok;
+  } catch (_) {
+    return false;
+  }
+}
+
+async function fetchCsvEndpoint(url) {
+  const resp = await fetch(url, {
+    method: 'GET',
+    credentials: 'include',
+    headers: { 'Accept': 'text/csv,text/plain,*/*' },
+  });
+  if (resp.status === 401 || resp.status === 403) {
+    return { status: resp.status, unauthorized: true, text: '' };
+  }
+  const ct = (resp.headers.get('content-type') || '').toLowerCase();
+  const text = await resp.text();
+  if (!resp.ok) {
+    return { status: resp.status, unauthorized: false, ok: false, text: '' };
+  }
+  // Guard against HTML login page returned with 200
+  if (ct.includes('text/html') || /^\s*<!doctype html|^\s*<html/i.test(text)) {
+    return { status: 401, unauthorized: true, ok: false, text: '' };
+  }
+  return { status: resp.status, unauthorized: false, ok: true, text };
+}
+
+async function ensureRosterApiAuth(rmTabId, meetingId, creds) {
+  const probeUrl = `https://api.admin.rosterathletics.com/api/admin/meeting/${meetingId}/export-csv`;
+  let probe = await fetchCsvEndpoint(probeUrl).catch(() => ({ unauthorized: true }));
+  if (!probe.unauthorized) return { authed: true, cachedStartLists: probe.ok ? probe.text : null };
+
+  // 1. Try direct API login with user's saved personal Roster credentials
+  if (creds && creds.email && creds.password) {
+    notifyRaceManager(rmTabId, 'ROSTER_STATS_PROGRESS', {
+      status: `Αυτόματη σύνδεση στο Roster Athletics (${creds.email})...`,
+      pct: 18,
+    });
+    const ok = await apiLoginRoster(creds);
+    if (ok) {
+      probe = await fetchCsvEndpoint(probeUrl).catch(() => ({ unauthorized: true }));
+      if (!probe.unauthorized) return { authed: true, cachedStartLists: probe.ok ? probe.text : null };
+    }
+  }
+
+  // 2. Fallback: open Roster Athletics meeting page so user signs in (auto-filling saved creds if available)
+  notifyRaceManager(rmTabId, 'ROSTER_STATS_PROGRESS', {
+    status: 'Άνοιγμα Roster Athletics για επιβεβαίωση σύνδεσης...',
+    pct: 22,
+    needLogin: true,
+  });
+  const targetUrl = `https://admin.rosterathletics.com/admin/meeting/${meetingId}/details`;
+  const tabId = await findOrOpenRosterTab(targetUrl, true);
+  await sleep(1200);
+
+  let autoTried = false;
+  const deadline = Date.now() + 180000;
+  while (Date.now() < deadline) {
+    const st = await checkRosterPageState(tabId).catch(() => ({ isLogin: false, isMeetingAdmin: false }));
+    if (st.isLogin && !autoTried && creds && creds.email && creds.password) {
+      autoTried = true;
+      await tryAutoFillLogin(tabId, creds).catch(() => false);
+      await sleep(2200);
+      continue;
+    }
+    if (st.isMeetingAdmin && !st.isLogin) {
+      probe = await fetchCsvEndpoint(probeUrl).catch(() => ({ unauthorized: true }));
+      if (!probe.unauthorized) {
+        return { authed: true, cachedStartLists: probe.ok ? probe.text : null };
+      }
+    }
+    await sleep(1000);
+  }
+  return { authed: false, cachedStartLists: null };
+}
+
+async function handleFetchRosterStats(rmTabId, payload) {
+  const meetingId = String(payload?.meetingId || '').replace(/[^\d]/g, '');
+  const mode = payload?.mode || 'fetch'; // 'fetch' | 'export'
+  const source = payload?.source || 'both'; // 'both' | 'results' | 'startlists'
+  const format = payload?.format || 'xlsx'; // 'xlsx' | 'csv'
+  const saveLocalXlsx = Boolean(payload?.saveLocalXlsx);
+  const creds = payload?.creds || null;
+
+  if (!meetingId) {
+    notifyRaceManager(rmTabId, 'ROSTER_STATS_ERROR', {
+      message: 'Δεν έχει οριστεί Meeting ID για τη διοργάνωση. Εισάγετε το Link ή το ID του Roster Athletics.',
+    });
+    return;
+  }
+
+  try {
+    notifyRaceManager(rmTabId, 'ROSTER_STATS_PROGRESS', {
+      status: `Έλεγχος σύνδεσης για διοργάνωση #${meetingId}...`,
+      pct: 10,
+    });
+
+    const authRes = await ensureRosterApiAuth(rmTabId, meetingId, creds);
+    if (!authRes.authed) {
+      notifyRaceManager(rmTabId, 'ROSTER_STATS_ERROR', {
+        message: 'Δεν ολοκληρώθηκε η σύνδεση στο Roster Athletics. Συνδεθείτε στο admin.rosterathletics.com και δοκιμάστε ξανά.',
+      });
+      return;
+    }
+
+    let resultsCsv = '';
+    let startListsCsv = '';
+
+    if (source === 'both' || source === 'results') {
+      notifyRaceManager(rmTabId, 'ROSTER_STATS_PROGRESS', {
+        status: `Ανάγνωση πίνακα Αποτελεσμάτων (#${meetingId})...`,
+        pct: 45,
+      });
+      let r1 = await fetchCsvEndpoint(`https://api.admin.rosterathletics.com/api/admin/meeting/${meetingId}/export-results-csv/v2`);
+      if (!r1.ok || !r1.text.trim()) {
+        const rFallback = await fetchCsvEndpoint(`https://api.admin.rosterathletics.com/api/admin/meeting/${meetingId}/export-results-csv`);
+        if (rFallback.ok && rFallback.text.trim()) r1 = rFallback;
+      }
+      if (r1.ok && r1.text.trim()) {
+        resultsCsv = r1.text;
+      }
+    }
+
+    if (source === 'both' || source === 'startlists') {
+      notifyRaceManager(rmTabId, 'ROSTER_STATS_PROGRESS', {
+        status: `Ανάγνωση Λιστών Εκκίνησης, Συμμετοχών & Ωραρίου (#${meetingId})...`,
+        pct: 75,
+      });
+      if (authRes.cachedStartLists && authRes.cachedStartLists.trim()) {
+        startListsCsv = authRes.cachedStartLists;
+      } else {
+        const r2 = await fetchCsvEndpoint(`https://api.admin.rosterathletics.com/api/admin/meeting/${meetingId}/export-csv`);
+        if (r2.ok && r2.text.trim()) {
+          startListsCsv = r2.text;
+        }
+      }
+    }
+
+    if (!resultsCsv.trim() && !startListsCsv.trim()) {
+      notifyRaceManager(rmTabId, 'ROSTER_STATS_ERROR', {
+        message: `Η διοργάνωση #${meetingId} δεν επέστρεψε δεδομένα (ούτε αποτελέσματα ούτε λίστες εκκίνησης). Βεβαιωθείτε ότι υπάρχουν εγγεγραμμένοι αθλητές στο Roster Athletics.`,
+      });
+      return;
+    }
+
+    notifyRaceManager(rmTabId, 'ROSTER_STATS_PROGRESS', {
+      status: 'Επεξεργασία & συγχώνευση δεδομένων...',
+      pct: 92,
+    });
+
+    notifyRaceManager(rmTabId, 'ROSTER_STATS_DATA', {
+      meetingId,
+      mode,
+      source,
+      format,
+      saveLocalXlsx,
+      resultsCsv,
+      startListsCsv,
+      fetchedAt: Date.now(),
+    });
+  } catch (err) {
+    notifyRaceManager(rmTabId, 'ROSTER_STATS_ERROR', {
+      message: err && err.message ? err.message : String(err),
+    });
+  }
+}
+
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!msg || !msg.type) return;
+
+  if (msg.type === 'FETCH_ROSTER_STATS') {
+    const rmTabId = sender.tab ? sender.tab.id : null;
+    handleFetchRosterStats(rmTabId, msg.payload);
+    sendResponse({ ok: true });
+    return true;
+  }
 
   if (msg.type === 'START_SYNC') {
     const rmTabId = sender.tab ? sender.tab.id : null;

@@ -1696,6 +1696,94 @@
         [data-theme="dark"] .country-group-th-total { color: #30d158 !important; }
         .col-sep-left { border-left: 2px solid var(--border-color); }
         body.rs-readonly .rs-edit-only { display: none !important; }
+
+        /* 3-Mode Empty State & Roster Auto-Fetch Modal */
+        .rs-empty-actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 12px;
+            width: 100%;
+            margin-top: 8px;
+        }
+        .rs-action-tile {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 6px;
+            padding: 16px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border-strong);
+            background: var(--bg-primary);
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.18s ease;
+            font-family: inherit;
+        }
+        .rs-action-tile:hover {
+            border-color: var(--accent-primary);
+            background: rgba(0, 122, 255, 0.06);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm);
+        }
+        .rs-action-tile.is-primary {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+            color: #ffffff;
+        }
+        .rs-action-tile.is-primary:hover {
+            background: var(--accent-primary-hover);
+            border-color: var(--accent-primary-hover);
+        }
+        .rs-action-tile.is-primary .rs-tile-sub { color: rgba(255, 255, 255, 0.88); }
+        .rs-tile-icon { font-size: 1.6rem; line-height: 1; }
+        .rs-tile-title { font-weight: 700; font-size: 0.88rem; }
+        .rs-tile-sub { font-size: 0.74rem; color: var(--text-muted); line-height: 1.35; }
+        .rs-ext-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            border: 1px solid var(--border-color);
+            background: var(--bg-primary);
+        }
+        .rs-ext-banner.is-ok {
+            background: rgba(52, 199, 89, 0.1);
+            border-color: rgba(52, 199, 89, 0.3);
+            color: #1f8a3e;
+        }
+        [data-theme="dark"] .rs-ext-banner.is-ok { color: #30d158; }
+        .rs-ext-banner.is-warn {
+            background: rgba(255, 149, 0, 0.1);
+            border-color: rgba(255, 149, 0, 0.32);
+            color: #b45309;
+        }
+        [data-theme="dark"] .rs-ext-banner.is-warn { color: #ffb340; }
+        .rs-progress-box {
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+        }
+        .rs-progress-track {
+            height: 7px;
+            border-radius: 99px;
+            background: var(--bg-tertiary);
+            overflow: hidden;
+        }
+        .rs-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--accent-primary);
+            transition: width 0.25s ease;
+        }
     </style>
 
 </head>
@@ -1729,8 +1817,14 @@
                 <button id="btnHeaderExportPDF" onclick="generatePDFReport()" class="btn" style="display: none; background: #ff3b30; color: #fff; align-items: center; gap: 6px; padding: 7px 13px; font-size: 0.82rem;">
                     📄 <span>PDF Report</span>
                 </button>
-                <button id="btnHeaderImport" onclick="openImportModal()" class="btn rs-edit-only" style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; font-size: 0.82rem;">
-                    📥 <span class="btn-text">Εισαγωγή Roster (.xlsx / .csv)</span>
+                <button id="btnHeaderAutoFetch" onclick="openRosterAutoModal('fetch')" class="btn rs-edit-only" style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; font-size: 0.82rem;" title="Αυτόματη ανάγνωση αποτελεσμάτων & πινάκων απευθείας από το Roster Athletics">
+                    🔄 <span class="btn-text">Αυτόματη Ανάγνωση Roster</span>
+                </button>
+                <button id="btnHeaderAutoExport" onclick="openRosterAutoModal('export')" class="btn btn-outline" style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; font-size: 0.82rem;" title="Αυτόματη εξαγωγή αρχείου (.xlsx / .csv) από Roster Athletics ή από τα φορτωμένα δεδομένα">
+                    ⬇️ <span class="btn-text">Εξαγωγή Αρχείου</span>
+                </button>
+                <button id="btnHeaderImport" onclick="openImportModal()" class="btn btn-outline rs-edit-only" style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; font-size: 0.82rem;" title="Εισαγωγή τοπικού αρχείου .xlsx / .csv">
+                    📥 <span class="btn-text">Εισαγωγή Αρχείου</span>
                 </button>
             </div>
         </div>
@@ -1741,13 +1835,27 @@
         
         <!-- Empty State (shown if no roster loaded) -->
         <section id="emptyState" class="empty-state-container" style="display: none;">
-            <div class="empty-state-card">
+            <div class="empty-state-card" style="max-width: 780px;">
                 <div class="empty-state-icon">📊</div>
-                <h2>Δεν έχει φορτωθεί αρχείο Roster</h2>
-                <p id="emptyStateRaceDesc">Εισάγετε το αρχείο Excel (.xlsx / .xls) ή CSV από το Roster Athletics για τη διοργάνωση <strong id="emptyStateRaceName"></strong>, ώστε να υπολογιστούν τα μετάλλια, οι απονομές, τα στατιστικά και ο πίνακας μεταλλίων ανά χώρα.</p>
-                <button onclick="openImportModal()" class="btn rs-edit-only" style="background: var(--accent-primary); font-weight: 600; padding: 0.75rem 1.6rem; border-radius: 10px; font-size: 0.92rem; color: #fff; display: inline-flex; align-items: center; gap: 8px; border: none; cursor: pointer;">
-                    📥 Εισαγωγή Αρχείου Roster (.xlsx / .csv)
-                </button>
+                <h2>Δεν έχουν φορτωθεί δεδομένα Roster Stats</h2>
+                <p id="emptyStateRaceDesc">Επιλέξτε πώς θέλετε να φέρετε ή να εξάγετε τα δεδομένα για τη διοργάνωση <strong id="emptyStateRaceName"></strong>:</p>
+                <div class="rs-empty-actions-grid">
+                    <button onclick="openRosterAutoModal('fetch')" class="rs-action-tile is-primary rs-edit-only" type="button">
+                        <span class="rs-tile-icon">🔄</span>
+                        <span class="rs-tile-title">Αυτόματη Ανάγνωση από Roster</span>
+                        <span class="rs-tile-sub">Διαβάζει μόνο του Αποτελέσματα, Συμμετοχές &amp; Πίνακες από το Roster Athletics</span>
+                    </button>
+                    <button onclick="openRosterAutoModal('export')" class="rs-action-tile" type="button">
+                        <span class="rs-tile-icon">⬇️</span>
+                        <span class="rs-tile-title">Αυτόματη Εξαγωγή Αρχείου</span>
+                        <span class="rs-tile-sub">Βγάζει μόνο του έτοιμο αρχείο Excel (.xlsx) ή CSV από το Roster Athletics</span>
+                    </button>
+                    <button onclick="openImportModal()" class="rs-action-tile rs-edit-only" type="button">
+                        <span class="rs-tile-icon">📥</span>
+                        <span class="rs-tile-title">Εισαγωγή Αρχείου (.xlsx / .csv)</span>
+                        <span class="rs-tile-sub">Επιλογή ή μεταφορά αρχείου Excel / CSV από τον υπολογιστή σας</span>
+                    </button>
+                </div>
             </div>
         </section>
 
@@ -3065,6 +3173,88 @@
         </div>
     </div>
 
+    <!-- Roster Athletics Direct Auto-Fetch & File Export Modal -->
+    <div id="rosterAutoSyncModal" class="modal-backdrop" style="display: none;">
+        <div class="modal-card" style="max-width: 580px; width: 92%;">
+            <div class="modal-header">
+                <h3>⚡ Roster Athletics — Αυτόματη Ανάγνωση &amp; Εξαγωγή</h3>
+                <button onclick="closeRosterAutoModal()" class="modal-close-btn">&times;</button>
+            </div>
+            <div class="modal-body" style="gap: 14px;">
+                <div id="rsExtStatusBanner" class="rs-ext-banner is-warn">
+                    <span id="rsExtStatusText">Έλεγχος σύνδεσης με το Extension...</span>
+                    <a id="rsExtDownloadLink" href="roster-extension.zip" download="roster-extension.zip" class="btn btn-outline" style="padding:4px 10px;font-size:0.75rem;text-decoration:none;display:none;">📦 Λήψη Extension v1.0.6 (.zip)</a>
+                </div>
+
+                <!-- Mode Switcher -->
+                <div class="tabs-list" style="width:100%;display:grid;grid-template-columns:1fr 1fr;">
+                    <button type="button" id="btnAutoModeFetch" class="tab-btn active" onclick="setRosterAutoMode('fetch')">🔄 Αυτόματη Ανάγνωση Πινάκων</button>
+                    <button type="button" id="btnAutoModeExport" class="tab-btn" onclick="setRosterAutoMode('export')">⬇️ Εξαγωγή Αρχείου (.xlsx / .csv)</button>
+                </div>
+
+                <!-- Meeting ID field -->
+                <div class="setting-field">
+                    <label for="rsAutoMeetingId">Roster Athletics Meeting ID (ή Link Διοργάνωσης)</label>
+                    <input type="text" id="rsAutoMeetingId" class="rs-input" placeholder="π.χ. 30231 ή https://admin.rosterathletics.com/admin/meeting/30231/details" style="height:36px;padding:0 10px;font-size:0.85rem;">
+                </div>
+
+                <!-- Mode A: Direct Read & Merge into Roster Stats -->
+                <div id="rsAutoPaneFetch" style="display:flex;flex-direction:column;gap:12px;">
+                    <div class="setting-field">
+                        <label for="rsAutoFetchSource">Πηγές δεδομένων από το Roster Athletics</label>
+                        <select id="rsAutoFetchSource" class="rs-select" style="height:36px;padding:0 10px;font-size:0.84rem;">
+                            <option value="both">🧩 Όλα μαζί — Αποτελέσματα + Συμμετοχές / Λίστες Εκκίνησης (Προτεινόμενο)</option>
+                            <option value="results">🏆 Μόνο Πίνακας Αποτελεσμάτων (Results)</option>
+                            <option value="startlists">📋 Μόνο Λίστες Εκκίνησης &amp; Ωράριο (Start Lists / Entries)</option>
+                        </select>
+                    </div>
+                    <p style="margin:0;font-size:0.78rem;color:var(--text-muted);line-height:1.45;">
+                        Διαβάζει αυτόματα τα δεδομένα απευθείας από το Roster Athletics (αποτελέσματα, κατατάξεις, επιδόσεις, βαθμούς WMA, ρεκόρ, χώρες, συλλόγους, ηλικίες &amp; ώρες αγωνισμάτων), τα συγχωνεύει και ενημερώνει αμέσως όλους τους πίνακες και το Firebase.
+                    </p>
+                    <label style="display:inline-flex;align-items:center;gap:8px;font-size:0.82rem;color:var(--text-main);cursor:pointer;">
+                        <input type="checkbox" id="rsAutoAlsoSaveXlsx">
+                        💾 Αποθήκευση και αντιγράφου Excel (<code>.xlsx</code>) στον υπολογιστή ταυτόχρονα
+                    </label>
+                </div>
+
+                <!-- Mode B: Automatic File Export (.xlsx / .csv) -->
+                <div id="rsAutoPaneExport" style="display:none;flex-direction:column;gap:12px;">
+                    <div class="setting-field">
+                        <label for="rsAutoExportSource">Τι αρχείο θέλετε να εξαχθεί;</label>
+                        <select id="rsAutoExportSource" class="rs-select" style="height:36px;padding:0 10px;font-size:0.84rem;">
+                            <option value="both">🧩 Ενοποιημένο Αρχείο από Roster (Αποτελέσματα + Συμμετοχές/Ωράριο)</option>
+                            <option value="results">🏆 Αρχείο Αποτελεσμάτων από Roster (Results)</option>
+                            <option value="startlists">📋 Αρχείο Συμμετοχών / Λιστών Εκκίνησης από Roster (Start Lists)</option>
+                            <option value="loaded">📊 Εξαγωγή Τρεχόντων Φορτωμένων Δεδομένων (χωρίς σύνδεση στο Roster)</option>
+                        </select>
+                    </div>
+                    <div class="setting-field">
+                        <label for="rsAutoExportFormat">Μορφή Αρχείου</label>
+                        <select id="rsAutoExportFormat" class="rs-select" style="height:36px;padding:0 10px;font-size:0.84rem;">
+                            <option value="xlsx">📊 Microsoft Excel (.xlsx) — Έτοιμο με σωστά Ελληνικά</option>
+                            <option value="csv">📄 CSV (UTF-8 με BOM) — Πλήρως συμβατό με Excel &amp; Numbers</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Live Progress Box -->
+                <div id="rsAutoProgressBox" class="rs-progress-box">
+                    <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.8rem;">
+                        <strong id="rsAutoProgressText" style="color:var(--text-main);">Προετοιμασία...</strong>
+                        <span id="rsAutoProgressPct" style="color:var(--accent-primary);font-weight:700;">0%</span>
+                    </div>
+                    <div class="rs-progress-track">
+                        <div id="rsAutoProgressBar" class="rs-progress-fill"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" style="display:flex;gap:8px;justify-content:flex-end;">
+                <button type="button" onclick="closeRosterAutoModal()" class="btn btn-outline">Ακύρωση</button>
+                <button type="button" id="btnRunRosterAutoAction" onclick="runRosterAutoAction()" class="btn" style="background:var(--accent-primary);color:#fff;">🚀 Εκτέλεση</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast Banner -->
     <div id="toast" class="toast-notification">
         <span id="toastIcon">ℹ️</span>
@@ -3089,6 +3279,10 @@
         let currentRaceName = 'Βαλκανικό Πρωτάθλημα Masters 2027';
         let currentCanEdit = true;
         let currentRaceTheme = 'light';
+        let currentMeetingUrl = 'https://admin.rosterathletics.com/admin/meeting/30231/details';
+        let rsExtensionReady = false;
+        let rsExtensionVersion = '';
+        let rsAutoModalMode = 'fetch';
         let rsSyncingFromCloud = false;
         let rsLastCloudUpdatedAt = 0;
 
@@ -3504,13 +3698,374 @@
             resetRosterUIState();
         }
 
-        // Listen for Race Manager parent context updates (race switch, theme toggle, permissions, cloud updates)
+        function extractMeetingIdStr(input) {
+            const s = String(input || '').trim();
+            if (/^\d+$/.test(s)) return s;
+            const m = s.match(/\/meeting\/(\d+)/i);
+            return m ? m[1] : '';
+        }
+
+        function updateExtStatusBanner() {
+            const banner = document.getElementById('rsExtStatusBanner');
+            const txt = document.getElementById('rsExtStatusText');
+            const dl = document.getElementById('rsExtDownloadLink');
+            if (!banner || !txt) return;
+            const verParts = String(rsExtensionVersion || '0.0.0').split('.').map(Number);
+            const hasV106 = rsExtensionReady && (verParts[0] > 1 || (verParts[0] === 1 && (verParts[1] > 0 || verParts[2] >= 6)));
+            if (hasV106) {
+                banner.className = 'rs-ext-banner is-ok';
+                txt.textContent = '✅ Extension v' + rsExtensionVersion + ' ενεργό — έτοιμο για αυτόματη ανάγνωση & εξαγωγή από Roster Athletics';
+                if (dl) dl.style.display = 'none';
+            } else if (rsExtensionReady) {
+                banner.className = 'rs-ext-banner is-warn';
+                txt.textContent = '⚠️ Βρέθηκε παλαιότερη έκδοση Extension (v' + rsExtensionVersion + '). Κάντε ενημέρωση στην v1.0.6 για αυτόματη ανάγνωση αποτελεσμάτων.';
+                if (dl) dl.style.display = 'inline-flex';
+            } else {
+                banner.className = 'rs-ext-banner is-warn';
+                txt.textContent = '⚠️ Εγκαταστήστε/φορτώστε το Race Manager Extension (v1.0.6) στον Chrome/Edge για 1-κλικ ανάγνωση από Roster.';
+                if (dl) dl.style.display = 'inline-flex';
+            }
+        }
+
+        function setAutoProgress(show, text = '', pct = 0) {
+            const box = document.getElementById('rsAutoProgressBox');
+            const txt = document.getElementById('rsAutoProgressText');
+            const pctEl = document.getElementById('rsAutoProgressPct');
+            const bar = document.getElementById('rsAutoProgressBar');
+            if (!box) return;
+            box.style.display = show ? 'flex' : 'none';
+            if (txt) txt.textContent = text;
+            if (pctEl) pctEl.textContent = Math.round(pct) + '%';
+            if (bar) bar.style.width = Math.max(0, Math.min(100, pct)) + '%';
+        }
+
+        window.setRosterAutoMode = function(mode) {
+            rsAutoModalMode = mode === 'export' ? 'export' : 'fetch';
+            document.getElementById('btnAutoModeFetch')?.classList.toggle('active', rsAutoModalMode === 'fetch');
+            document.getElementById('btnAutoModeExport')?.classList.toggle('active', rsAutoModalMode === 'export');
+            const pf = document.getElementById('rsAutoPaneFetch');
+            const pe = document.getElementById('rsAutoPaneExport');
+            if (pf) pf.style.display = rsAutoModalMode === 'fetch' ? 'flex' : 'none';
+            if (pe) pe.style.display = rsAutoModalMode === 'export' ? 'flex' : 'none';
+            const btn = document.getElementById('btnRunRosterAutoAction');
+            if (btn) {
+                btn.textContent = rsAutoModalMode === 'export'
+                    ? '⬇️ Δημιουργία & Λήψη Αρχείου'
+                    : '🚀 Ανάγνωση & Ενημέρωση Roster Stats';
+            }
+        };
+
+        window.openRosterAutoModal = function(mode = 'fetch') {
+            if (mode === 'fetch' && !currentCanEdit) {
+                mode = 'export';
+            }
+            const midInp = document.getElementById('rsAutoMeetingId');
+            if (midInp) {
+                const mid = extractMeetingIdStr(currentMeetingUrl);
+                midInp.value = mid || currentMeetingUrl || '';
+            }
+            setAutoProgress(false);
+            setRosterAutoMode(mode);
+            updateExtStatusBanner();
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: 'RS_PING_EXT' }, '*');
+            }
+            const modal = document.getElementById('rosterAutoSyncModal');
+            if (modal) modal.style.display = 'flex';
+        };
+
+        window.closeRosterAutoModal = function() {
+            const modal = document.getElementById('rosterAutoSyncModal');
+            if (modal) modal.style.display = 'none';
+        };
+
+        function parseCsvTextToRows(csvText) {
+            if (!csvText || !String(csvText).trim()) return { rows: [], headers: [] };
+            const cleanText = String(csvText).replace(/^\uFEFF/, '');
+            const firstLine = cleanText.split(/\r?\n/)[0] || '';
+            const commas = (firstLine.match(/,/g) || []).length;
+            const semis = (firstLine.match(/;/g) || []).length;
+            const opts = { type: 'string', cellDates: true };
+            if (semis > commas) opts.FS = ';';
+            const wb = XLSX.read(cleanText, opts);
+            if (!wb.SheetNames || !wb.SheetNames.length) return { rows: [], headers: [] };
+            const ws = wb.Sheets[wb.SheetNames[0]];
+            const range = XLSX.utils.decode_range(ws['!ref'] || 'A1');
+            const headers = [];
+            for (let C = range.s.c; C <= range.e.c; ++C) {
+                const cell = ws[XLSX.utils.encode_cell({ r: range.s.r, c: C })];
+                const hdr = (cell && cell.v !== undefined && cell.v !== null && String(cell.v).trim() !== '')
+                    ? String(cell.v).trim()
+                    : ('__EMPTY_' + C);
+                headers.push(hdr);
+            }
+            const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+            return { rows, headers };
+        }
+
+        function mergeResultsAndStartLists(resultsCsv, startListsCsv, source) {
+            const resParsed = (source === 'both' || source === 'results') ? parseCsvTextToRows(resultsCsv) : { rows: [], headers: [] };
+            const slParsed = (source === 'both' || source === 'startlists') ? parseCsvTextToRows(startListsCsv) : { rows: [], headers: [] };
+
+            if (resParsed.rows.length > 0 && slParsed.rows.length === 0) {
+                return { rows: resParsed.rows, headers: resParsed.headers, summary: resParsed.rows.length + ' αποτελέσματα' };
+            }
+            if (slParsed.rows.length > 0 && resParsed.rows.length === 0) {
+                return { rows: slParsed.rows, headers: slParsed.headers, summary: slParsed.rows.length + ' συμμετοχές' };
+            }
+            if (resParsed.rows.length === 0 && slParsed.rows.length === 0) {
+                return { rows: [], headers: [], summary: '0 εγγραφές' };
+            }
+
+            // Smart multi-table merge: enrich Results rows with EventStart / BirthDate / Country / TeamName from Start Lists,
+            // and append any uncompeted / DNS Start List entries not present in Results.
+            const rMap = detectHeaders(resParsed.rows[0]);
+            const sMap = detectHeaders(slParsed.rows[0]);
+
+            const normKey = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+            const rowKey = (row, m) => [
+                normKey(m.fullname ? row[m.fullname] : ''),
+                normKey(m.eventname ? row[m.eventname] : ''),
+                normKey(m.agegroup ? row[m.agegroup] : ''),
+                standardizeGender(m.gender ? row[m.gender] : '')
+            ].join('|||');
+
+            const slByKey = new Map();
+            const slByAthlete = new Map();
+            const slStartByEvent = new Map();
+
+            slParsed.rows.forEach(sr => {
+                const k = rowKey(sr, sMap);
+                if (!slByKey.has(k)) slByKey.set(k, sr);
+                const ath = normKey(sMap.fullname ? sr[sMap.fullname] : '');
+                if (ath && !slByAthlete.has(ath)) slByAthlete.set(ath, sr);
+                const evKey = normKey(sMap.eventname ? sr[sMap.eventname] : '') + '|||' + normKey(sMap.agegroup ? sr[sMap.agegroup] : '') + '|||' + standardizeGender(sMap.gender ? sr[sMap.gender] : '');
+                if (sMap.eventstart && sr[sMap.eventstart] && !slStartByEvent.has(evKey)) {
+                    slStartByEvent.set(evKey, sr[sMap.eventstart]);
+                }
+            });
+
+            const headerSet = new Set(resParsed.headers);
+            const targetCols = {
+                eventstart: rMap.eventstart || sMap.eventstart || 'EventStart',
+                birthdate: rMap.birthdate || sMap.birthdate || 'BirthDate',
+                country: rMap.country || sMap.country || 'Country',
+                teamname: rMap.teamname || sMap.teamname || 'TeamName',
+            };
+            Object.values(targetCols).forEach(h => { if (h) headerSet.add(h); });
+
+            const seenResultKeys = new Set();
+            const merged = resParsed.rows.map(rr => {
+                const out = { ...rr };
+                const k = rowKey(rr, rMap);
+                seenResultKeys.add(k);
+                const matchSl = slByKey.get(k) || slByAthlete.get(normKey(rMap.fullname ? rr[rMap.fullname] : ''));
+                const evKey = normKey(rMap.eventname ? rr[rMap.eventname] : '') + '|||' + normKey(rMap.agegroup ? rr[rMap.agegroup] : '') + '|||' + standardizeGender(rMap.gender ? rr[rMap.gender] : '');
+
+                const fillIfEmpty = (prop, fallbackVal) => {
+                    const col = targetCols[prop];
+                    if (!col || fallbackVal === undefined || fallbackVal === null || String(fallbackVal).trim() === '') return;
+                    if (out[col] === undefined || out[col] === null || String(out[col]).trim() === '') {
+                        out[col] = fallbackVal;
+                    }
+                };
+                if (matchSl) {
+                    if (sMap.eventstart) fillIfEmpty('eventstart', matchSl[sMap.eventstart]);
+                    if (sMap.birthdate) fillIfEmpty('birthdate', matchSl[sMap.birthdate]);
+                    if (sMap.country) fillIfEmpty('country', matchSl[sMap.country]);
+                    if (sMap.teamname) fillIfEmpty('teamname', matchSl[sMap.teamname]);
+                }
+                if (slStartByEvent.has(evKey)) {
+                    fillIfEmpty('eventstart', slStartByEvent.get(evKey));
+                }
+                return out;
+            });
+
+            // Append Start List entries that don't yet have a Result row (DNS or upcoming events)
+            let appendedCount = 0;
+            slParsed.rows.forEach(sr => {
+                const k = rowKey(sr, sMap);
+                if (seenResultKeys.has(k)) return;
+                const mapped = {};
+                if (rMap.fullname && sMap.fullname) mapped[rMap.fullname] = sr[sMap.fullname];
+                if (rMap.gender && sMap.gender) mapped[rMap.gender] = sr[sMap.gender];
+                if (rMap.eventname && sMap.eventname) mapped[rMap.eventname] = sr[sMap.eventname];
+                if (rMap.agegroup && sMap.agegroup) mapped[rMap.agegroup] = sr[sMap.agegroup];
+                if (sMap.eventstart) mapped[targetCols.eventstart] = sr[sMap.eventstart];
+                if (sMap.birthdate) mapped[targetCols.birthdate] = sr[sMap.birthdate];
+                if (sMap.country) mapped[targetCols.country] = sr[sMap.country];
+                if (sMap.teamname) mapped[targetCols.teamname] = sr[sMap.teamname];
+                // Preserve any identically named columns
+                Object.keys(sr).forEach(col => {
+                    if (headerSet.has(col) && mapped[col] === undefined) mapped[col] = sr[col];
+                });
+                merged.push(mapped);
+                appendedCount++;
+            });
+
+            return {
+                rows: merged,
+                headers: Array.from(headerSet),
+                summary: resParsed.rows.length + ' αποτελέσματα + ' + appendedCount + ' επιπλέον συμμετοχές'
+            };
+        }
+
+        function exportRowsAsFile(rows, baseFilename, format = 'xlsx') {
+            if (!Array.isArray(rows) || rows.length === 0) {
+                showToast('Δεν υπάρχουν δεδομένα για εξαγωγή.', true);
+                return;
+            }
+            const ws = XLSX.utils.json_to_sheet(rows);
+            if (format === 'csv') {
+                const csv = '\uFEFF' + XLSX.utils.sheet_to_csv(ws);
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = baseFilename + '.csv';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('⬇️ Αποθηκεύτηκε το αρχείο ' + baseFilename + '.csv');
+            } else {
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, 'RosterData');
+                XLSX.writeFile(wb, baseFilename + '.xlsx');
+                showToast('⬇️ Αποθηκεύτηκε το αρχείο ' + baseFilename + '.xlsx');
+            }
+        }
+
+        window.runRosterAutoAction = function() {
+            const meetingId = extractMeetingIdStr(document.getElementById('rsAutoMeetingId')?.value || currentMeetingUrl);
+            const btn = document.getElementById('btnRunRosterAutoAction');
+
+            if (rsAutoModalMode === 'export') {
+                const expSource = document.getElementById('rsAutoExportSource')?.value || 'both';
+                const expFormat = document.getElementById('rsAutoExportFormat')?.value || 'xlsx';
+                if (expSource === 'loaded') {
+                    if (!currentJsonData || !currentJsonData.length) {
+                        showToast('Δεν υπάρχουν φορτωμένα δεδομένα για εξαγωγή. Επιλέξτε εξαγωγή από Roster Athletics.', true);
+                        return;
+                    }
+                    const safeRace = (currentRaceName || currentRaceId).replace(/[^\p{L}\p{N}_-]+/gu, '_');
+                    exportRowsAsFile(currentJsonData, safeRace + '_roster_stats', expFormat);
+                    closeRosterAutoModal();
+                    return;
+                }
+                if (!meetingId) {
+                    showToast('Εισάγετε το Meeting ID του Roster Athletics (π.χ. 30231).', true);
+                    return;
+                }
+                if (!rsExtensionReady) {
+                    showToast('Χρειάζεται το Race Manager Extension v1.0.6 για αυτόματη λήψη από το Roster Athletics.', true);
+                    return;
+                }
+                if (btn) btn.disabled = true;
+                setAutoProgress(true, 'Σύνδεση με Roster Athletics #' + meetingId + '...', 12);
+                window.parent.postMessage({
+                    type: 'RS_ROSTER_FETCH',
+                    meetingId,
+                    mode: 'export',
+                    source: expSource,
+                    format: expFormat,
+                    saveLocalXlsx: false
+                }, '*');
+                return;
+            }
+
+            // Mode: Direct Read & Merge into Roster Stats
+            if (!currentCanEdit) {
+                showToast('Δεν έχετε δικαίωμα ενημέρωσης δεδομένων.', true);
+                return;
+            }
+            if (!meetingId) {
+                showToast('Εισάγετε το Meeting ID του Roster Athletics (π.χ. 30231).', true);
+                return;
+            }
+            if (!rsExtensionReady) {
+                showToast('Χρειάζεται το Race Manager Extension v1.0.6 για αυτόματη ανάγνωση από το Roster Athletics.', true);
+                return;
+            }
+            const fetchSource = document.getElementById('rsAutoFetchSource')?.value || 'both';
+            const saveLocalXlsx = Boolean(document.getElementById('rsAutoAlsoSaveXlsx')?.checked);
+            if (btn) btn.disabled = true;
+            setAutoProgress(true, 'Σύνδεση με Roster Athletics #' + meetingId + '...', 12);
+            window.parent.postMessage({
+                type: 'RS_ROSTER_FETCH',
+                meetingId,
+                mode: 'fetch',
+                source: fetchSource,
+                format: 'xlsx',
+                saveLocalXlsx
+            }, '*');
+        };
+
+        // Listen for Race Manager parent context updates (race switch, theme toggle, permissions, cloud updates, Roster fetch)
         window.addEventListener('message', async (event) => {
             const msg = event.data;
             if (!msg || typeof msg !== 'object') return;
             if (msg.type === 'RM_THEME') {
                 currentRaceTheme = msg.theme || 'light';
                 document.documentElement.setAttribute('data-theme', currentRaceTheme);
+                return;
+            }
+            if (msg.type === 'RM_EXT_STATUS') {
+                rsExtensionReady = Boolean(msg.ready);
+                rsExtensionVersion = String(msg.version || '');
+                updateExtStatusBanner();
+                return;
+            }
+            if (msg.type === 'RM_ROSTER_FETCH_PROGRESS') {
+                setAutoProgress(true, msg.status || 'Ανάγνωση από Roster...', msg.pct || 30);
+                return;
+            }
+            if (msg.type === 'RM_ROSTER_FETCH_ERROR') {
+                const btn = document.getElementById('btnRunRosterAutoAction');
+                if (btn) btn.disabled = false;
+                setAutoProgress(false);
+                showToast(msg.message || 'Σφάλμα ανάγνωσης από Roster Athletics', true);
+                return;
+            }
+            if (msg.type === 'RM_ROSTER_FETCH_DATA') {
+                const btn = document.getElementById('btnRunRosterAutoAction');
+                if (btn) btn.disabled = false;
+                try {
+                    const merged = mergeResultsAndStartLists(msg.resultsCsv || '', msg.startListsCsv || '', msg.source || 'both');
+                    if (!merged.rows.length) {
+                        setAutoProgress(false);
+                        showToast('Δεν βρέθηκαν εγγραφές από το Roster Athletics.', true);
+                        return;
+                    }
+                    const dateStamp = new Date().toISOString().slice(0, 10);
+                    const fileBase = 'meeting-' + (msg.meetingId || currentRaceId) + '-' + (msg.source === 'startlists' ? 'startlists' : 'results') + '_' + dateStamp;
+
+                    if (msg.mode === 'export') {
+                        setAutoProgress(true, 'Δημιουργία αρχείου (' + merged.rows.length + ' εγγραφές)...', 100);
+                        exportRowsAsFile(merged.rows, fileBase, msg.format || 'xlsx');
+                        setTimeout(() => {
+                            setAutoProgress(false);
+                            closeRosterAutoModal();
+                        }, 450);
+                        return;
+                    }
+
+                    // Mode: 'fetch' -> load directly into Roster Stats & sync to Firebase!
+                    setAutoProgress(true, 'Φόρτωση ' + merged.rows.length + ' εγγραφών στα Roster Stats...', 98);
+                    processImportedData(merged.rows, fileBase + '.xlsx', null, merged.headers);
+                    if (msg.saveLocalXlsx) {
+                        exportRowsAsFile(merged.rows, fileBase, 'xlsx');
+                    }
+                    setTimeout(() => {
+                        setAutoProgress(false);
+                        closeRosterAutoModal();
+                    }, 350);
+                    showToast('✅ Διαβάστηκαν αυτόματα από Roster #' + msg.meetingId + ': ' + merged.summary + '!');
+                } catch (err) {
+                    console.error('Roster merge error:', err);
+                    setAutoProgress(false);
+                    showToast('Σφάλμα επεξεργασίας δεδομένων Roster: ' + (err.message || err), true);
+                }
                 return;
             }
             if (msg.type === 'RM_CLOUD_SAVED') {
@@ -3523,8 +4078,14 @@
                 const raceChanged = msg.raceId && msg.raceId !== currentRaceId;
                 if (msg.raceId) currentRaceId = msg.raceId;
                 if (msg.raceName) currentRaceName = msg.raceName;
+                if (msg.meetingUrl !== undefined) currentMeetingUrl = msg.meetingUrl || '';
                 if (typeof msg.canEdit === 'boolean') currentCanEdit = msg.canEdit;
                 if (msg.theme) currentRaceTheme = msg.theme;
+                if (typeof msg.extReady === 'boolean') {
+                    rsExtensionReady = msg.extReady;
+                    rsExtensionVersion = String(msg.extVersion || '');
+                    updateExtStatusBanner();
+                }
                 updateRaceHeaderUI();
 
                 const incomingTs = (msg.cloudData && Number(msg.cloudData.updatedAt)) || 0;
@@ -10786,6 +11347,10 @@
             if (e.target === drilldownModal) {
                 closeDrilldownModal();
             }
+            const autoSyncModal = document.getElementById('rosterAutoSyncModal');
+            if (e.target === autoSyncModal) {
+                closeRosterAutoModal();
+            }
         });
 
         // Close modals on Escape key
@@ -10796,6 +11361,7 @@
                 closeAthletesModal();
                 closeMappingModal();
                 closeDrilldownModal();
+                closeRosterAutoModal();
             }
         });
 
