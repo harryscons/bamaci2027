@@ -12823,7 +12823,7 @@
   hud.style.cssText = 'position:fixed;top:16px;right:16px;z-index:999999;width:360px;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:12px;padding:14px 16px;font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:12px;box-shadow:0 16px 40px rgba(0,0,0,0.45);';
   hud.innerHTML = \`
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-      <strong style="font-size:13px;">🚀 Race Manager → Roster Sync v1.0.3</strong>
+      <strong style="font-size:13px;">🚀 Race Manager → Roster Sync v1.0.4</strong>
       <button id="rm-hud-stop" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:3px 9px;font-size:11px;font-weight:700;cursor:pointer;">⏹ Διακοπή</button>
     </div>
     <div id="rm-hud-status" style="color:#93c5fd;margin-bottom:6px;">Προετοιμασία...</div>
@@ -12950,19 +12950,41 @@
     }
   }
 
+  function getCheckboxLabel(cb, root = document) {
+    if (!cb) return '';
+    if (cb.id) {
+      try {
+        const forLbl = root.querySelector('label[for="' + CSS.escape(cb.id) + '"]');
+        if (forLbl) return (forLbl.textContent || '').replace(/\\s+/g, ' ').trim();
+      } catch (_) {}
+    }
+    const closestLbl = cb.closest('label');
+    if (closestLbl) return (closestLbl.textContent || '').replace(/\\s+/g, ' ').trim();
+    const aria = (cb.getAttribute('aria-label') || '').trim();
+    if (aria) return aria;
+    const matCb = cb.closest('mat-checkbox, .mdc-form-field');
+    if (matCb) return (matCb.textContent || '').replace(/\\s+/g, ' ').trim();
+    return '';
+  }
+
+  function getCheckboxClickTarget(cb, root = document) {
+    if (!cb) return null;
+    if (cb.id) {
+      try {
+        const forLbl = root.querySelector('label[for="' + CSS.escape(cb.id) + '"]');
+        if (forLbl) return forLbl;
+      } catch (_) {}
+    }
+    return cb.closest('label') || cb.closest('mat-checkbox') || cb;
+  }
+
   function findCheckboxByLabel(labelText, root = document) {
     const want = String(labelText).trim();
-    const labels = Array.from(root.querySelectorAll('label'));
-    for (const lbl of labels) {
-      if ((lbl.textContent || '').trim() === want) {
-        const inp = lbl.querySelector('input[type="checkbox"]') || (lbl.htmlFor ? document.getElementById(lbl.htmlFor) : null);
-        if (inp) return { input: inp, target: lbl };
-      }
-    }
     const cbs = Array.from(root.querySelectorAll('input[type="checkbox"]'));
     for (const cb of cbs) {
-      const aria = (cb.getAttribute('aria-label') || '').trim();
-      if (aria === want) return { input: cb, target: cb };
+      if (getCheckboxLabel(cb, root) === want) {
+        return { input: cb, target: getCheckboxClickTarget(cb, root) };
+      }
     }
     return null;
   }
@@ -12972,9 +12994,12 @@
     if (location.pathname.includes('/' + wantPath)) return true;
     let item = findSidebarTab(sectionName);
     if (!item) {
-      const allIcons = Array.from(document.querySelectorAll('[class*="menu"], [aria-label*="menu" i], button'));
-      for (const b of allIcons) {
-        if ((b.textContent || '').trim() === 'menu' && isVisible(b)) { clickEl(b); await sleep(400); break; }
+      const railToggle =
+        document.querySelector('mat-icon[data-mat-icon-name="menu"]')?.closest('button, div') ||
+        document.elementFromPoint(24, 148);
+      if (railToggle) {
+        clickEl(railToggle);
+        await sleep(500);
       }
       item = findSidebarTab(sectionName);
     }
@@ -12989,7 +13014,7 @@
 
   async function syncEventsTab(gender) {
     setStatus('Φάση 1/2: Ρύθμιση αγωνισμάτων (' + gender + ')...', 12);
-    const tab = findSidebarTab(gender);
+    const tab = findSidebarTab(gender) || findSidebarTab(gender === 'Female' ? 'Women' : (gender === 'Male' ? 'Men' : 'Mixed'));
     if (tab) {
       clickEl(tab);
       await sleep(750);
@@ -13005,7 +13030,7 @@
       for (const cb of allCbs) {
         if (ABORTED) throw new Error('ABORTED');
         if (cb.checked) {
-          clickEl(cb);
+          clickEl(getCheckboxClickTarget(cb));
           unchecked++;
           await sleep(60);
         }
@@ -13020,9 +13045,9 @@
       for (const cb of allCbs) {
         if (ABORTED) throw new Error('ABORTED');
         if (!cb.checked) continue;
-        const lbl = (cb.closest('label')?.textContent || cb.getAttribute('aria-label') || '').trim();
+        const lbl = getCheckboxLabel(cb);
         if (lbl && !wanted.has(lbl)) {
-          clickEl(cb);
+          clickEl(getCheckboxClickTarget(cb));
           pruned++;
           await sleep(80);
         }

@@ -1,6 +1,6 @@
 // Race Manager <-> Extension Bridge (runs on Race Manager page)
 (() => {
-  const EXT_VERSION = '1.0.3';
+  const EXT_VERSION = '1.0.4';
 
   function postToPage(type, payload = {}) {
     window.postMessage({ source: 'RM_ROSTER_EXT', type, version: EXT_VERSION, ...payload }, '*');

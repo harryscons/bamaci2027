@@ -1,10 +1,9 @@
-// Roster Athletics In-Page Automation Engine (injected by Race Manager Extension)
+// Roster Athletics In-Page Automation Engine (injected by Race Manager Extension v1.0.4)
 (() => {
   if (window.__RM_ROSTER_RUNNER_BOUND__) return;
   window.__RM_ROSTER_RUNNER_BOUND__ = true;
 
   let ABORTED = false;
-  let RUNNING = false;
   const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   function sendToBg(type, payload = {}) {
@@ -13,14 +12,15 @@
     } catch (_) {}
   }
 
-  function createHud() {
-    document.getElementById('rm-roster-hud')?.remove();
-    const hud = document.createElement('div');
+  function ensureHud() {
+    let hud = document.getElementById('rm-roster-hud');
+    if (hud) return hud;
+    hud = document.createElement('div');
     hud.id = 'rm-roster-hud';
     hud.style.cssText = 'position:fixed;top:16px;right:16px;z-index:999999;width:360px;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:12px;padding:14px 16px;font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:12px;box-shadow:0 16px 40px rgba(0,0,0,0.45);';
     hud.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <strong style="font-size:13px;">🚀 Race Manager → Roster Sync v1.0.3</strong>
+        <strong style="font-size:13px;">🚀 Race Manager → Roster Sync v1.0.4</strong>
         <button id="rm-hud-stop" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:3px 9px;font-size:11px;font-weight:700;cursor:pointer;">⏹ Διακοπή</button>
       </div>
       <div id="rm-hud-status" style="color:#93c5fd;margin-bottom:6px;">Προετοιμασία...</div>
@@ -34,9 +34,11 @@
       ABORTED = true;
       setStatus('⏹ Διακόπτεται...');
     };
+    return hud;
   }
 
   function setStatus(msg, pct = null) {
+    ensureHud();
     const el = document.getElementById('rm-hud-status');
     if (el) el.textContent = msg;
     if (pct !== null) {
@@ -47,6 +49,7 @@
   }
 
   function addLog(msg) {
+    ensureHud();
     const el = document.getElementById('rm-hud-log');
     if (el) {
       const d = document.createElement('div');
@@ -104,7 +107,6 @@
       if (!isVisible(el)) return false;
       return (el.textContent || '').trim() === want;
     });
-    // Prefer the most specific (innermost) clickable element
     return candidates[candidates.length - 1] || null;
   }
 
@@ -121,7 +123,6 @@
     const overlay = document.querySelector('.cdk-overlay-container');
     if (!overlay) return null;
     const want = String(text).trim().toLowerCase();
-    // Prefer real menuitem / button / option elements inside the overlay
     const primary = Array.from(overlay.querySelectorAll('[role="menuitem"], [role="option"], mat-option, button, li')).filter(isVisible);
     for (const el of primary) {
       const t = (el.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -153,45 +154,48 @@
         const b = findButton('Save');
         return !b || b.disabled;
       }, 15000);
-      await sleep(350);
+      await sleep(400);
     }
+  }
+
+  // Angular Material mat-checkbox label extractor (works when <label for="id"> is a sibling of <input>)
+  function getCheckboxLabel(cb, root = document) {
+    if (!cb) return '';
+    if (cb.id) {
+      try {
+        const forLbl = root.querySelector('label[for="' + CSS.escape(cb.id) + '"]');
+        if (forLbl) return (forLbl.textContent || '').replace(/\s+/g, ' ').trim();
+      } catch (_) {}
+    }
+    const closestLbl = cb.closest('label');
+    if (closestLbl) return (closestLbl.textContent || '').replace(/\s+/g, ' ').trim();
+    const aria = (cb.getAttribute('aria-label') || '').trim();
+    if (aria) return aria;
+    const matCb = cb.closest('mat-checkbox, .mdc-form-field');
+    if (matCb) return (matCb.textContent || '').replace(/\s+/g, ' ').trim();
+    return '';
+  }
+
+  function getCheckboxClickTarget(cb, root = document) {
+    if (!cb) return null;
+    if (cb.id) {
+      try {
+        const forLbl = root.querySelector('label[for="' + CSS.escape(cb.id) + '"]');
+        if (forLbl) return forLbl;
+      } catch (_) {}
+    }
+    return cb.closest('label') || cb.closest('mat-checkbox') || cb;
   }
 
   function findCheckboxByLabel(labelText, root = document) {
     const want = String(labelText).trim();
-    const labels = Array.from(root.querySelectorAll('label'));
-    for (const lbl of labels) {
-      if ((lbl.textContent || '').trim() === want) {
-        const inp = lbl.querySelector('input[type="checkbox"]') || (lbl.htmlFor ? document.getElementById(lbl.htmlFor) : null);
-        if (inp) return { input: inp, target: lbl };
-      }
-    }
     const cbs = Array.from(root.querySelectorAll('input[type="checkbox"]'));
     for (const cb of cbs) {
-      const aria = (cb.getAttribute('aria-label') || '').trim();
-      if (aria === want) return { input: cb, target: cb };
+      if (getCheckboxLabel(cb, root) === want) {
+        return { input: cb, target: getCheckboxClickTarget(cb, root) };
+      }
     }
     return null;
-  }
-
-  async function openSidebarSection(sectionName) {
-    const wantPath = sectionName.toLowerCase();
-    if (location.pathname.includes('/' + wantPath)) return true;
-    let item = findSidebarTab(sectionName);
-    if (!item) {
-      const allIcons = Array.from(document.querySelectorAll('[class*="menu"], [aria-label*="menu" i], button'));
-      for (const b of allIcons) {
-        if ((b.textContent || '').trim() === 'menu' && isVisible(b)) { clickEl(b); await sleep(400); break; }
-      }
-      item = findSidebarTab(sectionName);
-    }
-    if (item) {
-      clickEl(item);
-      await waitFor(() => location.pathname.includes('/' + wantPath), 10000);
-      await sleep(700);
-      return true;
-    }
-    throw new Error('Δεν βρέθηκε το μενού «' + sectionName + '» στο Roster Athletics.');
   }
 
   async function waitCheckingDone(dlg, timeout = 12000) {
@@ -211,7 +215,7 @@
     await waitCheckingDone(dlg, 12000);
     let toggled = 0;
 
-    // Fast path: if selecting all 16 Masters age groups (e.g. Pentathlon / combined), click Master checkbox first
+    // Fast path for all 16 Masters categories (Pentathlon & combined)
     if (targetAgeCodes.length === 16) {
       const masterCb = findCheckboxByLabel('Master', dlg);
       if (masterCb && !masterCb.input.disabled && !masterCb.input.checked) {
@@ -226,17 +230,16 @@
     for (const cb of cbs) {
       if (ABORTED) throw new Error('ABORTED');
       if (cb.disabled) continue;
-      const lblEl = cb.closest('label') || (cb.id ? dlg.querySelector('label[for="' + cb.id + '"]') : null);
-      const label = ((lblEl ? lblEl.textContent : '') || cb.getAttribute('aria-label') || '').trim();
+      const label = getCheckboxLabel(cb, dlg);
       if (!label || label === 'Master' || label === 'Youth') continue;
       if (label === 'Senior') {
-        if (removeSenior && cb.checked) { clickEl(lblEl || cb); toggled++; await sleep(45); }
+        if (removeSenior && cb.checked) { clickEl(getCheckboxClickTarget(cb, dlg)); toggled++; await sleep(45); }
         continue;
       }
       if (/^[MWX]\d{2,3}$/.test(label)) {
         const shouldBe = want.has(label);
         if (cb.checked !== shouldBe) {
-          clickEl(lblEl || cb);
+          clickEl(getCheckboxClickTarget(cb, dlg));
           toggled++;
           await sleep(40);
         }
@@ -309,9 +312,7 @@
   function rowMatchesTargetAges(row, targetAgeCodes) {
     const txt = getRowAgeText(row);
     if (!txt) return false;
-    if (targetAgeCodes.length === 1) {
-      return txt === targetAgeCodes[0];
-    }
+    if (targetAgeCodes.length === 1) return txt === targetAgeCodes[0];
     const first = targetAgeCodes[0];
     const last = targetAgeCodes[targetAgeCodes.length - 1];
     if (txt === `${first}–${last}` || txt === `${first}-${last}`) return true;
@@ -347,7 +348,6 @@
         return dlg;
       }
     }
-    // Fallback: open '⋮' row action menu (more_vert) -> 'Change age group'
     const { moreBtn } = getRowActionButtons(row);
     if (!moreBtn) throw new Error('Δεν βρέθηκε κουμπί αλλαγής ηλικιακής κατηγορίας στη γραμμή.');
     clickEl(moreBtn);
@@ -430,23 +430,16 @@
     }
   }
 
-  async function runSync(DATA) {
-    if (RUNNING) return;
-    RUNNING = true;
+  // Phase 1 worker: runs on /events?g=<gender> directly navigated by background.js
+  async function runEventsGender(gender, DATA) {
     ABORTED = false;
-    createHud();
+    ensureHud();
+    try {
+      setStatus(`Φάση 1/2: Ρύθμιση αγωνισμάτων (${gender})...`, gender === 'Male' ? 12 : (gender === 'Female' ? 16 : 20));
+      await waitFor(() => findCheckboxByLabel('60m') || findCheckboxByLabel('4x200m'), 12000);
+      await sleep(450);
 
-    async function syncEventsTab(gender) {
-      setStatus('Φάση 1/2: Ρύθμιση αγωνισμάτων (' + gender + ')...', 15);
-      const tab = findSidebarTab(gender);
-      if (tab) {
-        clickEl(tab);
-        await sleep(750);
-      }
-      await waitFor(() => findCheckboxByLabel('60m') || findCheckboxByLabel('4x200m'), 10000);
-      await sleep(400);
-
-      const wanted = new Set(DATA.requiredEvents[gender] || []);
+      const wanted = new Set(DATA.requiredEvents?.[gender] || []);
       const allCbs = Array.from(document.querySelectorAll('input[type="checkbox"]'));
 
       if (DATA.actionMode === 'replace') {
@@ -454,13 +447,13 @@
         for (const cb of allCbs) {
           if (ABORTED) throw new Error('ABORTED');
           if (cb.checked) {
-            clickEl(cb);
+            clickEl(getCheckboxClickTarget(cb));
             unchecked++;
-            await sleep(60);
+            await sleep(70);
           }
         }
         if (unchecked > 0) {
-          addLog('🗑️ ' + gender + ': διαγραφή ' + unchecked + ' υπαρχόντων αγωνισμάτων...');
+          addLog(`🗑️ ${gender}: διαγραφή ${unchecked} υπαρχόντων αγωνισμάτων...`);
           await clickSaveAndWait();
           await sleep(600);
         }
@@ -469,15 +462,15 @@
         for (const cb of allCbs) {
           if (ABORTED) throw new Error('ABORTED');
           if (!cb.checked) continue;
-          const lbl = (cb.closest('label')?.textContent || cb.getAttribute('aria-label') || '').trim();
+          const lbl = getCheckboxLabel(cb);
           if (lbl && !wanted.has(lbl)) {
-            clickEl(cb);
+            clickEl(getCheckboxClickTarget(cb));
             pruned++;
             await sleep(80);
           }
         }
         if (pruned > 0) {
-          addLog('✂️ ' + gender + ': αφαίρεση ' + pruned + ' περιττών αγωνισμάτων...');
+          addLog(`✂️ ${gender}: αφαίρεση ${pruned} περιττών αγωνισμάτων...`);
           await clickSaveAndWait();
           await sleep(500);
         }
@@ -494,27 +487,35 @@
         }
       }
       if (enabled > 0) {
-        addLog('✅ ' + gender + ': ενεργοποίηση ' + enabled + ' αγωνισμάτων...');
+        addLog(`✅ ${gender}: ενεργοποίηση ${enabled} αγωνισμάτων...`);
         await clickSaveAndWait();
         await sleep(500);
+      } else {
+        addLog(`✓ ${gender}: τα αγωνίσματα (${wanted.size}) είναι ήδη σωστά ρυθμισμένα.`);
+      }
+
+      sendToBg('STEP_DONE', { step: 'events', gender });
+    } catch (err) {
+      if (err && err.message === 'ABORTED') {
+        setStatus('⏹ Διακόπηκε από τον χρήστη.');
+        sendToBg('ERROR', { aborted: true, message: '⏹ Ο συγχρονισμός διακόπηκε από τον χρήστη.' });
+      } else {
+        const msg = err && err.message ? err.message : String(err);
+        setStatus('❌ Σφάλμα: ' + msg);
+        addLog('❌ ' + msg);
+        sendToBg('ERROR', { message: msg });
       }
     }
+  }
 
+  // Phase 2 worker: runs on /schedule directly navigated by background.js
+  async function runSchedule(DATA) {
+    ABORTED = false;
+    ensureHud();
     try {
-      addLog('🚀 Έναρξη συγχρονισμού Meeting #' + DATA.meetingId + '...');
-
-      // Phase 1: /events
-      await openSidebarSection('Events');
-      for (const gender of ['Male', 'Female', 'Mixed']) {
-        if (ABORTED) throw new Error('ABORTED');
-        if (DATA.actionMode === 'replace' || (DATA.requiredEvents[gender] && DATA.requiredEvents[gender].length) || DATA.pruneExtras) {
-          await syncEventsTab(gender);
-        }
-      }
-
-      // Phase 2: /schedule
-      setStatus('Φάση 2/2: Μετάβαση στο Πρόγραμμα (Schedule)...', 22);
-      await openSidebarSection('Schedule');
+      setStatus('Φάση 2/2: Προετοιμασία Προγράμματος (Schedule)...', 25);
+      await waitFor(() => !/Loading\.\.\./i.test(document.body?.innerText || '') && document.querySelectorAll('tbody tr').length > 0, 20000);
+      await sleep(500);
       await ensureEventNameSort();
 
       const groupsMap = new Map();
@@ -529,7 +530,7 @@
       for (const grp of groups) {
         if (ABORTED) throw new Error('ABORTED');
         doneGroups++;
-        const pct = 24 + Math.round((doneGroups / Math.max(1, groups.length)) * 74);
+        const pct = 26 + Math.round((doneGroups / Math.max(1, groups.length)) * 72);
         const gTabName = grp.gender === 'Female' ? 'Women' : (grp.gender === 'Mixed' ? 'Mixed' : 'Men');
         setStatus(`Φάση 2/2 (${doneGroups}/${groups.length}): ${grp.parent} (${gTabName})`, pct);
 
@@ -540,7 +541,7 @@
         const parentEntries = grp.items.filter(x => !x.isPentSub);
         const subEntries = grp.items.filter(x => x.isPentSub);
 
-        // Pentathlon ALWAYS competes with ALL Masters categories together at the EXACT SAME time (never split per age group)
+        // Pentathlon ALWAYS competes with ALL Masters categories together at the EXACT SAME time
         const isPentathlon = grp.parent === 'Pentathlon';
         const targetBlocks = [];
         if (isPentathlon && subEntries.length) {
@@ -566,7 +567,6 @@
           continue;
         }
 
-        // For Pentathlon: if previously split into multiple age-group rows, consolidate back into 1 unified row (all categories together)
         if (isPentathlon && curRows.length > 1) {
           addLog('🔄 Πένταθλο (' + gTabName + '): ενοποίηση ' + curRows.length + ' ξεχωριστών κατηγοριών σε 1 ενιαία (όλες μαζί)...');
           let safety = curRows.length + 2;
@@ -582,7 +582,6 @@
           curRows = getScheduleRowsForEvent(grp.parent, gTabName);
         }
 
-        // Smart update: match existing rows first; shrink Senior/combined rows before adding new age groups
         for (let idx = 0; idx < targetBlocks.length; idx++) {
           if (ABORTED) throw new Error('ABORTED');
           const tb = targetBlocks[idx];
@@ -607,12 +606,9 @@
             curRows = getScheduleRowsForEvent(grp.parent, gTabName);
             matchedRow = curRows.find(r => rowMatchesTargetAges(r, tb.ageCodes)) || curRows[curRows.length - 1];
           }
-          if (matchedRow) {
-            setRowDateAndTime(matchedRow, tb.date, tb.time);
-          }
+          if (matchedRow) setRowDateAndTime(matchedRow, tb.date, tb.time);
         }
 
-        // Apply EXACT SAME date & time across ALL Pentathlon rows and ALL Pent: sub-event rows (all categories together)
         if (isPentathlon && DATA.includePentSub && subEntries.length) {
           const earliest = subEntries[0];
           for (let pass = 0; pass < 2; pass++) {
@@ -640,7 +636,7 @@
 
       setStatus('✅ Ο συγχρονισμός ολοκληρώθηκε!', 100);
       addLog('🎉 Έτοιμο! Όλα τα αγωνίσματα ενημερώθηκαν στο Roster Athletics.');
-      sendToBg('DONE', { message: 'Ο συγχρονισμός με το Roster Athletics ολοκληρώθηκε επιτυχώς!' });
+      sendToBg('STEP_DONE', { step: 'schedule' });
     } catch (err) {
       if (err && err.message === 'ABORTED') {
         setStatus('⏹ Διακόπηκε από τον χρήστη.');
@@ -652,15 +648,18 @@
         addLog('❌ ' + msg);
         sendToBg('ERROR', { message: msg });
       }
-    } finally {
-      RUNNING = false;
     }
   }
 
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     if (!msg || !msg.type) return;
-    if (msg.type === 'RUN_ROSTER_SYNC') {
-      runSync(msg.data);
+    if (msg.type === 'RUN_EVENTS_GENDER') {
+      runEventsGender(msg.gender, msg.data);
+      sendResponse({ ok: true });
+      return true;
+    }
+    if (msg.type === 'RUN_SCHEDULE') {
+      runSchedule(msg.data);
       sendResponse({ ok: true });
       return true;
     }

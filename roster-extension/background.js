@@ -1,9 +1,11 @@
-// Background Service Worker: orchestrates direct sync between Race Manager and Roster Athletics
+// Background Service Worker: orchestrates multi-page direct sync between Race Manager and Roster Athletics (v1.0.4)
 const activeSync = {
   running: false,
   aborted: false,
   rmTabId: null,
   rosterTabId: null,
+  stepResolve: null,
+  stepReject: null,
 };
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -16,6 +18,7 @@ function notifyRaceManager(tabId, type, payload = {}) {
 async function waitForTabComplete(tabId, timeoutMs = 25000) {
   const end = Date.now() + timeoutMs;
   while (Date.now() < end) {
+    if (activeSync.aborted) throw new Error('ABORTED');
     try {
       const tab = await chrome.tabs.get(tabId);
       if (tab && tab.status === 'complete') return tab;
@@ -40,6 +43,12 @@ async function findOrOpenRosterTab(targetUrl, makeActive = true) {
   return created.id;
 }
 
+async function navigateRosterTab(tabId, targetUrl) {
+  await chrome.tabs.update(tabId, { url: targetUrl });
+  await waitForTabComplete(tabId);
+  await sleep(900);
+}
+
 async function checkRosterPageState(tabId) {
   const res = await chrome.scripting.executeScript({
     target: { tabId },
@@ -49,12 +58,16 @@ async function checkRosterPageState(tabId) {
       const hasPassword = Boolean(document.querySelector('input[type="password"]'));
       const onLoginUrl = /login|signin|sign-in|auth|cognito/i.test(href);
       const isMeetingAdmin = location.hostname.includes('admin.rosterathletics.com') && /\/admin\/meeting\/\d+/i.test(location.pathname);
-      const hasMeetingUI = Boolean(document.querySelector('input[type="checkbox"], table, mat-table, [role="tab"]')) || /Events|Schedule|Details/i.test(bodyText);
+      const checkboxCount = document.querySelectorAll('input[type="checkbox"]').length;
+      const rowCount = document.querySelectorAll('tbody tr').length;
+      const hasMeetingUI = checkboxCount > 3 || rowCount > 0 || /Sprint|Throw|Jump|Full schedule|Details/i.test(bodyText);
       return {
         href,
         isLogin: hasPassword || onLoginUrl,
         isMeetingReady: isMeetingAdmin && !hasPassword && hasMeetingUI,
         isMeetingAdmin,
+        checkboxCount,
+        rowCount,
       };
     },
   });
@@ -99,6 +112,56 @@ async function tryAutoFillLogin(tabId, creds) {
   return Boolean(res && res[0] && res[0].result);
 }
 
+async function waitForEventsPageReady(tabId, timeoutMs = 20000) {
+  const end = Date.now() + timeoutMs;
+  while (Date.now() < end) {
+    if (activeSync.aborted) throw new Error('ABORTED');
+    const st = await checkRosterPageState(tabId).catch(() => ({ checkboxCount: 0 }));
+    if (st.checkboxCount > 10) return true;
+    await sleep(350);
+  }
+  return false;
+}
+
+async function waitForSchedulePageReady(tabId, timeoutMs = 25000) {
+  const end = Date.now() + timeoutMs;
+  while (Date.now() < end) {
+    if (activeSync.aborted) throw new Error('ABORTED');
+    const res = await chrome.scripting.executeScript({
+      target: { tabId },
+      func: () => {
+        const txt = (document.body?.innerText || '');
+        const loading = /Loading\.\.\./i.test(txt);
+        const rows = document.querySelectorAll('tbody tr').length;
+        const hasFilter = Boolean(document.querySelector('input[placeholder*="Search" i], input[aria-label*="Search" i]')) || /Full schedule/i.test(txt);
+        return { ready: !loading && hasFilter && rows > 0, loading, rows };
+      },
+    }).catch(() => null);
+    if (res && res[0] && res[0].result && res[0].result.ready) return true;
+    await sleep(400);
+  }
+  return false;
+}
+
+function runRunnerStep(tabId, message) {
+  return new Promise(async (resolve, reject) => {
+    activeSync.stepResolve = resolve;
+    activeSync.stepReject = reject;
+    try {
+      await chrome.scripting.executeScript({
+        target: { tabId },
+        files: ['roster-runner.js'],
+      });
+      await sleep(200);
+      await chrome.tabs.sendMessage(tabId, message);
+    } catch (err) {
+      activeSync.stepResolve = null;
+      activeSync.stepReject = null;
+      reject(err);
+    }
+  });
+}
+
 async function handleOpenPortal(rmTabId, payload) {
   const url = payload?.url || 'https://admin.rosterathletics.com/admin/meeting/30231/details';
   const creds = payload?.creds || null;
@@ -125,23 +188,30 @@ async function handleStartSync(rmTabId, payload) {
   activeSync.aborted = false;
   activeSync.rmTabId = rmTabId;
   activeSync.rosterTabId = null;
+  activeSync.stepResolve = null;
+  activeSync.stepReject = null;
 
   const meetingId = String(payload?.meetingId || '30231');
-  const targetUrl = `https://admin.rosterathletics.com/admin/meeting/${meetingId}/events?g=Male`;
+  const baseMeetingUrl = `https://admin.rosterathletics.com/admin/meeting/${meetingId}`;
+  const firstEventsUrl = `${baseMeetingUrl}/events?g=Male`;
   const creds = payload?.creds || null;
+
+  // Strip credentials before passing syncData to page runner
+  const syncData = { ...payload };
+  delete syncData.creds;
 
   try {
     notifyRaceManager(rmTabId, 'PROGRESS', { status: 'Άνοιγμα Roster Athletics...', pct: 4 });
     notifyRaceManager(rmTabId, 'LOG', { message: `🌐 Άνοιγμα διοργάνωσης #${meetingId} στο Roster Athletics...` });
 
-    const rosterTabId = await findOrOpenRosterTab(targetUrl, true);
+    const rosterTabId = await findOrOpenRosterTab(firstEventsUrl, true);
     activeSync.rosterTabId = rosterTabId;
     await sleep(1200);
 
-    // Wait for authentication & SPA boot (auto-filling user's local credentials once if on login screen)
+    // Wait for authentication & SPA boot
     let autoLoginTried = false;
     let notifiedLogin = false;
-    const authDeadline = Date.now() + 180000; // up to 3 minutes if manual login needed
+    const authDeadline = Date.now() + 180000;
 
     while (Date.now() < authDeadline) {
       if (activeSync.aborted) throw new Error('ABORTED');
@@ -168,38 +238,57 @@ async function handleStartSync(rmTabId, payload) {
           });
         }
       } else if (st.href && !st.isMeetingAdmin && /rosterathletics\.com/i.test(st.href) && !/login|signin|auth|cognito/i.test(st.href)) {
-        // Logged in, landed on home/dashboard -> navigate to target meeting events page
-        await chrome.tabs.update(rosterTabId, { url: targetUrl });
-        await waitForTabComplete(rosterTabId);
-        await sleep(1200);
+        await navigateRosterTab(rosterTabId, firstEventsUrl);
         continue;
       }
-      await sleep(800);
+      await sleep(700);
     }
 
     if (activeSync.aborted) throw new Error('ABORTED');
 
-    const finalCheck = await checkRosterPageState(rosterTabId).catch(() => ({ isMeetingReady: false }));
-    if (!finalCheck.isMeetingReady) {
-      throw new Error('Έληξε ο χρόνος αναμονής φόρτωσης/σύνδεσης στο Roster Athletics.');
+    // Phase 1: Direct URL navigation per gender on /events (never relies on collapsed sidebar or occluded sub-tabs!)
+    const gendersToSync = ['Male', 'Female', 'Mixed'].filter(
+      g => syncData.actionMode === 'replace' || (syncData.requiredEvents?.[g] && syncData.requiredEvents[g].length) || syncData.pruneExtras
+    );
+
+    for (let i = 0; i < gendersToSync.length; i++) {
+      if (activeSync.aborted) throw new Error('ABORTED');
+      const gender = gendersToSync[i];
+      const genderUrl = `${baseMeetingUrl}/events?g=${gender}`;
+      const pct = 10 + Math.round(((i + 0.3) / Math.max(1, gendersToSync.length)) * 12);
+      notifyRaceManager(rmTabId, 'PROGRESS', { status: `Φάση 1/2: Ρύθμιση αγωνισμάτων (${gender})...`, pct });
+      notifyRaceManager(rmTabId, 'LOG', { message: `📂 Μετάβαση σε Events (${gender})...` });
+
+      const curTab = await chrome.tabs.get(rosterTabId);
+      if (!curTab.url || !curTab.url.includes(`/events?g=${gender}`)) {
+        await navigateRosterTab(rosterTabId, genderUrl);
+      }
+      const evReady = await waitForEventsPageReady(rosterTabId, 20000);
+      if (!evReady) {
+        throw new Error(`Δεν φόρτωσαν τα αγωνίσματα (Events) για ${gender}.`);
+      }
+
+      await runRunnerStep(rosterTabId, { type: 'RUN_EVENTS_GENDER', gender, data: syncData });
     }
 
-    notifyRaceManager(rmTabId, 'PROGRESS', { status: 'Εκκίνηση συγχρονισμού στο Roster...', pct: 10 });
-    notifyRaceManager(rmTabId, 'LOG', { message: '⚡ Φόρτωση μηχανής συγχρονισμού στη σελίδα του Roster...' });
+    if (activeSync.aborted) throw new Error('ABORTED');
 
-    // Strip credentials before injecting sync data into Roster page
-    const syncData = { ...payload };
-    delete syncData.creds;
+    // Phase 2: Direct URL navigation to /schedule
+    const scheduleUrl = `${baseMeetingUrl}/schedule`;
+    notifyRaceManager(rmTabId, 'PROGRESS', { status: 'Φάση 2/2: Μετάβαση στο Πρόγραμμα (Schedule)...', pct: 24 });
+    notifyRaceManager(rmTabId, 'LOG', { message: '📅 Άνοιγμα σελίδας Schedule στο Roster Athletics...' });
 
-    await chrome.scripting.executeScript({
-      target: { tabId: rosterTabId },
-      files: ['roster-runner.js'],
-    });
+    await navigateRosterTab(rosterTabId, scheduleUrl);
+    await waitForSchedulePageReady(rosterTabId, 25000);
 
-    await sleep(250);
-    await chrome.tabs.sendMessage(rosterTabId, { type: 'RUN_ROSTER_SYNC', data: syncData });
+    await runRunnerStep(rosterTabId, { type: 'RUN_SCHEDULE', data: syncData });
+
+    activeSync.running = false;
+    notifyRaceManager(rmTabId, 'DONE', { message: 'Ο συγχρονισμός με το Roster Athletics ολοκληρώθηκε επιτυχώς!' });
   } catch (err) {
     activeSync.running = false;
+    activeSync.stepResolve = null;
+    activeSync.stepReject = null;
     if (err && err.message === 'ABORTED') {
       notifyRaceManager(rmTabId, 'ERROR', { aborted: true, message: '⏹ Ο συγχρονισμός διακόπηκε από τον χρήστη.' });
     } else {
@@ -211,7 +300,6 @@ async function handleStartSync(rmTabId, payload) {
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!msg || !msg.type) return;
 
-  // Messages from Race Manager bridge.js
   if (msg.type === 'START_SYNC') {
     const rmTabId = sender.tab ? sender.tab.id : null;
     handleStartSync(rmTabId, msg.payload);
@@ -223,6 +311,12 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     activeSync.aborted = true;
     if (activeSync.rosterTabId) {
       chrome.tabs.sendMessage(activeSync.rosterTabId, { type: 'ABORT_ROSTER_SYNC' }).catch(() => {});
+    }
+    if (activeSync.stepReject) {
+      const rej = activeSync.stepReject;
+      activeSync.stepResolve = null;
+      activeSync.stepReject = null;
+      rej(new Error('ABORTED'));
     }
     sendResponse({ ok: true });
     return true;
@@ -237,10 +331,39 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
 
-  // Messages from roster-runner.js running inside Roster Athletics tab
   if (msg.source === 'RM_ROSTER_RUNNER') {
-    if (msg.type === 'DONE' || msg.type === 'ERROR') {
-      activeSync.running = false;
+    if (msg.type === 'STEP_DONE') {
+      const res = activeSync.stepResolve;
+      activeSync.stepResolve = null;
+      activeSync.stepReject = null;
+      if (res) res(msg.payload || {});
+      sendResponse({ ok: true });
+      return true;
+    }
+    if (msg.type === 'ERROR') {
+      const rej = activeSync.stepReject;
+      activeSync.stepResolve = null;
+      activeSync.stepReject = null;
+      if (rej) {
+        rej(new Error(msg.payload?.aborted ? 'ABORTED' : (msg.payload?.message || 'Σφάλμα συγχρονισμού')));
+      } else {
+        activeSync.running = false;
+        notifyRaceManager(activeSync.rmTabId, 'ERROR', msg.payload || {});
+      }
+      sendResponse({ ok: true });
+      return true;
+    }
+    if (msg.type === 'DONE') {
+      const res = activeSync.stepResolve;
+      activeSync.stepResolve = null;
+      activeSync.stepReject = null;
+      if (res) res(msg.payload || {});
+      else {
+        activeSync.running = false;
+        notifyRaceManager(activeSync.rmTabId, 'DONE', msg.payload || {});
+      }
+      sendResponse({ ok: true });
+      return true;
     }
     notifyRaceManager(activeSync.rmTabId, msg.type, msg.payload || {});
     sendResponse({ ok: true });
